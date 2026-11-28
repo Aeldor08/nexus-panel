@@ -462,8 +462,9 @@
   }
 
   // ---- Philibert ----
-  function svg(o = {}) {
-    if (o.stade === "oeuf") return oeuf(o);
+  // Les morceaux du dessin (partagés par le dessin classique ci-dessous et par le squelette, js/philibert-squelette.js).
+  // « cls » renomme la paupière et le fanon (le squelette les anime lui-même, sans les animations CSS classiques).
+  function morceaux(o = {}, cls = {}) {
     const c = couleurs(o);
     const u = (o.uid || "x") + cle(c) + (o.ventre ? "v" : "") + (o.mutation ? o.mutation.id[0] + (o.mutation.niveau || 1) : "") + (o.marques || []).map(m => m.slice(0, 2) + m.slice(-2)).join("");
     const h = o.humeur || "calme", leger = !!o.leger;
@@ -522,7 +523,7 @@
          <circle cx="101.65" cy="30.6" r="1.14" fill="#0c0a07"/>
          <ellipse cx="102.5" cy="29.4" rx=".82" ry=".64" fill="#fff" opacity=".95"/><circle cx="100.55" cy="31.75" r=".36" fill="#fff" opacity=".6"/>
          ${h === "malade" || h === "froid" ? `<path d="M97.6 30.6 A3.8 3.55 0 0 1 105.2 30.6 Q101.4 32 97.6 30.6 Z" fill="${lid}"/><path d="M97.9 30.7 Q101.4 32 104.9 30.7" stroke="${dosF}" stroke-width=".45" fill="none"/>` : ""}
-         <ellipse class="phb-paupiere" cx="101.4" cy="30.6" rx="3.9" ry="3.65" fill="${lid}"/>`;
+         <ellipse class="${cls.paupiere || "phb-paupiere"}" cx="101.4" cy="30.6" rx="3.9" ry="3.65" fill="${lid}"/>`;
     const arcade = h === "grognon" ? `<path d="M97.2 27.5 Q101.4 27.1 105.8 29.7 Q101.4 28.9 97.2 27.5 Z" fill="${dosF}" stroke="${dosF}" stroke-width=".5" stroke-linejoin="round"/>`
       : sage ? `<path d="M97.2 28.3 Q101.2 25.6 105.6 27.9 Q101.4 27 97.2 28.3 Z" fill="#ecebdc" stroke="#c9c8b2" stroke-width=".3"/>`
         : `<path d="M97.4 28.3 Q101.2 25.9 105.4 27.9 Q101.4 27.2 97.4 28.3 Z" fill="${teinte(c.clair, .12)}" opacity=".85"/>`;
@@ -540,15 +541,8 @@
 
     const loin = teinte(c.dos, .06), doigtLoin = teinte(c.dos, -.06), ongle = "#2e2a22";
     const PA = { trait: dosF, ongle };
-    return `<svg class="phb-svg phb-${o.stade || "bebe"} phb-h-${h} phb-pose-${pose}" viewBox="0 0 128 64" role="img" aria-label="${o.label || "Philibert"}">
-      ${defs(c, u, leger)}
-      <ellipse class="phb-ombre" cx="60" cy="56.6" rx="${pose === "nage" ? 0 : 50}" ry="3.2" fill="url(#${u}-o)"/>
-      <g transform="${echelle}"><g class="phb-corps-tout"><g class="phb-corps">
-        ${queue(c, u, { stade: o.stade, variante: o.variante, queueEch, leger, marques: o.marques })}
-        ${patte("phb-p-ar-loin", [46.8, 41.8], [51.6, 47], [48.2, 53.6], { ...PA, w: [4.8, 3, 2.1], fill: loin, doigt: doigtLoin, arriere: true, k: .9, a: J.arl, g: J.garl })}
-        ${patte("phb-p-av-loin", [75.2, 41.6], [72.2, 46.8], [75.8, 53.4], { ...PA, w: [3.6, 2.6, 1.9], fill: loin, doigt: doigtLoin, k: .9, a: J.avl, g: J.gavl })}
-        ${crete(c, o)}
-        <path d="${corpsD}" fill="url(#${u}-p)"/>
+    const ombre = `<ellipse class="phb-ombre" cx="60" cy="56.6" rx="${pose === "nage" ? 0 : 50}" ry="3.2" fill="url(#${u}-o)"/>`;
+    const corps = `<path d="${corpsD}" fill="url(#${u}-p)"/>
         ${leger ? "" : `<path d="${corpsD}" fill="url(#${u}-e)"/>`}
         <path d="M55.6 31.4 C54.6 36 55 41.4 56.4 46 M64.4 31 C63.6 36 64 41.6 65.2 46.4 M73.2 31.2 C72.4 36 72.8 41 74 45.6" stroke="${c.bande}" stroke-width="2.6" fill="none" opacity="${opBandes}"/>
         <path d="${ecaillesVentre}" stroke="${teinte(c.ventre, -.3)}" stroke-width=".3" opacity=".45"/>
@@ -557,15 +551,11 @@
         <path d="M47.6 33.4 C57 31 71 30.9 84.6 31.3" stroke="#fff" stroke-opacity=".22" stroke-width="1.1" fill="none" stroke-linecap="round"/>
         <path d="M86.6 33.6 C85 36.8 84.6 40.4 85.4 43.6" stroke="${dosF}" stroke-width=".5" fill="none" opacity=".35"/>
         <path d="M41.6 37 C49 31.8 59 30.4 68 30.6 C76 30.8 82.4 29.6 88.6 30.6 M88.8 41.2 ${ventreB}" stroke="${dosF}" stroke-width=".5" stroke-opacity=".8" fill="none"/>
-        ${mue}
-        ${acc.dos}
-        ${patte("phb-p-ar", [51, 43.4], [56.4, 48.6], [52.4, 54.8], { ...PA, w: [5.8, 3.4, 2.3], fill: `url(#${u}-m)`, doigt: teinte(c.membre, -.08), arriere: true, lum: true, tex: leger ? "" : `${u}-e`, a: J.ar, g: J.gar })}
-        ${patte("phb-p-av", [80, 43], [76.6, 48.4], [80.6, 54.8], { ...PA, w: [4.4, 3, 2.1], fill: `url(#${u}-m)`, doigt: teinte(c.membre, -.08), lum: true, tex: leger ? "" : `${u}-e`, a: J.av, g: J.gav })}
-        <g class="phb-tete"><g transform="${teteEch}">
-          <g class="phb-fanon"><path d="${fanonPath}" fill="url(#${u}-f)"/>${rayures}
+        ${mue}`;
+    const fanon = `<g class="${cls.fanon || "phb-fanon"}"><path d="${fanonPath}" fill="url(#${u}-f)"/>${rayures}
             <path d="M${pt(fanonD[0])} C${fanonD.slice(1, 4).map(pt).join(" ")} C${fanonD.slice(4, 7).map(pt).join(" ")}" stroke="${dosF}" stroke-width=".45" fill="none" stroke-opacity=".7"/>
-            <path d="${epines}" fill="${teinte(c.fanon, .2)}" stroke="${dosF}" stroke-width=".25" stroke-linejoin="round"/></g>
-          <path d="${teteD}" fill="url(#${u}-p)"/>
+            <path d="${epines}" fill="${teinte(c.fanon, .2)}" stroke="${dosF}" stroke-width=".25" stroke-linejoin="round"/></g>`;
+    const tete = `<path d="${teteD}" fill="url(#${u}-p)"/>
           ${leger ? "" : `<path d="${teteD}" fill="url(#${u}-e)" opacity=".7"/>`}
           ${(o.marques || []).includes("motif_degrade") ? `<path d="${teteD}" fill="#fff6dc" opacity=".42"/>` : ""}
           <path d="M91 28.6 C96 26.6 103 26.6 109 28.6" stroke="#fff" stroke-opacity=".26" stroke-width=".9" fill="none" stroke-linecap="round"/>
@@ -583,11 +573,40 @@
           <path d="M114 36.9 C110 37.6 104 38.4 98.6 38.8" stroke="#fff" stroke-opacity=".2" stroke-width=".8" stroke-dasharray="1.1 .45" fill="none"/>
           <path d="${bouche}" fill="none" stroke="${dosF}" stroke-width=".8" stroke-linecap="round"/>
           <path d="${profil}" fill="none" stroke="${dosF}" stroke-width=".5" stroke-opacity=".8"/>
-          ${yeux}${arcade}${pansement}${acc.yeux}${acc.tete}
+          ${yeux}${arcade}${pansement}${acc.yeux}${acc.tete}`;
+    return { c, u, h, leger, pose, dort, J, PA, loin, doigtLoin, echelle, teteEch, queueEch, acc, dosF, corpsD,
+      attrs: `class="phb-svg phb-${o.stade || "bebe"} phb-h-${h} phb-pose-${pose}" viewBox="0 0 128 64" role="img" aria-label="${o.label || "Philibert"}"`,
+      defs: defs(c, u, leger), ombre, crete: crete(c, o), corps, fanon, tete,
+      queue: () => queue(c, u, { stade: o.stade, variante: o.variante, queueEch, leger, marques: o.marques }) };
+  }
+
+  function svg(o = {}) {
+    if (o.stade === "oeuf") return oeuf(o);
+    const S = window.PhilibertSquelette;
+    if (S && S.pour(o)) return S.svg(o);
+    const m = morceaux(o), { c, u, J, PA, loin, doigtLoin, leger } = m;
+    return `<svg ${m.attrs}>
+      ${m.defs}
+      ${m.ombre}
+      <g transform="${m.echelle}"><g class="phb-corps-tout"><g class="phb-corps">
+        ${m.queue()}
+        ${patte("phb-p-ar-loin", [46.8, 41.8], [51.6, 47], [48.2, 53.6], { ...PA, w: [4.8, 3, 2.1], fill: loin, doigt: doigtLoin, arriere: true, k: .9, a: J.arl, g: J.garl })}
+        ${patte("phb-p-av-loin", [75.2, 41.6], [72.2, 46.8], [75.8, 53.4], { ...PA, w: [3.6, 2.6, 1.9], fill: loin, doigt: doigtLoin, k: .9, a: J.avl, g: J.gavl })}
+        ${m.crete}
+        ${m.corps}
+        ${m.acc.dos}
+        ${patte("phb-p-ar", [51, 43.4], [56.4, 48.6], [52.4, 54.8], { ...PA, w: [5.8, 3.4, 2.3], fill: `url(#${u}-m)`, doigt: teinte(c.membre, -.08), arriere: true, lum: true, tex: leger ? "" : `${u}-e`, a: J.ar, g: J.gar })}
+        ${patte("phb-p-av", [80, 43], [76.6, 48.4], [80.6, 54.8], { ...PA, w: [4.4, 3, 2.1], fill: `url(#${u}-m)`, doigt: teinte(c.membre, -.08), lum: true, tex: leger ? "" : `${u}-e`, a: J.av, g: J.gav })}
+        <g class="phb-tete"><g transform="${m.teteEch}">
+          ${m.fanon}
+          ${m.tete}
         </g></g>
-        <g transform="${teteEch}">${acc.cou}</g>
+        <g transform="${m.teteEch}">${m.acc.cou}</g>
       </g></g></g></svg>`;
   }
 
-  window.PhilibertDessin = { svg, couleurs, teinte, melange };
+  // pour le squelette (js/philibert-squelette.js) : géométrie et dessins de base
+  const interne = { morceaux, patte, capsule, tube, bord, bz, bzd, unit, pt, r2, Q_BASE, Q_BOUT, wBase, wBout, DOIGTS_AR, DOIGTS_AV, DOS };
+
+  window.PhilibertDessin = { svg, couleurs, teinte, melange, interne };
 })();

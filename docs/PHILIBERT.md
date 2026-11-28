@@ -23,6 +23,7 @@ Deux principes guident toutes les règles :
 | `data/philibert.json` | État de Philibert (sur ce PC uniquement, hors Git, listé dans `NE_PAS_PARTAGER.md`) |
 | `static/js/philibert.js` | Philibert qui se promène en haut de la page + sa bulle |
 | `static/js/philibert-dessin.js` | Le dessin SVG de Philibert (stade, variante, humeur, accessoires, pose), d'après l'anatomie de l'iguane vert |
+| `static/js/philibert-squelette.js` | Le squelette : le même dessin animé par des os (marche aux pieds posés, queue souple, tête, fanon, paupière), à la place des animations CSS (§ 16, version 4) |
 | `static/js/philibert-nature.js` | Les éléments de nature réalistes partagés par l'île et les mini-jeux (cocotier, nuages, goélands en vol et posés, frégate, crabe fantôme, crabe violoniste, papillons, rocher, noix de coco, feuilles, hibiscus, scarabée) |
 | `static/js/philibert-ile.js` | L'île (fenêtre), les soins, la boutique, la garde-robe, le carnet, les réglages |
 | `static/js/philibert-jeux.js` | Les quatre mini-jeux |
@@ -444,6 +445,34 @@ et de plages des Caraïbes ; conseils de peintres pour le ciel et les cumulus.
   hibiscus, scarabée ; cocotiers en parallaxe, crabes, noix qui roulent, rocher, nuages et leurs ombres dans la
   course) ; le fond de plage est peint une seule fois sur un canevas hors écran.
 
+### Version 4 : le squelette (28/11/2026, phase 1 du plan « visuels et animations »)
+
+Le dessin ne change pas : il est découpé en morceaux (`morceaux()` dans `philibert-dessin.js`) et posé sur des os
+animés en JavaScript (`philibert-squelette.js`), au lieu de règles CSS sur des morceaux figés.
+
+- **Os** : tronc (pivot 62,48 : respiration, ondulation de la marche, posé à plat) ; cou et tête (86,37) ; fanon
+  (94,40.4, il se déploie) ; paupière (un vrai clignement, toutes les 3,5 à 8 s) ; **queue** en chaîne de 8 os (chaque
+  point de la forme d'origine suit ses deux os les plus proches : au repos, la queue est exactement celle du dessin) ;
+  **pattes** : hanche ou épaule sur le tronc, cuisse et jambe placées par **cinématique inverse** depuis le pied
+  (genou des pattes arrière vers l'avant, coude des pattes avant vers l'arrière, comme chez les lézards).
+- **Marche** : paires diagonales ; un **pied posé reste à sa place à l'écran** pendant que le corps avance (sa position
+  est retenue avec `getScreenCTM`), il ne glisse jamais — en haut de la page, sur l'île, en grimpant au palmier
+  (Philibert tourné de 70°) ou retourné ; le rythme des pas suit la distance réellement parcourue (une foulée = 13
+  unités du dessin) ; le pied levé décolle, doigts relevés, et se repose plus loin ; la tête reste stable quand le
+  corps ondule ; la queue ondule avec un léger retard (ressorts).
+- **Poses** : à plat (soleil, sommeil) : corps posé, genoux à hauteur de hanche, pieds à plat sur le sable (une patte
+  écartée sur le côté se voit de profil plus courte : ses os raccourcissent un peu) ; nage : pattes tendues vers
+  l'arrière le long du ventre. Quand l'île remplace le dessin (il se met au soleil, entre dans l'eau…), le nouveau
+  squelette reprend l'état du précédent : **le passage d'une pose à l'autre est progressif**.
+- **Comportements** : les mêmes classes que le dessin classique sur le conteneur `.phb-anim` (marche, hoche,
+  hoche-petit, hoche-grand, fanon, mange, refus, triste, regarde, plat, dort, nage, grimpe, malade, cligne), avec les
+  mêmes durées (et la vitesse `--phb-t` du jeu « En rythme ») ; une classe retirée puis remise aussitôt relance
+  l'animation. Ce qui bouge tout le dessin (saut, plongeon, frisson, nage) reste en CSS.
+- **Accessoires** : chapeaux, couronnes et lunettes sont accrochés à l'os de la tête, colliers à mi-chemin entre la
+  tête et le tronc, la cape au tronc : ils suivent tous les mouvements.
+- **Interrupteur** : Réglages de l'île, « Animations naturelles » (coché par défaut, mémorisé dans ce navigateur) ;
+  décoché, c'est l'ancien dessin animé en CSS, toujours là. La course (images fixes des pattes) garde le dessin classique.
+
 ## 17. Performance et accessibilité
 
 - Philibert du haut : un seul élément SVG, déplacé par `transform` (transition CSS), pattes et queue animées en
@@ -454,6 +483,11 @@ et de plages des Caraïbes ; conseils de peintres pour le ciel et les cumulus.
 - L'île : animations CSS seulement (vagues, nuages, pluie, crabes, mouettes), coupées en mode jeu et avec
   `prefers-reduced-motion` ; le mini-jeu « Pluie de feuilles » dessine avec `nxImage()` (60 i/s au plus) et
   s'arrête quand l'onglet est caché. Fenêtre `<dialog>` : Échap ferme, boutons nommés, focus visible.
+- Squelette (version 4) : une seule boucle `requestAnimationFrame` pour tous les Philibert visibles, 60 images/s au
+  plus (30 pour celui du haut, 15 à 24 au repos) ; environ 0,9 ms par image (lecture de la position à l'écran, calcul,
+  écriture), toutes les lectures avant toutes les écritures (une seule mise en page) ; rien quand l'onglet est caché
+  ou le dessin invisible ; en mode jeu et avec « réduire les animations » : pose fixe, mise à jour seulement quand son
+  état change. Une erreur sur un Philibert ne fige jamais les autres.
 - Version 3 : le décor reste un dessin fixe recalculé seulement quand le ciel change (phase, météo, saison, demi-heure),
   les filtres (flou des ombres et des nuages, caustiques) sont donc calculés une fois ; ce qui bouge reste en
   `transform`/`opacity`. Les dégradés de chaque dessin de Philibert ont un préfixe par endroit de la page (`uid`),

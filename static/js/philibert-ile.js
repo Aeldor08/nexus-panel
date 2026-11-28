@@ -1279,6 +1279,7 @@
       ${chk("discord", "Me prévenir aussi sur Discord (si le bot de NEXUS est configuré)")}
       <label class="phb-chk"><span>Vitesse du temps</span> <select data-phb-r="vitesse"><option value="normale"${r.vitesse === "normale" ? " selected" : ""}>Normale</option>
         <option value="lente"${r.vitesse === "lente" ? " selected" : ""}>Lente (deux fois moins vite)</option></select></label>
+      ${window.PhilibertSquelette ? `<label class="phb-chk"><input type="checkbox" data-phb-sq ${window.PhilibertSquelette.actif() ? "checked" : ""}> <span>Animations naturelles : ses pieds se posent vraiment, sa queue et sa tête suivent ses mouvements (décoche pour revenir à l'ancienne animation)</span></label>` : ""}
       <div class="phb-groupe">Mode vacances</div>
       <p class="phb-gris">La voisine de l'île le prend en pension : jauges, âge et maladie sont en pause jusqu'à son retour.</p>
       ${e.vacances ? `<button class="phb-b phb-prim" data-phb="revenir">Le faire revenir</button>` : `<button class="phb-b" data-phb="vacances" ${e.niveau === "veto" || e.niveau === "oeuf" ? "disabled" : ""}>Partir en pension chez la voisine</button>`}
@@ -1580,6 +1581,8 @@
     if (i.dataset.phbR === "volume_ambiance") Ambiance.volumeChange();
   });
   dlg.addEventListener("change", ev => {
+    const sq = ev.target.closest("[data-phb-sq]");                 // animations naturelles (squelette) : réglage de ce navigateur
+    if (sq) { if (window.PhilibertSquelette) window.PhilibertSquelette.choisir(sq.checked); if (e) appliquer(e); return; }
     const i = ev.target.closest("[data-phb-r]");
     if (!i) return;
     if (i.type === "range" && i.dataset.phbR === "volume_jeux") son("ding");

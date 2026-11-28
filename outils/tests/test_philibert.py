@@ -1085,6 +1085,33 @@ p.action("recommencer", {"confirmer": "NOUVEL OEUF"})
 c = p.carnet()
 ok(len(c["album"]) == 2 and c["album"][0]["stade"] == "bebe" and c["etapes"] == [], "album gardé d'un œuf à l'autre (le plus récent d'abord)")
 
+# ---- squelette (animations naturelles) : il remplace le dessin classique sans rien changer pour l'île ni les jeux ----
+import re as _re
+
+js = BASE / "static" / "js"
+sq = (js / "philibert-squelette.js").read_text(encoding="utf-8")
+dessin = (js / "philibert-dessin.js").read_text(encoding="utf-8")
+index = (BASE / "static" / "index.html").read_text(encoding="utf-8")
+css = (BASE / "static" / "philibert.css").read_text(encoding="utf-8")
+ordre = [index.find(f"/static/js/{f}.js") for f in ("philibert-dessin", "philibert-squelette", "philibert", "philibert-ile", "philibert-jeux")]
+ok(all(i > 0 for i in ordre) and ordre == sorted(ordre), "squelette chargé après le dessin et avant l'île, le haut de la page et les jeux")
+ok("interne = { morceaux" in dessin and "S.pour(o)" in dessin, "le dessin classique partage ses morceaux et cède la place au squelette quand il est actif")
+# chaque animation CSS de la tête ou du fanon (classe posée sur le conteneur) est aussi jouée par le squelette
+animees = set(_re.findall(r"\.phb-anim\.([a-z-]+) \.phb-(?:tete|fanon)", css))
+def geree(c):
+    return f'"{c}": {{' in sq or f"  {c}: {{" in sq or f'this.a("{c}")' in sq
+
+
+
+ok(animees and all(geree(c) for c in animees), f"le squelette joue toutes les animations de tête et de fanon ({', '.join(sorted(animees))})")
+ok(all(f'this.a("{c}")' in sq for c in ("marche", "plat", "dort", "nage", "malade", "cligne")), "le squelette suit la marche, les poses, la maladie et les clignements")
+# ses morceaux portent d'autres noms : les animations CSS du dessin classique ne s'y appliquent jamais
+classiques = ("phb-tete", "phb-fanon", "phb-paupiere", "phb-patte", "phb-genou", "phb-queue", "phb-corps")
+ok(not any(f'class="{c}"' in sq or f'"{c}"' in sq for c in classiques), "aucune classe animée par le CSS classique dans le squelette")
+ok("getScreenCTM" in sq and "matrixTransform" in sq and "transformPoint" not in sq, "pieds posés retenus en coordonnées d'écran (sans glisser)")
+ok("data-phb-sq" in (js / "philibert-ile.js").read_text(encoding="utf-8") and "choisir" in sq, "Réglages : « Animations naturelles » (retour possible à l'ancienne animation)")
+ok("!o.jambes" in sq, "la course (images fixes des pattes) garde le dessin classique")
+
 # ---- le document pour l'administrateur suit le code -------------------------------------------
 doc = (BASE / "docs" / "PHILIBERT-REGLES.md").read_text(encoding="utf-8")
 sons = Path(__file__).resolve().parents[2] / "static" / "sons"

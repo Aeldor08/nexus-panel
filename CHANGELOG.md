@@ -8,6 +8,13 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Ajouté
+- Philibert a maintenant un **squelette** : le même dessin, animé par des os au lieu de morceaux figés. Ses **pieds
+  se posent vraiment** et ne glissent plus quand il marche (ni quand il grimpe au palmier), ses genoux et ses coudes
+  plient comme ceux d'un vrai lézard, sa queue ondule avec un léger retard, sa tête reste stable quand il avance, il
+  cligne vraiment des yeux, et il passe **en douceur** d'une pose à l'autre (debout, à plat au soleil, à la nage).
+  Réglages de l'île : « Animations naturelles » (décoche pour revenir à l'ancienne animation)
+
 ### Corrigé
 - **Importer mes données** retrouve maintenant les dossiers `data` et `actions` déplacés seuls, sans le reste
   de NEXUS à côté.
