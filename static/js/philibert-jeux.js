@@ -408,7 +408,7 @@
     let graine = partie.graine >>> 0;
     const alea = () => { graine = (graine + 0x6D2B79F5) >>> 0; let t = graine; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     const image = svg => { const i = new Image(); i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')); return i; };
-    const IMC = { crabe: imgSvg(N.crabe("jc")), coco: imgSvg(`<svg viewBox="0 0 40 40">${N.coco("jk", 20, 22, 13)}</svg>`),
+    const IMC = { crabe: imgSvg(window.PhilibertCrabes && window.PhilibertSquelette && window.PhilibertSquelette.actif() ? window.PhilibertCrabes.svg("fantome", "jc", { image: true }) : N.crabe("jc")), coco: imgSvg(`<svg viewBox="0 0 40 40">${N.coco("jk", 20, 22, 13)}</svg>`),
       rocher: imgSvg(`<svg viewBox="0 0 200 100">${N.rocher("jr", 16, 96, 168, 86, { lum: -1 })}</svg>`),
       palmier: imgSvg(`<svg viewBox="0 0 300 300">${N.stipe({ id: "jp", base: [170, 296], c1: [168, 230], c2: [160, 160], cime: [140, 96], w0: 16, w1: 9, lum: 1, coul: ["#5e4f40", "#8c7862", "#bca684"], clair: "#e8d6b6", anneaux: 22 })}${N.couronne([140, 96], { palmes: ["#64a640", "#438532", "#adb050", "#30652b", "#879744"], sec: ["#b89c5c", "#8a6f3e"], noix: ["#9a7344", "#5e4022", "#93a648", "#56702a"], echelle: .78 }, "jq")}</svg>`),
       nuage: imgSvg(N.nuage("jn", 7, { haut: "#ffffff", milieu: "#eef2f7", bas: "#a9b8c9" })) };

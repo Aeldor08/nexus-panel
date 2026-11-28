@@ -683,6 +683,7 @@
     const P = palette(e), { ph, met, nuit } = P;
     // matières de l'île (textures générées, js/philibert-textures.js), posées en incrustation sur les couleurs
     const TX = window.PhilibertTextures && window.PhilibertTextures.pour(false), tx = n => TX ? TX.id(n) : "";
+    const CR = window.PhilibertCrabes && window.PhilibertSquelette && window.PhilibertSquelette.actif() ? window.PhilibertCrabes : null;
     const inc = 'style="mix-blend-mode:overlay"';
     const S = astrePos(e);
     const deco = new Set(e.deco || []);
@@ -926,8 +927,8 @@
         `<i style="left:${x}%;top:${y}%;--k:${["#ff5a5a", "#ffd34d", "#6fe07a", "#5ab4ff"][i % 4]};animation-delay:-${i * .4}s"></i>`).join("")}</div>` : ""}
       ${jourSec && ombres ? `<div class="phb-l phb-chaleur" aria-hidden="true">${[0, 1, 2].map(i => `<i style="left:${61 + i * 3.4}%;animation-delay:-${i * .9}s"></i>`).join("")}
         ${S.haut > .55 ? [[24, 80], [36, 76], [50, 80], [74, 82], [82, 88], [44, 92]].map(([x, y], i) => `<i class="sable" style="left:${x}%;top:${y}%;animation-delay:-${(i * .7).toFixed(1)}s"></i>`).join("") : ""}</div>` : ""}
-      <div class="phb-l phb-crabes" aria-hidden="true">${[0, 1].map(i => `<div class="phb-crabe" style="left:${18 + i * 50}%;top:${85 - i * 4}%;--d:${13 + i * 3}s;--r:-${i * 5}s">${N.crabe("phbd-cb" + i)}</div>`).join("")}
-        <div class="phb-violon" style="left:52%;top:87%;--d:17s;--r:-3s">${N.violoniste("phbd-cv")}</div>
+      <div class="phb-l phb-crabes" aria-hidden="true">${[0, 1].map(i => `<div class="phb-crabe${CR ? " js" : ""}"${CR ? ` data-crabe="fantome" data-min="${[-1, -3.2][i]}" data-max="${[4, 2.6][i]}"` : ""} style="left:${18 + i * 50}%;top:${85 - i * 4}%;--d:${13 + i * 3}s;--r:-${i * 5}s">${CR ? CR.svg("fantome", "phbd-cb" + i) : N.crabe("phbd-cb" + i)}</div>`).join("")}
+        <div class="phb-violon${CR ? " js" : ""}"${CR ? ' data-crabe="violoniste" data-min="-1.6" data-max="1.6"' : ""} style="left:52%;top:87%;--d:17s;--r:-3s">${CR ? CR.svg("violoniste", "phbd-cv") : N.violoniste("phbd-cv")}</div>
         ${jourSec ? `<div class="phb-goeland-sol" style="left:60%;top:77%;--d:48s;--r:-6s"><div class="gs-sol">${N.goelandPose("phbd-gp")}</div><div class="gs-vol">${N.goeland("phbd-gv")}</div></div>` : ""}</div>
       ${jourSec && (["printemps", "ete"].includes(P.sa) || P.sp === "floraison") ? `<div class="phb-l phb-papillons" aria-hidden="true">${[0, 1].map(i => `<div class="phb-papillon" style="left:${30 + i * 30}%;top:${58 - i * 8}%;--d:${11 + i * 4}s;--r:-${i * 3}s">${N.papillon(i === 1)}</div>`).join("")}</div>` : ""}
       ${nuit && met !== "pluie" && P.sa !== "hiver" ? `<div class="phb-l phb-lucioles" aria-hidden="true">${Array.from({ length: 7 }, (_, i) =>
@@ -965,6 +966,7 @@
       const dec = sc.querySelector(".phb-decor"), V = vent(e);
       dec.innerHTML = decor(e);
       dec.style.setProperty("--vd", V.d); dec.style.setProperty("--vf", V.f); dec.dataset.vent = V.d;
+      if (window.PhilibertCrabes) window.PhilibertCrabes.animer(dec);                   // crabes vivants (moteur commun)
       cleScene = cle;
       const P = palette(e);           // bandes de part et d'autre de la scène (écran large) : même ciel et même mer
       sc.parentElement.style.background = `linear-gradient(${P.c[0]}, ${P.c[1]} 29%, ${P.c[2]} 48.5%, ${melange(P.mer[0], P.c[2], .35)} 50%, ${P.mer[0]} 54%, ${P.mer[1]})`;

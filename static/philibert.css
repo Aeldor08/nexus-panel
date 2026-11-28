@@ -245,6 +245,8 @@
   color-mix(in srgb, var(--brume) calc(var(--k) * 100%), transparent) 50.4%, color-mix(in srgb, var(--brume) calc(var(--k) * 45%), transparent) 54%, transparent 63%); }
 /* la nuit : un grain très léger sur toute la scène (comme l'œil dans la pénombre) */
 .phb-grain { pointer-events: none; background-size: 110px 110px; mix-blend-mode: overlay; opacity: .16; }
+/* crabes animés par le moteur commun (js/philibert-crabes.js) : leur déplacement vient du script, pas du CSS */
+.phb-crabe.js, .phb-violon.js { animation: none; will-change: transform; }
 /* chaleur au-dessus du sable (grand soleil) */
 .phb-chaleur i.sable { height: 6%; width: 3.4%; border-left-color: rgba(255, 255, 255, .22); animation-duration: 3.4s; }
 /* goélands en vol (d'après des vidéos de goélands argentés) : quelques battements puis un long plané. En remontant,

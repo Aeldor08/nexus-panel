@@ -25,6 +25,7 @@ Deux principes guident toutes les règles :
 | `static/js/philibert-dessin.js` | Le dessin SVG de Philibert (stade, variante, humeur, accessoires, pose), d'après l'anatomie de l'iguane vert |
 | `static/js/philibert-textures.js` | Textures générées par le code (écailles en relief), sans image à télécharger (§ 16, version 5) |
 | `static/js/philibert-moteur.js` | Moteur d'animation commun de l'île : calcul, cinématique inverse, position à l'écran, cerveau, repères, une seule boucle pour toutes les créatures (§ 16, version 6) |
+| `static/js/philibert-crabes.js` | Les crabes de l'île (fantôme et violoniste) : dessin, 8 pattes à pieds posés, cerveau (§ 16, version 6) |
 | `static/js/philibert-squelette.js` | Le squelette : le même dessin animé par des os (marche aux pieds posés, queue souple, tête, fanon, paupière), à la place des animations CSS (§ 16, version 4) |
 | `static/js/philibert-nature.js` | Les éléments de nature réalistes partagés par l'île et les mini-jeux (cocotier, nuages, goélands en vol et posés, frégate, crabe fantôme, crabe violoniste, papillons, rocher, noix de coco, feuilles, hibiscus, scarabée) |
 | `static/js/philibert-ile.js` | L'île (fenêtre), les soins, la boutique, la garde-robe, le carnet, les réglages |
@@ -631,6 +632,24 @@ les créatures (chacune donne sa cadence ; lectures avant écritures ; figé en 
 animations » ; une erreur n'arrête que la créature en cause), un **petit cerveau** (états à durées, enchaînés au hasard,
 interruptibles) et des **repères partagés** (la souris ; Philibert publie sa position sur l'île). Philibert passe par ce
 moteur sans changer : mêmes mesures qu'avant (pieds posés, gestes, durées du jeu « En rythme », 165 images/s).
+
+### Version 6, O3 : les crabes
+
+- **Dessin** (vus de face, `PhilibertCrabes.svg`) : crabe fantôme (carapace couleur sable granuleuse, texture générée,
+  sillon en H ; longs pédoncules dont le bout est presque tout œil ; pinces blanches inégales ; pattes fines et
+  poilues, articulations marquées) et crabe violoniste (carapace bleu-vert tachetée, pince énorme orange aux doigts
+  blancs).
+- **Squelette** : 8 pattes en trois articles ; du corps à la cheville par cinématique inverse (genou vers le haut), puis
+  le dactyle jusqu'au bout posé, qui penche selon l'écart à sa place. Le bout d'une patte posée reste à sa place à
+  l'écran (0,03 px mesuré) : marche de côté par deux groupes de quatre pattes en diagonale, rythme réglé sur la
+  distance (foulée de 14 unités pour le fantôme, 11 pour le violoniste), le corps se balance et penche vers où il va.
+- **Cerveau** : il trottine, sprinte (démarrage vif, arrêt net), guette (yeux tendus, corps levé), et le fantôme creuse
+  et **s'enfouit** (seuls les yeux dépassent du trou, grains de sable projetés) avant de ressortir ; le violoniste
+  **fait signe** en levant sa grosse pince. Il **fuit** quand Philibert approche (sa position est publiée par son
+  squelette). Chacun reste sur son bout de plage (`data-min`, `data-max`, en largeurs de crabe).
+- Sur l'île : `<div class="phb-crabe js" data-crabe="fantome">`, animés par `PhilibertCrabes.animer` ; cadence 12
+  images/s au repos, 30 en marche, 60 en sprint. Avec « Animations naturelles » décoché : les anciens crabes animés
+  en CSS. La course utilise le nouveau crabe (dessin fixe) comme obstacle.
 
 ## 17. Performance et accessibilité
 

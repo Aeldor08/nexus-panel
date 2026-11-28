@@ -1241,6 +1241,26 @@ ok(
     "Mo.ajouter(r)" in sq and "Mo.ik2(" in sq and "cadence() {" in sq and 'Mo.publier("philibert"' in sq and "requestAnimationFrame(image)" not in sq,
     "Philibert passe par le moteur commun (et publie sa position sur l'île)",
 )
+# crabes (O3)
+crabes_js = (js / "philibert-crabes.js").read_text(encoding="utf-8")
+ordre_c = [index.find(f"/static/js/{f}.js") for f in ("philibert-moteur", "philibert-crabes", "philibert-ile")]
+ok(all(i > 0 for i in ordre_c) and ordre_c == sorted(ordre_c), "crabes chargés après le moteur et avant l'île")
+ok(
+    all(
+        k in crabes_js
+        for k in ("fantome: {", "violoniste: {", "Mo.ik2(", "Mo.ecran(", "Mo.versEcran(", "new Cerveau(", 'Mo.repere("philibert")', "Mo.ajouter(c)")
+    ),
+    "crabes : 8 pattes à pieds posés, cerveau, fuite devant Philibert, animés par le moteur commun",
+)
+ok(all(k in crabes_js for k in ("creuse:", "enfoui:", "signe:", "guette:", "sprint:")), "crabes : trottine, sprinte, guette, s'enfouit, fait signe de la pince")
+ok(
+    'data-crabe="fantome"' in ile_js
+    and "PhilibertCrabes.animer(dec)" in ile_js
+    and ".phb-crabe.js, .phb-violon.js { animation: none;" in css
+    and "N.crabe(" in ile_js,
+    "île : crabes vivants (ancienne animation en secours si « Animations naturelles » est décoché)",
+)
+ok('PhilibertCrabes.svg("fantome", "jc", { image: true })' in jeux_js, "course : le nouveau crabe comme obstacle")
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------
 doc = (BASE / "docs" / "PHILIBERT-REGLES.md").read_text(encoding="utf-8")

@@ -37,6 +37,9 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   poreux, écorce fibreuse du cocotier, et des vaguelettes qui glissent sur la mer dans le sens du vent
 - Le **ciel de l'île** gagne en profondeur : nuages en volume (sommets éclairés, creux ombrés), brume légère à
   l'horizon, et la nuit une poussière d'étoiles fines et un grain discret
+- Les **crabes de l'île sont vivants** : ils marchent vraiment de côté sur leurs 8 pattes (qui ne glissent plus),
+  trottinent, sprintent, guettent les yeux dressés ; le crabe fantôme s'enfouit dans le sable en ne laissant dépasser
+  que ses yeux, le violoniste fait signe avec sa grosse pince, et ils fuient quand Philibert approche
 - Les **accessoires de Philibert** ont leurs matières : paille tressée, toile, feutre, or brossé, nacre, velours, jade
   et corail ; le diadème de nacre retrouve son éclat (il prenait par erreur le dégradé translucide de la joue)
 
