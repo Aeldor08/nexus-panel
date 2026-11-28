@@ -1098,18 +1098,25 @@ ok(all(i > 0 for i in ordre) and ordre == sorted(ordre), "squelette chargé apr�
 ok("interne = { morceaux" in dessin and "S.pour(o)" in dessin, "le dessin classique partage ses morceaux et cède la place au squelette quand il est actif")
 # chaque animation CSS de la tête ou du fanon (classe posée sur le conteneur) est aussi jouée par le squelette
 animees = set(_re.findall(r"\.phb-anim\.([a-z-]+) \.phb-(?:tete|fanon)", css))
+
+
 def geree(c):
     return f'"{c}": {{' in sq or f"  {c}: {{" in sq or f'this.a("{c}")' in sq
 
 
-
 ok(animees and all(geree(c) for c in animees), f"le squelette joue toutes les animations de tête et de fanon ({', '.join(sorted(animees))})")
-ok(all(f'this.a("{c}")' in sq for c in ("marche", "plat", "dort", "nage", "malade", "cligne")), "le squelette suit la marche, les poses, la maladie et les clignements")
+ok(
+    all(f'this.a("{c}")' in sq for c in ("marche", "plat", "dort", "nage", "malade", "cligne")),
+    "le squelette suit la marche, les poses, la maladie et les clignements",
+)
 # ses morceaux portent d'autres noms : les animations CSS du dessin classique ne s'y appliquent jamais
 classiques = ("phb-tete", "phb-fanon", "phb-paupiere", "phb-patte", "phb-genou", "phb-queue", "phb-corps")
 ok(not any(f'class="{c}"' in sq or f'"{c}"' in sq for c in classiques), "aucune classe animée par le CSS classique dans le squelette")
 ok("getScreenCTM" in sq and "matrixTransform" in sq and "transformPoint" not in sq, "pieds posés retenus en coordonnées d'écran (sans glisser)")
-ok("data-phb-sq" in (js / "philibert-ile.js").read_text(encoding="utf-8") and "choisir" in sq, "Réglages : « Animations naturelles » (retour possible à l'ancienne animation)")
+ok(
+    "data-phb-sq" in (js / "philibert-ile.js").read_text(encoding="utf-8") and "choisir" in sq,
+    "Réglages : « Animations naturelles » (retour possible à l'ancienne animation)",
+)
 ok("!o.jambes" in sq, "la course (images fixes des pattes) garde le dessin classique")
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------
