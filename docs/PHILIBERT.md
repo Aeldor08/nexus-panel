@@ -24,6 +24,7 @@ Deux principes guident toutes les règles :
 | `static/js/philibert.js` | Philibert qui se promène en haut de la page + sa bulle |
 | `static/js/philibert-dessin.js` | Le dessin SVG de Philibert (stade, variante, humeur, accessoires, pose), d'après l'anatomie de l'iguane vert |
 | `static/js/philibert-textures.js` | Textures générées par le code (écailles en relief), sans image à télécharger (§ 16, version 5) |
+| `static/js/philibert-moteur.js` | Moteur d'animation commun de l'île : calcul, cinématique inverse, position à l'écran, cerveau, repères, une seule boucle pour toutes les créatures (§ 16, version 6) |
 | `static/js/philibert-squelette.js` | Le squelette : le même dessin animé par des os (marche aux pieds posés, queue souple, tête, fanon, paupière), à la place des animations CSS (§ 16, version 4) |
 | `static/js/philibert-nature.js` | Les éléments de nature réalistes partagés par l'île et les mini-jeux (cocotier, nuages, goélands en vol et posés, frégate, crabe fantôme, crabe violoniste, papillons, rocher, noix de coco, feuilles, hibiscus, scarabée) |
 | `static/js/philibert-ile.js` | L'île (fenêtre), les soins, la boutique, la garde-robe, le carnet, les réglages |
@@ -620,6 +621,16 @@ Sur une copie isolée, panneau du navigateur affiché :
   classique, et inversement.
 - **Fluidité** : 165 images/s sur l'accueil (Philibert du haut au repos et en promenade) et sur l'île (repos, marche,
   pluie, nuit, coucher), aucune image de plus de 25 ms ; aucune erreur dans la console.
+
+### Version 6, O1 : le moteur commun de la faune
+
+Ce qui servait au squelette de Philibert est sorti dans `philibert-moteur.js` pour les crabes, les goélands et les
+palmes à venir : outils de calcul (matrices, images clés, ressorts avec amortissement réglable), **cinématique inverse
+à deux os** (`ik2`), **position à l'écran** (`ecran`, pour poser un pied sans glisser), **une seule boucle** pour toutes
+les créatures (chacune donne sa cadence ; lectures avant écritures ; figé en mode jeu et avec « réduire les
+animations » ; une erreur n'arrête que la créature en cause), un **petit cerveau** (états à durées, enchaînés au hasard,
+interruptibles) et des **repères partagés** (la souris ; Philibert publie sa position sur l'île). Philibert passe par ce
+moteur sans changer : mêmes mesures qu'avant (pieds posés, gestes, durées du jeu « En rythme », 165 images/s).
 
 ## 17. Performance et accessibilité
 

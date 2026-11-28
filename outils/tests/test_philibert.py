@@ -1124,7 +1124,11 @@ ile_js = (js / "philibert-ile.js").read_text(encoding="utf-8")
 haut_js = (js / "philibert.js").read_text(encoding="utf-8")
 ok('toggle("chaud"' in ile_js and 'classe("chaud"' in haut_js, "« chaud » posé sur l'île et en haut de la page (au-dessus de 85 de chaleur)")
 ok("PIVOT_PAUP = [101.4, 34.25]" in sq and 'pupille: "phb-r-pupille"' in sq, "paupière du bas et pupille qui suit ce qu'il regarde")
-ok(all(c in sq for c in (".phb-crabe", ".phb-mouette", ".phb-papillon", "pointermove")), "il suit des yeux la faune de l'île et la souris")
+moteur_js = (js / "philibert-moteur.js").read_text(encoding="utf-8")
+ok(
+    all(c in sq for c in (".phb-crabe", ".phb-mouette", ".phb-papillon", "Mo.pointeur")) and '"pointermove"' in moteur_js,
+    "il suit des yeux la faune de l'île et la souris",
+)
 ok("!this.devin" in sq and "this.devin && A.devin" in sq, "mini-jeux : gestes purs (ni parade, ni geste spontané, ni regard)")
 # phase 3 : rendu du corps
 ok(
@@ -1222,6 +1226,20 @@ ok("phb-horizon" in ile_js and ".phb-horizon" in css and "color-mix(in srgb, var
 ok(
     'class="phb-etoile m"' in ile_js and ".phb-etoiles i.m" in css and "phb-grain" in ile_js and ".phb-grain" in css,
     "nuit : poussière d'étoiles fines et grain léger",
+)
+# moteur commun de la faune (O1)
+ordre_m = [index.find(f"/static/js/{f}.js") for f in ("philibert-moteur", "philibert-squelette")]
+ok(all(i > 0 for i in ordre_m) and ordre_m[0] < ordre_m[1], "moteur commun chargé avant le squelette")
+ok(
+    all(
+        k in moteur_js
+        for k in ("function ik2(", "class Cerveau", "function ecran(", "const publier", "const sur = ", "requestAnimationFrame(image)", "c.cadence()")
+    ),
+    "moteur : cinématique inverse, cerveau, position à l'écran, repères, une seule boucle (cadence par créature, erreurs isolées)",
+)
+ok(
+    "Mo.ajouter(r)" in sq and "Mo.ik2(" in sq and "cadence() {" in sq and 'Mo.publier("philibert"' in sq and "requestAnimationFrame(image)" not in sq,
+    "Philibert passe par le moteur commun (et publie sa position sur l'île)",
 )
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------

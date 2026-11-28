@@ -24,7 +24,7 @@
    par défaut, le squelette. Décoché : le dessin classique animé en CSS (toujours là, en secours). */
 (() => {
   const D = window.PhilibertDessin;
-  if (!D || !D.interne) return;
+  if (!D || !D.interne || !window.PhilibertMoteur) return;
   const { morceaux, capsule, bz, bzd, unit, pt, r2, Q_BASE, Q_BOUT, wBase, wBout, DOIGTS_AR, DOIGTS_AV } = D.interne;
   const { teinte } = D;
 
@@ -47,27 +47,9 @@
   const actifOuForce = () => force === null ? actif() : force;
   const pour = o => actifOuForce() && o.stade !== "oeuf" && !o.jambes;     // la course (images fixes « jambes ») garde le dessin classique
 
-  // ---------------- petite géométrie ----------------
-  const RAD = Math.PI / 180;
-  const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const lerp2 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
-  const lisse = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
-  const borne = (x, a, b) => Math.max(a, Math.min(b, x));
-  const rot = (v, a) => { const c = Math.cos(a), s = Math.sin(a); return [v[0] * c - v[1] * s, v[0] * s + v[1] * c]; };
-  // matrices affines [a b c d e f] (comme SVG) : x' = a x + c y + e, y' = b x + d y + f
-  const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3],
-    m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
-  const app = (m, p) => [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]];
-  const tr = (x, y) => [1, 0, 0, 1, x, y];
-  const rotM = (deg, cx, cy) => { const a = deg * RAD, c = Math.cos(a), s = Math.sin(a); return [c, s, -s, c, cx - c * cx + s * cy, cy - s * cx - c * cy]; };
-  const echM = (sx, sy, cx, cy) => [sx, 0, 0, sy, cx - sx * cx, cy - sy * cy];
-  const txt = m => `matrix(${m.map(v => r2(v * 1000) / 1000).join(" ")})`;
-  // images clés à courbes douces : K = [[instant 0..1, valeur], …]
-  function cles(K, u) {
-    for (let i = 1; i < K.length; i++) if (u <= K[i][0]) { const [t0, v0] = K[i - 1], [t1, v1] = K[i]; return lerp(v0, v1, lisse((u - t0) / ((t1 - t0) || 1))); }
-    return K[K.length - 1][1];
-  }
+  // ---------------- outils du moteur commun (js/philibert-moteur.js) ----------------
+  const Mo = window.PhilibertMoteur;
+  const { RAD, dist, lerp, lerp2, lisse, borne, rot, mul, app, tr, rotM, echM, txt, cles, approche, ressort } = Mo;
 
   // ---------------- le squelette au repos (dessin d'origine) ----------------
   // la paupière monte d'en bas (comme chez les iguanes, c'est surtout la paupière inférieure qui ferme l'œil)
@@ -164,14 +146,7 @@
   // « f » raccourcit les os : une patte écartée sur le côté (à plat) ou plaquée le long du corps (nage) se voit de
   // profil en perspective, donc plus courte.
   function ik(L, H, P, f = 1, inverse = false) {
-    const l1 = L.l1 * f, l2 = L.l2 * f;
-    let dx = P[0] - H[0], dy = P[1] - H[1], d = Math.hypot(dx, dy) || 1e-6;
-    const dmax = l1 + l2 - .02, dmin = Math.abs(l1 - l2) + .2;
-    if (d > dmax || d < dmin) { const k = (d > dmax ? dmax : dmin) / d; dx *= k; dy *= k; d = Math.hypot(dx, dy); P = [H[0] + dx, H[1] + dy]; }
-    const a = Math.atan2(dy, dx), b = Math.acos(borne((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1));
-    const K1 = [H[0] + l1 * Math.cos(a + b), H[1] + l1 * Math.sin(a + b)], K2 = [H[0] + l1 * Math.cos(a - b), H[1] + l1 * Math.sin(a - b)];
-    const cote = K => dx * (K[1] - H[1]) - dy * (K[0] - H[0]);            // < 0 : genou vers l'avant (+x) pour une patte verticale
-    return { G: ((cote(K1) < 0) === L.arriere) !== inverse ? K1 : K2, P };
+    return Mo.ik2(H, P, L.l1 * f, L.l2 * f, L.arriere !== inverse);     // genou des pattes arrière vers l'avant (sauf « inverse »)
   }
   function patteChemins(L, H, G, P, phi) {
     const k = L.k, doigts = (L.arriere ? DOIGTS_AR : DOIGTS_AV).map(([x, y]) => [x * k, y]);
@@ -352,12 +327,6 @@
   }
 
   // ---------------- un Philibert animé ----------------
-  const ressort = (s, cible, w, dt) => {                 // ressort amorti critique : s = {x, v}
-    const a = w * w * (cible - s.x) - 2 * w * s.v;
-    s.v += a * dt; s.x += s.v * dt;
-  };
-  const approche = (x, cible, tau, dt) => x + (cible - x) * (1 - Math.exp(-dt / tau));
-  const reduit = matchMedia("(prefers-reduced-motion: reduce)");
   // gestes : déclenchés quand leur classe apparaît sur le conteneur (mêmes durées que le dessin classique), ou lancés
   // par Philibert lui-même (noms en « _ » : coups de langue, regard, fanon, queue, bouche ouverte quand il a chaud).
   // f(u, i, n, hors, p) → { x, y, r : tête ; fanon ; bouche (degrés) ; langue (unités) ; tangage (tronc) ; queue (bout) }
@@ -388,11 +357,10 @@
     _queue: { d: 2, n: 1, f: u => ({ queue: -5 * cles([[0, 0], [.3, 1], [.7, 1], [1, 0]], u) }) },
   };
   const VIGILE = new Set(Object.keys(UNE_FOIS).filter(c => c[0] !== "_"));
-  const rigs = new Set();
+  const rigs = Mo.creatures;                              // (toutes les créatures animées par le moteur)
   const MEMOIRE = new WeakMap();                         // conteneur → son dernier Philibert animé
   // ce qu'il peut suivre des yeux : la souris (si elle a bougé récemment) et la petite faune de l'île
-  const POINTEUR = { x: 0, y: 0, t: -1e9 };
-  addEventListener("pointermove", ev => { POINTEUR.x = ev.clientX; POINTEUR.y = ev.clientY; POINTEUR.t = performance.now(); }, { passive: true });
+  const POINTEUR = Mo.pointeur;
   const FAUNE = ".phb-crabe, .phb-violon, .phb-mouette, .phb-goeland-sol, .phb-papillon";
 
   class Rig {
@@ -516,6 +484,8 @@
             }
           }
           this.signe = signe;
+          // sur l'île, les autres créatures savent où il est (le milieu de son corps, à l'écran)
+          if (this.cont && this.cont.classList.contains("phb-perso")) { const c = new DOMPoint(64, 44).matrixTransform(M); Mo.publier("philibert", c.x, c.y); }
         }
         this.cm = M;
       }
@@ -710,6 +680,7 @@
         el.setAttribute("cx", r2(101.5 + k * sx)); el.setAttribute("cy", r2(30.6 + k * dy));
       }
     }
+    cadence() { return this.spec.leger ? (this.occupe() ? 30 : 15) : this.occupe() ? 60 : 24; }   // images/s
     occupe() {                                                         // en mouvement : cadence pleine ; sinon, cadence de repos
       return this.a("marche") || this.a("nage") || this.actions.size > 0 || !!this.teteBouge || this.marche > .01
         || Math.abs(this.plat - Math.round(this.plat)) > .01 || Math.abs(this.nage - Math.round(this.nage)) > .01;
@@ -718,7 +689,7 @@
   }
 
   // ---------------- une seule boucle pour tous ----------------
-  let rafPlanifie = 0, boucle = 0, avant = 0;
+  let rafPlanifie = 0;
   function planifier() {
     if (rafPlanifie) return;
     rafPlanifie = requestAnimationFrame(() => { rafPlanifie = 0; chercher(); });
@@ -729,34 +700,10 @@
       const spec = SPECS.get(el.dataset.phbRig);
       if (!spec || !el.closest(".phb-anim")) continue;                   // portrait, médaillon, garde-robe : pose fixe
       const r = new Rig(el, spec);
-      rigs.add(r);
-      sur(r, () => r.dessiner());                                        // avant la première peinture : pas d'à-coup s'il reprend une pose
+      Mo.ajouter(r);
+      Mo.sur(r, () => r.dessiner());                                     // avant la première peinture : pas d'à-coup s'il reprend une pose
     }
-    if (rigs.size && !boucle) { avant = performance.now(); boucle = requestAnimationFrame(image); }
   }
-  const gm = () => document.body.classList.contains("gamemode");
-  // une erreur sur un Philibert ne doit jamais arrêter les autres : il est retiré (il garde sa dernière pose)
-  const sur = (r, f) => { try { f(); return true; } catch (x) { console.error("Philibert (squelette) :", x); r.fin(); rigs.delete(r); return false; } };
-  function image(maintenant) {
-    boucle = 0;
-    const dt = Math.min(.1, Math.max(0, (maintenant - avant) / 1000));
-    avant = maintenant;
-    const fige = reduit.matches || gm();
-    const aFaire = [];
-    for (const r of rigs) {
-      if (!r.vivant()) { r.fin(); rigs.delete(r); continue; }
-      r.attente = (r.attente || 0) + dt;
-      if (document.hidden || !r.visible()) continue;
-      const fps = fige ? 0 : r.spec.leger ? (r.occupe() ? 30 : 15) : r.occupe() ? 60 : 24;
-      if (fige ? !r.sale : r.attente < 1 / fps - .004) continue;
-      aFaire.push(r);
-    }
-    // d'abord toutes les lectures (position à l'écran), puis toutes les écritures : une seule mise en page par image
-    const prets = aFaire.filter(r => sur(r, () => { r.pas(fige ? 1 : Math.min(r.attente, .1), fige); r.attente = 0; r.sale = false; }));
-    for (const r of prets) sur(r, () => r.dessiner());
-    if (rigs.size) boucle = requestAnimationFrame(image);
-  }
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && rigs.size && !boucle) { avant = performance.now(); boucle = requestAnimationFrame(image); } });
 
   window.PhilibertSquelette = { pour, svg, images, actif: actifOuForce, choisir, PATTES, FOULEE, _rigs: rigs };
 })();
