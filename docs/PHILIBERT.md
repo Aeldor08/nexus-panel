@@ -517,6 +517,23 @@ D'après le comportement des iguanes verts (principes seulement) :
 - Correctif du squelette : après un demi-tour, il retient bien son nouveau sens (avant, ses pieds ne se reposaient
   plus en marchant jusqu'au dessin suivant).
 
+### Version 4, phase 4 : une île vivante et cohérente
+
+- **Un seul vent** (`vent(e)`) : un sens et une force selon la météo (soleil 0,3, nuages 0,5, pluie 0,8 ; +0,45 pendant
+  la saison des tempêtes ; plus calme la nuit), qui tourne d'une heure à l'autre. Variables CSS `--vd` (sens) et `--vf`
+  (force) sur `.phb-decor` : les palmes s'inclinent et ondulent plus vite quand il souffle fort, les herbes des dunes
+  plient du même côté, la pluie tombe en biais dans le même sens, les nuages filent dans ce sens et plus vite.
+- **Ressac** : une lame d'eau translucide monte sur le sable, y laisse une ligne d'écume et se retire (cycle de 6,5 s) ;
+  le sable mouillé fonce quand elle arrive, puis sèche.
+- **Traces** : à chaque pied posé sur le sable, le squelette signale le pas (évènement `phb-pas`, coordonnées d'écran)
+  et l'île y laisse une **empreinte** qui s'efface en 25 s (rien dans la flaque, dans l'eau ni en grimpant) ; en levant
+  le pied, il projette parfois un peu de **sable** vers l'arrière (`phb-sable`) ; les crabes laissent de petites traces
+  quand ils filent (12 s) ; des **ronds** s'élargissent quand il entre dans l'eau. 70 marques au plus à la fois.
+- **Pluie** : des gouttes **rebondissent** sur le sable et dans la flaque (petites couronnes) ; la **flaque se remplit**
+  peu à peu (elle grandit pendant une minute).
+- **Chaleur** : par grand soleil (astre haut), l'air tremble au-dessus du sable, en plus du rocher.
+- Tout est en CSS (transform, opacity) ; rien en mode jeu, ni avec « réduire les animations » (île calme, pas de traces).
+
 ## 17. Performance et accessibilité
 
 - Philibert du haut : un seul élément SVG, déplacé par `transform` (transition CSS), pattes et queue animées en

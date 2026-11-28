@@ -188,6 +188,50 @@
   animation: phb-brume 14s ease-in-out infinite alternate; }
 @keyframes phb-brume { from { opacity: .75; transform: translateX(-2%); } to { opacity: 1; transform: translateX(2%); } }
 @keyframes phb-palme { from { transform: rotate(-1.2deg); } to { transform: rotate(1.6deg); } }
+/* ---------- L'île vivante (un seul vent, ressac, traces, pluie, chaleur) ----------
+   --vd : sens du vent (-1 vers la gauche, 1 vers la droite), --vf : sa force (0 à 1), posés sur .phb-decor */
+.phb-palmes.vent { animation: phb-palme-v calc(6.2s - 3.8s * var(--vf, .3)) cubic-bezier(.45, .05, .55, .95) infinite alternate; }
+@keyframes phb-palme-v { from { transform: rotate(calc(var(--vd, 1) * var(--vf, .3) * 1.2deg - .7deg)); }
+  to { transform: rotate(calc(var(--vd, 1) * var(--vf, .3) * 4.2deg + .5deg)) skewX(calc(var(--vd, 1) * var(--vf, .3) * -1.6deg)); } }
+.phb-herbe { transform-box: fill-box; transform-origin: 50% 100%; animation: phb-herbe calc(3.4s - 1.8s * var(--vf, .3)) ease-in-out infinite alternate; }
+@keyframes phb-herbe { from { transform: skewX(calc(var(--vd, 1) * var(--vf, .3) * -5deg)); } to { transform: skewX(calc(var(--vd, 1) * (var(--vf, .3) * -16deg - 2deg))); } }
+.phb-decor[data-vent="-1"] .phb-nuage { animation-direction: reverse; }
+@keyframes phb-pluie-v { from { transform: skewX(calc(var(--vd, 1) * var(--vf, .5) * 18deg)) translateY(0); }
+  to { transform: skewX(calc(var(--vd, 1) * var(--vf, .5) * 18deg)) translateY(50%); } }
+/* ressac : la vague monte sur le sable, laisse une ligne d'écume, se retire ; le sable mouillé fonce puis sèche */
+.phb-lame { transform-box: view-box; transform-origin: 50% 100%; animation: phb-lame 6.5s ease-in-out infinite; }
+@keyframes phb-lame { 0% { transform: scale(1.022); opacity: 0; } 12% { opacity: 1; } 38% { transform: scale(.983, .972); opacity: 1; }
+  64% { transform: scale(1.012); opacity: .25; } 100% { transform: scale(1.022); opacity: 0; } }
+.phb-sable-mouille { animation: phb-sable-m 6.5s linear infinite; }
+@keyframes phb-sable-m { 0%, 100% { opacity: .28; } 42% { opacity: .72; } }
+/* traces sur le sable (empreintes de Philibert et des crabes), sable projeté, ronds dans l'eau */
+.phb-traces { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.phb-trace { position: absolute; width: calc(.95% * var(--k, 1)); height: calc(.5% * var(--k, 1)); transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 60%, rgba(84, 60, 26, .42) 35%, rgba(84, 60, 26, .18) 62%, transparent 72%);
+  box-shadow: 0 -1px 0 rgba(255, 248, 226, .35); animation: phb-trace 25s ease-in forwards; }
+.phb-trace.loin { opacity: .7; }
+.phb-trace.crabe { width: .42%; height: .3%; background: rgba(84, 60, 26, .38); box-shadow: none; animation-duration: 12s; }
+@keyframes phb-trace { from { opacity: .95; } 30% { opacity: .8; } to { opacity: 0; } }
+.phb-dlg[data-nuit] .phb-trace { filter: brightness(.6); }
+.phb-grain-vole { position: absolute; width: .3%; height: .5%; border-radius: 50%; background: #d8bf8a; pointer-events: none;
+  animation: phb-grain .55s cubic-bezier(.2, .6, .4, 1) forwards; }
+@keyframes phb-grain { 0% { transform: translate(0, 0); opacity: 1; } 60% { transform: translate(calc(var(--dx) * .8), var(--dy)); opacity: 1; }
+  100% { transform: translate(var(--dx), calc(var(--dy) * -.2)); opacity: 0; } }
+.phb-rond-eau { position: absolute; width: 7%; height: 2.4%; margin: -1.2% 0 0 -3.5%; border: 2px solid rgba(255, 255, 255, .8); border-radius: 50%;
+  opacity: 0; animation: phb-rond-eau 2.2s ease-out forwards; }
+@keyframes phb-rond-eau { 0% { transform: scale(.25); opacity: .95; } 100% { transform: scale(1.7); opacity: 0; } }
+/* pluie : gouttes qui rebondissent (petites couronnes), flaque qui se remplit */
+.phb-impacts { pointer-events: none; }
+.phb-impacts i { position: absolute; width: 1.3%; height: .55%; border: 1px solid rgba(232, 242, 252, .75); border-radius: 50%; opacity: 0;
+  animation: phb-impact 1s ease-out infinite; }
+.phb-impacts i::before { content: ""; position: absolute; left: 42%; bottom: 60%; width: 16%; height: 160%; border-radius: 50%; background: rgba(232, 242, 252, .7);
+  animation: inherit; animation-name: phb-rebond; }
+@keyframes phb-impact { 0% { transform: scale(.2); opacity: .95; } 70% { opacity: .35; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes phb-rebond { 0% { transform: translateY(0) scaleY(.4); opacity: 0; } 20% { opacity: .9; } 50% { transform: translateY(-180%) scaleY(1); opacity: .6; } 100% { transform: translateY(0); opacity: 0; } }
+.phb-flaque.pluie { transform-box: fill-box; transform-origin: 50% 50%; animation: phb-remplit 60s ease-out forwards; }
+@keyframes phb-remplit { from { transform: scale(1); } to { transform: scale(1.18, 1.12); } }
+/* chaleur au-dessus du sable (grand soleil) */
+.phb-chaleur i.sable { height: 6%; width: 3.4%; border-left-color: rgba(255, 255, 255, .22); animation-duration: 3.4s; }
 /* goélands en vol (d'après des vidéos de goélands argentés) : quelques battements puis un long plané. En remontant,
    la main de l'aile se replie au poignet ; en descendant, l'aile s'étend en entier ; le corps monte quand les ailes
    descendent ; en plané, l'oiseau s'incline un peu pour s'ajuster au vent. La frégate plane sans battre des ailes. */
@@ -277,8 +321,7 @@
   animation: phb-chaleur 2.8s ease-in-out infinite; }
 @keyframes phb-chaleur { 0% { opacity: 0; transform: translateY(20%) scaleX(1); } 40% { opacity: .7; } 100% { opacity: 0; transform: translateY(-40%) scaleX(-1); } }
 .phb-brume { pointer-events: none; background: linear-gradient(transparent 20%, rgba(190, 200, 210, .3) 48%, rgba(190, 200, 210, .12) 70%, transparent); }
-.phb-pluie svg { position: absolute; left: 0; top: -100%; width: 100%; height: 200%; animation: phb-pluie .8s linear infinite; will-change: transform; }
-@keyframes phb-pluie { from { transform: translateY(0); } to { transform: translateY(50%); } }
+.phb-pluie svg { position: absolute; left: 0; top: -100%; width: 100%; height: 200%; animation: phb-pluie-v .8s linear infinite; will-change: transform; }   /* inclinée par le vent (--vd, --vf) */
 
 .phb-pancarte { display: grid; place-items: center; pointer-events: none; }
 .phb-pancarte > div { pointer-events: auto; max-width: min(460px, 86%); padding: 14px 18px; border-radius: 8px; text-align: center;
@@ -599,6 +642,8 @@ button.phb-carte:hover:not(:disabled) { transform: translateY(-2px); box-shadow:
   .phb-mouette { transform: translateX(800%); }
   .phb-zz i { opacity: .85; } .phb-zz i:nth-child(2) { transform: translate(1cqw, -2cqw); } .phb-zz i:nth-child(3) { transform: translate(2cqw, -4cqw); }
   .phb-reflets i { opacity: .5; }
+  .phb-lame, .phb-sable-mouille, .phb-herbe, .phb-impacts i, .phb-impacts i::before, .phb-flaque.pluie { animation: none; }
+  .phb-traces { display: none; }
   .phb-fx { display: none; }
 }
 /* en-tête d'un mini-jeu : titre, curseur de volume, « Abandonner » (la croix de fermeture reste à droite) */

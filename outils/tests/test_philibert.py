@@ -1142,6 +1142,30 @@ ok(
     ".phb-anim.mouille .phb-mouille" in css and 'classList.add("mouille")' in ile_js and dessin.count('class="phb-mouille"') >= 4,
     "peau mouillée et brillante après le bain, qui sèche peu à peu",
 )
+# phase 4 : l'île vivante
+ok(
+    "function vent(e)" in ile_js
+    and 'dec.style.setProperty("--vd"' in ile_js
+    and all(k in css for k in ("@keyframes phb-palme-v", "@keyframes phb-herbe", "@keyframes phb-pluie-v", '[data-vent="-1"] .phb-nuage')),
+    "un seul vent pour l'île : palmes, herbes, pluie et nuages dans le même sens",
+)
+ok(
+    'class="phb-lame"' in ile_js and "@keyframes phb-lame" in css and "@keyframes phb-sable-m" in css,
+    "ressac : la vague monte sur le sable et se retire, le sable mouillé sèche",
+)
+ok(
+    '"phb-pas"' in sq
+    and '"phb-sable"' in sq
+    and 'addEventListener("phb-pas", empreinte)' in ile_js
+    and "function tracesCrabes" in ile_js
+    and "ronds(dest.x" in ile_js,
+    "traces de pas (Philibert et crabes), sable projeté, ronds dans l'eau",
+)
+ok(
+    "phb-impacts" in ile_js and ".phb-flaque.pluie" in css and 'i class="sable"' in ile_js,
+    "pluie qui rebondit, flaque qui se remplit, chaleur au-dessus du sable",
+)
+ok(".phb-lame, .phb-sable-mouille, .phb-herbe" in css and "peutAnimer()" in ile_js, "réduire les animations / mode jeu : île calme, pas de traces")
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------
 doc = (BASE / "docs" / "PHILIBERT-REGLES.md").read_text(encoding="utf-8")

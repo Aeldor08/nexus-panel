@@ -22,6 +22,11 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   orangée au coucher, bleutée la nuit), reflet de l'œil du côté de la lumière, gros tubercules sur la nuque, écaille
   nacrée sous l'oreille, grosses écailles du dos, bandes sombres naturelles, mue en lambeaux qui se soulèvent, ombres
   sous ses pieds et peau qui brille en sortant du bain avant de sécher
+- L'**île de Philibert est vivante** : un seul vent fait plier ensemble les palmes, les herbes, la pluie et les
+  nuages ; les vagues montent sur le sable et se retirent en laissant de l'écume et du sable mouillé ; Philibert et
+  les crabes laissent des traces de pas qui s'effacent, il projette un peu de sable en marchant et fait des ronds en
+  entrant dans l'eau ; sous la pluie, les gouttes rebondissent et la flaque se remplit ; par grand soleil, l'air
+  tremble au-dessus du sable
 
 ### Corrigé
 - **Importer mes données** retrouve maintenant les dossiers `data` et `actions` déplacés seuls, sans le reste

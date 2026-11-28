@@ -422,6 +422,7 @@
       this.sale = true;
     }
     a(c) { return !!(this.cont && this.cont.classList.contains(c)); }
+    signaler(nom, detail) { if (this.cont) this.cont.dispatchEvent(new CustomEvent(nom, { detail })); }
     vivant() { return this.el.isConnected; }
     visible() { return this.el.getClientRects().length > 0; }
     // ce qu'il regarde : la souris si elle a bougé récemment, sinon la bête la plus proche devant lui (île)
@@ -494,13 +495,23 @@
             if (!pi.appui || !pi.plante) {                                     // le pied se pose là où il est : on retient sa place à l'écran
               const p = e.pieds[L.id];
               pi.plante = new DOMPoint(p[0], p[1]).matrixTransform(M);
+              // le pied touche le sol : l'île peut y laisser une empreinte (évènement « phb-pas », coordonnées d'écran)
+              if (!this.a("grimpe") && this.nage < .1) this.signaler("phb-pas", { x: pi.plante.x, y: pi.plante.y, loin: !!L.loin });
               pi.appui = true;
             }
             const l = pi.plante.matrixTransform(Mi);
             e.pieds[L.id] = [l.x, l.y];
             e.doigts[L.id] = 0;
           } else {
-            if (pi.appui) { pi.leve = e.pieds[L.id].slice(); pi.appui = false; pi.plante = null; }
+            if (pi.appui) {
+              pi.leve = e.pieds[L.id].slice(); pi.appui = false; pi.plante = null;
+              // le pied repart : parfois un peu de sable projeté vers l'arrière (évènement « phb-sable »)
+              if (!L.loin && !this.a("grimpe") && Math.random() < .35) {
+                const a = new DOMPoint(pi.leve[0], pi.leve[1]).matrixTransform(M), b = new DOMPoint(pi.leve[0] - 1, pi.leve[1]).matrixTransform(M);
+                const n = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+                this.signaler("phb-sable", { x: a.x, y: a.y, dx: (b.x - a.x) / n });
+              }
+            }
             const v = (u - APPUI) / (1 - APPUI), de = pi.leve || L.P;
             const p = lerp2(de, pose, lisse(v));
             e.pieds[L.id] = [p[0], p[1] - LEVER * Math.sin(Math.PI * v)];

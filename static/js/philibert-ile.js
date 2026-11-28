@@ -493,6 +493,17 @@
     const k = Math.min(1, Math.max(0, (h - 6) / 15));
     return { x: (9 + k * 82) * 10, y: (50 - Math.sin(Math.PI * k) * 23) * 5, soleil: true, haut: Math.sin(Math.PI * k) };
   }
+  // Un seul vent pour toute l'île : sens (-1 vers la gauche, 1 vers la droite) et force (0 à 1) selon la météo
+  // (plus fort sous la pluie et pendant la saison des tempêtes, plus calme la nuit) ; il tourne d'une heure à l'autre.
+  // Palmes, herbes des dunes, pluie et nuages le suivent tous (variables CSS --vd et --vf sur .phb-decor).
+  function vent(e) {
+    const sp = e.ciel.saison_ile && e.ciel.saison_ile.id;
+    let f = { soleil: .3, arc: .35, nuages: .5, pluie: .8 }[e.ciel.meteo] || .35;
+    if (sp === "tempetes") f += .45;
+    if (e.ciel.phase === "nuit") f -= .1;
+    const d = N.alea(Math.floor(Date.now() / 3.6e6) % 100000)() < .5 ? -1 : 1;
+    return { d, f: Math.round(Math.max(.1, Math.min(1, f)) * 20) / 20 };
+  }
   // D'où vient la lumière sur Philibert (en x, y % de la scène) : direction du soleil ou de la lune, force selon la
   // hauteur de l'astre et la météo, teinte chaude le jour, orangée à l'aube et au coucher, bleutée sous la lune.
   // Arrondie (10°, 0,05) pour ne pas redessiner Philibert à chaque petit pas.
@@ -547,7 +558,7 @@
     let d = "", d2 = "";
     for (let i = 0; i < 190; i++) {
       const x = (i * 613 + 41) % 1000, y = (i * i * 37 + i * 11) % 500, l = 14 + (i * 7) % 16;
-      for (const dy of [0, 500]) { const _s = `M${x} ${y + dy} l-4 ${l} `; if (i % 3) d += _s; else d2 += _s; }
+      for (const dy of [0, 500]) { const _s = `M${x} ${y + dy} l0 ${l} `; if (i % 3) d += _s; else d2 += _s; }
     }
     return (gouttesHtml = `<path d="${d}" stroke="#dfe8f2" stroke-opacity=".42" stroke-width="1.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
       <path d="${d2}" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`);
@@ -679,10 +690,11 @@
     const r = N.alea(17);
     // nuages : plus petits et plus plats vers l'horizon (perspective)
     const nbNuages = met === "pluie" ? 7 : met === "nuages" ? 6 : 3;
+    const V = vent(e);
     const cn = met === "pluie" ? COUL_NUAGE.pluie : nuit ? COUL_NUAGE.nuit : ph === "jour" ? (met === "nuages" ? COUL_NUAGE.nuages : COUL_NUAGE.jour) : COUL_NUAGE.rose;
     const nuages = Array.from({ length: nbNuages }, (_, i) => {
       const top = 9 + (i * 37) % 27, larg = 13 + (36 - top) * .5 + (i * 7) % 6;
-      return `<div class="phb-nuage" style="top:${top}%;--d:${80 + i * 27}s;--r:-${(i * 41) % 80}s;width:${larg.toFixed(1)}%;opacity:${nuit ? .7 : .96}">${N.nuage("phbd-n" + i, 101 + i * 13, { ...cn, plat: top > 22 })}</div>`;
+      return `<div class="phb-nuage" style="top:${top}%;--d:${((80 + i * 27) * (1.3 - .7 * V.f)).toFixed(0)}s;--r:-${(i * 41) % 80}s;width:${larg.toFixed(1)}%;opacity:${nuit ? .7 : .96}">${N.nuage("phbd-n" + i, 101 + i * 13, { ...cn, plat: top > 22 })}</div>`;
     }).join("");
     // mer : texture de vagues en perspective (plus serrées et plus fines vers l'horizon)
     let crete = "", creux = "";
@@ -775,6 +787,10 @@
         <path d="${ILE}" ${autour(1.014, 1.04)} fill="#fff" opacity="${nuit ? .04 : .12}"/>
         <path d="${ILE}" fill="url(#phbd-sable)"/>
         <path d="${ILE}" fill="url(#phbd-grain)"/>
+        <g class="phb-ressac">
+          <path class="phb-sable-mouille" d="${ILE}" fill="none" stroke="${solFonce}" stroke-width="26"/>
+          <g class="phb-lame"><path d="${ILE}" fill="none" stroke="${P.lagon[0]}" stroke-opacity="${nuit ? .3 : .55}" stroke-width="11"/>
+            <path d="${ILE}" ${autour(.992, .984)} fill="none" stroke="#fff" stroke-opacity="${nuit ? .35 : .85}" stroke-width="1.8" stroke-dasharray="9 4 16 6 5 3" stroke-linecap="round"/></g></g>
         <ellipse cx="470" cy="372" rx="300" ry="30" fill="url(#phbd-dune)"/>
         <path d="M150 470 C200 418 330 384 500 378 C640 376 760 396 846 452" stroke="#fff" stroke-opacity="${nuit ? .03 : .1}" stroke-width="14" fill="none"/>
         <path d="M150 478 C160 452 200 418 260 398 M760 404 C810 424 840 448 856 480" stroke="${nuit ? "#2f2a20" : "#7f6a3c"}" stroke-width="2.6" stroke-dasharray="7 15 3 22 10 30 4 12" fill="none" opacity=".45" stroke-linecap="round"/>
@@ -782,9 +798,9 @@
         ${[[238, 474, "#f2d3c0"], [452, 486, "#fff"], [668, 488, "#e9d2b0"], [790, 470, "#f5e6d6"], [380, 470, "#d8c8b6"]].map(([x, y, k], i) => i % 2
           ? `<ellipse cx="${x}" cy="${y}" rx="3.4" ry="2.2" fill="${nuit ? "#6a6458" : k}" stroke="#a89880" stroke-width=".6"/>`
           : `<path d="M${x - 4} ${y + 1} C${x - 4} ${y - 4} ${x + 4} ${y - 4} ${x + 4} ${y + 1} Z" fill="${nuit ? "#6a6458" : k}" stroke="#b39880" stroke-width=".6"/>`).join("")}
-        ${herbes(P, 176, 380, 16, 3)}${herbes(P, 806, 392, 14, 9)}${herbes(P, 742, 378, 9, 21)}
+        ${[[176, 380, 16, 3], [806, 392, 14, 9], [742, 378, 9, 21]].map(([x, y, n, g], i) => `<g class="phb-herbe" style="animation-delay:-${(i * 1.3).toFixed(1)}s">${herbes(P, x, y, n, g)}</g>`).join("")}
         ${liseron(P, 640, 384, 760, 396, 4)}${liseron(P, 108, 470, 190, 432, 8)}
-        <g>
+        <g class="phb-flaque${met === "pluie" ? " pluie" : ""}">
           <ellipse cx="${420}" cy="${441}" rx="${P.sa === "automne" ? 82 : 70}" ry="${P.sa === "automne" ? 19 : 17}" fill="${solFonce}" opacity=".7"/>
           <path d="M${P.sa === "automne" ? "340 442 C342 428 384 422 420 422 C458 422 500 428 500 442 C500 456 458 460 420 460 C382 460 338 456 340 442 Z" : "354 441 C356 429 390 424 420 424 C452 424 486 429 486 441 C486 453 452 457 420 457 C388 457 352 453 354 441 Z"}" fill="url(#phbd-flaque)"/>
           <path d="M372 433 q30 -6 70 -2" stroke="#fff" stroke-width="3" opacity="${nuit ? .12 : .45}" fill="none" stroke-linecap="round"/>
@@ -891,19 +907,24 @@
           <path d="M860 289 C862 283 870 283 872 288 Z" fill="#fff"/><path d="M866 284 v3.4 M864.3 285.7 h3.4" stroke="#e2464f" stroke-width="1.2"/>
           <path d="M808 299 q-10 2 -14 -2 M850 300 q8 4 14 2" stroke="${nuit ? "#5a6a3e" : "#9aa868"}" stroke-width="3.4" stroke-linecap="round" fill="none"/></g>` : ""}
       </svg>
-      <svg class="phb-l phb-palmes${jourSec || P.sp === "tempetes" ? " vent" : ""}${P.sp === "tempetes" ? " fort" : ""}" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+      <svg class="phb-l phb-palmes vent" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
         ${N.couronne([222, 200], { palmes: P.palmes, sec: P.sec, noix: P.noix }, "phbd-cr")}
       </svg>
       ${decembre ? `<div class="phb-l phb-guirlande${nuit ? " nuit" : ""}" aria-hidden="true">${[[12.2, 37.6], [14.6, 34.6], [17.4, 33.8], [20.2, 35.4], [22.8, 38.6], [25.2, 36.4], [27.8, 33.2], [30.2, 35], [32.8, 40]].map(([x, y], i) =>
         `<i style="left:${x}%;top:${y}%;--k:${["#ff5a5a", "#ffd34d", "#6fe07a", "#5ab4ff"][i % 4]};animation-delay:-${i * .4}s"></i>`).join("")}</div>` : ""}
-      ${jourSec && ombres ? `<div class="phb-l phb-chaleur" aria-hidden="true">${[0, 1, 2].map(i => `<i style="left:${61 + i * 3.4}%;animation-delay:-${i * .9}s"></i>`).join("")}</div>` : ""}
+      ${jourSec && ombres ? `<div class="phb-l phb-chaleur" aria-hidden="true">${[0, 1, 2].map(i => `<i style="left:${61 + i * 3.4}%;animation-delay:-${i * .9}s"></i>`).join("")}
+        ${S.haut > .55 ? [[24, 80], [36, 76], [50, 80], [74, 82], [82, 88], [44, 92]].map(([x, y], i) => `<i class="sable" style="left:${x}%;top:${y}%;animation-delay:-${(i * .7).toFixed(1)}s"></i>`).join("") : ""}</div>` : ""}
       <div class="phb-l phb-crabes" aria-hidden="true">${[0, 1].map(i => `<div class="phb-crabe" style="left:${18 + i * 50}%;top:${85 - i * 4}%;--d:${13 + i * 3}s;--r:-${i * 5}s">${N.crabe("phbd-cb" + i)}</div>`).join("")}
         <div class="phb-violon" style="left:52%;top:87%;--d:17s;--r:-3s">${N.violoniste("phbd-cv")}</div>
         ${jourSec ? `<div class="phb-goeland-sol" style="left:60%;top:77%;--d:48s;--r:-6s"><div class="gs-sol">${N.goelandPose("phbd-gp")}</div><div class="gs-vol">${N.goeland("phbd-gv")}</div></div>` : ""}</div>
       ${jourSec && (["printemps", "ete"].includes(P.sa) || P.sp === "floraison") ? `<div class="phb-l phb-papillons" aria-hidden="true">${[0, 1].map(i => `<div class="phb-papillon" style="left:${30 + i * 30}%;top:${58 - i * 8}%;--d:${11 + i * 4}s;--r:-${i * 3}s">${N.papillon(i === 1)}</div>`).join("")}</div>` : ""}
       ${nuit && met !== "pluie" && P.sa !== "hiver" ? `<div class="phb-l phb-lucioles" aria-hidden="true">${Array.from({ length: 7 }, (_, i) =>
         `<i style="left:${18 + (i * 37) % 60}%;top:${55 + (i * 13) % 28}%;--d:${5 + i % 3 * 2}s;animation-delay:-${i * 1.1}s"></i>`).join("")}</div>` : ""}
-      ${met === "pluie" ? `<div class="phb-l phb-brume" aria-hidden="true"></div><div class="phb-l phb-pluie" aria-hidden="true"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none">${gouttes()}</svg></div>` : ""}
+      ${met === "pluie" ? `<div class="phb-l phb-impacts" aria-hidden="true">${Array.from({ length: 30 }, (_, i) => {
+        const flaque = i % 5 === 0, x = flaque ? 37 + (i * 7) % 10 : 13 + (i * 37) % 75, y = flaque ? 86 + (i * 3) % 5 : 74 + (i * 13) % 24;
+        return `<i style="left:${x}%;top:${y}%;animation-delay:-${((i * .37) % 1.4).toFixed(2)}s;animation-duration:${(1 + (i % 4) * .2).toFixed(1)}s"></i>`;
+      }).join("")}</div>
+      <div class="phb-l phb-brume" aria-hidden="true"></div><div class="phb-l phb-pluie" aria-hidden="true"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none">${gouttes()}</svg></div>` : ""}
       ${P.sp === "brumes" && met !== "pluie" ? `<div class="phb-l phb-brume phb-brume-saison" aria-hidden="true"></div>` : ""}
       <div class="phb-l phb-nuit" style="--o-on:${nuit ? .2 : ph === "coucher" ? .1 : ph === "aube" ? .08 : 0};--o-off:${nuit ? .34 : ph === "coucher" ? .1 : ph === "aube" ? .08 : 0}" aria-hidden="true"></div>
       ${absent() ? `<div class="phb-l phb-pancarte" role="status"><div>${e.veto
@@ -928,7 +949,9 @@
     const cle = [e.ciel.phase, e.ciel.meteo, e.ciel.saison, e.ciel.saison_ile ? e.ciel.saison_ile.id : "", e.lampe.possede, (e.deco || []).join(), e.niveau, Math.round(e.ciel.heure * 2),
       e.veto ? Math.round(e.veto.reste_s / 600) : ""].join("|");
     if (cle !== cleScene) {
-      sc.querySelector(".phb-decor").innerHTML = decor(e);
+      const dec = sc.querySelector(".phb-decor"), V = vent(e);
+      dec.innerHTML = decor(e);
+      dec.style.setProperty("--vd", V.d); dec.style.setProperty("--vf", V.f); dec.dataset.vent = V.d;
       cleScene = cle;
       const P = palette(e);           // bandes de part et d'autre de la scène (écran large) : même ciel et même mer
       sc.parentElement.style.background = `linear-gradient(${P.c[0]}, ${P.c[1]} 29%, ${P.c[2]} 48.5%, ${melange(P.mer[0], P.c[2], .35)} 50%, ${P.mer[0]} 54%, ${P.mer[1]})`;
@@ -1001,6 +1024,62 @@
     s.style.left = (p.x + (g ? 1 : 16)) + "%"; s.style.top = (p.y - 24) + "%";
     box.appendChild(s);
     setTimeout(() => s.remove(), 1200);
+  }
+
+  // ---- l'île garde la trace de ce qui s'y passe : empreintes de Philibert (signalées par son squelette à chaque pied
+  // posé) et des crabes, sable projeté par ses pieds, ronds dans l'eau ; tout s'efface peu à peu ----
+  function versScene(cx, cy) {                     // coordonnées de l'écran → % de la scène
+    const sc = dlg.querySelector(".phb-scene");
+    if (!sc) return null;
+    const R = sc.getBoundingClientRect();
+    return R.width ? [(cx - R.left) / R.width * 100, (cy - R.top) / R.height * 100] : null;
+  }
+  const surSable = (x, y) => y > 72 && y < 99 && x > 12 && x < 89 && !(x > 35 && x < 49 && y > 84 && y < 92.5);   // pas dans la flaque
+  function marque(cls, x, y, duree, style = {}) {
+    const box = dlg.querySelector(".phb-traces");
+    if (!box) return;
+    const i = document.createElement("i");
+    i.className = cls;
+    i.style.left = x.toFixed(2) + "%"; i.style.top = y.toFixed(2) + "%";
+    for (const [k, v] of Object.entries(style)) i.style.setProperty(k, v);
+    box.appendChild(i);
+    while (box.children.length > 70) box.firstChild.remove();
+    setTimeout(() => i.remove(), duree);
+  }
+  function empreinte(ev) {
+    if (!peutAnimer() || !e || absent()) return;
+    const p = versScene(ev.detail.x, ev.detail.y);
+    if (p && surSable(p[0], p[1])) marque("phb-trace" + (ev.detail.loin ? " loin" : ""), p[0], p[1] + .6, 25500, { "--k": e.stade === "bebe" ? .6 : e.stade === "juvenile" ? .8 : 1 });
+  }
+  function sableVole(ev) {
+    if (!peutAnimer() || !e || absent()) return;
+    const p = versScene(ev.detail.x, ev.detail.y);
+    if (!p || !surSable(p[0], p[1])) return;
+    for (let n = 0; n < 3; n++) marque("phb-grain-vole", p[0], p[1], 700, {
+      "--dx": (ev.detail.dx * (10 + Math.random() * 12)).toFixed(1) + "px", "--dy": (-6 - Math.random() * 10).toFixed(1) + "px", "animation-delay": (n * .04).toFixed(2) + "s" });
+  }
+  function ronds(x, y, n = 3) {
+    if (!peutAnimer()) return;
+    for (let k = 0; k < n; k++) marque("phb-rond-eau", x, y, 2600, { "animation-delay": (k * .35).toFixed(2) + "s" });
+  }
+  // les crabes laissent de petites traces quand ils filent sur le sable
+  let crabesT = 0;
+  const crabesPos = new WeakMap();
+  function tracesCrabes() {
+    clearTimeout(crabesT);
+    if (!dlg.open) return;
+    crabesT = setTimeout(tracesCrabes, 450);
+    if (!peutAnimer() || !e) return;
+    for (const c of dlg.querySelectorAll(".phb-crabe, .phb-violon")) {
+      const r = c.getBoundingClientRect();
+      if (!r.width) continue;
+      const x = r.left + r.width / 2, avant = crabesPos.get(c);
+      if (avant !== undefined && Math.abs(x - avant) < 7) continue;
+      crabesPos.set(c, x);
+      if (avant === undefined) continue;
+      const p = versScene(x, r.bottom - r.height * .12);
+      if (p && surSable(p[0], p[1])) marque("phb-trace crabe", p[0], p[1], 12000);
+    }
   }
 
   // Petite flânerie sur la plage pendant que la fenêtre est ouverte (rien quand l'onglet est caché / mode jeu)
@@ -1428,6 +1507,7 @@
       await aller(perso, dest.x, dest.y, 0, .7);                                        // il entre dans l'eau…
       perso.classList.remove("marche");
       son("plouf");
+      ronds(dest.x + 8.5, dest.y - 1.5);                                                // des ronds s'élargissent à la surface
       reaction = r;
       trajet = null;
       rendreScene();                                                                     // … et nage (pose « nage »)
@@ -1501,7 +1581,7 @@
     if (!dlg.innerHTML) {
       dlg.innerHTML = `<div class="phb-ile">
         <div class="phb-tete-ile"></div>
-        <div class="phb-scene-zone"><div class="phb-scene"><div class="phb-decor"></div><div class="phb-crottes"></div>
+        <div class="phb-scene-zone"><div class="phb-scene"><div class="phb-decor"></div><div class="phb-traces" aria-hidden="true"></div><div class="phb-crottes"></div>
           <button class="phb-perso phb-anim" data-phb="caresser" aria-label="Caresser Philibert"><span class="phb-flip"></span><span class="phb-zz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span><span class="phb-eau" aria-hidden="true"><i></i><i></i><i></i></span></button>
           <div class="phb-effets" aria-hidden="true"></div></div>
           <div class="phb-bandeaux" aria-live="polite"></div></div>
@@ -1517,6 +1597,13 @@
     clearInterval(pollT);
     pollT = setInterval(() => { if (!document.hidden && dlg.open && feuille !== "jeu" && !saisieEnCours()) charger(); }, 30000);
     flaner();
+    tracesCrabes();
+    const perso = dlg.querySelector(".phb-perso");
+    if (perso && !perso.dataset.traces) {
+      perso.dataset.traces = "1";
+      perso.addEventListener("phb-pas", empreinte);
+      perso.addEventListener("phb-sable", sableVole);
+    }
     if (f && typeof f === "string") ouvrirFeuille(f);
   }
   // Fermeture : le son et le reste s'arrêtent tout de suite (dès que l'attribut « open » disparaît), sans attendre
@@ -1525,7 +1612,7 @@
   function quandFerme() {
     if (dlg.open) return;
     Ambiance.maj();
-    clearInterval(pollT); clearTimeout(flanerT);
+    clearInterval(pollT); clearTimeout(flanerT); clearTimeout(crabesT);
     feuille = null;
     if (window.PhilibertJeux) window.PhilibertJeux.arreter();
     rendreFeuille();
