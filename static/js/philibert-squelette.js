@@ -253,8 +253,8 @@
       leger, taille, royal: o.variante === "royal", pose: m.pose, lum: m.lumiere, teteK: { bebe: 1.24, juvenile: 1.1 }[o.stade] || 1,
       styles: {
         ar_loin: { fill: loin, doigt: doigtLoin }, av_loin: { fill: loin, doigt: doigtLoin },
-        ar: { fill: `url(#${u}-m)`, doigt: teinte(c.membre, -.08), tex: leger ? "" : `${u}-e`, lum: true },
-        av: { fill: `url(#${u}-m)`, doigt: teinte(c.membre, -.08), tex: leger ? "" : `${u}-e`, lum: true },
+        ar: { fill: `url(#${u}-m)`, doigt: teinte(c.membre, -.08), tex: m.texPeau, lum: true },
+        av: { fill: `url(#${u}-m)`, doigt: teinte(c.membre, -.08), tex: m.texPeau, lum: true },
       },
     };
     if (!figee) {
@@ -268,16 +268,17 @@
     const q = queueChemins(queueGeo(g.queue), taille, spec.royal);
     const opB = annelee ? .88 : { bebe: .22, juvenile: .38, sage: .42 }[o.stade] || .55;
     const trait = `stroke="${teinte(c.dos, -.25)}" stroke-width=".5" stroke-opacity=".75" fill="none"`;
+    const mel = m.texMel ? ' style="mix-blend-mode:overlay"' : "";                // textures générées : posées en incrustation
     const patteSvg = L => {
       const st = spec.styles[L.id], p = g.pattes[L.id];
       const ligne = `stroke="${PA.trait}" stroke-width=".35" stroke-opacity=".45"`;
       return `<g class="phb-r-patte" data-p="${L.id}">
         <ellipse data-k="ombre" cx="${p.ombre.cx}" cy="${p.ombre.cy}" rx="${r2(2.4 * L.k)}" ry=".62" fill="#2b2112" opacity="${p.ombre.o}"/>
-        <path data-k="bas" d="${p.bas}" fill="${st.fill}" ${ligne}/>${st.tex ? `<path data-k="basT" d="${p.bas}" fill="url(#${st.tex})"/>` : ""}
+        <path data-k="bas" d="${p.bas}" fill="${st.fill}" ${ligne}/>${st.tex ? `<path data-k="basT" d="${p.bas}" fill="url(#${st.tex})"${mel}/>` : ""}
         <ellipse data-k="pied" cx="${p.pied.cx}" cy="${p.pied.cy}" rx="${r2(1.5 * L.k)}" ry=".95" fill="${st.doigt}"${p.pied.transform ? ` transform="${p.pied.transform}"` : ""}/>
         <path data-k="dg" d="${p.dg}" stroke="${st.doigt}" stroke-width="${r2(.95 * L.k)}" stroke-linecap="round" fill="none"/>
         <path data-k="gr" d="${p.gr}" stroke="${PA.ongle}" stroke-width=".55" stroke-linecap="round" fill="none"/>
-        <path data-k="haut" d="${p.haut}" fill="${st.fill}"/>${st.tex ? `<path data-k="hautT" d="${p.haut}" fill="url(#${st.tex})"/>` : ""}
+        <path data-k="haut" d="${p.haut}" fill="${st.fill}"/>${st.tex ? `<path data-k="hautT" d="${p.haut}" fill="url(#${st.tex})"${mel}/>` : ""}
         ${st.lum ? `<path data-k="lum" d="${p.lum}" stroke="#fff" stroke-opacity=".2" stroke-width=".8" fill="none" stroke-linecap="round"/>` : ""}</g>`;
     };
     const P = id => patteSvg(PATTES.find(L => L.id === id));
@@ -297,7 +298,7 @@
         <ellipse class="phb-r-ventre" cx="64" cy="55.3" rx="22" ry="1.5" fill="url(#${u}-o)" opacity="${g.ventre}"/>
         <g class="phb-r-queue" transform="${g.troncFixe}"><g transform="${m.queueEch}">
           <path data-k="ep" d="${q.ep}" fill="${c.crete}" stroke="${teinte(c.dos, -.2)}" stroke-width=".3" stroke-linejoin="round"/>
-          <path data-k="tube" d="${q.tube}" fill="url(#${u}-q)"/>${leger ? "" : `<path data-k="tubeT" d="${q.tube}" fill="url(#${u}-e)"/>`}
+          <path data-k="tube" d="${q.tube}" fill="url(#${u}-q)"/>${m.texQ ? `<path data-k="tubeT" d="${q.tube}" fill="url(#${m.texQ})"${mel}/>` : ""}
           <path data-k="anneaux" d="${q.anneaux}" fill="${annelee ? "#1d1b15" : c.bande}" opacity="${opB}"/>
           <path data-k="tubeL" d="${q.tube}" fill="url(#${u}-lq)"/>
           <path data-k="lum1" d="${q.lum1}" stroke="#fff" stroke-opacity=".2" stroke-width=".9" fill="none" stroke-linecap="round"/>

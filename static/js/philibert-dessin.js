@@ -165,14 +165,14 @@
     const trait = `stroke="${teinte(c.dos, -.25)}" stroke-width=".5" stroke-opacity=".75" fill="none"`;
     return `<g class="phb-queue"><g transform="${o.queueEch}">
         <path d="${ep}" fill="${c.crete}" stroke="${teinte(c.dos, -.2)}" stroke-width=".3" stroke-linejoin="round"/>
-        <path d="${base.d}" fill="url(#${u}-q)"/>${o.leger ? "" : `<path d="${base.d}" fill="url(#${u}-e)"/>`}
+        <path d="${base.d}" fill="url(#${u}-q)"/>${o.texQ ? `<path d="${base.d}" fill="url(#${o.texQ})"${o.texMel ? ' style="mix-blend-mode:overlay"' : ""}/>` : ""}
         <path d="${anneaux(Q_BASE, wBase, [[.44, .58], [.86, 1]])}" fill="${bandeQ}" opacity="${opB}"/>
         <path d="${base.d}" fill="url(#${u}-lq)"/>
         <path d="${lum(Q_BASE, wBase, .05, 1)}" stroke="#fff" stroke-opacity=".2" stroke-width=".9" fill="none" stroke-linecap="round"/>
         <path class="phb-mouille" opacity="0" d="${lum(Q_BASE, wBase, .05, 1)}" stroke="#fff" stroke-opacity=".75" stroke-width=".5" fill="none" stroke-linecap="round"/>
         <path d="${base.haut} ${base.bas}" ${trait}/>
         <g class="phb-queue-bout">
-          <path d="${bout.d}" fill="url(#${u}-q)"/>${o.leger ? "" : `<path d="${bout.d}" fill="url(#${u}-e)"/>`}
+          <path d="${bout.d}" fill="url(#${u}-q)"/>${o.texQ ? `<path d="${bout.d}" fill="url(#${o.texQ})"${o.texMel ? ' style="mix-blend-mode:overlay"' : ""}/>` : ""}
           <path d="${anneaux(Q_BOUT, wBout, [[.1, .21], [.32, .42], [.53, .62], [.72, .8], [.88, .94]])}" fill="${bandeQ}" opacity="${opB}"/>
           <path d="${bout.d}" fill="url(#${u}-lq)"/>
           <path d="${lum(Q_BOUT, wBout, 0, .7)}" stroke="#fff" stroke-opacity=".18" stroke-width=".7" fill="none" stroke-linecap="round"/>
@@ -223,7 +223,7 @@
       gr += `M${pt(fin)} l${r2(dd[0] * .75)} ${r2(dd[1] * .75 + .25)} `;
     }
     const ligne = `stroke="${o.trait}" stroke-width=".35" stroke-opacity=".45"`;
-    const tex = o.tex ? d => `<path d="${d}" fill="url(#${o.tex})"/>` : () => "";
+    const tex = o.tex ? d => `<path d="${d}" fill="url(#${o.tex})"${o.texMel ? ' style="mix-blend-mode:overlay"' : ""}/>` : () => "";
     return `<g class="phb-patte ${cls}"><g transform="rotate(${o.a || 0} ${pt(H)})">
       <g class="phb-genou"><g transform="rotate(${flex} ${pt(G)})">
         <path d="${capsule(G, P, o.w[1] / 2, o.w[2] / 2)}" fill="${o.fill}" ${ligne}/>${tex(capsule(G, P, o.w[1] / 2, o.w[2] / 2))}
@@ -460,7 +460,7 @@
   const hasard = (a, b = 0) => { const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return x - Math.floor(x); };
   // bandes sombres des flancs : irrégulières, un peu penchées vers l'arrière, plus marquées en haut et qui s'estompent
   // vers le ventre (comme chez l'iguane vert) ; quelques mouchetures sombres chez l'adulte
-  function bandesPeau(u, corpsD, c, stade, leger) {
+  function bandesPeau(u, corpsD, c, stade, leger, T, ventreY) {
     let d = "";
     [[53, 3.4], [61, 3.9], [69, 3.6], [77, 3]].forEach(([x, w], i) => {
       const G = [], R = [];
@@ -475,8 +475,9 @@
       m += `<ellipse cx="${r2(46 + hasard(i, 3) * 40)}" cy="${r2(33 + hasard(i, 7) * 10)}" rx="${r2(.3 + hasard(i, 9) * .35)}" ry="${r2(.22 + hasard(i, 5) * .2)}"/>`;
     }
     return `<defs><clipPath id="${u}-cb"><path d="${corpsD}"/></clipPath></defs><g clip-path="url(#${u}-cb)">
-        <path d="${d}" fill="url(#${u}-bd)"/>${m ? `<g fill="${teinte(c.dos, -.5)}" opacity=".3">${m}</g>` : ""}
-        ${leger ? "" : `<path d="M41.6 37 C49 31.8 59 30.4 68 30.6 C76 30.8 82.4 29.6 88.6 30.6 L88.6 35.4 C82 34.4 76 35.2 68 35.4 C59 35.2 50 36.2 43 40.4 Z" fill="url(#${u}-e2)"/>`}</g>`;
+        <path d="${d}" fill="url(#${u}-bd)"/>${m ? `<g fill="${teinte(c.dos, -.5)}" opacity=".3">${m}</g>` : ""}</g>
+        ${leger ? "" : `<path d="M41.6 37 C49 31.8 59 30.4 68 30.6 C76 30.8 82.4 29.6 88.6 30.6 L88.6 35.4 C82 34.4 76 35.2 68 35.4 C59 35.2 50 36.2 43 40.4 Z" fill="url(#${T ? T.id("dos") : `${u}-e2`})" clip-path="url(#${u}-cb)"${T ? ' style="mix-blend-mode:overlay"' : ""}/>`}
+        ${T ? `<path clip-path="url(#${u}-cb)" d="M40 ${ventreY} C56 ${ventreY + 1.2} 76 ${ventreY + 1} 90 ${ventreY - 2.4} V54 H40 Z" fill="url(#${T.id("ventre")})" style="mix-blend-mode:overlay" opacity=".85"/>` : ""}`;
   }
   // mue : lambeaux de vieille peau, translucides et ternes, aux bords irréguliers qui se soulèvent (un liseré clair
   // sur le bord qui rebique, une fine ombre dessous)
@@ -545,6 +546,9 @@
     const pose = o.pose || "debout";
     const dosF = teinte(c.dos, -.22);
     const L = lumiere(o);
+    // peau : textures générées (js/philibert-textures.js) ; version allégée : rien (le petit Philibert du haut)
+    const T = !leger && window.PhilibertTextures ? window.PhilibertTextures.pour(!!o.texturesIntegrees, u) : null;
+    const texPeau = T ? T.id("flanc") : leger ? "" : `${u}-e`, texQ = T ? T.id("queue") : leger ? "" : `${u}-e`, texMel = !!T;
 
     // corps
     const ventreB = gourmand ? "C85 47.8 78 50.2 67 50.4 C56 50.6 47 48.8 43 44.6" : "C85 45.4 78 46.4 67 46.6 C56 46.8 47.4 46 43 43.8";
@@ -608,9 +612,9 @@
     const PA = { trait: dosF, ongle };
     const ombre = `<ellipse class="phb-ombre" cx="60" cy="56.6" rx="${pose === "nage" ? 0 : 50}" ry="3.2" fill="url(#${u}-o)"/>`;
     const corps = `<path d="${corpsD}" fill="url(#${u}-p)"/>
-        ${leger ? "" : `<path d="${corpsD}" fill="url(#${u}-e)"/>`}
-        ${bandesPeau(u, corpsD, c, o.stade, leger)}
-        <path d="${ecaillesVentre}" stroke="${teinte(c.ventre, -.3)}" stroke-width=".3" opacity=".45"/>
+        ${texPeau ? `<path d="${corpsD}" fill="url(#${texPeau})"${texMel ? ' style="mix-blend-mode:overlay" opacity=".9"' : ""}/>` : ""}
+        ${bandesPeau(u, corpsD, c, o.stade, leger, T, gourmand ? 44.2 : 42.4)}
+        ${T ? "" : `<path d="${ecaillesVentre}" stroke="${teinte(c.ventre, -.3)}" stroke-width=".3" opacity=".45"/>`}
         ${taches(o, u, corpsD)}${motifs(o, u, corpsD, c)}
         <ellipse cx="64" cy="34.6" rx="22" ry="3.4" fill="url(#${u}-l)"/>
         <path d="M47.6 33.4 C57 31 71 30.9 84.6 31.3" stroke="#fff" stroke-opacity=".22" stroke-width="1.1" fill="none" stroke-linecap="round"/>
@@ -627,7 +631,7 @@
             <path d="${epines}" fill="${teinte(c.fanon, .2)}" stroke="${dosF}" stroke-width=".25" stroke-linejoin="round"/>
             <path d="${fanonPath}" fill="url(#${u}-lf)"/></g>`;
     const tete = `<path d="${teteD}" fill="url(#${u}-p)"/>
-          ${leger ? "" : `<path d="${teteD}" fill="url(#${u}-e)" opacity=".7"/>`}
+          ${T ? `<path d="${teteD}" fill="url(#${T.id("tete")})" style="mix-blend-mode:overlay" opacity=".85"/>` : leger ? "" : `<path d="${teteD}" fill="url(#${u}-e)" opacity=".7"/>`}
           ${(o.marques || []).includes("motif_degrade") ? `<path d="${teteD}" fill="#fff6dc" opacity=".42"/>` : ""}
           <path d="M91 28.6 C96 26.6 103 26.6 109 28.6" stroke="#fff" stroke-opacity=".26" stroke-width=".9" fill="none" stroke-linecap="round"/>
           <path d="M91.6 28.8 L94.6 27.6 L97.8 27.2 M104.6 27.2 L107.8 28 L110.6 29.2 M95 27.6 l.4 1.4 M98.6 27.2 l-.2 1.2 M106.4 27.6 l-.2 1.1 M109 28.6 l-.3 1" stroke="${dosF}" stroke-width=".3" fill="none" opacity=".4"/>
@@ -656,8 +660,8 @@
     const teteYeux = `${yeux}${arcade}${pansement}${acc.yeux}${acc.tete}`;
     return { c, u, h, leger, pose, dort, J, PA, loin, doigtLoin, echelle, teteEch, queueEch, acc, dosF, corpsD,
       attrs: `class="phb-svg phb-${o.stade || "bebe"} phb-h-${h} phb-pose-${pose}" viewBox="0 0 128 64" role="img" aria-label="${o.label || "Philibert"}"`,
-      defs: defs(c, u, leger, L, forceBandes), ombre, lumiere: L, crete: crete(c, o), corps, fanon, tete: tete + teteYeux, teteBas: tete, teteYeux, sage, bebe,
-      queue: () => queue(c, u, { stade: o.stade, variante: o.variante, queueEch, leger, marques: o.marques }) };
+      defs: defs(c, u, leger, L, forceBandes) + (T && T.defs ? `<defs>${T.defs}</defs>` : ""), ombre, texPeau, texQ, texMel, lumiere: L, crete: crete(c, o), corps, fanon, tete: tete + teteYeux, teteBas: tete, teteYeux, sage, bebe,
+      queue: () => queue(c, u, { stade: o.stade, variante: o.variante, queueEch, leger, marques: o.marques, texQ, texMel }) };
   }
 
   function svg(o = {}) {
@@ -675,8 +679,8 @@
         ${m.crete}
         ${m.corps}
         ${m.acc.dos}
-        ${patte("phb-p-ar", [51, 43.4], [56.4, 48.6], [52.4, 54.8], { ...PA, w: [5.8, 3.4, 2.3], fill: `url(#${u}-m)`, doigt: teinte(c.membre, -.08), arriere: true, lum: true, tex: leger ? "" : `${u}-e`, a: J.ar, g: J.gar })}
-        ${patte("phb-p-av", [80, 43], [76.6, 48.4], [80.6, 54.8], { ...PA, w: [4.4, 3, 2.1], fill: `url(#${u}-m)`, doigt: teinte(c.membre, -.08), lum: true, tex: leger ? "" : `${u}-e`, a: J.av, g: J.gav })}
+        ${patte("phb-p-ar", [51, 43.4], [56.4, 48.6], [52.4, 54.8], { ...PA, w: [5.8, 3.4, 2.3], fill: `url(#${u}-m)`, doigt: teinte(c.membre, -.08), arriere: true, lum: true, tex: m.texPeau, texMel: m.texMel, a: J.ar, g: J.gar })}
+        ${patte("phb-p-av", [80, 43], [76.6, 48.4], [80.6, 54.8], { ...PA, w: [4.4, 3, 2.1], fill: `url(#${u}-m)`, doigt: teinte(c.membre, -.08), lum: true, tex: m.texPeau, texMel: m.texMel, a: J.av, g: J.gav })}
         <g class="phb-tete"><g transform="${m.teteEch}">
           ${m.fanon}
           ${m.tete}

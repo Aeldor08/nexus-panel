@@ -23,6 +23,7 @@ Deux principes guident toutes les règles :
 | `data/philibert.json` | État de Philibert (sur ce PC uniquement, hors Git, listé dans `NE_PAS_PARTAGER.md`) |
 | `static/js/philibert.js` | Philibert qui se promène en haut de la page + sa bulle |
 | `static/js/philibert-dessin.js` | Le dessin SVG de Philibert (stade, variante, humeur, accessoires, pose), d'après l'anatomie de l'iguane vert |
+| `static/js/philibert-textures.js` | Textures générées par le code (écailles en relief), sans image à télécharger (§ 16, version 5) |
 | `static/js/philibert-squelette.js` | Le squelette : le même dessin animé par des os (marche aux pieds posés, queue souple, tête, fanon, paupière), à la place des animations CSS (§ 16, version 4) |
 | `static/js/philibert-nature.js` | Les éléments de nature réalistes partagés par l'île et les mini-jeux (cocotier, nuages, goélands en vol et posés, frégate, crabe fantôme, crabe violoniste, papillons, rocher, noix de coco, feuilles, hibiscus, scarabée) |
 | `static/js/philibert-ile.js` | L'île (fenêtre), les soins, la boutique, la garde-robe, le carnet, les réglages |
@@ -551,6 +552,21 @@ D'après le comportement des iguanes verts (principes seulement) :
   grimpant ; durées du jeu « En rythme » identiques ; aucun geste spontané ni regard dans les jeux.
 - **Mesuré** : au repos 0,24 ms par image (la position à l'écran n'est lue que 2 à 3 fois par seconde, pour le regard et
   les demi-tours) ; en marche 0,9 ms (lue à chaque image, pour poser les pieds).
+
+### Version 5 : les textures (T1 et T2 : la peau)
+
+Textures **générées par le code** (`philibert-textures.js`), sans aucune image à télécharger ni droit à gérer :
+
+- **Moteur** : chaque texture est une carte de relief en gris neutre, posée sur les couleurs en mode « incrustation »
+  (`mix-blend-mode: overlay`) : les bosses éclairées éclaircissent la couleur, les joints la foncent, la couleur reste
+  celle de Philibert (variantes, mutations, marques, froid). Écailles : cellules de Voronoï pavables (rangées décalées
+  comme des écailles imbriquées), dôme au centre, joint au bord, ombrage par la normale du relief (lumière d'en haut),
+  fin grain. Générées une seule fois, d'avance quand le navigateur est libre (≈ 47 ms pour les cinq en 128 px).
+- **Dans la page** : motifs partagés (un `<defs>` caché, `url(#phbt-…)`) ; **dessin utilisé comme image** (course) :
+  motifs intégrés, en 64 px (`texturesIntegrees: true`).
+- **Peau** : fines écailles granuleuses des flancs et des pattes, grosses écailles le long du dos, plaques en travers du
+  ventre, plaques du crâne, écailles en anneaux de la queue. Le petit Philibert du haut (version allégée) garde les
+  anciens motifs légers.
 
 ## 17. Performance et accessibilité
 

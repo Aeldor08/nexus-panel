@@ -1182,6 +1182,19 @@ ok(
 )
 # phase 6 : qualité
 ok("this.lecture = t + .5" in sq and "il garde sa cible" in sq, "au repos, la position à l'écran n'est lue que deux fois par seconde (moins de mises en page)")
+# textures générées (T1, T2 : la peau)
+tex_js = (js / "philibert-textures.js").read_text(encoding="utf-8")
+ordre_t = [index.find(f"/static/js/{f}.js") for f in ("philibert-textures", "philibert-dessin")]
+ok(all(i > 0 for i in ordre_t) and ordre_t[0] < ordre_t[1], "textures chargées avant le dessin")
+ok(
+    all(f"{n}: {{" in tex_js for n in ("flanc", "dos", "ventre", "tete", "queue")) and "requestIdleCallback" in tex_js and "toDataURL" in tex_js,
+    "écailles générées par le code (flancs, dos, ventre, tête, queue), d'avance quand le navigateur est libre",
+)
+ok(
+    dessin.count("mix-blend-mode:overlay") >= 6 and "!leger && window.PhilibertTextures" in dessin,
+    "textures posées en incrustation (la couleur reste celle de Philibert), pas sur la version allégée",
+)
+ok(jeux_js.count("texturesIntegrees: true") >= 2 and "T.defs" in dessin, "mini-jeux : textures intégrées aux images (sans accès à la page)")
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------
 doc = (BASE / "docs" / "PHILIBERT-REGLES.md").read_text(encoding="utf-8")

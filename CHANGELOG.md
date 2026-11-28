@@ -30,6 +30,9 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 - **Partout le même Philibert** : dans la course, il court avec 8 vraies images de marche et un saut pattes repliées ;
   dans la pluie de feuilles, il marche et se tourne du côté où il va. Le squelette lit moins souvent sa position à
   l'écran quand il est au repos (moins de travail pour le navigateur)
+- Philibert a une **vraie peau d'iguane** : des écailles en relief générées par le code (fines et granuleuses sur les
+  flancs et les pattes, plus grosses le long du dos, plaques sous le ventre et sur la tête, anneaux sur la queue),
+  qui gardent ses couleurs, ses mutations et ses marques
 
 ### Corrigé
 - **Importer mes données** retrouve maintenant les dossiers `data` et `actions` déplacés seuls, sans le reste
