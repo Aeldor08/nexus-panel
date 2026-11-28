@@ -242,7 +242,8 @@
   const SPECS = new Map();                               // clé du dessin → ce qu'il faut pour le redessiner en mouvement
   const hacher = s => { let h = 2166136261; for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
 
-  function svg(o = {}) {
+  // « figee » : une pose déjà calculée (images fixes des mini-jeux) ; le dessin n'est alors pas animé
+  function svg(o = {}, figee = null) {
     const m = morceaux(o, { fanon: "phb-r-fanon", paupiere: "phb-r-paupiere", pupille: "phb-r-pupille" });
     const { c, u, PA, loin, doigtLoin, leger } = m;
     const cle = hacher(JSON.stringify(o));
@@ -256,12 +257,14 @@
         av: { fill: `url(#${u}-m)`, doigt: teinte(c.membre, -.08), tex: leger ? "" : `${u}-e`, lum: true },
       },
     };
-    SPECS.set(cle, spec);
-    if (SPECS.size > 80) SPECS.delete(SPECS.keys().next().value);
-    planifier();
+    if (!figee) {
+      SPECS.set(cle, spec);
+      if (SPECS.size > 80) SPECS.delete(SPECS.keys().next().value);
+      planifier();
+    }
 
     const plat = m.pose === "plat" || m.pose === "dort", nage = m.pose === "nage";
-    const g = geometrie(poseRepos(plat, nage));
+    const g = geometrie(figee || poseRepos(plat, nage));
     const q = queueChemins(queueGeo(g.queue), taille, spec.royal);
     const opB = annelee ? .88 : { bebe: .22, juvenile: .38, sage: .42 }[o.stade] || .55;
     const trait = `stroke="${teinte(c.dos, -.25)}" stroke-width=".5" stroke-opacity=".75" fill="none"`;
@@ -299,7 +302,7 @@
           <path data-k="tubeL" d="${q.tube}" fill="url(#${u}-lq)"/>
           <path data-k="lum1" d="${q.lum1}" stroke="#fff" stroke-opacity=".2" stroke-width=".9" fill="none" stroke-linecap="round"/>
           <path data-k="lum2" d="${q.lum2}" stroke="#fff" stroke-opacity=".18" stroke-width=".7" fill="none" stroke-linecap="round"/>
-          <path data-k="mouille" class="phb-mouille" d="${q.lum1} ${q.lum2}" stroke="#fff" stroke-opacity=".75" stroke-width=".5" fill="none" stroke-linecap="round"/>
+          <path data-k="mouille" class="phb-mouille" opacity="0" d="${q.lum1} ${q.lum2}" stroke="#fff" stroke-opacity=".75" stroke-width=".5" fill="none" stroke-linecap="round"/>
           <path data-k="trait" d="${q.trait}" ${trait}/>
         </g></g>
         ${P("ar_loin")}${P("av_loin")}
@@ -315,6 +318,36 @@
         </g></g></g>
         <g class="phb-r-tronc" transform="${g.troncFixe}"><g class="phb-r-cou" transform="${g.cou}"><g transform="${m.teteEch}">${m.acc.cou}</g></g></g>
       </g></svg>`;
+  }
+
+  // ---------------- images fixes (mini-jeux : course, pluie de feuilles) ----------------
+  // la même marche que le squelette animé, mais à une phase donnée (le sol défile sous lui), et le saut
+  function poseFigee(phase, saut) {
+    const e = poseRepos(false, false);
+    if (saut) {                                          // en l'air : pattes repliées sous lui, museau levé, queue un peu basse
+      for (const L of PATTES) { e.pieds[L.id] = [L.H[0] + (L.arriere ? 3.4 : -1.2), L.H[1] + 6.2]; e.doigts[L.id] = L.arriere ? 25 : 15; }
+      e.tronc.r = -5; e.tete.r = 4;
+      e.queue = [-2, -2, -1.5, -1, -.5, 0, .5, 1].map(d => d * RAD);
+      return e;
+    }
+    const ph = phase * Math.PI * 2, s = FOULEE * APPUI / 2;
+    for (const L of PATTES) {
+      const u = ((phase + L.phase) % 1 + 1) % 1;
+      if (u < APPUI) { e.pieds[L.id] = [L.P[0] + s - u / APPUI * 2 * s, L.P[1]]; e.doigts[L.id] = 0; }
+      else {
+        const v = (u - APPUI) / (1 - APPUI);
+        e.pieds[L.id] = [lerp(L.P[0] - s, L.P[0] + s, lisse(v)), L.P[1] - LEVER * 1.3 * Math.sin(Math.PI * v)];
+        e.doigts[L.id] = (L.arriere ? 18 : 12) * Math.sin(Math.PI * Math.min(1, v * 1.4)) * (v < .5 ? 1 : .4);
+      }
+    }
+    const bob = -.4 * (1 - Math.cos(2 * ph)), tang = .8 * Math.sin(ph);
+    e.tronc = { x: 0, y: bob, r: tang, sy: 1 }; e.tete = { x: 0, y: -bob * .6, r: -tang * .7 };
+    e.queue = Array.from({ length: NOS }, (_, j) => 1.1 * Math.sin(ph - .8 * j) * (.4 + j / (NOS - 1)) * RAD);
+    return e;
+  }
+  // n images d'un cycle de marche, et le saut (chaînes SVG)
+  function images(o, n = 8) {
+    return { marche: Array.from({ length: n }, (_, i) => svg(o, poseFigee(i / n, false))), saut: svg(o, poseFigee(0, true)) };
   }
 
   // ---------------- un Philibert animé ----------------
@@ -459,7 +492,11 @@
 
       // --- mouvement réel à l'écran (pour poser les pieds sans glisser) ---
       let avance = 0, M = null, Mi = null;
-      if (!fige) {
+      // la position à l'écran oblige le navigateur à refaire la mise en page : on ne la lit qu'en marchant, pour le regard
+      // (3 fois par seconde) et deux fois par seconde au repos (demi-tours, lumière)
+      const lire = !fige && (marche || this.marche > .01 || t >= (this.lecture || 0) || t >= this.regard.prochain);
+      if (lire) {
+        this.lecture = t + .5;
         try { M = this.racine.getScreenCTM(); } catch (x) { M = null; }
         const det = M ? M.a * M.d - M.b * M.c : 0;
         const signe = Math.sign(det);
@@ -574,9 +611,8 @@
       }
       // regard : tête un peu tournée vers la cible (vers le haut ou le bas : on le voit de profil) et pupille qui la suit
       const R = this.regard;
-      if (!fige && !this.devin && Mi && !dort) {
-        if (t >= R.prochain) { R.prochain = t + .35; R.cible = this.chercherCible(Mi); }
-      } else R.cible = null;
+      if (fige || this.devin || dort) R.cible = null;
+      else if (Mi && t >= R.prochain) { R.prochain = t + .35; R.cible = this.chercherCible(Mi); }   // sinon : il garde sa cible
       let cibleR = 0, cpx = 0, cpy = 0;
       if (R.cible) {
         const ang = Math.atan2(R.cible.dy, R.cible.dx) / RAD;
@@ -721,5 +757,5 @@
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden && rigs.size && !boucle) { avant = performance.now(); boucle = requestAnimationFrame(image); } });
 
-  window.PhilibertSquelette = { pour, svg, actif: actifOuForce, choisir, PATTES, FOULEE, _rigs: rigs };
+  window.PhilibertSquelette = { pour, svg, images, actif: actifOuForce, choisir, PATTES, FOULEE, _rigs: rigs };
 })();

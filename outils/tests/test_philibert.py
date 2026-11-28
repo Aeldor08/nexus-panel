@@ -1117,7 +1117,7 @@ ok(
     "data-phb-sq" in (js / "philibert-ile.js").read_text(encoding="utf-8") and "choisir" in sq,
     "Réglages : « Animations naturelles » (retour possible à l'ancienne animation)",
 )
-ok("!o.jambes" in sq, "la course (images fixes des pattes) garde le dessin classique")
+ok("!o.jambes" in sq, "les anciennes images à pattes fixes (« jambes », sans squelette) gardent le dessin classique")
 # phase 2 : gestes d'iguane
 ok(all(k in sq for k in ("phb-r-bouche", "_langue:", "_baille:", "CHARNIERE")), "bouche, mâchoire et langue (coups de langue, bouche ouverte quand il a chaud)")
 ile_js = (js / "philibert-ile.js").read_text(encoding="utf-8")
@@ -1166,6 +1166,22 @@ ok(
     "pluie qui rebondit, flaque qui se remplit, chaleur au-dessus du sable",
 )
 ok(".phb-lame, .phb-sable-mouille, .phb-herbe" in css and "peutAnimer()" in ile_js, "réduire les animations / mode jeu : île calme, pas de traces")
+# phase 5 : le même Philibert partout (mini-jeux)
+jeux_js = (js / "philibert-jeux.js").read_text(encoding="utf-8")
+ok(
+    "function poseFigee(phase, saut)" in sq and "function images(o, n = 8)" in sq and "images, actif" in sq,
+    "images fixes du squelette : un cycle de marche et le saut",
+)
+ok(
+    "SQ.images(" in jeux_js and "IMG[Math.floor(pas * 4) % 8]" in jeux_js and "MARCHE[Math.floor(pasF) % 8]" in jeux_js,
+    "course et pluie de feuilles : il court et marche avec le squelette",
+)
+ok(
+    dessin.count('class="phb-mouille" opacity="0"') == 4 and 'scale(1 0) translate(-101.4 -27.3)"' in dessin,
+    "dessin utilisé en image (sans le CSS de la page) : ni gouttes parasites, ni paupière fermée",
+)
+# phase 6 : qualité
+ok("this.lecture = t + .5" in sq and "il garde sa cible" in sq, "au repos, la position à l'écran n'est lue que deux fois par seconde (moins de mises en page)")
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------
 doc = (BASE / "docs" / "PHILIBERT-REGLES.md").read_text(encoding="utf-8")

@@ -131,6 +131,9 @@
       <canvas class="phb-canevas" tabindex="0" aria-label="Zone de jeu : déplace Philibert avec les flèches gauche et droite"></canvas>`;
     const cv = zone.querySelector("canvas"), g = cv.getContext("2d");
     const img = imgSvg(dessin(e, { leger: true }));
+    const SQ = window.PhilibertSquelette;
+    const MARCHE = SQ && SQ.actif() ? SQ.images({ stade: e.stade, variante: e.variante, mutation: e.mutation, marques: e.marques, humeur: "joyeux", portes: e.portes, label: "", uid: "jf", leger: true }, 8).marche.map(imgSvg) : null;
+    let pasF = 0, versG = false, bouge = 0;
     const IM = { feuille: [0, 1, 2].map(k => imgSvg(N.feuilleTombee(k))), fleur: imgSvg(N.hibiscus()), insecte: imgSvg(N.scarabee()),
       cime: imgSvg(`<svg viewBox="0 0 600 130">${[[40, -150, 150, .5], [150, 165, 140, .55], [250, 20, 150, .55], [330, 150, 150, .6], [450, 35, 140, .5], [560, 160, 140, .55], [600, 120, 120, .4], [0, 60, 120, .4]]
         .map(([x, a, l, d], i) => N.palme([x, -16], a, l, d, i % 2 ? ["#5f9e3e", "#3f7a30", "#a6aa52"] : ["#6aac42", "#478a33", "#b2b552"], { n: 20, graine: 11 + i })).join("")}</svg>`) };
@@ -201,7 +204,9 @@
       const vk = 420 * (1 + .07 * (palier - 1));                                 // les flèches suivent le rythme du palier
       if (touches.ArrowLeft) vise = Math.max(40, vise - vk * dt);
       if (touches.ArrowRight) vise = Math.min(W - 40, vise + vk * dt);
-      px += (vise - px) * Math.min(1, dt * 12);
+      const dxp = (vise - px) * Math.min(1, dt * 12);
+      px += dxp;
+      if (Math.abs(dxp) > .25) { pasF += Math.abs(dxp) / 6; versG = dxp < 0; bouge = .15; } else bouge -= dt;
       const py = Hh - 40;
       for (const o of objets) { o.y += o.v * dt; o.a += o.va * dt; }
       objets = objets.filter(o => {
@@ -223,7 +228,11 @@
       const og = g.createRadialGradient(px, py + 12, 2, px, py + 12, 46);
       og.addColorStop(0, "rgba(59,42,18,.3)"); og.addColorStop(1, "rgba(59,42,18,0)");
       g.fillStyle = og; g.fillRect(px - 50, py + 4, 100, 16);
-      if (pret(img)) g.drawImage(img, px - 48, py - 34, 96, 48);
+      const imP = MARCHE && bouge > 0 ? MARCHE[Math.floor(pasF) % 8] : img;
+      if (pret(imP)) {
+        if (MARCHE && versG) { g.save(); g.translate(px, 0); g.scale(-1, 1); g.drawImage(imP, -48, py - 34, 96, 48); g.restore(); }
+        else g.drawImage(imP, px - 48, py - 34, 96, 48);
+      }
       if (verrouille()) { g.fillStyle = "rgba(255,255,255,.85)"; g.beginPath(); g.moveTo(vise, py + 22); g.lineTo(vise - 6, py + 30); g.lineTo(vise + 6, py + 30); g.fill(); }
       objets.forEach(dessinerObjet);
       if (pret(IM.cime)) { const hc = Math.min(120, W * .2); for (let x = 0; x < W; x += hc * 600 / 130) g.drawImage(IM.cime, x, 0, hc * 600 / 130, hc); }
@@ -404,8 +413,11 @@
       palmier: imgSvg(`<svg viewBox="0 0 300 300">${N.stipe({ id: "jp", base: [170, 296], c1: [168, 230], c2: [160, 160], cime: [140, 96], w0: 16, w1: 9, lum: 1, coul: ["#5e4f40", "#8c7862", "#bca684"], clair: "#e8d6b6", anneaux: 22 })}${N.couronne([140, 96], { palmes: ["#64a640", "#438532", "#adb050", "#30652b", "#879744"], sec: ["#b89c5c", "#8a6f3e"], noix: ["#9a7344", "#5e4022", "#93a648", "#56702a"], echelle: .78 }, "jq")}</svg>`),
       nuage: imgSvg(N.nuage("jn", 7, { haut: "#ffffff", milieu: "#eef2f7", bas: "#a9b8c9" })) };
     const pose = j => image(D.svg({ stade: e.stade, variante: e.variante, mutation: e.mutation, marques: e.marques, humeur: "joyeux", portes: e.portes, label: "", jambes: j, uid: "c" }));
-    const IMG = [pose({ av: -20, arl: -20, ar: 18, avl: 18, gar: -28, gavl: -28 }), pose({ av: 18, arl: 18, ar: -20, avl: -20, gav: -28, garl: -28 }),
-      pose({ av: 24, ar: 26, avl: 24, arl: 26, gav: -40, gar: -40, gavl: -40, garl: -40 })];
+    // squelette : 8 images d'un vrai cycle de marche et le saut ; sinon les 3 images du dessin classique (deux pas, le saut)
+    const SQ = window.PhilibertSquelette, vues = SQ && SQ.actif() ? SQ.images({ stade: e.stade, variante: e.variante, mutation: e.mutation, marques: e.marques, humeur: "joyeux", portes: e.portes, label: "", uid: "c" }, 8) : null;
+    const IMG = vues ? [...vues.marche.map(image), image(vues.saut)]
+      : [pose({ av: -20, arl: -20, ar: 18, avl: 18, gar: -28, gavl: -28 }), pose({ av: 18, arl: 18, ar: -20, avl: -20, gav: -28, garl: -28 }),
+        pose({ av: 24, ar: 26, avl: 24, arl: 26, gav: -40, gar: -40, gavl: -40, garl: -40 })];
     let W = 0, Hh = 0, fond = null;
     function taille() {
       const dpr = window.devicePixelRatio || 1;
@@ -477,7 +489,7 @@
         else if (pret(IMC.coco)) { g.save(); g.translate(x, sol - 12); g.rotate(-(dist - o.x) / 40); g.drawImage(IMC.coco, -16, -18, 32, 32); g.restore(); }
       }
       // Philibert (3 images : deux pas et le saut) et son ombre
-      const im = y < 0 ? IMG[2] : IMG[Math.floor(pas) % 2];
+      const im = y < 0 ? IMG[IMG.length - 1] : vues ? IMG[Math.floor(pas * 4) % 8] : IMG[Math.floor(pas) % 2];
       const og = g.createRadialGradient(px, sol + 3, 2, px, sol + 3, 44 * (1 + y / 300));
       og.addColorStop(0, "rgba(59,42,18,.32)"); og.addColorStop(1, "rgba(59,42,18,0)");
       g.save(); g.translate(0, sol + 3); g.scale(1, .14); g.translate(0, -(sol + 3)); g.fillStyle = og; g.fillRect(px - 50, sol + 3 - 50, 100, 100); g.restore();

@@ -27,6 +27,9 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   les crabes laissent des traces de pas qui s'effacent, il projette un peu de sable en marchant et fait des ronds en
   entrant dans l'eau ; sous la pluie, les gouttes rebondissent et la flaque se remplit ; par grand soleil, l'air
   tremble au-dessus du sable
+- **Partout le même Philibert** : dans la course, il court avec 8 vraies images de marche et un saut pattes repliées ;
+  dans la pluie de feuilles, il marche et se tourne du côté où il va. Le squelette lit moins souvent sa position à
+  l'écran quand il est au repos (moins de travail pour le navigateur)
 
 ### Corrigé
 - **Importer mes données** retrouve maintenant les dossiers `data` et `actions` déplacés seuls, sans le reste

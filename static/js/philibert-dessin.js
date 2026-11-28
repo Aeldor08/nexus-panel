@@ -169,14 +169,14 @@
         <path d="${anneaux(Q_BASE, wBase, [[.44, .58], [.86, 1]])}" fill="${bandeQ}" opacity="${opB}"/>
         <path d="${base.d}" fill="url(#${u}-lq)"/>
         <path d="${lum(Q_BASE, wBase, .05, 1)}" stroke="#fff" stroke-opacity=".2" stroke-width=".9" fill="none" stroke-linecap="round"/>
-        <path class="phb-mouille" d="${lum(Q_BASE, wBase, .05, 1)}" stroke="#fff" stroke-opacity=".75" stroke-width=".5" fill="none" stroke-linecap="round"/>
+        <path class="phb-mouille" opacity="0" d="${lum(Q_BASE, wBase, .05, 1)}" stroke="#fff" stroke-opacity=".75" stroke-width=".5" fill="none" stroke-linecap="round"/>
         <path d="${base.haut} ${base.bas}" ${trait}/>
         <g class="phb-queue-bout">
           <path d="${bout.d}" fill="url(#${u}-q)"/>${o.leger ? "" : `<path d="${bout.d}" fill="url(#${u}-e)"/>`}
           <path d="${anneaux(Q_BOUT, wBout, [[.1, .21], [.32, .42], [.53, .62], [.72, .8], [.88, .94]])}" fill="${bandeQ}" opacity="${opB}"/>
           <path d="${bout.d}" fill="url(#${u}-lq)"/>
           <path d="${lum(Q_BOUT, wBout, 0, .7)}" stroke="#fff" stroke-opacity=".18" stroke-width=".7" fill="none" stroke-linecap="round"/>
-          <path class="phb-mouille" d="${lum(Q_BOUT, wBout, 0, .7)}" stroke="#fff" stroke-opacity=".7" stroke-width=".4" fill="none" stroke-linecap="round"/>
+          <path class="phb-mouille" opacity="0" d="${lum(Q_BOUT, wBout, 0, .7)}" stroke="#fff" stroke-opacity=".7" stroke-width=".4" fill="none" stroke-linecap="round"/>
           <path d="${bout.haut} ${bout.bas}" ${trait}/>
         </g>
       </g></g>`;
@@ -590,7 +590,7 @@
          <circle${cls.pupille ? ` class="${cls.pupille}"` : ""} cx="101.65" cy="30.6" r="1.14" fill="#0c0a07"/>
          <ellipse data-reflet="1" cx="${r2(101.5 + 1.05 * L.dx)}" cy="${r2(30.6 + 1.05 * L.dy)}" rx=".82" ry=".64" fill="#fff" opacity=".95"/><circle data-reflet="-1" cx="${r2(101.5 - .95 * L.dx)}" cy="${r2(30.6 - .95 * L.dy)}" r=".36" fill="#fff" opacity=".6"/>
          ${h === "malade" || h === "froid" ? `<path d="M97.6 30.6 A3.8 3.55 0 0 1 105.2 30.6 Q101.4 32 97.6 30.6 Z" fill="${lid}"/><path d="M97.9 30.7 Q101.4 32 104.9 30.7" stroke="${dosF}" stroke-width=".45" fill="none"/>` : ""}
-         <ellipse class="${cls.paupiere || "phb-paupiere"}" cx="101.4" cy="30.6" rx="3.9" ry="3.65" fill="${lid}"/>`;
+         <ellipse class="${cls.paupiere || "phb-paupiere"}"${cls.paupiere ? "" : ' transform="translate(101.4 27.3) scale(1 0) translate(-101.4 -27.3)"'} cx="101.4" cy="30.6" rx="3.9" ry="3.65" fill="${lid}"/>`;
     const arcade = h === "grognon" ? `<path d="M97.2 27.5 Q101.4 27.1 105.8 29.7 Q101.4 28.9 97.2 27.5 Z" fill="${dosF}" stroke="${dosF}" stroke-width=".5" stroke-linejoin="round"/>`
       : sage ? `<path d="M97.2 28.3 Q101.2 25.6 105.6 27.9 Q101.4 27 97.2 28.3 Z" fill="#ecebdc" stroke="#c9c8b2" stroke-width=".3"/>`
         : `<path d="M97.4 28.3 Q101.2 25.9 105.4 27.9 Q101.4 27.2 97.4 28.3 Z" fill="${teinte(c.clair, .12)}" opacity=".85"/>`;
@@ -618,7 +618,7 @@
         <path d="${corpsD}" fill="url(#${u}-lu)"/>
         <path d="M41.6 37 C49 31.8 59 30.4 68 30.6 C76 30.8 82.4 29.6 88.6 30.6 M88.8 41.2 ${ventreB}" stroke="${dosF}" stroke-width=".5" stroke-opacity=".8" fill="none"/>
         ${mue}
-        <g class="phb-mouille"><path d="M47.6 33.1 C57 30.7 71 30.6 84.6 31" stroke="#fff" stroke-opacity=".8" stroke-width=".6" fill="none" stroke-linecap="round"/>
+        <g class="phb-mouille" opacity="0"><path d="M47.6 33.1 C57 30.7 71 30.6 84.6 31" stroke="#fff" stroke-opacity=".8" stroke-width=".6" fill="none" stroke-linecap="round"/>
           <path d="M50 41.4 C60 43.6 74 43.4 84 41.7" stroke="#fff" stroke-opacity=".35" stroke-width=".45" fill="none" stroke-linecap="round"/>
           ${[[52, 36, .45], [58.5, 38.6, .35], [63, 34.4, .5], [69, 39.6, .4], [74.5, 36.2, .45], [79, 40.6, .35], [56, 43.2, .3], [71.5, 43.6, .32]].map(([x, y, r]) =>
             `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".85"/><circle cx="${r2(x + r * .3)}" cy="${r2(y + r * .35)}" r="${r2(r * .45)}" fill="#0b2a1a" opacity=".18"/>`).join("")}</g>`;
@@ -649,7 +649,7 @@
           <path d="${teteD}" fill="url(#${u}-lt)"/>
           <path d="${profil}" fill="none" stroke="${dosF}" stroke-width=".5" stroke-opacity=".8"/>
           ${mueTete}
-          <g class="phb-mouille"><path d="M90.6 28.4 C96 26.2 103.4 26.2 110 28.6" stroke="#fff" stroke-opacity=".8" stroke-width=".55" fill="none" stroke-linecap="round"/>
+          <g class="phb-mouille" opacity="0"><path d="M90.6 28.4 C96 26.2 103.4 26.2 110 28.6" stroke="#fff" stroke-opacity=".8" stroke-width=".55" fill="none" stroke-linecap="round"/>
             <path d="M110.6 29.4 C113 30.2 114.8 31.6 115.2 33.2" stroke="#fff" stroke-opacity=".6" stroke-width=".42" fill="none" stroke-linecap="round"/>
             <circle cx="96.2" cy="32" r=".34" fill="#fff" opacity=".85"/><circle cx="107" cy="32.8" r=".3" fill="#fff" opacity=".8"/><circle cx="88.6" cy="37.8" r=".3" fill="#fff" opacity=".8"/></g>
           `;

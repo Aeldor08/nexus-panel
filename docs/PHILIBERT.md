@@ -534,6 +534,24 @@ D'après le comportement des iguanes verts (principes seulement) :
 - **Chaleur** : par grand soleil (astre haut), l'air tremble au-dessus du sable, en plus du rocher.
 - Tout est en CSS (transform, opacity) ; rien en mode jeu, ni avec « réduire les animations » (île calme, pas de traces).
 
+### Version 4, phases 5 et 6 : partout pareil, et la qualité
+
+- **Mini-jeux** : la course n'utilise plus 3 images du dessin classique, mais **8 images d'un vrai cycle de marche** et le
+  **saut** (pattes repliées, museau levé), tirées du squelette (`PhilibertSquelette.images(o, n)`, même marche que
+  l'animation, le sol défile sous lui) ; dans la pluie de feuilles, il **marche** quand il se déplace et se tourne du
+  côté où il va ; « En rythme » et « Gauche ou droite » utilisent le squelette animé. Le petit Philibert du haut garde
+  la version allégée (sans textures, 30 images/s au plus).
+- **Dessin en image** (canevas des jeux, sans le CSS de la page) : la peau mouillée et la paupière sont cachées dans le
+  dessin lui-même (`opacity="0"`, paupière à hauteur nulle) ; le CSS de la page les montre quand il le faut.
+- **Vérifié** (copie de test) : 144 poses (4 stades × debout, à plat, nage, 8 images de marche, saut, avec chapeaux
+  hauts et cape) restent dans le cadre du dessin ; gestes extrêmes (bouche grande ouverte, grand hochement, regard
+  vers le haut) aussi, sauf le fanon du vieux sage qui dépasse d'1,3 unité au grand hochement, comme le dessin
+  classique (l'île et le haut de la page ne coupent pas le dessin) ; chaque accessoire est porté par le bon os
+  (chapeau et lunettes : tête ; collier : cou ; cape : tronc) ; pieds posés : 0 px de glissement en marchant et en
+  grimpant ; durées du jeu « En rythme » identiques ; aucun geste spontané ni regard dans les jeux.
+- **Mesuré** : au repos 0,24 ms par image (la position à l'écran n'est lue que 2 à 3 fois par seconde, pour le regard et
+  les demi-tours) ; en marche 0,9 ms (lue à chaque image, pour poser les pieds).
+
 ## 17. Performance et accessibilité
 
 - Philibert du haut : un seul élément SVG, déplacé par `transform` (transition CSS), pattes et queue animées en
@@ -545,8 +563,8 @@ D'après le comportement des iguanes verts (principes seulement) :
   `prefers-reduced-motion` ; le mini-jeu « Pluie de feuilles » dessine avec `nxImage()` (60 i/s au plus) et
   s'arrête quand l'onglet est caché. Fenêtre `<dialog>` : Échap ferme, boutons nommés, focus visible.
 - Squelette (version 4) : une seule boucle `requestAnimationFrame` pour tous les Philibert visibles, 60 images/s au
-  plus (30 pour celui du haut, 15 à 24 au repos) ; environ 0,9 ms par image (lecture de la position à l'écran, calcul,
-  écriture), toutes les lectures avant toutes les écritures (une seule mise en page) ; rien quand l'onglet est caché
+  plus (30 pour celui du haut, 15 à 24 au repos) ; environ 0,9 ms par image en marche et 0,25 ms au repos (la position à
+  l'écran n'y est lue que 2 à 3 fois par seconde), toutes les lectures avant toutes les écritures (une seule mise en page) ; rien quand l'onglet est caché
   ou le dessin invisible ; en mode jeu et avec « réduire les animations » : pose fixe, mise à jour seulement quand son
   état change. Une erreur sur un Philibert ne fige jamais les autres.
 - Version 3 : le décor reste un dessin fixe recalculé seulement quand le ciel change (phase, météo, saison, demi-heure),
