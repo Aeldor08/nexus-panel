@@ -605,6 +605,22 @@ Textures **générées par le code** (`philibert-textures.js`), sans aucune imag
   générées en ≈ 30 ms pour la course.
 - Non fait : les icônes de la boutique (aliments, objets) gardent leur dessin, une texture s'y verrait à peine.
 
+### Version 5, T6 : vérification d'ensemble (28/11/2026)
+
+Sur une copie isolée, panneau du navigateur affiché :
+
+- **Île** : tous les panneaux (carnet et ses 7 onglets, garde-robe, boutique, réglages, jeux) s'ouvrent sans erreur ;
+  portraits, médaillon et album corrects.
+- **Mini-jeux** : les quatre démarrent (« Gauche ou droite » et « En rythme » avec le squelette animé, pluie de
+  feuilles et course sur leur canevas avec les images du squelette et leurs textures).
+- **Mémoire** : après 10 ouvertures et fermetures de l'île, 2 squelettes actifs seulement (haut de la page et île),
+  textures définies une seule fois.
+- **Mode jeu** : animations CSS de l'île arrêtées, squelette figé (mis à jour seulement quand son état change).
+- **Ancienne animation** (Réglages, « Animations naturelles » décoché) : île et haut de la page reviennent au dessin
+  classique, et inversement.
+- **Fluidité** : 165 images/s sur l'accueil (Philibert du haut au repos et en promenade) et sur l'île (repos, marche,
+  pluie, nuit, coucher), aucune image de plus de 25 ms ; aucune erreur dans la console.
+
 ## 17. Performance et accessibilité
 
 - Philibert du haut : un seul élément SVG, déplacé par `transform` (transition CSS), pattes et queue animées en
