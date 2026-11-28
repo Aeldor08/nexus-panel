@@ -28,10 +28,82 @@
     tete: { w: 10, h: 8, nx: 4, ny: 4, allonge: 1.15, bombe: .45, joint: .1, relief: 1, grain: .05, graine: 23 },     // plaques plates du crâne
     queue: { w: 6, h: 5, nx: 6, ny: 5, allonge: 1.6, bombe: .9, joint: .14, relief: 1.2, grain: .05, graine: 31 },    // écailles carrées en anneaux
   };
+  // textures de l'île (unités du décor, viewBox 1000 × 500) : bruit fractal pavable, rides, alvéoles, fibres, vaguelettes
+  const MATIERES = {
+    sable: { w: 48, h: 48, type: "sable", relief: .6, graine: 41 },       // grains fins et petites rides laissées par le vent
+    roche: { w: 36, h: 36, type: "roche", relief: 1.4, graine: 43 },      // basalte poreux : bosses et alvéoles
+    ecorce: { w: 14, h: 28, type: "ecorce", relief: 1.2, graine: 47 },    // fibres du stipe du cocotier
+    eau: { w: 60, h: 10, type: "eau", relief: 1, graine: 53 },            // vaguelettes allongées (en perspective : deux tailles)
+  };
+  Object.assign(MODELES, MATIERES);
   const LUM = (() => { const v = [-.32, -.78, .54], n = Math.hypot(...v); return v.map(x => x / n); })();
+
+  // bruit de valeur pavable : fx × fy cases par motif, interpolation douce
+  function bruit(c, fx, fy, graine) {
+    const H = new Float32Array(c * c), L = (i, j) => hasard(((i % fx) + fx) % fx, ((j % fy) + fy) % fy, graine);
+    const s = t => t * t * (3 - 2 * t);
+    for (let py = 0; py < c; py++) for (let px = 0; px < c; px++) {
+      const u = px / c * fx, v = py / c * fy, i = Math.floor(u), j = Math.floor(v), a = s(u - i), b = s(v - j);
+      H[py * c + px] = (L(i, j) * (1 - a) + L(i + 1, j) * a) * (1 - b) + (L(i, j + 1) * (1 - a) + L(i + 1, j + 1) * a) * b;
+    }
+    return H;
+  }
+  function fbm(c, fx, fy, oct, graine) {
+    const H = new Float32Array(c * c);
+    let amp = 1, tot = 0;
+    for (let o = 0; o < oct; o++) {
+      const B = bruit(c, fx << o, fy << o, graine + o * 101);
+      for (let k = 0; k < H.length; k++) H[k] += B[k] * amp;
+      tot += amp; amp *= .5;
+    }
+    for (let k = 0; k < H.length; k++) H[k] /= tot;
+    return H;
+  }
+  // distance au point le plus proche d'une grille n × n de points (pour les alvéoles de la roche)
+  function f1(c, n, graine) {
+    const pts = [];
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) pts.push([(i + .15 + .7 * hasard(i, j, graine)) / n, (j + .15 + .7 * hasard(i, j, graine + 5)) / n]);
+    const H = new Float32Array(c * c);
+    for (let py = 0; py < c; py++) for (let px = 0; px < c; px++) {
+      const u = (px + .5) / c, v = (py + .5) / c, ci = Math.floor(u * n), cj = Math.floor(v * n);
+      let d1 = 9;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        const p = pts[((cj + dj + n) % n) * n + (ci + di + n) % n];
+        let dx = p[0] - u, dy = p[1] - v; dx -= Math.round(dx); dy -= Math.round(dy);
+        d1 = Math.min(d1, Math.hypot(dx, dy) * n);
+      }
+      H[py * c + px] = d1;
+    }
+    return H;
+  }
+  // relief (0..1) selon la matière
+  function relief(M, c) {
+    const g = M.graine, H = new Float32Array(c * c);
+    if (M.type === "sable") {
+      const gros = fbm(c, 3, 3, 3, g), fin = fbm(c, 16, 16, 2, g + 9);
+      for (let k = 0; k < H.length; k++) {
+        const v = Math.floor(k / c) / c, ride = .5 + .5 * Math.sin(2 * Math.PI * (v * 4 + gros[k] * 2.6));
+        H[k] = .22 * ride * (.4 + gros[k]) + .4 * fin[k] + .38 * hasard(k, 1, g);   // rides douces et irrégulières, surtout du grain
+      }
+    } else if (M.type === "roche") {
+      const b = fbm(c, 4, 4, 4, g), A = f1(c, 9, g + 3);
+      for (let k = 0; k < H.length; k++) H[k] = .75 * b[k] - .55 * Math.max(0, 1 - A[k] / .28) + .12 * hasard(k, 2, g);
+    } else if (M.type === "ecorce") {
+      const fibres = fbm(c, 14, 2, 3, g), noeuds = fbm(c, 3, 6, 2, g + 7);
+      for (let k = 0; k < H.length; k++) H[k] = .7 * fibres[k] + .3 * noeuds[k];
+    } else if (M.type === "eau") {
+      const b = fbm(c, 2, 4, 3, g), fin = fbm(c, 8, 16, 2, g + 4);
+      for (let k = 0; k < H.length; k++) {
+        const v = Math.floor(k / c) / c;
+        H[k] = .55 * (.5 + .5 * Math.sin(2 * Math.PI * (v * 4 + b[k] * 1.6))) + .45 * fin[k];
+      }
+    }
+    return H;
+  }
 
   // carte de relief ombrée, en gris, de c × c pixels → PNG en data URL
   function generer(M, c) {
+    if (M.type) return ombrer(relief(M, c), c, M.relief, .5);
     const { nx, ny } = M, pts = [];
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++)
       pts.push([(i + (j % 2) * .5 + .2 + .6 * hasard(i, j, M.graine)) / nx, (j + .2 + .6 * hasard(i, j, M.graine + 7)) / ny]);
@@ -49,14 +121,18 @@
       const bord = Math.min(1, (d2 - d1) / M.joint);
       H[py * c + px] = Math.pow(bord, .55) * (1 - Math.min(1, d1 * .8) * .5 * M.bombe) + (hasard(px, py, M.graine + 3) - .5) * M.grain;
     }
+    return ombrer(H, c, M.relief, .62);
+  }
+  // ombrage du relief (normale, lumière d'en haut un peu à gauche) → gris neutre autour de 128 → PNG en data URL
+  function ombrer(H, c, rel, moy) {
     const cv = document.createElement("canvas");
     cv.width = cv.height = c;
-    const g = cv.getContext("2d"), im = g.createImageData(c, c), D = im.data, k = c / 40 * M.relief;
+    const g = cv.getContext("2d"), im = g.createImageData(c, c), D = im.data, k = c / 40 * rel;
     for (let py = 0; py < c; py++) for (let px = 0; px < c; px++) {
       const h = H[py * c + px];
       const gx = (H[py * c + (px + 1) % c] - H[py * c + (px - 1 + c) % c]) * k, gy = (H[((py + 1) % c) * c + px] - H[((py - 1 + c) % c) * c + px]) * k;
       const n = Math.hypot(gx, gy, 1), dot = (-gx * LUM[0] - gy * LUM[1] + LUM[2]) / n;
-      const val = Math.max(0, Math.min(255, 128 + (dot - LUM[2]) * 150 + (h - .62) * 70));
+      const val = Math.max(0, Math.min(255, 128 + (dot - LUM[2]) * 150 + (h - moy) * 70));
       const o = (py * c + px) * 4;
       D[o] = D[o + 1] = D[o + 2] = val; D[o + 3] = 255;
     }
@@ -93,7 +169,7 @@
   // « integrees » : le dessin sera utilisé comme image (pas d'accès aux motifs de la page) : on les y met, en 64 px
   function pour(integrees, uid = "") {
     if (!integrees) return installer() ? { id: n => "phbt-" + n, defs: "" } : null;
-    const noms = Object.keys(MODELES), defs = noms.map(n => motif(`phbt-${uid}-${n}`, n, 64)).join("");
+    const noms = Object.keys(MODELES).filter(n => !MODELES[n].type), defs = noms.map(n => motif(`phbt-${uid}-${n}`, n, 64)).join("");   // la peau seulement
     return defs ? { id: n => `phbt-${uid}-${n}`, defs } : null;
   }
 

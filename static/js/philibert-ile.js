@@ -677,6 +677,9 @@
 
   function decor(e) {
     const P = palette(e), { ph, met, nuit } = P;
+    // matières de l'île (textures générées, js/philibert-textures.js), posées en incrustation sur les couleurs
+    const TX = window.PhilibertTextures && window.PhilibertTextures.pour(false), tx = n => TX ? TX.id(n) : "";
+    const inc = 'style="mix-blend-mode:overlay"';
     const S = astrePos(e);
     const deco = new Set(e.deco || []);
     const lampe = e.lampe.possede;                  // lanterne et lampe allumées ou non : affichées par le CSS (data-lumiere, data-lampe)
@@ -763,10 +766,13 @@
         <path d="${crete}" stroke="#fff" stroke-opacity="${nuit ? .07 : .16}" stroke-width=".9" fill="none"/>
         <path d="${glit}" stroke="${coulGlit}" stroke-opacity="${nuit ? .45 : .75}" stroke-width="1.6" stroke-linecap="round"/>
         <ellipse cx="500" cy="522" rx="490" ry="200" fill="url(#phbd-lagon)"/>
+        ${tx("sable") ? `<ellipse cx="500" cy="522" rx="470" ry="186" fill="url(#${tx("sable")})" ${inc} opacity="${nuit ? .2 : .42}"/>` : ""}
         ${nuit ? "" : `<ellipse cx="500" cy="522" rx="470" ry="186" fill="#fff" opacity="${met === "pluie" ? .1 : .2}" filter="url(#phbd-caus)"/>`}
         <g fill="${P.lagon[2]}" opacity=".35"><ellipse cx="92" cy="420" rx="26" ry="6"/><ellipse cx="60" cy="455" rx="34" ry="8"/><ellipse cx="930" cy="430" rx="30" ry="7"/><ellipse cx="955" cy="470" rx="22" ry="6"/></g>
         <path d="M0 251 H1000" stroke="${P.c[2]}" stroke-opacity=".7" stroke-width="2"/>
       </svg>
+      ${tx("eau") ? [["loin", 252, 70, .6, .55], ["pres", 318, 182, 2.2, 2.4]].map(([k, y, h, sx, sy]) => `<svg class="phb-l phb-mer-tex ${k}" viewBox="0 0 1120 500" preserveAspectRatio="none" aria-hidden="true">
+        <defs><pattern id="phbd-eau-${k}" href="#${tx("eau")}" patternTransform="scale(${sx} ${sy})"/></defs><rect x="0" y="${y}" width="1120" height="${h}" fill="url(#phbd-eau-${k})"/></svg>`).join("") : ""}
       ${reflets}
       <svg class="phb-l phb-miroite" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path d="${crete2}" stroke="#fff" stroke-opacity="${nuit ? .1 : .26}" stroke-width="1" fill="none"/></svg>
       <svg class="phb-l phb-ecume" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
@@ -787,6 +793,7 @@
         <path d="${ILE}" ${autour(1.014, 1.04)} fill="#fff" opacity="${nuit ? .04 : .12}"/>
         <path d="${ILE}" fill="url(#phbd-sable)"/>
         <path d="${ILE}" fill="url(#phbd-grain)"/>
+        ${tx("sable") ? `<path d="${ILE}" fill="url(#${tx("sable")})" ${inc} opacity="${nuit ? .35 : .5}"/>` : ""}
         <g class="phb-ressac">
           <path class="phb-sable-mouille" d="${ILE}" fill="none" stroke="${solFonce}" stroke-width="26"/>
           <g class="phb-lame"><path d="${ILE}" fill="none" stroke="${P.lagon[0]}" stroke-opacity="${nuit ? .3 : .55}" stroke-width="11"/>
@@ -809,12 +816,12 @@
             `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#phbd-cail)"/><ellipse cx="${x - rx * .3}" cy="${y - ry * .35}" rx="${rx * .35}" ry="${ry * .25}" fill="#fff" opacity="${nuit ? .1 : .35}"/>`).join("")}
         </g>
         ${ombre(652, 414, 70, 7, .3)}${portee(652, 408, long * .55, 26, .22)}
-        ${N.rocher("phbd-ro", 588, 413, 124, 55, { lum: lumD, coul: P.rocher })}
+        ${N.rocher("phbd-ro", 588, 413, 124, 55, { lum: lumD, coul: P.rocher, texture: tx("roche") })}
         ${[[580, 414, 6, 4], [722, 413, 7, 4.4], [732, 418, 4, 2.6]].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#phbd-cail)"/>`).join("")}
         ${solSaison(P)}
         ${ombre(262, 426, 34, 6, .22)}${portee(262, 424, long * 1.15, 6, .2)}
         ${ombres ? `<ellipse cx="${262 + sens * long * 1.3}" cy="452" rx="74" ry="12" fill="#3b2a12" opacity=".14" filter="url(#phbd-flou)"/>` : ""}
-        ${N.stipe({ id: "phbd", base: [262, 426], c1: [258, 362], c2: [246, 292], cime: [222, 200], w0: 23, w1: 12, lum: lumD, coul: P.stipe, clair: nuit ? "#7a7068" : "#e8d6b6" })}
+        ${N.stipe({ id: "phbd", base: [262, 426], c1: [258, 362], c2: [246, 292], cime: [222, 200], w0: 23, w1: 12, lum: lumD, coul: P.stipe, clair: nuit ? "#7a7068" : "#e8d6b6", texture: tx("ecorce") })}
         ${portee(330, 432, long * .7, 3, .2)}
         <rect x="326.5" y="362" width="7" height="72" rx="2" fill="url(#phbd-bois)"/>
         <path d="M327.5 374 v52 M331.5 368 v58" stroke="#000" stroke-opacity=".15" stroke-width=".8"/>

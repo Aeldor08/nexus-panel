@@ -230,6 +230,14 @@
 @keyframes phb-rebond { 0% { transform: translateY(0) scaleY(.4); opacity: 0; } 20% { opacity: .9; } 50% { transform: translateY(-180%) scaleY(1); opacity: .6; } 100% { transform: translateY(0); opacity: 0; } }
 .phb-flaque.pluie { transform-box: fill-box; transform-origin: 50% 50%; animation: phb-remplit 60s ease-out forwards; }
 @keyframes phb-remplit { from { transform: scale(1); } to { transform: scale(1.18, 1.12); } }
+/* vaguelettes de la mer (texture générée) : deux calques en perspective qui glissent avec le vent, d'un motif exactement */
+.phb-mer-tex { width: 112%; mix-blend-mode: overlay; opacity: .55; pointer-events: none; }
+.phb-dlg[data-nuit] .phb-mer-tex { opacity: .3; }
+.phb-mer-tex.loin { animation: phb-houle-l 9s linear infinite; }
+.phb-mer-tex.pres { animation: phb-houle-p 16s linear infinite; }
+@keyframes phb-houle-l { to { transform: translateX(-3.2143%); } }     /* 60 × 0,6 = 36 unités sur 1120 */
+@keyframes phb-houle-p { to { transform: translateX(-11.7857%); } }    /* 60 × 2,2 = 132 unités sur 1120 */
+.phb-decor[data-vent="-1"] .phb-mer-tex { animation-direction: reverse; }
 /* chaleur au-dessus du sable (grand soleil) */
 .phb-chaleur i.sable { height: 6%; width: 3.4%; border-left-color: rgba(255, 255, 255, .22); animation-duration: 3.4s; }
 /* goélands en vol (d'après des vidéos de goélands argentés) : quelques battements puis un long plané. En remontant,
@@ -642,7 +650,7 @@ button.phb-carte:hover:not(:disabled) { transform: translateY(-2px); box-shadow:
   .phb-mouette { transform: translateX(800%); }
   .phb-zz i { opacity: .85; } .phb-zz i:nth-child(2) { transform: translate(1cqw, -2cqw); } .phb-zz i:nth-child(3) { transform: translate(2cqw, -4cqw); }
   .phb-reflets i { opacity: .5; }
-  .phb-lame, .phb-sable-mouille, .phb-herbe, .phb-impacts i, .phb-impacts i::before, .phb-flaque.pluie { animation: none; }
+  .phb-lame, .phb-sable-mouille, .phb-herbe, .phb-impacts i, .phb-impacts i::before, .phb-flaque.pluie, .phb-mer-tex { animation: none; }
   .phb-traces { display: none; }
   .phb-fx { display: none; }
 }

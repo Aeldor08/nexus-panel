@@ -54,7 +54,7 @@
         <stop offset="0" stop-color="${L ? o.coul[0] : o.coul[2]}"/><stop offset=".32" stop-color="${L ? o.coul[1] : o.coul[2]}"/>
         <stop offset=".62" stop-color="${L ? o.coul[2] : o.coul[1]}"/><stop offset="1" stop-color="${L ? o.coul[1] : o.coul[0]}"/></linearGradient></defs>
       <path d="${racines}" stroke="${o.coul[0]}" stroke-width="4" stroke-linecap="round" fill="none" opacity=".85"/>
-      <path d="${contour}" fill="url(#${id}-st)"/>
+      <path d="${contour}" fill="url(#${id}-st)"/>${o.texture ? `<path d="${contour}" fill="url(#${o.texture})" style="mix-blend-mode:overlay"/>` : ""}
       <path d="${fibres}" stroke="${o.coul[0]}" stroke-width=".8" fill="none" opacity=".25"/>
       <path d="${reflets}" stroke="${o.clair}" stroke-width="1.1" fill="none" opacity=".28"/>
       <path d="${anneaux}" stroke="${o.coul[0]}" stroke-width="1.5" fill="none" opacity=".55" stroke-linecap="round"/>`;
@@ -308,7 +308,7 @@
       ${facette([[.56, .7], [.6, .98], [.82, .88], [.97, .55], [.74, .48]], L ? "#fff" : C[3], L ? .12 : .25)}
       ${facette([[.74, .48], [.97, .55], [1.02, .2], [1, 0], [.7, 0], [.68, .26]], C[3], L ? .2 : .1)}
       ${facette([[0, 0], [-.02, .3], [.06, .58], [.3, .6], [.28, .3], [.24, 0]], C[3], L ? .12 : .02)}
-      <path d="M${P(0, 0)} C${P(-.03, .3)} ${P(.05, .62)} ${P(.16, .8)} C${P(.3, .98)} ${P(.52, 1.02)} ${P(.68, .95)} C${P(.86, .86)} ${P(1, .6)} ${P(1.03, .3)} C${P(1.05, .14)} ${P(1.02, .05)} ${P(1, 0)} Z" fill="url(#${id}-t)"/>
+      <path d="M${P(0, 0)} C${P(-.03, .3)} ${P(.05, .62)} ${P(.16, .8)} C${P(.3, .98)} ${P(.52, 1.02)} ${P(.68, .95)} C${P(.86, .86)} ${P(1, .6)} ${P(1.03, .3)} C${P(1.05, .14)} ${P(1.02, .05)} ${P(1, 0)} Z" fill="url(#${o.texture || `${id}-t`})"${o.texture ? ' style="mix-blend-mode:overlay"' : ""}/>
       <path d="M${P(.42, .98)} L${P(.46, .74)} L${P(.4, .56)} M${P(.46, .74)} L${P(.56, .66)} M${P(.8, .5)} L${P(.84, .3)} L${P(.8, .1)}" stroke="${C[3]}" stroke-width="1.2" fill="none" opacity=".6" stroke-linecap="round"/>
       ${o.lichen === false ? "" : `<g fill="#c8c98a" opacity=".55"><ellipse cx="${r1(x + .3 * l)}" cy="${r1(y - .82 * h)}" rx="${r1(l * .05)}" ry="${r1(h * .05)}"/><ellipse cx="${r1(x + .38 * l)}" cy="${r1(y - .88 * h)}" rx="${r1(l * .03)}" ry="${r1(h * .035)}"/><ellipse cx="${r1(x + .1 * l)}" cy="${r1(y - .4 * h)}" rx="${r1(l * .035)}" ry="${r1(h * .04)}"/></g>`}`;
   }

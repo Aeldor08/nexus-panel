@@ -33,6 +33,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 - Philibert a une **vraie peau d'iguane** : des écailles en relief générées par le code (fines et granuleuses sur les
   flancs et les pattes, plus grosses le long du dos, plaques sous le ventre et sur la tête, anneaux sur la queue),
   qui gardent ses couleurs, ses mutations et ses marques
+- L'**île a de vraies matières** : sable granuleux aux rides douces, fond du lagon visible sous l'eau, rocher de basalte
+  poreux, écorce fibreuse du cocotier, et des vaguelettes qui glissent sur la mer dans le sens du vent
 
 ### Corrigé
 - **Importer mes données** retrouve maintenant les dossiers `data` et `actions` déplacés seuls, sans le reste

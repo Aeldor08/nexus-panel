@@ -568,6 +568,19 @@ Textures **générées par le code** (`philibert-textures.js`), sans aucune imag
   ventre, plaques du crâne, écailles en anneaux de la queue. Le petit Philibert du haut (version allégée) garde les
   anciens motifs légers.
 
+### Version 5, T3 : les matières de l'île
+
+- **Nouvelles textures générées** (bruit fractal pavable, alvéoles, fibres) : **sable** (grain fin et rides douces et
+  irrégulières laissées par le vent), **roche** (basalte poreux, bosses et alvéoles), **écorce** (fibres du stipe),
+  **eau** (vaguelettes allongées). ≈ 0,1 ms une fois générées (elles le sont d'avance, quand le navigateur est libre).
+- **Sur l'île** : le sable de toute l'île, le **fond du lagon** vu à travers l'eau (rides de sable), le rocher
+  (`N.rocher(…, { texture })`) et le tronc du cocotier (`N.stipe({ texture })`) ; la mer a deux calques de
+  **vaguelettes** en perspective (plus fines au loin) qui glissent d'un motif exactement, dans le sens du vent
+  (immobiles avec « réduire les animations »). Toujours en incrustation sur les couleurs (jour, coucher, nuit, pluie).
+- Les images des mini-jeux n'emportent que les textures de la peau (plus légères).
+- **Mesuré**, panneau affiché, île ouverte avec toutes ses animations : 165 images/s au repos comme en marche, aucune
+  image de plus de 25 ms.
+
 ## 17. Performance et accessibilité
 
 - Philibert du haut : un seul élément SVG, déplacé par `transform` (transition CSS), pattes et queue animées en

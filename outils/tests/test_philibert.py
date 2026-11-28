@@ -1195,6 +1195,21 @@ ok(
     "textures posées en incrustation (la couleur reste celle de Philibert), pas sur la version allégée",
 )
 ok(jeux_js.count("texturesIntegrees: true") >= 2 and "T.defs" in dessin, "mini-jeux : textures intégrées aux images (sans accès à la page)")
+# textures de l'île (T3)
+nature_js = (js / "philibert-nature.js").read_text(encoding="utf-8")
+ok(
+    all(f"{n}: {{ w:" in tex_js for n in ("sable", "roche", "ecorce", "eau")) and "function fbm(" in tex_js,
+    "matières de l'île générées (sable, roche, écorce, eau)",
+)
+ok(
+    all(f'tx("{n}")' in ile_js for n in ("sable", "roche", "ecorce", "eau")) and nature_js.count("o.texture") >= 3,
+    "île : sable, fond du lagon, rocher poreux, écorce du cocotier, vaguelettes de la mer",
+)
+ok(
+    "@keyframes phb-houle-l" in css and "@keyframes phb-houle-p" in css and ".phb-flaque.pluie, .phb-mer-tex { animation: none; }" in css,
+    "vaguelettes en deux calques (perspective) qui glissent avec le vent (immobiles si on réduit les animations)",
+)
+ok(".filter(n => !MODELES[n].type)" in tex_js, "images des mini-jeux : seulement les textures de la peau")
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------
 doc = (BASE / "docs" / "PHILIBERT-REGLES.md").read_text(encoding="utf-8")
