@@ -14,6 +14,10 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   plient comme ceux d'un vrai lézard, sa queue ondule avec un léger retard, sa tête reste stable quand il avance, il
   cligne vraiment des yeux, et il passe **en douceur** d'une pose à l'autre (debout, à plat au soleil, à la nage).
   Réglages de l'île : « Animations naturelles » (décoche pour revenir à l'ancienne animation)
+- Philibert a de **vrais gestes d'iguane** : petits coups de langue, bouche qui s'ouvre et croque au repas, bouche
+  grande ouverte quand il a trop chaud (pour se rafraîchir), clignements par la paupière du bas, regard qui suit la
+  souris et les crabes, goélands et papillons de l'île, fanon qui ballotte, parade (fanon et avant du corps relevés),
+  bain de soleil pattes arrière étirées, et de petits gestes spontanés au repos. Les mini-jeux restent inchangés
 
 ### Corrigé
 - **Importer mes données** retrouve maintenant les dossiers `data` et `actions` déplacés seuls, sans le reste

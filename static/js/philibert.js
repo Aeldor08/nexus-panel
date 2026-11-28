@@ -60,6 +60,7 @@
     const out = D.svg({ stade: e.stade, variante: e.variante, mutation: e.mutation, marques: e.marques, humeur: e.dort ? "dort" : h, portes: e.portes, mue: e.mue,
       ventre: e.ventre_rond, malade: !!e.malade, froid: e.jauges && e.jauges.chaleur < 35, pose, label: "", fendu: false, uid: "w", leger: true });
     if (out !== html) { flip.innerHTML = out; html = out; }
+    classe("chaud", !!(e.jauges && e.jauges.chaleur > 85 && !e.malade));      // squelette : bouche ouverte quand il a trop chaud
   }
 
   function montrerBulle(icone, duree) {

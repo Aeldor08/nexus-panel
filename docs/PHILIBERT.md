@@ -473,6 +473,28 @@ animés en JavaScript (`philibert-squelette.js`), au lieu de règles CSS sur des
 - **Interrupteur** : Réglages de l'île, « Animations naturelles » (coché par défaut, mémorisé dans ce navigateur) ;
   décoché, c'est l'ancien dessin animé en CSS, toujours là. La course (images fixes des pattes) garde le dessin classique.
 
+### Version 4, suite : des gestes d'iguane (phase 2)
+
+D'après le comportement des iguanes verts (principes seulement) :
+
+- **Bouche et langue** : une mâchoire qui pivote à la commissure (la gorge rouge sombre apparaît entre les lèvres) et
+  une langue charnue et rouge, non fourchue. Il donne de petits **coups de langue** pour « goûter » l'air ou le sable ;
+  au repas, un coup de langue sur l'aliment, puis la bouche s'ouvre quand la tête descend et se referme d'un coup (il
+  croque) ; **trop chaud** (chaleur au-dessus de 85, classe `chaud`) : il garde la bouche grande ouverte un moment
+  pour se rafraîchir, comme les vrais iguanes.
+- **Yeux** : c'est la **paupière du bas** qui monte pour cligner ; la **pupille suit** ce qu'il regarde.
+- **Regard** : il suit des yeux la souris quand elle bouge près de lui, et sur l'île les crabes, le crabe violoniste,
+  les goélands et les papillons qui passent devant lui (la tête se relève ou s'abaisse un peu vers eux).
+- **Fanon** : il **ballotte** avec un léger retard quand la tête bouge, et se déploie vers le bas et un peu vers
+  l'avant. Le hochement de l'île (fierté, guérison, bonjour) devient une **parade** : fanon à moitié déployé et avant
+  du corps relevé.
+- **Bain de soleil** : pattes avant posées à plat, **pattes arrière étirées vers l'arrière** le long de la queue,
+  plante vers le ciel.
+- **Petits gestes spontanés** au repos (toutes les 7 à 17 s) : coup de langue, coup d'œil vers le haut ou le bas, fanon
+  qui frémit, bout de la queue qui se relève. Jamais endormi, en marchant ni à la nage.
+- **Mini-jeux** : gestes purs, comme avant (ni parade, ni geste spontané, ni regard), pour qu'on reconnaisse chaque
+  hochement et chaque fanon du jeu « En rythme ».
+
 ## 17. Performance et accessibilité
 
 - Philibert du haut : un seul élément SVG, déplacé par `transform` (transition CSS), pattes et queue animées en

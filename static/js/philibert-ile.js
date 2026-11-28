@@ -955,6 +955,7 @@
     perso.classList.toggle("dort", p.pose === "dort");
     perso.classList.toggle("malade", !!e.malade);
     perso.classList.toggle("froid", e.jauges.chaleur < 35 && !e.malade);
+    perso.classList.toggle("chaud", e.jauges.chaleur > 85 && !e.malade);       // squelette : bouche ouverte de temps en temps pour se rafraîchir
   }
 
   // ---- petits effets (cœurs, gouttes, miettes, étoiles, coquillages) qui partent de sa tête ----

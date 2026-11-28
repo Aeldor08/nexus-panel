@@ -1118,6 +1118,14 @@ ok(
     "Réglages : « Animations naturelles » (retour possible à l'ancienne animation)",
 )
 ok("!o.jambes" in sq, "la course (images fixes des pattes) garde le dessin classique")
+# phase 2 : gestes d'iguane
+ok(all(k in sq for k in ("phb-r-bouche", "_langue:", "_baille:", "CHARNIERE")), "bouche, mâchoire et langue (coups de langue, bouche ouverte quand il a chaud)")
+ile_js = (js / "philibert-ile.js").read_text(encoding="utf-8")
+haut_js = (js / "philibert.js").read_text(encoding="utf-8")
+ok('toggle("chaud"' in ile_js and 'classe("chaud"' in haut_js, "« chaud » posé sur l'île et en haut de la page (au-dessus de 85 de chaleur)")
+ok("PIVOT_PAUP = [101.4, 34.25]" in sq and 'pupille: "phb-r-pupille"' in sq, "paupière du bas et pupille qui suit ce qu'il regarde")
+ok(all(c in sq for c in (".phb-crabe", ".phb-mouette", ".phb-papillon", "pointermove")), "il suit des yeux la faune de l'île et la souris")
+ok("!this.devin" in sq and "this.devin && A.devin" in sq, "mini-jeux : gestes purs (ni parade, ni geste spontané, ni regard)")
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------
 doc = (BASE / "docs" / "PHILIBERT-REGLES.md").read_text(encoding="utf-8")

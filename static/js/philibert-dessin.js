@@ -520,7 +520,7 @@
          <circle cx="101.5" cy="30.6" r="2.74" fill="url(#${u}-i)"/>
          <circle cx="101.5" cy="30.6" r="2.74" fill="none" stroke="#4a2a0a" stroke-width=".32"/>
          <path d="M99.6 29.4 q1.9 -1.4 3.9 0" stroke="#fff3c0" stroke-width=".25" fill="none" opacity=".5"/>
-         <circle cx="101.65" cy="30.6" r="1.14" fill="#0c0a07"/>
+         <circle${cls.pupille ? ` class="${cls.pupille}"` : ""} cx="101.65" cy="30.6" r="1.14" fill="#0c0a07"/>
          <ellipse cx="102.5" cy="29.4" rx=".82" ry=".64" fill="#fff" opacity=".95"/><circle cx="100.55" cy="31.75" r=".36" fill="#fff" opacity=".6"/>
          ${h === "malade" || h === "froid" ? `<path d="M97.6 30.6 A3.8 3.55 0 0 1 105.2 30.6 Q101.4 32 97.6 30.6 Z" fill="${lid}"/><path d="M97.9 30.7 Q101.4 32 104.9 30.7" stroke="${dosF}" stroke-width=".45" fill="none"/>` : ""}
          <ellipse class="${cls.paupiere || "phb-paupiere"}" cx="101.4" cy="30.6" rx="3.9" ry="3.65" fill="${lid}"/>`;
@@ -573,10 +573,11 @@
           <path d="M114 36.9 C110 37.6 104 38.4 98.6 38.8" stroke="#fff" stroke-opacity=".2" stroke-width=".8" stroke-dasharray="1.1 .45" fill="none"/>
           <path d="${bouche}" fill="none" stroke="${dosF}" stroke-width=".8" stroke-linecap="round"/>
           <path d="${profil}" fill="none" stroke="${dosF}" stroke-width=".5" stroke-opacity=".8"/>
-          ${yeux}${arcade}${pansement}${acc.yeux}${acc.tete}`;
+          `;
+    const teteYeux = `${yeux}${arcade}${pansement}${acc.yeux}${acc.tete}`;
     return { c, u, h, leger, pose, dort, J, PA, loin, doigtLoin, echelle, teteEch, queueEch, acc, dosF, corpsD,
       attrs: `class="phb-svg phb-${o.stade || "bebe"} phb-h-${h} phb-pose-${pose}" viewBox="0 0 128 64" role="img" aria-label="${o.label || "Philibert"}"`,
-      defs: defs(c, u, leger), ombre, crete: crete(c, o), corps, fanon, tete,
+      defs: defs(c, u, leger), ombre, crete: crete(c, o), corps, fanon, tete: tete + teteYeux, teteBas: tete, teteYeux, sage, bebe,
       queue: () => queue(c, u, { stade: o.stade, variante: o.variante, queueEch, leger, marques: o.marques }) };
   }
 
