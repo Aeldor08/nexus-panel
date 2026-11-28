@@ -1209,7 +1209,13 @@ ok(
     "@keyframes phb-houle-l" in css and "@keyframes phb-houle-p" in css and ".phb-flaque.pluie, .phb-mer-tex { animation: none; }" in css,
     "vaguelettes en deux calques (perspective) qui glissent avec le vent (immobiles si on réduit les animations)",
 )
-ok(".filter(n => !MODELES[n].type)" in tex_js, "images des mini-jeux : seulement les textures de la peau")
+ok(".filter(n => !MODELES[n].type || MODELES[n].mat)" in tex_js, "images des mini-jeux : seulement les textures de la peau et des accessoires")
+# matières des accessoires (T5)
+ok(all(f"{n}: {{ w:" in tex_js for n in ("paille", "toile", "feutre", "metal", "velours", "nacre", "jade", "corail")), "matières des accessoires générées")
+ok(
+    dessin.count('${mt("') >= 13 and "accessoires(o.portes, u, o.stade, TX0)" in dessin and 'id="${u}-nc"' in dessin,
+    "paille, toile, feutre, or brossé, nacre, velours, jade, corail posés sur les accessoires ; nacre de la joue distincte du diadème",
+)
 # ciel et ambiance (T4)
 ok('tx("nuage")' in ile_js and "c.texture" in nature_js and 'M.type === "nuage"' in tex_js, "nuages en volume (texture de bourrelets)")
 ok("phb-horizon" in ile_js and ".phb-horizon" in css and "color-mix(in srgb, var(--brume)" in css, "brume atmosphérique à l'horizon, de la couleur du ciel")

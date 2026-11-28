@@ -36,6 +36,15 @@
     eau: { w: 60, h: 10, type: "eau", relief: 1, graine: 53 },            // vaguelettes allongées (en perspective : deux tailles)
     nuage: { w: 60, h: 40, type: "nuage", relief: 1.6, graine: 59 },      // bourrelets des cumulus (repère des nuages : 240 × 100)
     grain: { w: 96, h: 96, type: "grain", relief: 0, graine: 61 },        // grain très fin (la nuit, sur toute la scène)
+    // matières des accessoires (unités du dessin de Philibert ; « mat » : aussi dans les images des mini-jeux)
+    paille: { w: 2.4, h: 2.4, type: "tresse", n: 4, relief: 1.4, graine: 67, mat: true },   // paille tressée
+    toile: { w: 1.2, h: 1.2, type: "tresse", n: 4, relief: .8, graine: 71, mat: true },     // toile tissée fine
+    feutre: { w: 3, h: 3, type: "feutre", relief: .7, graine: 73, mat: true },              // feutre duveteux
+    metal: { w: 4, h: 4, type: "brosse", relief: .7, graine: 79, mat: true },               // or brossé
+    velours: { w: 3, h: 3, type: "velours", relief: .45, graine: 83, mat: true },
+    nacre: { w: 3, h: 3, type: "nacre", relief: .5, graine: 89, mat: true },
+    jade: { w: 3, h: 3, type: "jade", relief: .4, graine: 97, mat: true },
+    corail: { w: 2.4, h: 2.4, type: "corail", relief: 1.2, graine: 101, mat: true },
   };
   Object.assign(MODELES, MATIERES);
   const LUM = (() => { const v = [-.32, -.78, .54], n = Math.hypot(...v); return v.map(x => x / n); })();
@@ -102,6 +111,29 @@
         tot += amp; amp *= .5;
       }
       for (let k = 0; k < H.length; k++) H[k] /= tot;
+    } else if (M.type === "tresse") {
+      // brins qui passent dessus-dessous : n brins dans chaque sens, bombés, avec leurs fibres
+      const n = M.n, fib = fbm(c, 2, 24, 2, g), fib2 = fbm(c, 24, 2, 2, g + 1);
+      for (let k = 0; k < H.length; k++) {
+        const u = (k % c) / c * n, v = Math.floor(k / c) / c * n, i = Math.floor(u), j = Math.floor(v);
+        const dessus = (i + j) % 2 === 0, fu = u - i, fv = v - j;
+        H[k] = dessus ? .55 + .45 * Math.sin(Math.PI * fv) * (.8 + .2 * fib[k]) : .15 + .4 * Math.sin(Math.PI * fu) * (.8 + .2 * fib2[k]);
+      }
+    } else if (M.type === "feutre" || M.type === "velours") {
+      const b = fbm(c, M.type === "feutre" ? 12 : 20, M.type === "feutre" ? 12 : 20, 3, g);
+      for (let k = 0; k < H.length; k++) H[k] = .6 * b[k] + .4 * hasard(k, 3, g);
+    } else if (M.type === "brosse") {
+      const b = fbm(c, 2, 40, 3, g);                                          // longues stries horizontales
+      for (let k = 0; k < H.length; k++) H[k] = .8 * b[k] + .2 * hasard(k, 4, g);
+    } else if (M.type === "nacre") {
+      const b = fbm(c, 3, 3, 3, g);
+      for (let k = 0; k < H.length; k++) H[k] = .5 + .5 * Math.sin(2 * Math.PI * b[k] * 4);   // couches ondulées
+    } else if (M.type === "jade") {
+      const b = fbm(c, 4, 4, 4, g), v = fbm(c, 2, 2, 3, g + 5);
+      for (let k = 0; k < H.length; k++) H[k] = .7 * b[k] + .3 * Math.pow(1 - Math.abs(2 * v[k] - 1), 6);    // nuages et fines veines
+    } else if (M.type === "corail") {
+      const b = fbm(c, 4, 4, 3, g), A = f1(c, 10, g + 2);
+      for (let k = 0; k < H.length; k++) H[k] = .6 * b[k] - .6 * Math.max(0, 1 - A[k] / .3);
     } else if (M.type === "grain") {
       for (let k = 0; k < H.length; k++) H[k] = (hasard(k, 7, g) + hasard(k, 9, g) + hasard(k, 11, g)) / 3;   // presque gaussien
     } else if (M.type === "eau") {
@@ -182,7 +214,7 @@
   // « integrees » : le dessin sera utilisé comme image (pas d'accès aux motifs de la page) : on les y met, en 64 px
   function pour(integrees, uid = "") {
     if (!integrees) return installer() ? { id: n => "phbt-" + n, defs: "" } : null;
-    const noms = Object.keys(MODELES).filter(n => !MODELES[n].type), defs = noms.map(n => motif(`phbt-${uid}-${n}`, n, 64)).join("");   // la peau seulement
+    const noms = Object.keys(MODELES).filter(n => !MODELES[n].type || MODELES[n].mat), defs = noms.map(n => motif(`phbt-${uid}-${n}`, n, MODELES[n].mat ? 48 : 64)).join("");   // la peau et les accessoires
     return defs ? { id: n => `phbt-${uid}-${n}`, defs } : null;
   }
 

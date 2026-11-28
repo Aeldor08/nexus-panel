@@ -106,7 +106,7 @@
       ${degradeLumiere(`${u}-lu`, L, 66, 40, 26)}${degradeLumiere(`${u}-lt`, L, 100, 33, 15)}${degradeLumiere(`${u}-lq`, L, 24, 46, 24)}${degradeLumiere(`${u}-lf`, L, 95, 45, 9)}
       <radialGradient id="${u}-tb" cx="${r2(.5 + .26 * L.dx)}" cy="${r2(.5 + .26 * L.dy)}" r=".72"><stop offset="0" stop-color="${teinte(c.clair, .38)}"/>
         <stop offset=".5" stop-color="${c.clair}"/><stop offset="1" stop-color="${teinte(c.dos, -.08)}"/></radialGradient>
-      <linearGradient id="${u}-na" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".3" stop-color="#ffd8f0" stop-opacity=".34"/>
+      <linearGradient id="${u}-nc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".3" stop-color="#ffd8f0" stop-opacity=".34"/>
         <stop offset=".55" stop-color="#d0eaff" stop-opacity=".34"/><stop offset=".78" stop-color="#d8ffe4" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
       <linearGradient id="${u}-bd" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="46"><stop offset="0" stop-color="${c.bande}" stop-opacity="${forceBandes}"/>
         <stop offset=".55" stop-color="${c.bande}" stop-opacity="${r2(forceBandes * .45)}"/><stop offset="1" stop-color="${c.bande}" stop-opacity="0"/></linearGradient>
@@ -248,7 +248,9 @@
   };
   const tourCou = `M85 32.8 C84.4 37 85.4 41.6 88.6 44 C91.6 46 94.6 46.6 96.8 46.4`;
   const etincelle = (x, y, k = 1) => `<path d="M${x} ${y - 1.2 * k} L${x + .3 * k} ${y - .3 * k} L${x + 1.2 * k} ${y} L${x + .3 * k} ${y + .3 * k} L${x} ${y + 1.2 * k} L${x - .3 * k} ${y + .3 * k} L${x - 1.2 * k} ${y} L${x - .3 * k} ${y - .3 * k} Z" fill="#fff" opacity=".9"/>`;
-  function accessoires(portes, u, stade) {
+  function accessoires(portes, u, stade, T = null) {
+    // matière (texture générée) posée en incrustation sur une forme de l'accessoire
+    const mt = (d, n, op = .75) => T ? `<path d="${d}" fill="url(#${T.id(n)})" style="mix-blend-mode:overlay" opacity="${op}"/>` : "";
     const p = portes || {};
     let tete = "", yeux = "", cou = "", dos = "";
     const dyCou = stade === "sage" ? 1.2 : 0;        // grosses bajoues du vieux sage : le tour de cou est un peu plus bas
@@ -256,10 +258,10 @@
     // ----- tête -----
     if (p.tete === "chapeau") tete = `<g class="phb-acc">
       <defs><linearGradient id="${u}-ch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3dc98"/><stop offset=".6" stop-color="#d9b866"/><stop offset="1" stop-color="#b38f43"/></linearGradient></defs>
-      <path d="M94.6 26.6 C94.4 21.6 97.4 19.6 101 19.6 C104.6 19.6 107.6 21.6 107.4 26.6 Z" fill="url(#${u}-ch)" stroke="#9a7634" stroke-width=".4"/>
+      <path d="M94.6 26.6 C94.4 21.6 97.4 19.6 101 19.6 C104.6 19.6 107.6 21.6 107.4 26.6 Z" fill="url(#${u}-ch)" stroke="#9a7634" stroke-width=".4"/>${mt("M94.6 26.6 C94.4 21.6 97.4 19.6 101 19.6 C104.6 19.6 107.6 21.6 107.4 26.6 Z", "paille", .85)}
       <path d="M95.2 22.8 q5.8 -1.2 11.6 0 M94.8 24.6 q6.2 -1.2 12.4 0" stroke="#a8843c" stroke-width=".3" fill="none" stroke-dasharray=".7 .5"/>
       <path d="M94.7 24.9 q6.3 -1.1 12.6 0 l0 1.4 q-6.3 -1.1 -12.6 0 Z" fill="#b83a3f"/><path d="M94.8 25 q6.2 -1 12.4 0" stroke="#e06b6f" stroke-width=".3" fill="none"/>
-      <ellipse cx="101" cy="26.9" rx="11" ry="2.2" fill="url(#${u}-ch)" stroke="#9a7634" stroke-width=".4"/>
+      <ellipse cx="101" cy="26.9" rx="11" ry="2.2" fill="url(#${u}-ch)" stroke="#9a7634" stroke-width=".4"/>${mt("M90 26.9 a11 2.2 0 1 0 22 0 a11 2.2 0 1 0 -22 0 Z", "paille", .85)}
       <ellipse cx="101" cy="26.9" rx="8.6" ry="1.3" fill="none" stroke="#a8843c" stroke-width=".3" stroke-dasharray=".8 .5"/>
       <path d="M91 27.4 q10 2.2 20 0" stroke="#8a6a2e" stroke-width=".35" fill="none" opacity=".6"/></g>`;
     if (p.tete === "couronne") tete = `<g class="phb-acc">
@@ -272,16 +274,16 @@
     if (p.tete === "bob") tete = `<g class="phb-acc">
       <defs><linearGradient id="${u}-bo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d2a6"/><stop offset=".6" stop-color="#b3aa78"/><stop offset="1" stop-color="#8a8054"/></linearGradient></defs>
       <path d="M93.6 28.6 C94.2 31.6 95.6 35.4 97.4 38.8" stroke="#6b5a3a" stroke-width=".35" fill="none"/>
-      <path d="M95 26.4 C95 21.8 97.8 20.2 101 20.2 C104.2 20.2 107 21.8 107 26.4 Z" fill="url(#${u}-bo)" stroke="#7a7048" stroke-width=".4"/>
+      <path d="M95 26.4 C95 21.8 97.8 20.2 101 20.2 C104.2 20.2 107 21.8 107 26.4 Z" fill="url(#${u}-bo)" stroke="#7a7048" stroke-width=".4"/>${mt("M95 26.4 C95 21.8 97.8 20.2 101 20.2 C104.2 20.2 107 21.8 107 26.4 Z", "toile", .8)}
       <path d="M95.4 23.4 q5.6 -1.4 11.2 0" stroke="#8a8054" stroke-width=".3" fill="none" stroke-dasharray=".6 .45"/>
-      <path d="M92 27.6 C93.6 25.4 108.4 25.4 110 27.6 C109.2 29.4 92.8 29.4 92 27.6 Z" fill="url(#${u}-bo)" stroke="#7a7048" stroke-width=".4"/>
+      <path d="M92 27.6 C93.6 25.4 108.4 25.4 110 27.6 C109.2 29.4 92.8 29.4 92 27.6 Z" fill="url(#${u}-bo)" stroke="#7a7048" stroke-width=".4"/>${mt("M92 27.6 C93.6 25.4 108.4 25.4 110 27.6 C109.2 29.4 92.8 29.4 92 27.6 Z", "toile", .8)}
       <path d="M93.4 27.9 C96 26.6 106 26.6 108.6 27.9" stroke="#8a8054" stroke-width=".3" fill="none" stroke-dasharray=".6 .45"/>
       <circle cx="104.6" cy="22.6" r=".45" fill="#6b6440"/><path d="M97 21.6 q2 -1 4 -.8" stroke="#fff" stroke-width=".5" fill="none" opacity=".35"/></g>`;
     if (p.tete === "tricorne") tete = `<g class="phb-acc">
       <defs><linearGradient id="${u}-tr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a55"/><stop offset=".5" stop-color="#22222a"/><stop offset="1" stop-color="#0e0e12"/></linearGradient>${or("tro")}</defs>
       <path d="M95.4 23.8 C93.4 19.6 89.6 18.4 87 19.2 C89.4 19.8 91.6 21.4 93 24.4 Z" fill="#c4283a" stroke="#7d1220" stroke-width=".3"/>
       <path d="M88.4 19.4 l1.6 1.8 M89.8 19.6 l1.4 2.2 M91.2 20.2 l1.2 2.4" stroke="#ff8a96" stroke-width=".3" opacity=".8"/>
-      <path d="M96.6 25.6 C96.2 21 98.6 19.8 101 19.8 C103.4 19.8 105.8 21 105.4 25.6 Z" fill="url(#${u}-tr)"/>
+      <path d="M96.6 25.6 C96.2 21 98.6 19.8 101 19.8 C103.4 19.8 105.8 21 105.4 25.6 Z" fill="url(#${u}-tr)"/>${mt("M96.6 25.6 C96.2 21 98.6 19.8 101 19.8 C103.4 19.8 105.8 21 105.4 25.6 Z", "feutre", .7)}
       <path d="M90.8 26.8 C92.4 22.6 95.6 23.2 97.4 24.6 C99.4 23.8 102.6 23.8 104.6 24.6 C106.4 23.2 109.6 22.6 111.2 26.8 C106.4 28.6 95.6 28.6 90.8 26.8 Z" fill="url(#${u}-tr)" stroke="#08080a" stroke-width=".35"/>
       <path d="M90.8 26.8 C92.4 22.6 95.6 23.2 97.4 24.6 M104.6 24.6 C106.4 23.2 109.6 22.6 111.2 26.8" stroke="url(#${u}-tro)" stroke-width=".75" fill="none" stroke-linecap="round"/>
       <circle cx="101" cy="25.4" r="1.2" fill="url(#${u}-tro)" stroke="#8a5a12" stroke-width=".2"/><path d="M98.4 21.4 q2.2 -1 4.4 -.6" stroke="#fff" stroke-width=".4" fill="none" opacity=".25"/></g>`;
@@ -291,8 +293,8 @@
         <radialGradient id="${u}-ce" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#b8f5cc"/><stop offset=".5" stop-color="#16a04a"/><stop offset="1" stop-color="#05501f"/></radialGradient></defs>
       <g transform="rotate(5 101 26)">
         <path d="M95 25.6 L95.2 20.8 L97.6 23.4 L99.4 19.2 L101 22.6 L102.6 19.2 L104.4 23.4 L106.8 20.8 L107 25.6 Z" fill="#8e1c2c"/>
-        <path d="M94.4 26.6 L94.4 21.4 L97.4 24 L99.2 19.6 L101 23 L102.8 19.6 L104.6 24 L107.6 21.4 L107.6 26.6 Z" fill="url(#${u}-co)" stroke="#7a4e10" stroke-width=".35" stroke-linejoin="round" fill-opacity=".92"/>
-        <rect x="94.2" y="24.4" width="13.6" height="2.6" rx=".6" fill="url(#${u}-co)" stroke="#7a4e10" stroke-width=".35"/>
+        <path d="M94.4 26.6 L94.4 21.4 L97.4 24 L99.2 19.6 L101 23 L102.8 19.6 L104.6 24 L107.6 21.4 L107.6 26.6 Z" fill="url(#${u}-co)" stroke="#7a4e10" stroke-width=".35" stroke-linejoin="round" fill-opacity=".92"/>${mt("M94.4 26.6 L94.4 21.4 L97.4 24 L99.2 19.6 L101 23 L102.8 19.6 L104.6 24 L107.6 21.4 L107.6 26.6 Z", "metal", .8)}
+        <rect x="94.2" y="24.4" width="13.6" height="2.6" rx=".6" fill="url(#${u}-co)" stroke="#7a4e10" stroke-width=".35"/>${mt("M94.2 24.4 h13.6 v2.6 h-13.6 Z", "metal", .8)}
         ${[[94.4, 21.1], [99.2, 19.3], [102.8, 19.3], [107.6, 21.1]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".75" fill="#fffaf0" stroke="#c9b890" stroke-width=".15"/>`).join("")}
         <ellipse cx="101" cy="25.7" rx="1.25" ry=".95" fill="url(#${u}-cr)"/><ellipse cx="97.6" cy="25.7" rx=".9" ry=".75" fill="url(#${u}-cs)"/><ellipse cx="104.4" cy="25.7" rx=".9" ry=".75" fill="url(#${u}-ce)"/>
         <path d="M94.6 24.9 h13" stroke="#fff6c8" stroke-width=".3" opacity=".7"/>${etincelle(99.2, 19.3, .9)}${etincelle(105.6, 24.6, .6)}</g></g>`;
@@ -301,21 +303,21 @@
         <linearGradient id="${u}-ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c9d2dc"/><stop offset="1" stop-color="#8a96a4"/></linearGradient>
         <radialGradient id="${u}-pr" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f4eef6"/><stop offset="1" stop-color="#c8bcd0"/></radialGradient></defs>
       <path d="M92.8 27.9 C95.6 25 106.4 25 109.2 27.9" stroke="url(#${u}-ag)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-      <path d="M101 25.8 C98.4 25.6 97.4 23.6 97.8 22 C98.4 20.2 100 19.2 101 18.8 C102 19.2 103.6 20.2 104.2 22 C104.6 23.6 103.6 25.6 101 25.8 Z" fill="url(#${u}-na)" stroke="#a9a0c0" stroke-width=".3"/>
+      <path d="M101 25.8 C98.4 25.6 97.4 23.6 97.8 22 C98.4 20.2 100 19.2 101 18.8 C102 19.2 103.6 20.2 104.2 22 C104.6 23.6 103.6 25.6 101 25.8 Z" fill="url(#${u}-na)" stroke="#a9a0c0" stroke-width=".3"/>${mt("M101 25.8 C98.4 25.6 97.4 23.6 97.8 22 C98.4 20.2 100 19.2 101 18.8 C102 19.2 103.6 20.2 104.2 22 C104.6 23.6 103.6 25.6 101 25.8 Z", "nacre", .7)}
       <path d="M101 25.6 V19.4 M101 25.6 L98.6 21.4 M101 25.6 L103.4 21.4 M101 25.6 L98 23.6 M101 25.6 L104 23.6" stroke="#b9aed0" stroke-width=".25" opacity=".8"/>
       ${[[94.6, 26.6], [96.6, 25.9], [105.4, 25.9], [107.4, 26.6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".8" fill="url(#${u}-pr)"/>`).join("")}
       <circle cx="101" cy="18.4" r="1" fill="url(#${u}-pr)"/><path d="M101 26 v1.4" stroke="#c9d2dc" stroke-width=".3"/><ellipse cx="101" cy="28.3" rx=".7" ry=".95" fill="url(#${u}-pr)"/>
       ${etincelle(99.2, 20.4, .8)}${etincelle(103.8, 24, .55)}${etincelle(95.6, 25, .5)}</g>`;
     if (p.tete === "melon") tete = `<g class="phb-acc">
       <defs><linearGradient id="${u}-ml" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a5444"/><stop offset=".5" stop-color="#3a2c22"/><stop offset="1" stop-color="#1a120d"/></linearGradient></defs>
-      <path d="M95.4 26.4 C95 21 97.8 18.8 101 18.8 C104.2 18.8 107 21 106.6 26.4 Z" fill="url(#${u}-ml)" stroke="#120c08" stroke-width=".35"/>
+      <path d="M95.4 26.4 C95 21 97.8 18.8 101 18.8 C104.2 18.8 107 21 106.6 26.4 Z" fill="url(#${u}-ml)" stroke="#120c08" stroke-width=".35"/>${mt("M95.4 26.4 C95 21 97.8 18.8 101 18.8 C104.2 18.8 107 21 106.6 26.4 Z", "feutre", .75)}
       <path d="M95.5 24.3 C99 23.5 103 23.5 106.5 24.3 L106.6 26.2 C103 25.4 99 25.4 95.4 26.2 Z" fill="#1c1410"/><path d="M95.6 24.4 C99 23.6 103 23.6 106.4 24.4" stroke="#7a6656" stroke-width=".25" fill="none"/>
       <path d="M92.2 25.8 C93.4 27.5 97 27.9 101 27.9 C105 27.9 108.6 27.5 109.8 25.8 C109.8 27.6 106 29 101 29 C96 29 92.2 27.6 92.2 25.8 Z" fill="url(#${u}-ml)" stroke="#120c08" stroke-width=".35"/>
       <path d="M97.2 21.4 q2.4 -1.7 5.4 -1.3" stroke="#fff" stroke-width=".5" fill="none" opacity=".28"/></g>`;
     if (p.tete === "haut_de_forme") tete = `<g class="phb-acc">
       <defs><linearGradient id="${u}-hf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c0c10"/><stop offset=".3" stop-color="#40404c"/><stop offset=".55" stop-color="#1a1a20"/><stop offset="1" stop-color="#050507"/></linearGradient>
         <linearGradient id="${u}-hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8344a"/><stop offset=".5" stop-color="#6e1424"/><stop offset="1" stop-color="#3e0812"/></linearGradient></defs>
-      <path d="M96 26.4 L95.4 15.2 C99 14.4 103 14.4 106.6 15.2 L106 26.4 Z" fill="url(#${u}-hf)" stroke="#000" stroke-width=".35"/>
+      <path d="M96 26.4 L95.4 15.2 C99 14.4 103 14.4 106.6 15.2 L106 26.4 Z" fill="url(#${u}-hf)" stroke="#000" stroke-width=".35"/>${mt("M96 26.4 L95.4 15.2 C99 14.4 103 14.4 106.6 15.2 L106 26.4 Z", "feutre", .3)}
       <ellipse cx="101" cy="15.1" rx="5.6" ry="1.05" fill="#2c2c34" stroke="#000" stroke-width=".3"/><path d="M97 14.8 q4 -.8 8 0" stroke="#fff" stroke-width=".3" fill="none" opacity=".25"/>
       <path d="M95.85 23 C99 22.6 103 22.6 106.15 23 L106.05 25.4 C103 25 99 25 95.95 25.4 Z" fill="url(#${u}-hs)"/><path d="M96 23.2 C99 22.8 103 22.8 106 23.2" stroke="#e07890" stroke-width=".25" fill="none" opacity=".7"/>
       <path d="M91.6 25.6 C92.8 27.4 97 27.9 101 27.9 C105 27.9 109.2 27.4 110.4 25.6 C110.4 27.6 106 28.9 101 28.9 C96 28.9 91.6 27.6 91.6 25.6 Z" fill="#141418" stroke="#000" stroke-width=".35"/>
@@ -335,7 +337,7 @@
          ["M103.8 25.8 C104 23.4 105 21.4 104.6 19.4", "M104.4 22.6 C103.2 21.8 102.8 20.8 102.8 19.8"],
          ["M106.2 26.2 C106.4 24.4 107.6 23.4 108.2 21.6", "M107.2 23.6 C108.4 23.2 109 22.4 109.4 21.6"]]
         .map(br => br.map((d, i) => `<path d="${d}" stroke="url(#${u}-cc)" stroke-width="${i ? .55 : .85}" fill="none" stroke-linecap="round"/>`).join("")).join("")}
-      <path d="M94.2 26.9 C96 25.4 106 25.4 107.8 26.9 C106 28 96 28 94.2 26.9 Z" fill="url(#${u}-cc)" stroke="#6e140e" stroke-width=".3"/>
+      <path d="M94.2 26.9 C96 25.4 106 25.4 107.8 26.9 C106 28 96 28 94.2 26.9 Z" fill="url(#${u}-cc)" stroke="#6e140e" stroke-width=".3"/>${mt("M94.2 26.9 C96 25.4 106 25.4 107.8 26.9 C106 28 96 28 94.2 26.9 Z", "corail", .85)}
       ${[[96.2, 26.5], [98.6, 26.1], [101, 26], [103.4, 26.1], [105.8, 26.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".62" fill="url(#${u}-cp)"/>`).join("")}
       ${[[93.8, 21.4], [97.4, 19.2], [101, 17.8], [104.6, 19.2], [108.2, 21.4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".55" fill="url(#${u}-cp)"/>`).join("")}
       ${etincelle(101, 17.6, .8)}${etincelle(95.4, 25.6, .5)}${etincelle(107.2, 22.6, .55)}</g>`;
@@ -377,7 +379,7 @@
         : `<circle cx="${x}" cy="${y}" r="${r * .85}" fill="url(#${u}-pe)" stroke="#a88f6a" stroke-width=".2"/>`).join("")}</g>`;
     if (p.cou === "foulard") cou = `<g class="phb-acc">
       <defs><linearGradient id="${u}-fo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8404a"/><stop offset="1" stop-color="#93212b"/></linearGradient></defs>
-      <path d="M84.6 33.6 C85.4 37.6 88.6 40.6 92 41.8 C93.6 42.4 95 42.8 96 43 C94 45.6 91.2 48.4 88 50.2 C86.4 46.4 84.8 40.4 84.6 33.6 Z" fill="url(#${u}-fo)" stroke="#7d1a22" stroke-width=".4"/>
+      <path d="M84.6 33.6 C85.4 37.6 88.6 40.6 92 41.8 C93.6 42.4 95 42.8 96 43 C94 45.6 91.2 48.4 88 50.2 C86.4 46.4 84.8 40.4 84.6 33.6 Z" fill="url(#${u}-fo)" stroke="#7d1a22" stroke-width=".4"/>${mt("M84.6 33.6 C85.4 37.6 88.6 40.6 92 41.8 C93.6 42.4 95 42.8 96 43 C94 45.6 91.2 48.4 88 50.2 C86.4 46.4 84.8 40.4 84.6 33.6 Z", "toile", .7)}
       <path d="M85.6 37.4 C87 41 89.4 43.4 92.6 44.2 M86.4 42 C87.6 44.4 88.8 46.4 90.4 47.6" stroke="#7d1a22" stroke-width=".35" fill="none" opacity=".55"/>
       ${[[86.4, 38.8], [89.4, 41.8], [86.8, 43.6], [89.8, 45.6], [92.8, 43.6], [87.8, 47.8]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".55" fill="#fff4ee" opacity=".9"/>`).join("")}
       <path d="M84.4 32.6 c-1.6 -.6 -2.6 .6 -2 1.8 c.8 1.4 2.4 .8 2.6 -.2 Z" fill="#b5303a" stroke="#7d1a22" stroke-width=".3"/></g>`;
@@ -400,7 +402,7 @@
       ${surCollier(10).map(([x, y]) => `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r=".85" fill="url(#${u}-ja)"/>`).join("")}
       <g transform="${stade === "bebe" ? "translate(92.6 46.6) scale(.75) translate(-92.6 -46.6)" : ""}">
       <rect x="91.9" y="46.5" width="1.4" height=".9" rx=".3" fill="url(#${u}-jo)"/>
-      <path d="M92.6 47.4 m-2.4 2.3 a2.4 2.3 0 1 0 4.8 0 a2.4 2.3 0 1 0 -4.8 0 Z M92.6 49.7 m-.75 0 a.75 .75 0 1 1 1.5 0 a.75 .75 0 1 1 -1.5 0 Z" transform="translate(0 0)" fill="url(#${u}-ja)" fill-rule="evenodd" stroke="#0e5a32" stroke-width=".2"/>
+      <path d="M92.6 47.4 m-2.4 2.3 a2.4 2.3 0 1 0 4.8 0 a2.4 2.3 0 1 0 -4.8 0 Z M92.6 49.7 m-.75 0 a.75 .75 0 1 1 1.5 0 a.75 .75 0 1 1 -1.5 0 Z" transform="translate(0 0)" fill="url(#${u}-ja)" fill-rule="evenodd" stroke="#0e5a32" stroke-width=".2"/>${T ? `<path d="M92.6 47.4 m-2.4 2.3 a2.4 2.3 0 1 0 4.8 0 a2.4 2.3 0 1 0 -4.8 0 Z M92.6 49.7 m-.75 0 a.75 .75 0 1 1 1.5 0 a.75 .75 0 1 1 -1.5 0 Z" fill="url(#${T.id("jade")})" fill-rule="evenodd" style="mix-blend-mode:overlay" opacity=".8"/>` : ""}
       <path d="M90.9 49 q.6 -1 1.6 -1.2" stroke="#fff" stroke-width=".3" fill="none" opacity=".7"/>${etincelle(94, 48.4, .5)}</g></g>`;
     if (p.cou === "perles") cou = `<g class="phb-acc">
       <defs><radialGradient id="${u}-pl" cx=".35" cy=".3" r=".72"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f6eef0"/><stop offset=".85" stop-color="#dcc8d4"/><stop offset="1" stop-color="#b8a2b4"/></radialGradient></defs>
@@ -411,12 +413,12 @@
       <path d="${tourCou}" stroke="url(#${u}-me)" stroke-width=".55" fill="none" stroke-dasharray=".8 .3"/>
       <path d="M92.6 46.3 L92.6 46.9" stroke="url(#${u}-me)" stroke-width=".6"/>
       <g transform="${stade === "bebe" ? "translate(92.6 46.6) scale(.72) translate(-92.6 -46.6)" : ""}">
-      <circle cx="92.6" cy="49.2" r="2.7" fill="url(#${u}-me)" stroke="#7a4e10" stroke-width=".35"/><circle cx="92.6" cy="49.2" r="2.05" fill="none" stroke="#fff2b0" stroke-width=".3" opacity=".8"/>
+      <circle cx="92.6" cy="49.2" r="2.7" fill="url(#${u}-me)" stroke="#7a4e10" stroke-width=".35"/>${mt("M89.89999999999999 49.2 a2.7 2.7 0 1 0 5.4 0 a2.7 2.7 0 1 0 -5.4 0 Z", "metal", .8)}<circle cx="92.6" cy="49.2" r="2.05" fill="none" stroke="#fff2b0" stroke-width=".3" opacity=".8"/>
       <path d="M90.9 50.3 C90.9 48 94.3 48 94.3 50.3 Z M92.6 50.3 V48.3 M92.6 50.3 L91.5 48.7 M92.6 50.3 L93.7 48.7" fill="#e9b938" stroke="#8a5a12" stroke-width=".25"/>${etincelle(91.4, 47.9, .7)}</g></g>`;
     if (p.cou === "cape") {
       dos = `<g class="phb-acc phb-cape">
         <defs><linearGradient id="${u}-ve" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0303f"/><stop offset=".55" stop-color="#a5101e"/><stop offset="1" stop-color="#5e0610"/></linearGradient>${or("ga")}</defs>
-        <path d="M89.2 30 C82 28.2 74 28.6 66 30 C62.6 30.6 60.4 31.6 59.6 32.6 C59 36 59.4 40 60.6 43.4 C62.6 44.6 64.2 43.4 65.8 44.6 C67.6 45.8 69.4 44.2 71.2 45.2 C73.2 46.2 75 44.6 77 45.4 C79 46.2 80.6 44.6 82.4 45 C84.6 45.4 86.2 44 87.6 42.4 Z" fill="url(#${u}-ve)"/>
+        <path d="M89.2 30 C82 28.2 74 28.6 66 30 C62.6 30.6 60.4 31.6 59.6 32.6 C59 36 59.4 40 60.6 43.4 C62.6 44.6 64.2 43.4 65.8 44.6 C67.6 45.8 69.4 44.2 71.2 45.2 C73.2 46.2 75 44.6 77 45.4 C79 46.2 80.6 44.6 82.4 45 C84.6 45.4 86.2 44 87.6 42.4 Z" fill="url(#${u}-ve)"/>${mt("M89.2 30 C82 28.2 74 28.6 66 30 C62.6 30.6 60.4 31.6 59.6 32.6 C59 36 59.4 40 60.6 43.4 C62.6 44.6 64.2 43.4 65.8 44.6 C67.6 45.8 69.4 44.2 71.2 45.2 C73.2 46.2 75 44.6 77 45.4 C79 46.2 80.6 44.6 82.4 45 C84.6 45.4 86.2 44 87.6 42.4 Z", "velours", .8)}
         <path d="M60.6 43.4 C62.6 44.6 64.2 43.4 65.8 44.6 C67.6 45.8 69.4 44.2 71.2 45.2 C73.2 46.2 75 44.6 77 45.4 C79 46.2 80.6 44.6 82.4 45 C84.6 45.4 86.2 44 87.6 42.4" stroke="url(#${u}-ga)" stroke-width=".9" fill="none" stroke-linecap="round"/>
         <path d="M66.4 31 C65.4 35 65.8 39.6 67.4 44.6 M73.4 30.2 C72.6 34.4 73 39.6 74.4 45.2 M80.2 30.2 C79.6 34.6 80 39.4 81.2 44.8" stroke="#5e0610" stroke-width="1.1" fill="none" opacity=".35" stroke-linecap="round"/>
         <path d="M62 32 C70 29.6 80 29.4 88 30.6" stroke="#ff8a90" stroke-width=".6" fill="none" opacity=".4"/>
@@ -541,13 +543,14 @@
     const echelle = { bebe: "translate(64 57) scale(.66) translate(-64 -57)", juvenile: "translate(64 57) scale(.84) translate(-64 -57)" }[o.stade] || "";
     const teteEch = { bebe: "translate(86 36) scale(1.24) translate(-86 -36)", juvenile: "translate(86 36) scale(1.1) translate(-86 -36)" }[o.stade] || "";
     const queueEch = { bebe: "translate(45 40.4) scale(.78 1) translate(-45 -40.4)", juvenile: "translate(45 40.4) scale(.9 1) translate(-45 -40.4)" }[o.stade] || "";
-    const acc = accessoires(o.portes, u, o.stade);
+    const TX0 = !leger && window.PhilibertTextures ? window.PhilibertTextures.pour(!!o.texturesIntegrees, u) : null;
+    const acc = accessoires(o.portes, u, o.stade, TX0);
     const dort = h === "dort";
     const pose = o.pose || "debout";
     const dosF = teinte(c.dos, -.22);
     const L = lumiere(o);
     // peau : textures générées (js/philibert-textures.js) ; version allégée : rien (le petit Philibert du haut)
-    const T = !leger && window.PhilibertTextures ? window.PhilibertTextures.pour(!!o.texturesIntegrees, u) : null;
+    const T = TX0;
     const texPeau = T ? T.id("flanc") : leger ? "" : `${u}-e`, texQ = T ? T.id("queue") : leger ? "" : `${u}-e`, texMel = !!T;
 
     // corps
@@ -641,7 +644,7 @@
           <g fill="url(#${u}-tb)" stroke="${dosF}" stroke-width=".16" stroke-opacity=".55">
             ${[[85.9, 33.2, .62], [87.4, 35, .5], [85.6, 36.8, .7], [87.3, 38.4, .48], [86, 40, .55], [84.6, 34.6, .45], [84.4, 38.3, .5], [88.6, 40.6, .38], [88.4, 36.6, .36]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${bebe ? r2(r * .7) : r}"/>`).join("")}</g>
           <ellipse cx="91.6" cy="36.4" rx="3.2" ry="2.9" fill="url(#${u}-j)" stroke="${dosF}" stroke-width=".35" stroke-opacity=".7"/>
-          <ellipse cx="91.6" cy="36.4" rx="3.2" ry="2.9" fill="url(#${u}-na)"/>
+          <ellipse cx="91.6" cy="36.4" rx="3.2" ry="2.9" fill="url(#${u}-nc)"/>
           <path d="M89.4 35 q1.6 -1.5 3.6 -.9" stroke="#fff" stroke-width=".35" fill="none" opacity=".55" stroke-linecap="round"/>
           <ellipse cx="90.7" cy="35.3" rx=".9" ry=".55" fill="#fff" opacity=".28"/>
           <path d="M87.4 39.8 Q91 42 95.6 40.6" stroke="${dosF}" stroke-width=".45" fill="none" opacity=".3"/>

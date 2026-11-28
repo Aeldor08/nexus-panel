@@ -592,6 +592,19 @@ Textures **générées par le code** (`philibert-textures.js`), sans aucune imag
   en plus des 64 étoiles ; un **grain** très léger sur toute la scène (texture générée, en incrustation).
 - **Mesuré** (panneau affiché) : 165 images/s sous la pluie, la nuit et au coucher, aucune image lente.
 
+### Version 5, T5 : les matières des accessoires
+
+- **Matières générées**, à l'échelle des accessoires : **paille tressée** (brins dessus-dessous et leurs fibres :
+  chapeau de paille), **toile** tissée fine (bob, foulard), **feutre** duveteux (melon, tricorne ; à peine sur la soie du
+  haut-de-forme), **or brossé** à stries (couronne d'or, médaille), **nacre** en couches ondulées (diadème), **velours**
+  (cape), **jade** nuageux veiné (disque du collier de jade), **corail** poreux (bandeau de la couronne de corail).
+  Posées en incrustation sur leurs couleurs (`mt(d, matière)` dans `accessoires`), discrètes aux tailles réelles.
+- Correctif : l'écaille nacrée de la joue (phase 3) avait le même identifiant de dégradé que le diadème (`-na`) : le
+  diadème prenait le dégradé translucide de la joue. La joue utilise maintenant `-nc`.
+- Les images des mini-jeux emportent la peau et les matières des accessoires (en 48 à 64 px) : ≈ 120 Ko par image,
+  générées en ≈ 30 ms pour la course.
+- Non fait : les icônes de la boutique (aliments, objets) gardent leur dessin, une texture s'y verrait à peine.
+
 ## 17. Performance et accessibilité
 
 - Philibert du haut : un seul élément SVG, déplacé par `transform` (transition CSS), pattes et queue animées en

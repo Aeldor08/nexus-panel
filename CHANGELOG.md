@@ -37,6 +37,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   poreux, écorce fibreuse du cocotier, et des vaguelettes qui glissent sur la mer dans le sens du vent
 - Le **ciel de l'île** gagne en profondeur : nuages en volume (sommets éclairés, creux ombrés), brume légère à
   l'horizon, et la nuit une poussière d'étoiles fines et un grain discret
+- Les **accessoires de Philibert** ont leurs matières : paille tressée, toile, feutre, or brossé, nacre, velours, jade
+  et corail ; le diadème de nacre retrouve son éclat (il prenait par erreur le dégradé translucide de la joue)
 
 ### Corrigé
 - **Importer mes données** retrouve maintenant les dossiers `data` et `actions` déplacés seuls, sans le reste
