@@ -247,6 +247,11 @@
 .phb-grain { pointer-events: none; background-size: 110px 110px; mix-blend-mode: overlay; opacity: .16; }
 /* crabes animés par le moteur commun (js/philibert-crabes.js) : leur déplacement vient du script, pas du CSS */
 .phb-crabe.js, .phb-violon.js { animation: none; will-change: transform; }
+/* goélands animés par js/philibert-oiseaux.js : position et ailes calculées à chaque image */
+.phb-mouette.js, .phb-goeland-sol.js, .phb-goeland-sol.js .gs-sol, .phb-goeland-sol.js .gs-vol { animation: none; }
+.phb-mouette.js, .phb-goeland-sol.js { top: 0; left: 0; }
+.phb-goeland-sol.js .gs-sol { transition: opacity .12s; }
+.phb-goeland-sol.js .gs-vol { opacity: 0; }
 /* chaleur au-dessus du sable (grand soleil) */
 .phb-chaleur i.sable { height: 6%; width: 3.4%; border-left-color: rgba(255, 255, 255, .22); animation-duration: 3.4s; }
 /* goélands en vol (d'après des vidéos de goélands argentés) : quelques battements puis un long plané. En remontant,

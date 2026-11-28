@@ -45,6 +45,7 @@
     nacre: { w: 3, h: 3, type: "nacre", relief: .5, graine: 89, mat: true },
     jade: { w: 3, h: 3, type: "jade", relief: .4, graine: 97, mat: true },
     corail: { w: 2.4, h: 2.4, type: "corail", relief: 1.2, graine: 101, mat: true },
+    plumes: { w: 4, h: 3, nx: 5, ny: 6, allonge: .55, bombe: .45, joint: .07, relief: .8, grain: .03, graine: 107 },   // plumes imbriquées (goélands)
   };
   Object.assign(MODELES, MATIERES);
   const LUM = (() => { const v = [-.32, -.78, .54], n = Math.hypot(...v); return v.map(x => x / n); })();

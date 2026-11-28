@@ -26,6 +26,7 @@ Deux principes guident toutes les règles :
 | `static/js/philibert-textures.js` | Textures générées par le code (écailles en relief), sans image à télécharger (§ 16, version 5) |
 | `static/js/philibert-moteur.js` | Moteur d'animation commun de l'île : calcul, cinématique inverse, position à l'écran, cerveau, repères, une seule boucle pour toutes les créatures (§ 16, version 6) |
 | `static/js/philibert-crabes.js` | Les crabes de l'île (fantôme et violoniste) : dessin, 8 pattes à pieds posés, cerveau (§ 16, version 6) |
+| `static/js/philibert-oiseaux.js` | Les goélands de l'île : en vol (ailes à deux os) et posé sur la plage (pattes posées), cerveau (§ 16, version 6) |
 | `static/js/philibert-squelette.js` | Le squelette : le même dessin animé par des os (marche aux pieds posés, queue souple, tête, fanon, paupière), à la place des animations CSS (§ 16, version 4) |
 | `static/js/philibert-nature.js` | Les éléments de nature réalistes partagés par l'île et les mini-jeux (cocotier, nuages, goélands en vol et posés, frégate, crabe fantôme, crabe violoniste, papillons, rocher, noix de coco, feuilles, hibiscus, scarabée) |
 | `static/js/philibert-ile.js` | L'île (fenêtre), les soins, la boutique, la garde-robe, le carnet, les réglages |
@@ -650,6 +651,28 @@ moteur sans changer : mêmes mesures qu'avant (pieds posés, gestes, durées du 
 - Sur l'île : `<div class="phb-crabe js" data-crabe="fantome">`, animés par `PhilibertCrabes.animer` ; cadence 12
   images/s au repos, 30 en marche, 60 en sprint. Avec « Animations naturelles » décoché : les anciens crabes animés
   en CSS. La course utilise le nouveau crabe (dessin fixe) comme obstacle.
+
+### Version 6, O2 : les goélands
+
+- **Dessin** (goéland argenté, de profil) : corps et tête blancs, manteau gris avec texture de plumes (modèle
+  `plumes` des textures générées), bec jaune à tache rouge, œil jaune pâle cerclé d'orange, pattes roses palmées.
+- **En vol** (`PhilibertOiseaux.svgVol`) : chaque aile a deux os (bras, main) projetés à l'écran (vue de profil un peu
+  d'en haut : la corde reste horizontale, l'aile proche passe devant le ventre) et sa forme est recalculée à chaque
+  image : bout noir frangé par les rémiges, deux miroirs blancs, bord de fuite blanc. Battement d'environ 2 par
+  seconde : le bras descend de +64° à −26° main tendue, remonte main repliée au poignet ; le corps monte quand les
+  ailes descendent. Plané : ailes en « M » avec de petits ajustements. Il vole plutôt face au vent (plus lent) ; dans
+  le vent, il fait demi-tour plus souvent ; demi-tour en douceur (il s'aplatit puis repart).
+- **Posé** (`PhilibertOiseaux.svgSol`) : pattes en deux articles par cinématique inverse, cheville pliée vers
+  l'arrière ; les pieds posés reculent dans le dessin autant que le corps avance (aucun glissement), une foulée de 7
+  unités ; la tête reste en place puis rattrape le corps (hochement des oiseaux).
+- **Cerveau** du goéland de la plage : absent, arrive en planant (freine en battant, pattes sorties), se pose, se
+  repose, marche, picore (la tête descend jusqu'au sable), regarde autour, crie (tête rejetée en arrière, bec
+  ouvert), repart en courant puis en battant fort ; il s'envole aussi quand Philibert approche (à moins de 4,5
+  largeurs de goéland), du côté opposé, et revient plus tard. Les goélands du ciel alternent battements et planés.
+- Sur l'île : `<div class="phb-mouette js" data-oiseau="vol">` et `<div class="phb-goeland-sol js" data-oiseau="sol">`,
+  positions en % de la scène (`data-x`, `data-y`), animés par `PhilibertOiseaux.animer` ; cadence 20 à 40 images/s
+  (0,06 ms par image pour les trois). Avec « Animations naturelles » décoché : les anciens goélands animés en CSS. La
+  frégate reste animée en CSS.
 
 ## 17. Performance et accessibilité
 

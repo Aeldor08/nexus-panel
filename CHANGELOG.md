@@ -40,6 +40,10 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 - Les **crabes de l'île sont vivants** : ils marchent vraiment de côté sur leurs 8 pattes (qui ne glissent plus),
   trottinent, sprintent, guettent les yeux dressés ; le crabe fantôme s'enfouit dans le sable en ne laissant dépasser
   que ses yeux, le violoniste fait signe avec sa grosse pince, et ils fuient quand Philibert approche
+- Les **goélands de l'île sont redessinés et vivants** : plumage gris et blanc, bout des ailes noir à miroirs blancs,
+  bec jaune à tache rouge ; en vol ils battent des ailes (repliées au poignet en remontant) ou planent, plutôt face au
+  vent ; sur la plage, l'un d'eux se pose pattes en avant, marche en hochant la tête, picore, pousse son cri tête
+  rejetée en arrière, et s'envole en courant quand Philibert approche, puis revient plus tard
 - Les **accessoires de Philibert** ont leurs matières : paille tressée, toile, feutre, or brossé, nacre, velours, jade
   et corail ; le diadème de nacre retrouve son éclat (il prenait par erreur le dégradé translucide de la joue)
 

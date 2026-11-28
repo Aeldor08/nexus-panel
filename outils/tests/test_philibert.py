@@ -1261,6 +1261,28 @@ ok(
     "île : crabes vivants (ancienne animation en secours si « Animations naturelles » est décoché)",
 )
 ok('PhilibertCrabes.svg("fantome", "jc", { image: true })' in jeux_js, "course : le nouveau crabe comme obstacle")
+# goélands (O2)
+oiseaux_js = (js / "philibert-oiseaux.js").read_text(encoding="utf-8")
+ordre_o = [index.find(f"/static/js/{f}.js") for f in ("philibert-moteur", "philibert-oiseaux", "philibert-ile")]
+ok(all(i > 0 for i in ordre_o) and ordre_o == sorted(ordre_o), "goélands chargés après le moteur et avant l'île")
+ok(
+    all(k in oiseaux_js for k in ("function aile(", "remiges", "miroirs", "Mo.ik2(", "new Cerveau(", 'Mo.repere("philibert")', "Mo.ajouter(o)", "--vd"))
+    and "plumes:" in tex_js,
+    "goélands : ailes à deux os (rémiges noires, miroirs blancs), pattes posées, cerveau, fuite devant Philibert, vent, plumes",
+)
+ok(
+    all(k in oiseaux_js for k in ("absent:", "arrive:", "pose:", "marche:", "picore:", "regarde:", "crie:", "part:", "battu:", "plane:")),
+    "goélands : battent, planent, arrivent, se posent, marchent, picorent, regardent, crient, repartent",
+)
+ok(
+    'data-oiseau="vol"' in ile_js
+    and 'data-oiseau="sol"' in ile_js
+    and "PhilibertOiseaux.animer(dec)" in ile_js
+    and ".phb-mouette.js, .phb-goeland-sol.js" in css
+    and "N.goeland(" in ile_js
+    and "N.goelandPose(" in ile_js,
+    "île : goélands vivants (anciens goélands en secours si « Animations naturelles » est décoché)",
+)
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------
 doc = (BASE / "docs" / "PHILIBERT-REGLES.md").read_text(encoding="utf-8")
