@@ -8,7 +8,7 @@
    - position à l'écran d'un élément SVG (getScreenCTM) pour poser un pied et l'y laisser sans glisser ;
    - une seule boucle requestAnimationFrame pour toutes les créatures : chacune dit sa cadence (images/s) ; toutes
      les lectures (position à l'écran) avant toutes les écritures (une seule mise en page par image) ; rien quand
-     l'onglet est caché ou la créature invisible ; en mode jeu et avec « réduire les animations », pose fixe, mise à
+     l'onglet est caché, en mode repos de NEXUS ou la créature invisible ; en mode jeu et avec « réduire les animations », pose fixe, mise à
      jour seulement quand son état change (« sale ») ; une erreur sur une créature ne fige jamais les autres ;
    - un petit cerveau (états qui s'enchaînent au hasard, avec des durées, et qu'un évènement peut interrompre) ;
    - des repères partagés : la souris, et ce que les créatures publient (où est Philibert sur l'île…).
@@ -98,15 +98,19 @@
   const reduit = matchMedia("(prefers-reduced-motion: reduce)");
   const gm = () => document.body.classList.contains("gamemode");
   const fige = () => reduit.matches || gm();
+  // mode repos de NEXUS (js/repos.js : fenêtre plus au premier plan) : la boucle s'arrête tout à fait, comme les
+  // animations CSS, et repart au retour (évènement « nexus:repos ») ; onglet caché : pareil (visibilitychange)
+  const repos = () => document.documentElement.classList.contains("nx-repos");
   const creatures = new Set();
   let raf = 0, avant = 0;
   function retirer(c) { try { if (c.fin) c.fin(); } catch (x) { /* rien */ } creatures.delete(c); }
   // une erreur sur une créature ne doit jamais arrêter les autres : elle est retirée (elle garde sa dernière pose)
   const sur = (c, f) => { try { f(); return true; } catch (x) { console.error("Animation de l'île :", x); retirer(c); return false; } };
-  function demarrer() { if (!raf && creatures.size && !document.hidden) { avant = performance.now(); raf = requestAnimationFrame(image); } }
+  function demarrer() { if (!raf && creatures.size && !document.hidden && !repos()) { avant = performance.now(); raf = requestAnimationFrame(image); } }
   function ajouter(c) { creatures.add(c); demarrer(); }
   function image(maintenant) {
     raf = 0;
+    if (repos()) return;
     const dt = Math.min(.1, Math.max(0, (maintenant - avant) / 1000));
     avant = maintenant;
     const f = fige(), aFaire = [];
@@ -123,6 +127,7 @@
     if (creatures.size) raf = requestAnimationFrame(image);
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) demarrer(); });
+  addEventListener("nexus:repos", ev => { if (!ev.detail) demarrer(); });
 
   window.PhilibertMoteur = {
     RAD, dist, lerp, lerp2, lisse, borne, rot, mul, app, tr, rotM, echM, txt, cles, approche, ressort, ik2,

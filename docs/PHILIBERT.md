@@ -27,6 +27,7 @@ Deux principes guident toutes les règles :
 | `static/js/philibert-moteur.js` | Moteur d'animation commun de l'île : calcul, cinématique inverse, position à l'écran, cerveau, repères, une seule boucle pour toutes les créatures (§ 16, version 6) |
 | `static/js/philibert-crabes.js` | Les crabes de l'île (fantôme et violoniste) : dessin, 8 pattes à pieds posés, cerveau (§ 16, version 6) |
 | `static/js/philibert-cocotier.js` | La couronne du cocotier : palmes en chaînes d'os à ressorts, vent et rafales (§ 16, version 6) |
+| `static/js/philibert-vagues.js` | La houle de l'île (calque canvas) : crêtes en perspective, vague qui déferle à l'horloge du ressac (§ 16, version 6) |
 | `static/js/philibert-oiseaux.js` | Les goélands de l'île : en vol (ailes à deux os) et posé sur la plage (pattes posées), cerveau (§ 16, version 6) |
 | `static/js/philibert-squelette.js` | Le squelette : le même dessin animé par des os (marche aux pieds posés, queue souple, tête, fanon, paupière), à la place des animations CSS (§ 16, version 4) |
 | `static/js/philibert-nature.js` | Les éléments de nature réalistes partagés par l'île et les mini-jeux (cocotier, nuages, goélands en vol et posés, frégate, crabe fantôme, crabe violoniste, papillons, rocher, noix de coco, feuilles, hibiscus, scarabée) |
@@ -692,6 +693,23 @@ moteur sans changer : mêmes mesures qu'avant (pieds posés, gestes, durées du 
   (20 par vent faible), 0,24 ms de calcul par image. Figé en mode jeu et avec « réduire les animations » (pose
   couchée par le vent moyen). Avec « Animations naturelles » décoché : l'ancienne couronne balancée en CSS. Le
   cocotier du mini-jeu reste l'ancien dessin fixe.
+
+### Version 6, O5 : la houle
+
+- Un calque `<canvas class="phb-houle" data-houle>` entre la mer et l'écume (`PhilibertVagues`), 30 images/s, au
+  plus 1,5 pixel d'écran par pixel CSS ; 0,9 ms de dessin par image.
+- **Crêtes de houle** : six visibles à la fois, de l'horizon au bas de la scène en perspective (y ∝ avancée^2,1 :
+  serrées, fines et pâles au loin ; espacées, épaisses et contrastées près de nous). Chacune : dos clair (le ciel s'y
+  reflète), face sombre vers nous, crête éclairée ; groupes de vagues (plus hautes par endroits, interrompues
+  ailleurs), dérive avec le vent. Dans le lagon (eau peu profonde), elles s'effacent.
+- **La vague qui déferle** autour de l'île : le contour de la plage agrandi qui se resserre (de ×1,06 / ×1,2 à ×1,022),
+  creux sombre devant, bande d'eau soulevée, ligne d'écume frangée, embruns poussés par le vent ; elle passe la main
+  à la lame du ressac. **Synchronisée** : la houle lit l'horloge de l'animation CSS `.phb-lame` (cycle de 6,5 s) ;
+  elle déferle de 5,2 s à la fin du cycle et s'efface pendant que la lame monte (0 à 0,9 s). Une vague par cycle.
+- Couleurs en `data-*` (crête claire, creux = mer profonde, écume ; plus discret la nuit). Figé en mode jeu et avec
+  « réduire les animations ». Avec « Animations naturelles » décoché : pas de calque (la mer d'avant).
+- **Mode repos** : le moteur commun s'arrête tout à fait en mode repos de NEXUS (`html.nx-repos`, js/repos.js), comme
+  les animations CSS, et repart à l'évènement `nexus:repos` ; avant, Philibert et la faune continuaient de s'animer.
 
 ## 17. Performance et accessibilité
 

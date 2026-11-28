@@ -47,10 +47,15 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 - Les **palmes du cocotier bougent vraiment** : chacune ploie sous le vent, se balance et se rattrape, les rafales
   traversent la couronne dans le sens du vent, les folioles frémissent et les noix se balancent ; les palmes sur
   lesquelles Philibert dort bougent à peine
+- La **mer a de la houle** : des crêtes arrivent de l'horizon en perspective, s'effacent dans le lagon et
+  **déferlent autour de l'île** juste avant que la lame monte sur le sable (frange d'écume, embruns poussés par le vent)
 - Les **accessoires de Philibert** ont leurs matières : paille tressée, toile, feutre, or brossé, nacre, velours, jade
   et corail ; le diadème de nacre retrouve son éclat (il prenait par erreur le dégradé translucide de la joue)
 
 ### Corrigé
+
+- En **mode repos** de NEXUS (fenêtre plus au premier plan), les animations de Philibert et de son île (squelette,
+  crabes, goélands, palmes, houle) s'arrêtent désormais aussi, comme les animations CSS, et reprennent au retour
 - **Importer mes données** retrouve maintenant les dossiers `data` et `actions` déplacés seuls, sans le reste
   de NEXUS à côté.
 

@@ -252,6 +252,8 @@
 .phb-mouette.js, .phb-goeland-sol.js { top: 0; left: 0; }
 .phb-goeland-sol.js .gs-sol { transition: opacity .12s; }
 .phb-goeland-sol.js .gs-vol { opacity: 0; }
+/* houle dessinée par js/philibert-vagues.js (calque canvas entre la mer et l'écume) */
+.phb-houle { pointer-events: none; }
 /* chaleur au-dessus du sable (grand soleil) */
 .phb-chaleur i.sable { height: 6%; width: 3.4%; border-left-color: rgba(255, 255, 255, .22); animation-duration: 3.4s; }
 /* goélands en vol (d'après des vidéos de goélands argentés) : quelques battements puis un long plané. En remontant,

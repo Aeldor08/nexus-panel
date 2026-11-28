@@ -685,6 +685,7 @@
     const TX = window.PhilibertTextures && window.PhilibertTextures.pour(false), tx = n => TX ? TX.id(n) : "";
     const CR = window.PhilibertCrabes && window.PhilibertSquelette && window.PhilibertSquelette.actif() ? window.PhilibertCrabes : null;
     const PC = window.PhilibertCocotier && window.PhilibertSquelette && window.PhilibertSquelette.actif() ? window.PhilibertCocotier : null;
+    const HO = window.PhilibertVagues && window.PhilibertSquelette && window.PhilibertSquelette.actif();
     const OI = window.PhilibertOiseaux && window.PhilibertSquelette && window.PhilibertSquelette.actif() ? window.PhilibertOiseaux : null;
     const inc = 'style="mix-blend-mode:overlay"';
     const S = astrePos(e);
@@ -785,6 +786,7 @@
       <div class="phb-l phb-horizon" style="--brume:${P.c[2]};--k:${met === "pluie" ? .75 : met === "nuages" ? .55 : nuit ? .3 : .42}" aria-hidden="true"></div>
       ${reflets}
       <svg class="phb-l phb-miroite" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path d="${crete2}" stroke="#fff" stroke-opacity="${nuit ? .1 : .26}" stroke-width="1" fill="none"/></svg>
+      ${HO ? `<canvas class="phb-l phb-houle" data-houle data-crete="${nuit ? "#c8d7ff" : ph === "jour" ? "#ffffff" : "#ffe2c4"}" data-creux="${P.mer[1]}" data-ecume="${nuit ? "#dce6ff" : "#ffffff"}"${nuit ? " data-nuit" : ""} aria-hidden="true"></canvas>` : ""}
       <svg class="phb-l phb-ecume" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
         <path d="${ILE}" ${autour(1.028, 1.085)} fill="#effcf8" opacity=".35"/>
         <path d="${ecume(1.026, 1.08, 1, 150)}" fill="#fff" opacity="${nuit ? .5 : .9}"/>
@@ -975,6 +977,7 @@
       if (window.PhilibertCrabes) window.PhilibertCrabes.animer(dec);                   // crabes vivants (moteur commun)
       if (window.PhilibertOiseaux) window.PhilibertOiseaux.animer(dec);                 // goélands vivants (moteur commun)
       if (window.PhilibertCocotier) window.PhilibertCocotier.animer(dec);               // palmes vivantes (moteur commun)
+      if (window.PhilibertVagues) window.PhilibertVagues.animer(dec);                   // houle et vague qui déferle (moteur commun)
       cleScene = cle;
       const P = palette(e);           // bandes de part et d'autre de la scène (écran large) : même ciel et même mer
       sc.parentElement.style.background = `linear-gradient(${P.c[0]}, ${P.c[1]} 29%, ${P.c[2]} 48.5%, ${melange(P.mer[0], P.c[2], .35)} 50%, ${P.mer[0]} 54%, ${P.mer[1]})`;

@@ -1296,6 +1296,23 @@ ok(
     "data-cocotier" in ile_js and "PhilibertCocotier.animer(dec)" in ile_js and "(PC || N).couronne(" in ile_js and '"js" : "vent"' in ile_js,
     "île : palmes vivantes (ancienne couronne balancée en CSS si « Animations naturelles » est décoché)",
 )
+# houle (O5)
+vagues_js = (js / "philibert-vagues.js").read_text(encoding="utf-8")
+ordre_v = [index.find(f"/static/js/{f}.js") for f in ("philibert-moteur", "philibert-vagues", "philibert-ile")]
+ok(all(i > 0 for i in ordre_v) and ordre_v == sorted(ordre_v), "houle chargée après le moteur et avant l'île")
+ok(
+    all(k in vagues_js for k in ("CYCLE = 6.5", "VAGUES = 6", ".phb-lame", "getAnimations()", 'getContext("2d")', "lagon", "embruns", "Mo.ajouter(h)"))
+    and "cadence() { return 30; }" in vagues_js,
+    "houle : crêtes en perspective qui s'effacent dans le lagon, vague qui déferle à l'horloge du ressac, canvas à 30 images/s",
+)
+ok(
+    "data-houle" in ile_js and "PhilibertVagues.animer(dec)" in ile_js and ".phb-houle { pointer-events: none; }" in css,
+    "île : calque de houle (absent si « Animations naturelles » est décoché)",
+)
+ok(
+    'classList.contains("nx-repos")' in moteur_js and '"nexus:repos"' in moteur_js and "if (repos()) return;" in moteur_js,
+    "moteur : tout s'arrête en mode repos de NEXUS et repart au retour (comme les animations CSS)",
+)
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------
 doc = (BASE / "docs" / "PHILIBERT-REGLES.md").read_text(encoding="utf-8")
