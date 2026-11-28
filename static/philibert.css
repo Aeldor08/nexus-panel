@@ -628,6 +628,10 @@ button.phb-carte:hover:not(:disabled) { transform: translateY(-2px); box-shadow:
 .phb-perso.nage.plonge .phb-flip > svg { animation: phb-plonge .9s ease-out; }
 @keyframes phb-plonge { 0% { transform: translateY(-6%); } 40% { transform: translateY(9%); } 100% { transform: translateY(0); } }
 .phb-perso.ebroue .phb-flip > svg { animation: phb-ebroue .45s ease-in-out 2; }
+/* peau mouillée (après le bain) : reflets et gouttes, qui sèchent en une vingtaine de secondes */
+.phb-mouille { opacity: 0; transition: opacity 18s ease-in; pointer-events: none; }
+.phb-anim.mouille .phb-mouille { opacity: 1; transition-duration: .4s; }
+@media (prefers-reduced-motion: reduce) { .phb-mouille { transition: none; } }
 @keyframes phb-ebroue { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
 /* grimper : pattes plus rapides, le corps colle au tronc */
 .phb-perso.grimpe { --phb-cycle: .5s; }

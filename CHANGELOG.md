@@ -18,6 +18,10 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   grande ouverte quand il a trop chaud (pour se rafraîchir), clignements par la paupière du bas, regard qui suit la
   souris et les crabes, goélands et papillons de l'île, fanon qui ballotte, parade (fanon et avant du corps relevés),
   bain de soleil pattes arrière étirées, et de petits gestes spontanés au repos. Les mini-jeux restent inchangés
+- Philibert a un **rendu plus réaliste** : lumière qui vient du soleil ou de la lune de l'île (chaude le jour,
+  orangée au coucher, bleutée la nuit), reflet de l'œil du côté de la lumière, gros tubercules sur la nuque, écaille
+  nacrée sous l'oreille, grosses écailles du dos, bandes sombres naturelles, mue en lambeaux qui se soulèvent, ombres
+  sous ses pieds et peau qui brille en sortant du bain avant de sécher
 
 ### Corrigé
 - **Importer mes données** retrouve maintenant les dossiers `data` et `actions` déplacés seuls, sans le reste

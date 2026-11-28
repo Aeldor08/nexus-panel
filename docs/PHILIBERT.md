@@ -495,6 +495,28 @@ D'après le comportement des iguanes verts (principes seulement) :
 - **Mini-jeux** : gestes purs, comme avant (ni parade, ni geste spontané, ni regard), pour qu'on reconnaisse chaque
   hochement et chaque fanon du jeu « En rythme ».
 
+### Version 4, phase 3 : le rendu du corps
+
+- **Lumière** : un éclairage orienté vers la source (`o.lumiere` : direction, force, teinte) sur le corps, la tête, la
+  queue et le fanon, en plus des couleurs naturelles (dos sombre, ventre pâle). Sur l'île, elle vient du **soleil ou
+  de la lune** (`lumierePerso`) : chaude le jour, orangée à l'aube et au coucher, bleutée la nuit, plus faible sous
+  les nuages ou la pluie ; ailleurs, d'en haut et un peu à gauche. Le **reflet de l'œil** se place du côté de la
+  lumière ; quand Philibert se retourne, le squelette retourne l'éclairage et le reflet (la lumière reste du même
+  côté de l'écran).
+- **Écailles par zone** : gros **tubercules coniques sur la nuque** (éclairés comme de petits cônes), écailles plus
+  grosses le long du dos, fines écailles granuleuses des flancs, plaques sur le dessus de la tête, et la grande écaille
+  ronde sous l'oreille **nacrée** (reflets rosés, bleutés, verts).
+- **Bandes et taches** : bandes sombres irrégulières, un peu penchées vers l'arrière, marquées en haut et qui
+  s'estompent vers le ventre ; quelques mouchetures chez l'adulte et le vieux sage.
+- **Mue** : lambeaux de vieille peau translucides et ternes, aux bords irréguliers qui se soulèvent (liseré clair et
+  fine ombre dessous), sur le corps et la tête.
+- **Ombres de contact** (squelette) : sous chaque pied, nette quand il est posé et plus pâle quand la patte se lève ;
+  sous le ventre quand il est à plat.
+- **Peau mouillée** : en sortant du bain, reflets brillants le long du dos, de la tête et de la queue, et des gouttes ;
+  tout sèche en une vingtaine de secondes (classe `mouille`, fondu CSS).
+- Correctif du squelette : après un demi-tour, il retient bien son nouveau sens (avant, ses pieds ne se reposaient
+  plus en marchant jusqu'au dessin suivant).
+
 ## 17. Performance et accessibilité
 
 - Philibert du haut : un seul élément SVG, déplacé par `transform` (transition CSS), pattes et queue animées en

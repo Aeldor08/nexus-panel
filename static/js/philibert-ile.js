@@ -493,6 +493,17 @@
     const k = Math.min(1, Math.max(0, (h - 6) / 15));
     return { x: (9 + k * 82) * 10, y: (50 - Math.sin(Math.PI * k) * 23) * 5, soleil: true, haut: Math.sin(Math.PI * k) };
   }
+  // D'où vient la lumière sur Philibert (en x, y % de la scène) : direction du soleil ou de la lune, force selon la
+  // hauteur de l'astre et la météo, teinte chaude le jour, orangée à l'aube et au coucher, bleutée sous la lune.
+  // Arrondie (10°, 0,05) pour ne pas redessiner Philibert à chaque petit pas.
+  function lumierePerso(e, x, y) {
+    const S = astrePos(e), met = e.ciel.meteo, ph = e.ciel.phase;
+    const a = Math.round(Math.atan2(S.y - y * 5, S.x - x * 10) * 180 / Math.PI / 10) * 10;
+    let k = S.soleil ? .3 + .45 * S.haut : .26;
+    k *= met === "pluie" ? .4 : met === "nuages" ? .6 : 1;
+    const c = ph === "nuit" ? "#b8ccff" : ph === "coucher" || ph === "aube" ? "#ffb27a" : "#fff4d6";
+    return { a, k: Math.round(k * 20) / 20, c };
+  }
   // Phase réelle de la Lune (mois synodique de 29,53 jours depuis la nouvelle lune du 6 janvier 2000)
   function phaseLune() {
     const p = ((Date.now() / 86400000 - 10962.76) / 29.530589) % 1;
@@ -946,7 +957,8 @@
     perso.style.setProperty("--rot", (p.rot || 0) + "deg");
     const h = e.humeur === "appel" ? "calme" : e.humeur;
     const html = D.svg({ stade: e.stade, variante: e.variante, mutation: e.mutation, marques: e.marques, humeur: e.dort ? "dort" : reaction === "refus" ? "grognon" : h, pose: p.pose,
-      portes: e.portes, mue: e.mue, ventre: e.ventre_rond, malade: !!e.malade, froid: e.jauges.chaleur < 35, label: e.titre, fendu: e.stade === "oeuf" && e.age_jours > .004, uid: "i" });
+      portes: e.portes, mue: e.mue, ventre: e.ventre_rond, malade: !!e.malade, froid: e.jauges.chaleur < 35, label: e.titre, fendu: e.stade === "oeuf" && e.age_jours > .004, uid: "i",
+      lumiere: lumierePerso(e, p.x + 8.5, p.y - 6) });
     const box = perso.querySelector(".phb-flip");
     if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
     perso.classList.toggle("plat", p.pose === "plat");
@@ -1381,7 +1393,7 @@
 
   // ---- trajets animés : aller se baigner, grimper dans le palmier ou en redescendre ----
   // Pendant un trajet, rendreScene ne replace pas Philibert ; tout s'arrête proprement si la fenêtre se ferme.
-  let trajet = null, posPrec = null, finTrajet = Promise.resolve();
+  let trajet = null, posPrec = null, finTrajet = Promise.resolve(), secherT = 0;
   const peutAnimer = () => dlg.open && !document.hidden && !reduit() && !document.body.classList.contains("gamemode");
   const attendre = ms => new Promise(ok => setTimeout(ok, ms));
   const posActuelle = perso => [parseFloat(perso.style.getPropertyValue("--x")) || flaneX, parseFloat(perso.style.getPropertyValue("--y")) || 87];
@@ -1434,6 +1446,8 @@
       effet("goutte", 7);
       await attendre(1600);
       perso.classList.remove("marche");
+      perso.classList.add("mouille");                                                   // peau mouillée et brillante…
+      clearTimeout(secherT); secherT = setTimeout(() => perso.classList.remove("mouille"), 8000);   // … qui sèche peu à peu
       anim("ebroue", 900);                                                              // il s'ébroue
       effet("goutte", 6);
     } finally {

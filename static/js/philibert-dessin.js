@@ -86,9 +86,30 @@
   }
   const cle = c => { let h = 7; for (const ch of Object.values(c).join("")) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h.toString(36); };
 
+  // ---- lumière : d'où vient-elle ? (île : le soleil ou la lune ; ailleurs : d'en haut, un peu à gauche) ----
+  // o.lumiere = { a : direction vers la source, en degrés à l'écran (0 = à droite, -90 = en haut), k : force 0..1, c : teinte }
+  function lumiere(o) {
+    const L = o.lumiere || { a: -115, k: .42, c: "#fffaf0" };
+    const a = (L.a || 0) * Math.PI / 180;
+    return { dx: Math.cos(a), dy: Math.sin(a), k: Math.max(0, Math.min(1, L.k == null ? .42 : L.k)), c: L.c || "#fffaf0" };
+  }
+  // dégradé de lumière : côté éclairé (teinte de la source) → côté à l'ombre ; « data-c » : centre et demi-longueur,
+  // pour que le squelette le retourne quand Philibert change de sens
+  const degradeLumiere = (id, L, cx, cy, r) => `<linearGradient id="${id}" class="phb-lum" data-c="${cx} ${cy} ${r}" gradientUnits="userSpaceOnUse"
+        x1="${r2(cx + L.dx * r)}" y1="${r2(cy + L.dy * r)}" x2="${r2(cx - L.dx * r)}" y2="${r2(cy - L.dy * r)}">
+        <stop offset="0" stop-color="${L.c}" stop-opacity="${r2(.32 * L.k)}"/><stop offset=".42" stop-color="${L.c}" stop-opacity="0"/>
+        <stop offset=".58" stop-color="#08120a" stop-opacity="0"/><stop offset="1" stop-color="#08120a" stop-opacity="${r2(.26 * L.k)}"/></linearGradient>`;
+
   // ---- dégradés et motifs ----
-  function defs(c, u, leger) {
+  function defs(c, u, leger, L, forceBandes) {
     return `<defs>
+      ${degradeLumiere(`${u}-lu`, L, 66, 40, 26)}${degradeLumiere(`${u}-lt`, L, 100, 33, 15)}${degradeLumiere(`${u}-lq`, L, 24, 46, 24)}${degradeLumiere(`${u}-lf`, L, 95, 45, 9)}
+      <radialGradient id="${u}-tb" cx="${r2(.5 + .26 * L.dx)}" cy="${r2(.5 + .26 * L.dy)}" r=".72"><stop offset="0" stop-color="${teinte(c.clair, .38)}"/>
+        <stop offset=".5" stop-color="${c.clair}"/><stop offset="1" stop-color="${teinte(c.dos, -.08)}"/></radialGradient>
+      <linearGradient id="${u}-na" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".3" stop-color="#ffd8f0" stop-opacity=".34"/>
+        <stop offset=".55" stop-color="#d0eaff" stop-opacity=".34"/><stop offset=".78" stop-color="#d8ffe4" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="${u}-bd" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="46"><stop offset="0" stop-color="${c.bande}" stop-opacity="${forceBandes}"/>
+        <stop offset=".55" stop-color="${c.bande}" stop-opacity="${r2(forceBandes * .45)}"/><stop offset="1" stop-color="${c.bande}" stop-opacity="0"/></linearGradient>
       <linearGradient id="${u}-p" gradientUnits="userSpaceOnUse" x1="0" y1="29" x2="0" y2="48">
         <stop offset="0" stop-color="${c.dos}"/><stop offset=".3" stop-color="${c.corps}"/><stop offset=".64" stop-color="${c.clair}"/>
         <stop offset=".84" stop-color="${melange(c.clair, c.ventre, .55)}"/><stop offset="1" stop-color="${c.ventre}"/></linearGradient>
@@ -105,7 +126,10 @@
       <radialGradient id="${u}-l" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
       ${leger ? "" : `<pattern id="${u}-e" width="1.5" height="1.3" patternUnits="userSpaceOnUse">
         <circle cx=".38" cy=".38" r=".34" fill="#0b1a08" fill-opacity=".16"/><circle cx="1.13" cy="1.03" r=".34" fill="#0b1a08" fill-opacity=".16"/>
-        <circle cx=".3" cy=".28" r=".15" fill="#fff" fill-opacity=".14"/><circle cx="1.05" cy=".93" r=".15" fill="#fff" fill-opacity=".14"/></pattern>`}
+        <circle cx=".3" cy=".28" r=".15" fill="#fff" fill-opacity=".14"/><circle cx="1.05" cy=".93" r=".15" fill="#fff" fill-opacity=".14"/></pattern>
+      <pattern id="${u}-e2" width="2.6" height="2.2" patternUnits="userSpaceOnUse">
+        ${[[1.3, .55], [0, 1.65], [2.6, 1.65]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.08" ry=".78" fill="#0b1a08" fill-opacity=".1" stroke="#0b1a08" stroke-opacity=".16" stroke-width=".12"/>
+          <path d="M${x - .7} ${y - .2} q.7 -.55 1.4 0" stroke="#fff" stroke-opacity=".2" stroke-width=".16" fill="none"/>`).join("")}</pattern>`}
     </defs>`;
   }
 
@@ -143,12 +167,16 @@
         <path d="${ep}" fill="${c.crete}" stroke="${teinte(c.dos, -.2)}" stroke-width=".3" stroke-linejoin="round"/>
         <path d="${base.d}" fill="url(#${u}-q)"/>${o.leger ? "" : `<path d="${base.d}" fill="url(#${u}-e)"/>`}
         <path d="${anneaux(Q_BASE, wBase, [[.44, .58], [.86, 1]])}" fill="${bandeQ}" opacity="${opB}"/>
+        <path d="${base.d}" fill="url(#${u}-lq)"/>
         <path d="${lum(Q_BASE, wBase, .05, 1)}" stroke="#fff" stroke-opacity=".2" stroke-width=".9" fill="none" stroke-linecap="round"/>
+        <path class="phb-mouille" d="${lum(Q_BASE, wBase, .05, 1)}" stroke="#fff" stroke-opacity=".75" stroke-width=".5" fill="none" stroke-linecap="round"/>
         <path d="${base.haut} ${base.bas}" ${trait}/>
         <g class="phb-queue-bout">
           <path d="${bout.d}" fill="url(#${u}-q)"/>${o.leger ? "" : `<path d="${bout.d}" fill="url(#${u}-e)"/>`}
           <path d="${anneaux(Q_BOUT, wBout, [[.1, .21], [.32, .42], [.53, .62], [.72, .8], [.88, .94]])}" fill="${bandeQ}" opacity="${opB}"/>
+          <path d="${bout.d}" fill="url(#${u}-lq)"/>
           <path d="${lum(Q_BOUT, wBout, 0, .7)}" stroke="#fff" stroke-opacity=".18" stroke-width=".7" fill="none" stroke-linecap="round"/>
+          <path class="phb-mouille" d="${lum(Q_BOUT, wBout, 0, .7)}" stroke="#fff" stroke-opacity=".7" stroke-width=".4" fill="none" stroke-linecap="round"/>
           <path d="${bout.haut} ${bout.bas}" ${trait}/>
         </g>
       </g></g>`;
@@ -428,6 +456,44 @@
       <g fill="#fff8e6" opacity=".7">${GRAINS.map(([x, y], i) => i % 2 ? `<circle cx="${x + 1.6}" cy="${y - .5}" r=".3"/>` : "").join("")}</g></svg>`;
   }
 
+  // nombre pseudo-aléatoire stable (même dessin à chaque fois)
+  const hasard = (a, b = 0) => { const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return x - Math.floor(x); };
+  // bandes sombres des flancs : irrégulières, un peu penchées vers l'arrière, plus marquées en haut et qui s'estompent
+  // vers le ventre (comme chez l'iguane vert) ; quelques mouchetures sombres chez l'adulte
+  function bandesPeau(u, corpsD, c, stade, leger) {
+    let d = "";
+    [[53, 3.4], [61, 3.9], [69, 3.6], [77, 3]].forEach(([x, w], i) => {
+      const G = [], R = [];
+      for (let k = 0; k <= 6; k++) {
+        const y = 29.4 + k * 2.8, j = (hasard(i, k) - .5) * 1.1, ef = 1 - k / 10;
+        G.push([x - w / 2 * ef + j - k * .28, y]); R.push([x + w / 2 * ef + j * .7 - k * .28, y]);
+      }
+      d += `M${G.map(pt).join(" L")} L${R.reverse().map(pt).join(" L")} Z `;
+    });
+    let m = "";
+    if (!leger && (stade === "adulte" || stade === "sage")) for (let i = 0; i < 16; i++) {
+      m += `<ellipse cx="${r2(46 + hasard(i, 3) * 40)}" cy="${r2(33 + hasard(i, 7) * 10)}" rx="${r2(.3 + hasard(i, 9) * .35)}" ry="${r2(.22 + hasard(i, 5) * .2)}"/>`;
+    }
+    return `<defs><clipPath id="${u}-cb"><path d="${corpsD}"/></clipPath></defs><g clip-path="url(#${u}-cb)">
+        <path d="${d}" fill="url(#${u}-bd)"/>${m ? `<g fill="${teinte(c.dos, -.5)}" opacity=".3">${m}</g>` : ""}
+        ${leger ? "" : `<path d="M41.6 37 C49 31.8 59 30.4 68 30.6 C76 30.8 82.4 29.6 88.6 30.6 L88.6 35.4 C82 34.4 76 35.2 68 35.4 C59 35.2 50 36.2 43 40.4 Z" fill="url(#${u}-e2)"/>`}</g>`;
+  }
+  // mue : lambeaux de vieille peau, translucides et ternes, aux bords irréguliers qui se soulèvent (un liseré clair
+  // sur le bord qui rebique, une fine ombre dessous)
+  function lambeaux(L, graine) {
+    return L.map(([cx, cy, r], n) => {
+      const P = [];
+      for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, k = r * (.62 + .5 * hasard(graine + n, i)); P.push([cx + Math.cos(a) * k, cy + Math.sin(a) * k * .72]); }
+      const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      let d = `M${pt(mid(P[8], P[0]))}`;
+      for (let i = 0; i < 9; i++) d += ` Q${pt(P[i])} ${pt(mid(P[i], P[(i + 1) % 9]))}`;
+      const bord = `M${pt(P[5])} Q${pt(P[6])} ${pt(mid(P[6], P[7]))} T${pt(P[8])}`;             // bord supérieur qui se soulève
+      return `<path d="${d} Z" fill="#f3f0e6" fill-opacity=".74" stroke="#d6cfba" stroke-width=".25"/>
+        <path d="${bord}" stroke="#fff" stroke-width=".45" fill="none" stroke-linecap="round" opacity=".9"/>
+        <path d="${bord}" transform="translate(.25 .35)" stroke="#3a3424" stroke-width=".3" fill="none" opacity=".25"/>`;
+    }).join("");
+  }
+
   // taches de couleur des mutations Arlequin (orange, crème, noir, vert) et Cendré (gris pâle), découpées dans le corps
   function taches(o, u, corpsD) {
     const m = o.mutation;
@@ -478,11 +544,12 @@
     const dort = h === "dort";
     const pose = o.pose || "debout";
     const dosF = teinte(c.dos, -.22);
+    const L = lumiere(o);
 
     // corps
     const ventreB = gourmand ? "C85 47.8 78 50.2 67 50.4 C56 50.6 47 48.8 43 44.6" : "C85 45.4 78 46.4 67 46.6 C56 46.8 47.4 46 43 43.8";
     const corpsD = `M41.6 37 C49 31.8 59 30.4 68 30.6 C76 30.8 82.4 29.6 88.6 30.6 L88.8 41.2 ${ventreB} C40.6 42.4 39.8 39.2 41.6 37 Z`;
-    const opBandes = { bebe: .05, juvenile: .09 }[o.stade] || .14;
+    const forceBandes = { bebe: .1, juvenile: .18, sage: .28 }[o.stade] || .32;
     const ecaillesVentre = (() => {
       let d = "";
       const S = gourmand ? [[[88.8, 41.2], [85, 47.8], [78, 50.2], [67, 50.4]], [[67, 50.4], [56, 50.6], [47, 48.8], [43, 44.6]]]
@@ -521,7 +588,7 @@
          <circle cx="101.5" cy="30.6" r="2.74" fill="none" stroke="#4a2a0a" stroke-width=".32"/>
          <path d="M99.6 29.4 q1.9 -1.4 3.9 0" stroke="#fff3c0" stroke-width=".25" fill="none" opacity=".5"/>
          <circle${cls.pupille ? ` class="${cls.pupille}"` : ""} cx="101.65" cy="30.6" r="1.14" fill="#0c0a07"/>
-         <ellipse cx="102.5" cy="29.4" rx=".82" ry=".64" fill="#fff" opacity=".95"/><circle cx="100.55" cy="31.75" r=".36" fill="#fff" opacity=".6"/>
+         <ellipse data-reflet="1" cx="${r2(101.5 + 1.05 * L.dx)}" cy="${r2(30.6 + 1.05 * L.dy)}" rx=".82" ry=".64" fill="#fff" opacity=".95"/><circle data-reflet="-1" cx="${r2(101.5 - .95 * L.dx)}" cy="${r2(30.6 - .95 * L.dy)}" r=".36" fill="#fff" opacity=".6"/>
          ${h === "malade" || h === "froid" ? `<path d="M97.6 30.6 A3.8 3.55 0 0 1 105.2 30.6 Q101.4 32 97.6 30.6 Z" fill="${lid}"/><path d="M97.9 30.7 Q101.4 32 104.9 30.7" stroke="${dosF}" stroke-width=".45" fill="none"/>` : ""}
          <ellipse class="${cls.paupiere || "phb-paupiere"}" cx="101.4" cy="30.6" rx="3.9" ry="3.65" fill="${lid}"/>`;
     const arcade = h === "grognon" ? `<path d="M97.2 27.5 Q101.4 27.1 105.8 29.7 Q101.4 28.9 97.2 27.5 Z" fill="${dosF}" stroke="${dosF}" stroke-width=".5" stroke-linejoin="round"/>`
@@ -530,10 +597,8 @@
     const fin = h === "joyeux" ? "Q96.6 37.3 96.1 36.4" : (h === "grognon" || h === "malade") ? "Q96.8 38.3 96.2 38.8" : "Q96.8 37.8 96.2 37.3";
     const bouche = `M115.6 35.6 C110.6 36.6 103.6 37.4 97.8 37.8 ${fin}`;
 
-    const mue = o.mue ? `<g class="phb-mue" fill="#f5f1e2" fill-opacity=".86" stroke="#d6cfb6" stroke-width=".3" stroke-linejoin="round">
-      <path d="M54 33.2 l2.2 -1.4 l1.6 .8 l1.4 -.6 l.8 2.4 l-1.6 1.6 l-2.6 -.2 l-1.4 -1 Z"/><path d="M70.4 40 l2.6 -1.2 l1.6 .6 l.6 2.2 l-2.2 1.4 l-2.4 -.6 Z"/>
-      <path d="M28 43.2 l2.6 -1 l1.2 1 l-.4 1.8 l-2.6 .4 Z"/><path d="M80.6 34.2 l2 -.8 l1 .8 l-.2 1.8 l-2.2 .2 Z"/>
-      <path d="M56.4 32.4 l1.2 -.8 M72.2 39 l1 -.6" stroke="#fff" stroke-width=".4" fill="none"/></g>` : "";
+    const mue = o.mue ? `<g class="phb-mue" stroke-linejoin="round">${lambeaux([[55, 33.8, 2.7], [63.4, 40.6, 2.2], [72, 35.2, 2.9], [80.4, 39.4, 1.9], [48.6, 39.4, 1.7], [67.6, 44.2, 1.4]], 3)}</g>` : "";
+    const mueTete = o.mue ? `<g class="phb-mue">${lambeaux([[94.4, 30.4, 1.3], [88.4, 34.8, 1.1]], 11)}</g>` : "";
     const pansement = o.variante === "convalescent" ? `<g transform="rotate(-14 99 25.5)"><rect x="94.4" y="23.8" width="9.4" height="3.4" rx="1.2" fill="#efd3ac" stroke="#c09c70" stroke-width=".35"/>
       <rect x="97.4" y="24.2" width="3.4" height="2.6" rx=".4" fill="#f8ead4"/>
       <circle cx="95.6" cy="25.5" r=".3" fill="#c09c70"/><circle cx="102.6" cy="25.5" r=".3" fill="#c09c70"/></g>` : "";
@@ -544,27 +609,36 @@
     const ombre = `<ellipse class="phb-ombre" cx="60" cy="56.6" rx="${pose === "nage" ? 0 : 50}" ry="3.2" fill="url(#${u}-o)"/>`;
     const corps = `<path d="${corpsD}" fill="url(#${u}-p)"/>
         ${leger ? "" : `<path d="${corpsD}" fill="url(#${u}-e)"/>`}
-        <path d="M55.6 31.4 C54.6 36 55 41.4 56.4 46 M64.4 31 C63.6 36 64 41.6 65.2 46.4 M73.2 31.2 C72.4 36 72.8 41 74 45.6" stroke="${c.bande}" stroke-width="2.6" fill="none" opacity="${opBandes}"/>
+        ${bandesPeau(u, corpsD, c, o.stade, leger)}
         <path d="${ecaillesVentre}" stroke="${teinte(c.ventre, -.3)}" stroke-width=".3" opacity=".45"/>
         ${taches(o, u, corpsD)}${motifs(o, u, corpsD, c)}
         <ellipse cx="64" cy="34.6" rx="22" ry="3.4" fill="url(#${u}-l)"/>
         <path d="M47.6 33.4 C57 31 71 30.9 84.6 31.3" stroke="#fff" stroke-opacity=".22" stroke-width="1.1" fill="none" stroke-linecap="round"/>
         <path d="M86.6 33.6 C85 36.8 84.6 40.4 85.4 43.6" stroke="${dosF}" stroke-width=".5" fill="none" opacity=".35"/>
+        <path d="${corpsD}" fill="url(#${u}-lu)"/>
         <path d="M41.6 37 C49 31.8 59 30.4 68 30.6 C76 30.8 82.4 29.6 88.6 30.6 M88.8 41.2 ${ventreB}" stroke="${dosF}" stroke-width=".5" stroke-opacity=".8" fill="none"/>
-        ${mue}`;
+        ${mue}
+        <g class="phb-mouille"><path d="M47.6 33.1 C57 30.7 71 30.6 84.6 31" stroke="#fff" stroke-opacity=".8" stroke-width=".6" fill="none" stroke-linecap="round"/>
+          <path d="M50 41.4 C60 43.6 74 43.4 84 41.7" stroke="#fff" stroke-opacity=".35" stroke-width=".45" fill="none" stroke-linecap="round"/>
+          ${[[52, 36, .45], [58.5, 38.6, .35], [63, 34.4, .5], [69, 39.6, .4], [74.5, 36.2, .45], [79, 40.6, .35], [56, 43.2, .3], [71.5, 43.6, .32]].map(([x, y, r]) =>
+            `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".85"/><circle cx="${r2(x + r * .3)}" cy="${r2(y + r * .35)}" r="${r2(r * .45)}" fill="#0b2a1a" opacity=".18"/>`).join("")}</g>`;
     const fanon = `<g class="${cls.fanon || "phb-fanon"}"><path d="${fanonPath}" fill="url(#${u}-f)"/>${rayures}
             <path d="M${pt(fanonD[0])} C${fanonD.slice(1, 4).map(pt).join(" ")} C${fanonD.slice(4, 7).map(pt).join(" ")}" stroke="${dosF}" stroke-width=".45" fill="none" stroke-opacity=".7"/>
-            <path d="${epines}" fill="${teinte(c.fanon, .2)}" stroke="${dosF}" stroke-width=".25" stroke-linejoin="round"/></g>`;
+            <path d="${epines}" fill="${teinte(c.fanon, .2)}" stroke="${dosF}" stroke-width=".25" stroke-linejoin="round"/>
+            <path d="${fanonPath}" fill="url(#${u}-lf)"/></g>`;
     const tete = `<path d="${teteD}" fill="url(#${u}-p)"/>
           ${leger ? "" : `<path d="${teteD}" fill="url(#${u}-e)" opacity=".7"/>`}
           ${(o.marques || []).includes("motif_degrade") ? `<path d="${teteD}" fill="#fff6dc" opacity=".42"/>` : ""}
           <path d="M91 28.6 C96 26.6 103 26.6 109 28.6" stroke="#fff" stroke-opacity=".26" stroke-width=".9" fill="none" stroke-linecap="round"/>
           <path d="M91.6 28.8 L94.6 27.6 L97.8 27.2 M104.6 27.2 L107.8 28 L110.6 29.2 M95 27.6 l.4 1.4 M98.6 27.2 l-.2 1.2 M106.4 27.6 l-.2 1.1 M109 28.6 l-.3 1" stroke="${dosF}" stroke-width=".3" fill="none" opacity=".4"/>
           <circle cx="95.8" cy="27.6" r=".55" fill="#d3ddc8" opacity=".85"/>
+          <path d="M106.8 28.3 l1.8 .4 l.4 1 l-1.6 .4 l-.9 -.8 Z M109.4 29.2 l1.5 .6 l.1 .9 l-1.3 .2 l-.6 -.8 Z M92.2 28.6 l1.7 -.5 l.8 .9 l-1.4 .6 l-1.1 -.3 Z M94.6 27.8 l1.5 -.3 l.5 .9 l-1.3 .5 Z" stroke="${dosF}" stroke-width=".2" fill="${teinte(c.clair, .1)}" fill-opacity=".25" stroke-opacity=".4"/>
           <ellipse cx="89.8" cy="31.6" rx="1.75" ry="2.3" fill="${teinte(c.dos, -.3)}" opacity=".5"/><path d="M88.6 30.4 q1 -1 2.2 -.2" stroke="#fff" stroke-width=".3" fill="none" opacity=".35"/>
-          <g fill="${teinte(c.clair, .08)}" stroke="${dosF}" stroke-width=".18" stroke-opacity=".5">
-            ${[[86.3, 33.4, .36], [87.7, 34.9, .3], [86.5, 36.5, .4], [88.1, 37.9, .28], [86.8, 39.4, .34], [88.4, 40.5, .26], [85.6, 35, .26]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>
+          <g fill="url(#${u}-tb)" stroke="${dosF}" stroke-width=".16" stroke-opacity=".55">
+            ${[[85.9, 33.2, .62], [87.4, 35, .5], [85.6, 36.8, .7], [87.3, 38.4, .48], [86, 40, .55], [84.6, 34.6, .45], [84.4, 38.3, .5], [88.6, 40.6, .38], [88.4, 36.6, .36]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${bebe ? r2(r * .7) : r}"/>`).join("")}</g>
           <ellipse cx="91.6" cy="36.4" rx="3.2" ry="2.9" fill="url(#${u}-j)" stroke="${dosF}" stroke-width=".35" stroke-opacity=".7"/>
+          <ellipse cx="91.6" cy="36.4" rx="3.2" ry="2.9" fill="url(#${u}-na)"/>
+          <path d="M89.4 35 q1.6 -1.5 3.6 -.9" stroke="#fff" stroke-width=".35" fill="none" opacity=".55" stroke-linecap="round"/>
           <ellipse cx="90.7" cy="35.3" rx=".9" ry=".55" fill="#fff" opacity=".28"/>
           <path d="M87.4 39.8 Q91 42 95.6 40.6" stroke="${dosF}" stroke-width=".45" fill="none" opacity=".3"/>
           ${rides}
@@ -572,12 +646,17 @@
           <path d="M114.6 35 C110 35.9 103.6 36.6 98.4 37" stroke="#fff" stroke-opacity=".3" stroke-width=".85" stroke-dasharray="1.1 .45" fill="none"/>
           <path d="M114 36.9 C110 37.6 104 38.4 98.6 38.8" stroke="#fff" stroke-opacity=".2" stroke-width=".8" stroke-dasharray="1.1 .45" fill="none"/>
           <path d="${bouche}" fill="none" stroke="${dosF}" stroke-width=".8" stroke-linecap="round"/>
+          <path d="${teteD}" fill="url(#${u}-lt)"/>
           <path d="${profil}" fill="none" stroke="${dosF}" stroke-width=".5" stroke-opacity=".8"/>
+          ${mueTete}
+          <g class="phb-mouille"><path d="M90.6 28.4 C96 26.2 103.4 26.2 110 28.6" stroke="#fff" stroke-opacity=".8" stroke-width=".55" fill="none" stroke-linecap="round"/>
+            <path d="M110.6 29.4 C113 30.2 114.8 31.6 115.2 33.2" stroke="#fff" stroke-opacity=".6" stroke-width=".42" fill="none" stroke-linecap="round"/>
+            <circle cx="96.2" cy="32" r=".34" fill="#fff" opacity=".85"/><circle cx="107" cy="32.8" r=".3" fill="#fff" opacity=".8"/><circle cx="88.6" cy="37.8" r=".3" fill="#fff" opacity=".8"/></g>
           `;
     const teteYeux = `${yeux}${arcade}${pansement}${acc.yeux}${acc.tete}`;
     return { c, u, h, leger, pose, dort, J, PA, loin, doigtLoin, echelle, teteEch, queueEch, acc, dosF, corpsD,
       attrs: `class="phb-svg phb-${o.stade || "bebe"} phb-h-${h} phb-pose-${pose}" viewBox="0 0 128 64" role="img" aria-label="${o.label || "Philibert"}"`,
-      defs: defs(c, u, leger), ombre, crete: crete(c, o), corps, fanon, tete: tete + teteYeux, teteBas: tete, teteYeux, sage, bebe,
+      defs: defs(c, u, leger, L, forceBandes), ombre, lumiere: L, crete: crete(c, o), corps, fanon, tete: tete + teteYeux, teteBas: tete, teteYeux, sage, bebe,
       queue: () => queue(c, u, { stade: o.stade, variante: o.variante, queueEch, leger, marques: o.marques }) };
   }
 
@@ -607,7 +686,7 @@
   }
 
   // pour le squelette (js/philibert-squelette.js) : géométrie et dessins de base
-  const interne = { morceaux, patte, capsule, tube, bord, bz, bzd, unit, pt, r2, Q_BASE, Q_BOUT, wBase, wBout, DOIGTS_AR, DOIGTS_AV, DOS };
+  const interne = { morceaux, lumiere, patte, capsule, tube, bord, bz, bzd, unit, pt, r2, Q_BASE, Q_BOUT, wBase, wBout, DOIGTS_AR, DOIGTS_AV, DOS };
 
   window.PhilibertDessin = { svg, couleurs, teinte, melange, interne };
 })();

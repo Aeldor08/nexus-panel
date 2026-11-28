@@ -1126,6 +1126,22 @@ ok('toggle("chaud"' in ile_js and 'classe("chaud"' in haut_js, "« chaud » pos�
 ok("PIVOT_PAUP = [101.4, 34.25]" in sq and 'pupille: "phb-r-pupille"' in sq, "paupière du bas et pupille qui suit ce qu'il regarde")
 ok(all(c in sq for c in (".phb-crabe", ".phb-mouette", ".phb-papillon", "pointermove")), "il suit des yeux la faune de l'île et la souris")
 ok("!this.devin" in sq and "this.devin && A.devin" in sq, "mini-jeux : gestes purs (ni parade, ni geste spontané, ni regard)")
+# phase 3 : rendu du corps
+ok(
+    "function lumiere(o)" in dessin and dessin.count("degradeLumiere(`${u}-l") == 4 and "lumierePerso(e," in ile_js,
+    "lumière orientée vers le soleil ou la lune (corps, tête, queue, fanon)",
+)
+ok("orienterLumiere()" in sq and "data-reflet" in dessin, "l'éclairage et le reflet de l'œil se retournent avec Philibert")
+ok("if (M && Math.abs(det) >= 1e-4) this.signe = signe;" in sq, "après un demi-tour, le squelette retient le nouveau sens (la marche reprend)")
+ok(
+    all(k in dessin for k in ("${u}-tb", "${u}-na", "${u}-e2", "function bandesPeau", "function lambeaux")),
+    "écailles par zone (nuque, dos, écaille nacrée), bandes naturelles, mue en lambeaux",
+)
+ok('data-k="ombre"' in sq and "phb-r-ventre" in sq, "ombres de contact sous les pieds et sous le ventre")
+ok(
+    ".phb-anim.mouille .phb-mouille" in css and 'classList.add("mouille")' in ile_js and dessin.count('class="phb-mouille"') >= 4,
+    "peau mouillée et brillante après le bain, qui sèche peu à peu",
+)
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------
 doc = (BASE / "docs" / "PHILIBERT-REGLES.md").read_text(encoding="utf-8")

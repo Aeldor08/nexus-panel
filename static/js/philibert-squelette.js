@@ -209,7 +209,7 @@
     const pieds = {}, doigts = {};
     for (const L of PATTES) { pieds[L.id] = (nage ? L.nage : plat ? L.plat : L.P).slice(); doigts[L.id] = doigtsRepos(L, plat ? 1 : 0, nage ? 1 : 0); }
     return { tronc: { x: 0, y: plat ? 5.5 : nage ? .6 : 0, r: 0, sy: 1 }, tete: { x: 0, y: 0, r: 0 }, fanon: 0, fanonRot: 0, paupiere: 0,
-      bouche: 0, langue: 0, pupille: [0, 0], plat: plat ? 1 : 0,
+      bouche: 0, langue: 0, pupille: [0, 0], plat: plat ? 1 : 0, nage: nage ? 1 : 0,
       queue: new Array(NOS).fill(0), pieds, doigts, raccourci: raccourci(plat ? 1 : 0, nage ? 1 : 0) };
   }
   function geometrie(e) {
@@ -220,6 +220,9 @@
     for (const L of PATTES) {
       const H = app(MH, L.H), r = ik(L, H, e.pieds[L.id], e.raccourci || 1, L.arriere && (e.plat || 0) > .5);
       pattes[L.id] = patteChemins(L, H, r.G, r.P, e.doigts[L.id] || 0);
+      // ombre de contact sous le pied : nette quand il est posé, elle pâlit quand la patte se lève (rien à la nage)
+      const sol = L.P[1] + .9, haut = Math.max(0, sol - .9 - r.P[1]);
+      pattes[L.id].ombre = { cx: r2(r.P[0] + .6), cy: r2(sol), o: r2((L.loin ? .14 : .24) * Math.max(0, 1 - haut / 3) * (1 - (e.nage || 0))) };
     }
     const tete = mul(tr(e.tete.x, e.tete.y), rotM(e.tete.r, PIVOT_COU[0], PIVOT_COU[1]));
     const cou = mul(tr(e.tete.x * .5, e.tete.y * .5), rotM(e.tete.r * .5, PIVOT_COU[0], PIVOT_COU[1]));
@@ -230,7 +233,7 @@
     return {
       tronc: txt(M), troncFixe: txt(MH), tete: txt(tete), cou: txt(cou), fanon,
       paupiere: txt(echM(1, Math.max(0, Math.min(1, e.paupiere)), PIVOT_PAUP[0], PIVOT_PAUP[1])),
-      bouche: boucheGeo(e.bouche || 0, e.langue || 0), pupille: e.pupille || [0, 0],
+      bouche: boucheGeo(e.bouche || 0, e.langue || 0), pupille: e.pupille || [0, 0], ventre: r2(.9 * (e.plat || 0) * (1 - (e.nage || 0))),
       pattes, queue: e.queue,
     };
   }
@@ -246,7 +249,7 @@
     const taille = { bebe: .45, juvenile: .72, sage: 1.05 }[o.stade] || 1;
     const annelee = (o.marques || []).includes("queue_annelee");
     const spec = {
-      leger, taille, royal: o.variante === "royal", pose: m.pose, teteK: { bebe: 1.24, juvenile: 1.1 }[o.stade] || 1,
+      leger, taille, royal: o.variante === "royal", pose: m.pose, lum: m.lumiere, teteK: { bebe: 1.24, juvenile: 1.1 }[o.stade] || 1,
       styles: {
         ar_loin: { fill: loin, doigt: doigtLoin }, av_loin: { fill: loin, doigt: doigtLoin },
         ar: { fill: `url(#${u}-m)`, doigt: teinte(c.membre, -.08), tex: leger ? "" : `${u}-e`, lum: true },
@@ -266,6 +269,7 @@
       const st = spec.styles[L.id], p = g.pattes[L.id];
       const ligne = `stroke="${PA.trait}" stroke-width=".35" stroke-opacity=".45"`;
       return `<g class="phb-r-patte" data-p="${L.id}">
+        <ellipse data-k="ombre" cx="${p.ombre.cx}" cy="${p.ombre.cy}" rx="${r2(2.4 * L.k)}" ry=".62" fill="#2b2112" opacity="${p.ombre.o}"/>
         <path data-k="bas" d="${p.bas}" fill="${st.fill}" ${ligne}/>${st.tex ? `<path data-k="basT" d="${p.bas}" fill="url(#${st.tex})"/>` : ""}
         <ellipse data-k="pied" cx="${p.pied.cx}" cy="${p.pied.cy}" rx="${r2(1.5 * L.k)}" ry=".95" fill="${st.doigt}"${p.pied.transform ? ` transform="${p.pied.transform}"` : ""}/>
         <path data-k="dg" d="${p.dg}" stroke="${st.doigt}" stroke-width="${r2(.95 * L.k)}" stroke-linecap="round" fill="none"/>
@@ -287,12 +291,15 @@
       ${m.defs}
       ${m.ombre}
       <g class="phb-r-racine" transform="${m.echelle}">
+        <ellipse class="phb-r-ventre" cx="64" cy="55.3" rx="22" ry="1.5" fill="url(#${u}-o)" opacity="${g.ventre}"/>
         <g class="phb-r-queue" transform="${g.troncFixe}"><g transform="${m.queueEch}">
           <path data-k="ep" d="${q.ep}" fill="${c.crete}" stroke="${teinte(c.dos, -.2)}" stroke-width=".3" stroke-linejoin="round"/>
           <path data-k="tube" d="${q.tube}" fill="url(#${u}-q)"/>${leger ? "" : `<path data-k="tubeT" d="${q.tube}" fill="url(#${u}-e)"/>`}
           <path data-k="anneaux" d="${q.anneaux}" fill="${annelee ? "#1d1b15" : c.bande}" opacity="${opB}"/>
+          <path data-k="tubeL" d="${q.tube}" fill="url(#${u}-lq)"/>
           <path data-k="lum1" d="${q.lum1}" stroke="#fff" stroke-opacity=".2" stroke-width=".9" fill="none" stroke-linecap="round"/>
           <path data-k="lum2" d="${q.lum2}" stroke="#fff" stroke-opacity=".18" stroke-width=".7" fill="none" stroke-linecap="round"/>
+          <path data-k="mouille" class="phb-mouille" d="${q.lum1} ${q.lum2}" stroke="#fff" stroke-opacity=".75" stroke-width=".5" fill="none" stroke-linecap="round"/>
           <path data-k="trait" d="${q.trait}" ${trait}/>
         </g></g>
         ${P("ar_loin")}${P("av_loin")}
@@ -365,6 +372,8 @@
       this.teteEl = el.querySelector(".phb-r-tete"); this.couEl = el.querySelector(".phb-r-cou");
       this.fanonEl = el.querySelector(".phb-r-fanon"); this.paupEl = el.querySelector(".phb-r-paupiere");
       this.pupEl = el.querySelector(".phb-r-pupille");
+      this.ventreEl = el.querySelector(".phb-r-ventre");
+      this.lumEls = [...el.querySelectorAll(".phb-lum")]; this.refletEls = [...el.querySelectorAll("[data-reflet]")]; this.lumSigne = 1;
       const b = el.querySelector(".phb-r-bouche");
       this.bEl = b ? { g: b, gorge: b.querySelector('[data-k="gorge"]'), langue: b.querySelector('[data-k="langue"]'), machoire: b.querySelector('[data-k="machoire"]'), vu: false } : null;
       this.pEl = {};
@@ -445,7 +454,7 @@
       if (fige) this.actions.clear();                                  // pas de gestes en mode figé
       this.plat = approche(this.plat, plat ? 1 : 0, tau, dt);
       this.nage = approche(this.nage, nage ? 1 : 0, tau, dt);
-      e.plat = this.plat;
+      e.plat = this.plat; e.nage = this.nage;
 
       // --- mouvement réel à l'écran (pour poser les pieds sans glisser) ---
       let avance = 0, M = null, Mi = null;
@@ -454,6 +463,7 @@
         const det = M ? M.a * M.d - M.b * M.c : 0;
         const signe = Math.sign(det);
         if (!M || Math.abs(det) < 1e-4 || (this.signe && signe !== this.signe)) {   // demi-tour en cours : on repart des pieds au repos
+          if (M && Math.abs(det) >= 1e-4) this.signe = signe;                        // nouveau sens retenu : la marche reprend à l'image suivante
           M = null;
           for (const L of PATTES) Object.assign(this.pieds[L.id], { plante: null, leve: null, appui: false });
         } else {
@@ -618,8 +628,11 @@
         } else if (B.vu) { B.g.setAttribute("display", "none"); B.vu = false; }
       }
       const q = queueChemins(queueGeo(g.queue), this.spec.taille, this.spec.royal), Q = this.qEl;
-      Q.ep.setAttribute("d", q.ep); Q.tube.setAttribute("d", q.tube); if (Q.tubeT) Q.tubeT.setAttribute("d", q.tube);
+      Q.ep.setAttribute("d", q.ep); Q.tube.setAttribute("d", q.tube); if (Q.tubeT) Q.tubeT.setAttribute("d", q.tube); if (Q.tubeL) Q.tubeL.setAttribute("d", q.tube);
       Q.anneaux.setAttribute("d", q.anneaux); Q.lum1.setAttribute("d", q.lum1); Q.lum2.setAttribute("d", q.lum2); Q.trait.setAttribute("d", q.trait);
+      if (Q.mouille) Q.mouille.setAttribute("d", `${q.lum1} ${q.lum2}`);
+      if (this.ventreEl) this.ventreEl.setAttribute("opacity", g.ventre);
+      this.orienterLumiere();
       for (const L of PATTES) {
         const p = g.pattes[L.id], o = this.pEl[L.id];
         if (!o) continue;
@@ -629,6 +642,24 @@
         o.pied.setAttribute("cx", p.pied.cx); o.pied.setAttribute("cy", p.pied.cy);
         if (p.pied.transform) o.pied.setAttribute("transform", p.pied.transform); else o.pied.removeAttribute("transform");
         if (o.lum) o.lum.setAttribute("d", p.lum);
+        if (o.ombre) { o.ombre.setAttribute("cx", p.ombre.cx); o.ombre.setAttribute("cy", p.ombre.cy); o.ombre.setAttribute("opacity", p.ombre.o); }
+      }
+    }
+    // la lumière vient toujours du même côté de l'écran : quand Philibert se retourne (dessin en miroir), on retourne
+    // l'éclairage et le reflet de l'œil
+    orienterLumiere() {
+      let s = this.signe;
+      if (!s) { try { const M = this.racine.getScreenCTM(); s = M && M.a * M.d - M.b * M.c < 0 ? -1 : 1; } catch (x) { s = 1; } }
+      if (s === this.lumSigne || !this.spec.lum) return;
+      this.lumSigne = s;
+      const { dx, dy } = this.spec.lum, sx = dx * s;
+      for (const g of this.lumEls) {
+        const [cx, cy, r] = g.dataset.c.split(" ").map(Number);
+        g.setAttribute("x1", r2(cx + sx * r)); g.setAttribute("y1", r2(cy + dy * r)); g.setAttribute("x2", r2(cx - sx * r)); g.setAttribute("y2", r2(cy - dy * r));
+      }
+      for (const el of this.refletEls) {
+        const k = el.dataset.reflet === "1" ? 1.05 : -.95;
+        el.setAttribute("cx", r2(101.5 + k * sx)); el.setAttribute("cy", r2(30.6 + k * dy));
       }
     }
     occupe() {                                                         // en mouvement : cadence pleine ; sinon, cadence de repos
