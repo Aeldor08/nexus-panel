@@ -684,6 +684,7 @@
     // matières de l'île (textures générées, js/philibert-textures.js), posées en incrustation sur les couleurs
     const TX = window.PhilibertTextures && window.PhilibertTextures.pour(false), tx = n => TX ? TX.id(n) : "";
     const CR = window.PhilibertCrabes && window.PhilibertSquelette && window.PhilibertSquelette.actif() ? window.PhilibertCrabes : null;
+    const PC = window.PhilibertCocotier && window.PhilibertSquelette && window.PhilibertSquelette.actif() ? window.PhilibertCocotier : null;
     const OI = window.PhilibertOiseaux && window.PhilibertSquelette && window.PhilibertSquelette.actif() ? window.PhilibertOiseaux : null;
     const inc = 'style="mix-blend-mode:overlay"';
     const S = astrePos(e);
@@ -923,8 +924,8 @@
           <path d="M860 289 C862 283 870 283 872 288 Z" fill="#fff"/><path d="M866 284 v3.4 M864.3 285.7 h3.4" stroke="#e2464f" stroke-width="1.2"/>
           <path d="M808 299 q-10 2 -14 -2 M850 300 q8 4 14 2" stroke="${nuit ? "#5a6a3e" : "#9aa868"}" stroke-width="3.4" stroke-linecap="round" fill="none"/></g>` : ""}
       </svg>
-      <svg class="phb-l phb-palmes vent" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
-        ${N.couronne([222, 200], { palmes: P.palmes, sec: P.sec, noix: P.noix }, "phbd-cr")}
+      <svg class="phb-l phb-palmes ${PC ? "js" : "vent"}"${PC ? " data-cocotier" : ""} viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+        ${(PC || N).couronne([222, 200], { palmes: P.palmes, sec: P.sec, noix: P.noix }, "phbd-cr")}
       </svg>
       ${decembre ? `<div class="phb-l phb-guirlande${nuit ? " nuit" : ""}" aria-hidden="true">${[[12.2, 37.6], [14.6, 34.6], [17.4, 33.8], [20.2, 35.4], [22.8, 38.6], [25.2, 36.4], [27.8, 33.2], [30.2, 35], [32.8, 40]].map(([x, y], i) =>
         `<i style="left:${x}%;top:${y}%;--k:${["#ff5a5a", "#ffd34d", "#6fe07a", "#5ab4ff"][i % 4]};animation-delay:-${i * .4}s"></i>`).join("")}</div>` : ""}
@@ -973,6 +974,7 @@
       dec.style.setProperty("--vd", V.d); dec.style.setProperty("--vf", V.f); dec.dataset.vent = V.d;
       if (window.PhilibertCrabes) window.PhilibertCrabes.animer(dec);                   // crabes vivants (moteur commun)
       if (window.PhilibertOiseaux) window.PhilibertOiseaux.animer(dec);                 // goélands vivants (moteur commun)
+      if (window.PhilibertCocotier) window.PhilibertCocotier.animer(dec);               // palmes vivantes (moteur commun)
       cleScene = cle;
       const P = palette(e);           // bandes de part et d'autre de la scène (écran large) : même ciel et même mer
       sc.parentElement.style.background = `linear-gradient(${P.c[0]}, ${P.c[1]} 29%, ${P.c[2]} 48.5%, ${melange(P.mer[0], P.c[2], .35)} 50%, ${P.mer[0]} 54%, ${P.mer[1]})`;

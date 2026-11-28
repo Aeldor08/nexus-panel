@@ -1283,6 +1283,19 @@ ok(
     and "N.goelandPose(" in ile_js,
     "île : goélands vivants (anciens goélands en secours si « Animations naturelles » est décoché)",
 )
+# cocotier (O4)
+cocotier_js = (js / "philibert-cocotier.js").read_text(encoding="utf-8")
+ordre_p = [index.find(f"/static/js/{f}.js") for f in ("philibert-moteur", "philibert-nature", "philibert-cocotier", "philibert-ile")]
+ok(all(i > 0 for i in ordre_p) and ordre_p == sorted(ordre_p), "cocotier chargé après le moteur et le dessin de la nature, avant l'île")
+ok(
+    all(k in cocotier_js for k in ("const OS = 6", "data-o=", "ressort(o.s,", "rafale(", "--vd", "--vf", "P.frein", ".pc-noix", "Mo.ajouter(c)"))
+    and 'transform="rotate(0 ${pt(J[j])})"' in cocotier_js,
+    "cocotier : palmes en chaînes de 6 os à ressorts, rafales qui traversent la couronne, folioles, noix, freinées sous Philibert",
+)
+ok(
+    "data-cocotier" in ile_js and "PhilibertCocotier.animer(dec)" in ile_js and "(PC || N).couronne(" in ile_js and '"js" : "vent"' in ile_js,
+    "île : palmes vivantes (ancienne couronne balancée en CSS si « Animations naturelles » est décoché)",
+)
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------
 doc = (BASE / "docs" / "PHILIBERT-REGLES.md").read_text(encoding="utf-8")

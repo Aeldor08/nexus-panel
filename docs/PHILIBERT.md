@@ -26,6 +26,7 @@ Deux principes guident toutes les règles :
 | `static/js/philibert-textures.js` | Textures générées par le code (écailles en relief), sans image à télécharger (§ 16, version 5) |
 | `static/js/philibert-moteur.js` | Moteur d'animation commun de l'île : calcul, cinématique inverse, position à l'écran, cerveau, repères, une seule boucle pour toutes les créatures (§ 16, version 6) |
 | `static/js/philibert-crabes.js` | Les crabes de l'île (fantôme et violoniste) : dessin, 8 pattes à pieds posés, cerveau (§ 16, version 6) |
+| `static/js/philibert-cocotier.js` | La couronne du cocotier : palmes en chaînes d'os à ressorts, vent et rafales (§ 16, version 6) |
 | `static/js/philibert-oiseaux.js` | Les goélands de l'île : en vol (ailes à deux os) et posé sur la plage (pattes posées), cerveau (§ 16, version 6) |
 | `static/js/philibert-squelette.js` | Le squelette : le même dessin animé par des os (marche aux pieds posés, queue souple, tête, fanon, paupière), à la place des animations CSS (§ 16, version 4) |
 | `static/js/philibert-nature.js` | Les éléments de nature réalistes partagés par l'île et les mini-jeux (cocotier, nuages, goélands en vol et posés, frégate, crabe fantôme, crabe violoniste, papillons, rocher, noix de coco, feuilles, hibiscus, scarabée) |
@@ -673,6 +674,24 @@ moteur sans changer : mêmes mesures qu'avant (pieds posés, gestes, durées du 
   positions en % de la scène (`data-x`, `data-y`), animés par `PhilibertOiseaux.animer` ; cadence 20 à 40 images/s
   (0,06 ms par image pour les trois). Avec « Animations naturelles » décoché : les anciens goélands animés en CSS. La
   frégate reste animée en CSS.
+
+### Version 6, O4 : le cocotier
+
+- **Palmes en chaînes d'os** (`PhilibertCocotier.couronne`, même dessin que l'ancienne couronne) : chaque palme est
+  découpée en 6 os le long de sa nervure ; chaque os est un groupe SVG imbriqué (`data-o` = son articulation) qui
+  tourne autour de son articulation et emporte ses folioles et la suite de la palme. Un ressort peu amorti par os,
+  plus souple vers la pointe : la palme ploie, dépasse, se rattrape.
+- **Vent** (`--vd`, `--vf` de l'île) : chaque os prend l'angle qui le déplace dans le sens du vent (les palmes dressées
+  se couchent, les palmes pendantes s'écartent), plus un lent mouvement de haut en bas pour les palmes horizontales.
+  **Rafales** au hasard, plus fréquentes et plus fortes par vent fort (montée 0,5 s, retombée 1,8 s), qui atteignent
+  d'abord les palmes au vent (décalage selon la position, 350 unités/s). Les folioles de la moitié extérieure
+  frémissent ; la palme sèche est plus raide ; les noix se balancent ; toute la couronne penche un peu.
+- **Philibert sur la couronne** : les palmes dont la moitié extérieure passe sous son corps sont freinées (jusqu'à
+  un quart du mouvement).
+- Sur l'île : `<svg class="phb-l phb-palmes js" data-cocotier>`, animé par `PhilibertCocotier.animer` ; 30 images/s
+  (20 par vent faible), 0,24 ms de calcul par image. Figé en mode jeu et avec « réduire les animations » (pose
+  couchée par le vent moyen). Avec « Animations naturelles » décoché : l'ancienne couronne balancée en CSS. Le
+  cocotier du mini-jeu reste l'ancien dessin fixe.
 
 ## 17. Performance et accessibilité
 

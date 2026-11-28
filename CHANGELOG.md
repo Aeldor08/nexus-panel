@@ -44,6 +44,9 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   bec jaune à tache rouge ; en vol ils battent des ailes (repliées au poignet en remontant) ou planent, plutôt face au
   vent ; sur la plage, l'un d'eux se pose pattes en avant, marche en hochant la tête, picore, pousse son cri tête
   rejetée en arrière, et s'envole en courant quand Philibert approche, puis revient plus tard
+- Les **palmes du cocotier bougent vraiment** : chacune ploie sous le vent, se balance et se rattrape, les rafales
+  traversent la couronne dans le sens du vent, les folioles frémissent et les noix se balancent ; les palmes sur
+  lesquelles Philibert dort bougent à peine
 - Les **accessoires de Philibert** ont leurs matières : paille tressée, toile, feutre, or brossé, nacre, velours, jade
   et corail ; le diadème de nacre retrouve son éclat (il prenait par erreur le dégradé translucide de la joue)
 
