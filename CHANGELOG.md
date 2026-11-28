@@ -35,6 +35,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   qui gardent ses couleurs, ses mutations et ses marques
 - L'**île a de vraies matières** : sable granuleux aux rides douces, fond du lagon visible sous l'eau, rocher de basalte
   poreux, écorce fibreuse du cocotier, et des vaguelettes qui glissent sur la mer dans le sens du vent
+- Le **ciel de l'île** gagne en profondeur : nuages en volume (sommets éclairés, creux ombrés), brume légère à
+  l'horizon, et la nuit une poussière d'étoiles fines et un grain discret
 
 ### Corrigé
 - **Importer mes données** retrouve maintenant les dossiers `data` et `actions` déplacés seuls, sans le reste

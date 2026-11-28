@@ -1210,6 +1210,13 @@ ok(
     "vaguelettes en deux calques (perspective) qui glissent avec le vent (immobiles si on réduit les animations)",
 )
 ok(".filter(n => !MODELES[n].type)" in tex_js, "images des mini-jeux : seulement les textures de la peau")
+# ciel et ambiance (T4)
+ok('tx("nuage")' in ile_js and "c.texture" in nature_js and 'M.type === "nuage"' in tex_js, "nuages en volume (texture de bourrelets)")
+ok("phb-horizon" in ile_js and ".phb-horizon" in css and "color-mix(in srgb, var(--brume)" in css, "brume atmosphérique à l'horizon, de la couleur du ciel")
+ok(
+    'class="phb-etoile m"' in ile_js and ".phb-etoiles i.m" in css and "phb-grain" in ile_js and ".phb-grain" in css,
+    "nuit : poussière d'étoiles fines et grain léger",
+)
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------
 doc = (BASE / "docs" / "PHILIBERT-REGLES.md").read_text(encoding="utf-8")

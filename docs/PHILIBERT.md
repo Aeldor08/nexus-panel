@@ -581,6 +581,17 @@ Textures **générées par le code** (`philibert-textures.js`), sans aucune imag
 - **Mesuré**, panneau affiché, île ouverte avec toutes ses animations : 165 images/s au repos comme en marche, aucune
   image de plus de 25 ms.
 
+### Version 5, T4 : le ciel et l'ambiance
+
+- **Nuages en volume** : texture générée en « bourrelets » (somme de |2 × bruit − 1| à plusieurs échelles, comme les
+  choux-fleurs d'un cumulus), éclairée d'en haut, posée en incrustation sur chaque nuage (`N.nuage(…, { texture })`) :
+  sommets éclairés, creux ombrés, aux couleurs du moment (blanc le jour, rose au coucher, gris sous la pluie).
+- **Brume atmosphérique** : l'horizon se voile de la couleur du ciel (`.phb-horizon`, plus épaisse sous les nuages et
+  la pluie, légère la nuit) ; l'île voisine et la mer au loin s'y estompent.
+- **Nuit** : une poussière de 90 étoiles très fines qui scintillent doucement (plus serrées le long de la Voie lactée),
+  en plus des 64 étoiles ; un **grain** très léger sur toute la scène (texture générée, en incrustation).
+- **Mesuré** (panneau affiché) : 165 images/s sous la pluie, la nuit et au coucher, aucune image lente.
+
 ## 17. Performance et accessibilité
 
 - Philibert du haut : un seul élément SVG, déplacé par `transform` (transition CSS), pattes et queue animées en

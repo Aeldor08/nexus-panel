@@ -34,6 +34,8 @@
     roche: { w: 36, h: 36, type: "roche", relief: 1.4, graine: 43 },      // basalte poreux : bosses et alvéoles
     ecorce: { w: 14, h: 28, type: "ecorce", relief: 1.2, graine: 47 },    // fibres du stipe du cocotier
     eau: { w: 60, h: 10, type: "eau", relief: 1, graine: 53 },            // vaguelettes allongées (en perspective : deux tailles)
+    nuage: { w: 60, h: 40, type: "nuage", relief: 1.6, graine: 59 },      // bourrelets des cumulus (repère des nuages : 240 × 100)
+    grain: { w: 96, h: 96, type: "grain", relief: 0, graine: 61 },        // grain très fin (la nuit, sur toute la scène)
   };
   Object.assign(MODELES, MATIERES);
   const LUM = (() => { const v = [-.32, -.78, .54], n = Math.hypot(...v); return v.map(x => x / n); })();
@@ -91,6 +93,17 @@
     } else if (M.type === "ecorce") {
       const fibres = fbm(c, 14, 2, 3, g), noeuds = fbm(c, 3, 6, 2, g + 7);
       for (let k = 0; k < H.length; k++) H[k] = .7 * fibres[k] + .3 * noeuds[k];
+    } else if (M.type === "nuage") {
+      // « bourrelets » : somme de |2 × bruit − 1| à plusieurs échelles, comme les choux-fleurs d'un cumulus
+      let amp = 1, tot = 0;
+      for (let o = 0; o < 4; o++) {
+        const B = bruit(c, 3 << o, 2 << o, g + o * 13);
+        for (let k = 0; k < H.length; k++) H[k] += (1 - Math.abs(2 * B[k] - 1)) * amp;
+        tot += amp; amp *= .5;
+      }
+      for (let k = 0; k < H.length; k++) H[k] /= tot;
+    } else if (M.type === "grain") {
+      for (let k = 0; k < H.length; k++) H[k] = (hasard(k, 7, g) + hasard(k, 9, g) + hasard(k, 11, g)) / 3;   // presque gaussien
     } else if (M.type === "eau") {
       const b = fbm(c, 2, 4, 3, g), fin = fbm(c, 8, 16, 2, g + 4);
       for (let k = 0; k < H.length; k++) {

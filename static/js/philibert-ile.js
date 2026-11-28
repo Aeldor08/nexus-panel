@@ -527,6 +527,10 @@
       const x = (i * 379 + 97) % 1000 / 10, y = (8 + (i * i * 53 + i * 29) % 215) / 5, g = i % 7 === 0, f = i % 3 === 0;
       s += `<i class="phb-etoile${g ? " g" : f ? " f" : ""}" style="left:${x}%;top:${y}%;animation-delay:-${(i * .37) % 4}s${i % 5 === 0 ? ";background:#ffe9c4" : i % 4 === 0 ? ";background:#d6e4ff" : ""}"></i>`;
     }
+    for (let i = 0; i < 90; i++) {                    // poussière d'étoiles très fines (plus serrée le long de la Voie lactée)
+      const x = (i * 613 + 53) % 1000 / 10, v = ((i * i * 31 + i * 17) % 100) / 100, y = 3 + (i % 3 ? v * 40 : 10 + v * 16);
+      s += `<i class="phb-etoile m" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;animation-delay:-${(i * .53) % 6}s;animation-duration:${(3 + i % 5).toFixed(0)}s"></i>`;
+    }
     return `<div class="phb-l phb-etoiles" aria-hidden="true"><i class="phb-voie"></i>${s}</div>`;
   }
   function astre(e, P, S) {
@@ -697,7 +701,7 @@
     const cn = met === "pluie" ? COUL_NUAGE.pluie : nuit ? COUL_NUAGE.nuit : ph === "jour" ? (met === "nuages" ? COUL_NUAGE.nuages : COUL_NUAGE.jour) : COUL_NUAGE.rose;
     const nuages = Array.from({ length: nbNuages }, (_, i) => {
       const top = 9 + (i * 37) % 27, larg = 13 + (36 - top) * .5 + (i * 7) % 6;
-      return `<div class="phb-nuage" style="top:${top}%;--d:${((80 + i * 27) * (1.3 - .7 * V.f)).toFixed(0)}s;--r:-${(i * 41) % 80}s;width:${larg.toFixed(1)}%;opacity:${nuit ? .7 : .96}">${N.nuage("phbd-n" + i, 101 + i * 13, { ...cn, plat: top > 22 })}</div>`;
+      return `<div class="phb-nuage" style="top:${top}%;--d:${((80 + i * 27) * (1.3 - .7 * V.f)).toFixed(0)}s;--r:-${(i * 41) % 80}s;width:${larg.toFixed(1)}%;opacity:${nuit ? .7 : .96}">${N.nuage("phbd-n" + i, 101 + i * 13, { ...cn, plat: top > 22, texture: tx("nuage") })}</div>`;
     }).join("");
     // mer : texture de vagues en perspective (plus serrées et plus fines vers l'horizon)
     let crete = "", creux = "";
@@ -773,6 +777,7 @@
       </svg>
       ${tx("eau") ? [["loin", 252, 70, .6, .55], ["pres", 318, 182, 2.2, 2.4]].map(([k, y, h, sx, sy]) => `<svg class="phb-l phb-mer-tex ${k}" viewBox="0 0 1120 500" preserveAspectRatio="none" aria-hidden="true">
         <defs><pattern id="phbd-eau-${k}" href="#${tx("eau")}" patternTransform="scale(${sx} ${sy})"/></defs><rect x="0" y="${y}" width="1120" height="${h}" fill="url(#phbd-eau-${k})"/></svg>`).join("") : ""}
+      <div class="phb-l phb-horizon" style="--brume:${P.c[2]};--k:${met === "pluie" ? .75 : met === "nuages" ? .55 : nuit ? .3 : .42}" aria-hidden="true"></div>
       ${reflets}
       <svg class="phb-l phb-miroite" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path d="${crete2}" stroke="#fff" stroke-opacity="${nuit ? .1 : .26}" stroke-width="1" fill="none"/></svg>
       <svg class="phb-l phb-ecume" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
@@ -933,6 +938,7 @@
       }).join("")}</div>
       <div class="phb-l phb-brume" aria-hidden="true"></div><div class="phb-l phb-pluie" aria-hidden="true"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none">${gouttes()}</svg></div>` : ""}
       ${P.sp === "brumes" && met !== "pluie" ? `<div class="phb-l phb-brume phb-brume-saison" aria-hidden="true"></div>` : ""}
+      ${nuit && TX ? `<div class="phb-l phb-grain" style="background-image:url(${window.PhilibertTextures.image("grain", 128)})" aria-hidden="true"></div>` : ""}
       <div class="phb-l phb-nuit" style="--o-on:${nuit ? .2 : ph === "coucher" ? .1 : ph === "aube" ? .08 : 0};--o-off:${nuit ? .34 : ph === "coucher" ? .1 : ph === "aube" ? .08 : 0}" aria-hidden="true"></div>
       ${absent() ? `<div class="phb-l phb-pancarte" role="status"><div>${e.veto
         ? `<b>Philibert se repose chez le vétérinaire</b><span>retour dans ${fmtH(e.veto.reste_s)} · la tortue s'occupe bien de lui</span>`

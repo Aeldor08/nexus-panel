@@ -132,7 +132,7 @@
         <clipPath id="${id}-c"><rect x="0" y="0" width="240" height="${base + 2}"/></clipPath>
         <filter id="${id}-f" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${c.flou || 1.4}"/></filter></defs>
       <g filter="url(#${id}-f)" clip-path="url(#${id}-c)">
-        <path d="${forme}" fill="url(#${id}-g)"/>
+        <path d="${forme}" fill="url(#${id}-g)"/>${c.texture ? `<path d="${forme}" fill="url(#${c.texture})" style="mix-blend-mode:overlay" opacity=".7"/>` : ""}
         ${puffs.filter(q => q[1] < base - 18).map(([x, y, rr]) => `<circle cx="${r1(x - rr * .15)}" cy="${r1(y - rr * .25)}" r="${r1(rr * .7)}" fill="url(#${id}-h)" opacity=".55"/>`).join("")}
         <rect x="0" y="${base - 22}" width="240" height="24" fill="url(#${id}-b)" clip-path="url(#${id}-p)"/></g></svg>`;
   }
