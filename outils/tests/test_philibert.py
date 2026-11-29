@@ -1385,6 +1385,16 @@ ok(
     and '<circle cx="3" cy="3" r="1" fill="#000" opacity=".12"/>' not in nature_js,
     "roches patinées et non poreuses (île, phare, mini-jeu) : ondulations, fin grain, fissures fines",
 )
+# décorations de l'île, D1 : matières communes
+ok(
+    all(f"{n}: {{ w:" in tex_js and f'M.type === "{n}"' in tex_js for n in ("bois", "corde", "sablemoule", "ceramique", "verre"))
+    and "function f1(c, n, graine, bords = false)" in tex_js,
+    "textures des décorations : bois (veines, nœud), corde, sable moulé, céramique craquelée, verre",
+)
+ok(
+    "do image(noms[i++], 128); while (i < noms.length && d.timeRemaining() > 8);" in tex_js,
+    "textures générées par petits morceaux quand le navigateur est libre (jamais d'un seul bloc)",
+)
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------
 doc = (BASE / "docs" / "PHILIBERT-REGLES.md").read_text(encoding="utf-8")

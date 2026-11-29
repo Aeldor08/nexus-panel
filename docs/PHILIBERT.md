@@ -788,6 +788,37 @@ Sur une copie isolée, panneau du navigateur affiché :
 - Rocher sans texture générée (`PhilibertNature.rocher` sans `o.texture`, comme dans la course au rocher chaud) :
   le motif de points (qui faisait des trous) est remplacé par de légères stries claires et foncées.
 
+### Version 6, décorations de l'île — plan
+
+Rendre plus belles les décorations de l'île (textures dans la DA légère : générées, en incrustation à 30-50 % sur
+leurs couleurs, sans contour lourd) et mieux les lier à l'environnement (vent, ressac de 6,5 s, lumière), surtout en
+CSS ; tout s'arrête en mode jeu, en mode repos et avec « réduire les animations ».
+
+| Étape | Contenu |
+|---|---|
+| D1 | Matières communes (textures générées) |
+| D2 | Bois et tissus de la plage : hamac, parasol, lanterne, tiki |
+| D3 | Sable et trésors : château de sable, coquillages, coffre |
+| D4 | Dans l'eau : bouée, phare, bénitier, radeau du vétérinaire |
+| D5 | Équipement et saisons : lampe chauffante, guirlande de décembre, décor de saison |
+| D6 | Vérification d'ensemble |
+
+### Version 6, D1 : matières des décorations
+
+Nouvelles textures générées (unités du décor, motifs partagés `phbt-…`) :
+
+| Matière | Motif | Relief |
+|---|---|---|
+| `bois` | 18 × 54 | veines verticales qui ondulent, fibres fines, un nœud autour duquel les veines s'écartent (tourner le motif pour des planches) |
+| `corde` | 4 × 4 | deux torons torsadés en biais, fibres |
+| `sablemoule` | 26 × 26 | sable humide tassé au seau : strates, grain, miettes en relief |
+| `ceramique` | 24 × 24 | émail lisse et fine craquelure (bords de cellules de Voronoï, plus marquée par endroits) |
+| `verre` | 30 × 30 | longues ondulations douces et rares petites bulles |
+
+`f1(c, n, graine, bords)` sait maintenant rendre la distance au bord de la cellule (d2 − d1), pour la craquelure.
+Les 25 textures prennent environ 120 ms à générer : elles sont faites une ou quelques-unes par moment libre du
+navigateur (`requestIdleCallback`, jamais d'un seul bloc), puis posées dans la page.
+
 ## 17. Performance et accessibilité
 
 - Philibert du haut : un seul élément SVG, déplacé par `transform` (transition CSS), pattes et queue animées en

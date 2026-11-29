@@ -7,7 +7,7 @@
    Écailles : cellules de Voronoï pavables (un point par case d'une grille, rangées décalées comme des écailles
    imbriquées) ; hauteur = dôme au centre de la cellule, joint au bord (distance au 2ᵉ point le plus proche moins
    distance au 1ᵉʳ) ; ombrage par la normale du relief, lumière d'en haut un peu à gauche ; un fin grain par-dessus.
-   Générées une seule fois (environ 30 ms pour toutes), gardées en mémoire.
+   Générées une seule fois (environ 120 ms pour les 25, par petits morceaux quand le navigateur est libre), gardées en mémoire.
    Dans la page : motifs SVG partagés (un seul <defs> caché, référencé par url(#phbt-…)) ; dessin utilisé comme image
    (canevas des mini-jeux, sans accès au document) : motifs intégrés au dessin, en plus basse résolution. */
 (() => {
@@ -28,7 +28,8 @@
     tete: { w: 10, h: 8, nx: 4, ny: 4, allonge: 1.15, bombe: .45, joint: .1, relief: 1, grain: .05, graine: 23 },     // plaques plates du crâne
     queue: { w: 6, h: 5, nx: 6, ny: 5, allonge: 1.6, bombe: .9, joint: .14, relief: 1.2, grain: .05, graine: 31 },    // écailles carrées en anneaux
   };
-  // textures de l'île (unités du décor, viewBox 1000 × 500) : bruit fractal pavable, rides, alvéoles, fibres, vaguelettes
+  // textures de l'île (unités du décor, viewBox 1000 × 500) : bruit fractal pavable, rides, alvéoles, fibres, vaguelettes,
+  // et les matières des décorations (bois, corde, sable moulé, céramique, verre)
   const MATIERES = {
     sable: { w: 48, h: 48, type: "sable", relief: .6, graine: 41 },       // grains fins et petites rides laissées par le vent
     roche: { w: 44, h: 44, type: "roche", relief: 1.05, graine: 43 },     // roche patinée : ondulations, fin grain, fissures, rares petits creux
@@ -36,6 +37,12 @@
     eau: { w: 60, h: 10, type: "eau", relief: 1, graine: 53 },            // vaguelettes allongées (en perspective : deux tailles)
     nuage: { w: 60, h: 40, type: "nuage", relief: 1.6, graine: 59 },      // bourrelets des cumulus (repère des nuages : 240 × 100)
     grain: { w: 96, h: 96, type: "grain", relief: 0, graine: 61 },        // grain très fin (la nuit, sur toute la scène)
+    // matières des décorations de l'île (unités du décor) : posées en incrustation légère sur leurs couleurs
+    bois: { w: 18, h: 54, type: "bois", relief: .9, graine: 113 },        // veinage vertical ondulé, fibres, un nœud (tourner le motif pour des planches)
+    corde: { w: 4, h: 4, type: "corde", relief: 1, graine: 127 },         // torons torsadés en diagonale
+    sablemoule: { w: 26, h: 26, type: "sablemoule", relief: .8, graine: 131 },   // sable humide tassé au seau : strates et miettes
+    ceramique: { w: 24, h: 24, type: "ceramique", relief: .45, graine: 137 },    // émail lisse et fine craquelure
+    verre: { w: 30, h: 30, type: "verre", relief: .35, graine: 139 },     // verre soufflé : longues ondulations et rares bulles
     // matières des accessoires (unités du dessin de Philibert ; « mat » : aussi dans les images des mini-jeux)
     paille: { w: 2.4, h: 2.4, type: "tresse", n: 4, relief: 1.4, graine: 67, mat: true },   // paille tressée
     toile: { w: 1.2, h: 1.2, type: "tresse", n: 4, relief: .8, graine: 71, mat: true },     // toile tissée fine
@@ -72,19 +79,20 @@
     return H;
   }
   // distance au point le plus proche d'une grille n × n de points (pour les alvéoles de la roche)
-  function f1(c, n, graine) {
+  function f1(c, n, graine, bords = false) {      // bords : distance au bord de la cellule (d2 − d1), pour une craquelure
     const pts = [];
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) pts.push([(i + .15 + .7 * hasard(i, j, graine)) / n, (j + .15 + .7 * hasard(i, j, graine + 5)) / n]);
     const H = new Float32Array(c * c);
     for (let py = 0; py < c; py++) for (let px = 0; px < c; px++) {
       const u = (px + .5) / c, v = (py + .5) / c, ci = Math.floor(u * n), cj = Math.floor(v * n);
-      let d1 = 9;
+      let d1 = 9, d2 = 9;
       for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
         const p = pts[((cj + dj + n) % n) * n + (ci + di + n) % n];
         let dx = p[0] - u, dy = p[1] - v; dx -= Math.round(dx); dy -= Math.round(dy);
-        d1 = Math.min(d1, Math.hypot(dx, dy) * n);
+        const d = Math.hypot(dx, dy) * n;
+        if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d;
       }
-      H[py * c + px] = d1;
+      H[py * c + px] = bords ? d2 - d1 : d1;
     }
     return H;
   }
@@ -142,6 +150,35 @@
       for (let k = 0; k < H.length; k++) H[k] = .6 * b[k] - .6 * Math.max(0, 1 - A[k] / .3);
     } else if (M.type === "grain") {
       for (let k = 0; k < H.length; k++) H[k] = (hasard(k, 7, g) + hasard(k, 9, g) + hasard(k, 11, g)) / 3;   // presque gaussien
+    } else if (M.type === "bois") {
+      // veines : des lignes verticales qui ondulent (déformées par un bruit lent), fibres fines, un nœud autour duquel
+      // les veines s'écartent
+      const lent = fbm(c, 2, 1, 3, g), fib = fbm(c, 24, 2, 2, g + 3);
+      for (let k = 0; k < H.length; k++) {
+        const u = (k % c) / c, v = Math.floor(k / c) / c, du = u - .62, dv = (v - .35) * .33, r = Math.hypot(du, dv);
+        const noeud = Math.exp(-r * r / .004);
+        const veine = .5 + .5 * Math.sin(2 * Math.PI * (u * 5 + lent[k] * 1.3 + noeud * 1.8 * Math.sign(du || 1)));
+        H[k] = .45 * Math.pow(veine, 1.6) + .4 * fib[k] - .35 * Math.exp(-r * r / .0009) + .05 * hasard(k, 5, g);
+      }
+    } else if (M.type === "corde") {
+      const fib = fbm(c, 8, 8, 2, g);
+      for (let k = 0; k < H.length; k++) {
+        const u = (k % c) / c, v = Math.floor(k / c) / c, t = ((u + v) * 2) % 1;   // deux torons par motif, en biais
+        H[k] = .75 * Math.sin(Math.PI * t) + .25 * fib[k];
+      }
+    } else if (M.type === "sablemoule") {
+      const lent = fbm(c, 2, 2, 2, g), fin = fbm(c, 14, 14, 2, g + 2), A = f1(c, 6, g + 4);
+      for (let k = 0; k < H.length; k++) {
+        const v = Math.floor(k / c) / c, strate = .5 + .5 * Math.sin(2 * Math.PI * (v * 5 + lent[k] * .8));
+        H[k] = .22 * strate + .33 * fin[k] + .3 * hasard(k, 6, g) + .25 * Math.max(0, 1 - A[k] / .16);   // + miettes en relief
+      }
+    } else if (M.type === "ceramique") {
+      // émail lisse ; craquelure : bords de cellules (fines lignes), plus marquée par endroits
+      const b = fbm(c, 2, 2, 2, g), E = f1(c, 7, g + 9, true), m = fbm(c, 2, 2, 2, g + 12);
+      for (let k = 0; k < H.length; k++) H[k] = .8 * b[k] - .45 * Math.max(0, 1 - E[k] / .06) * (.4 + .6 * m[k]);
+    } else if (M.type === "verre") {
+      const b = fbm(c, 1, 3, 3, g), A = f1(c, 4, g + 6);
+      for (let k = 0; k < H.length; k++) H[k] = .85 * b[k] + .3 * Math.max(0, 1 - A[k] / .07);
     } else if (M.type === "eau") {
       const b = fbm(c, 2, 4, 3, g), fin = fbm(c, 8, 16, 2, g + 4);
       for (let k = 0; k < H.length; k++) {
@@ -225,6 +262,15 @@
   }
 
   window.PhilibertTextures = { pour, image, MODELES };
-  // générées d'avance quand le navigateur n'a rien à faire (pas d'à-coup à la première ouverture de l'île)
-  if (window.requestIdleCallback) requestIdleCallback(() => installer(), { timeout: 8000 });
+  // générées d'avance quand le navigateur n'a rien à faire, une ou quelques-unes par moment libre (25 textures ≈ 120 ms
+  // en tout : jamais d'un seul bloc), puis posées dans la page ; pas d'à-coup à la première ouverture de l'île
+  if (window.requestIdleCallback) {
+    const noms = Object.keys(MODELES);
+    let i = 0;
+    const etape = d => {
+      do image(noms[i++], 128); while (i < noms.length && d.timeRemaining() > 8);
+      if (i < noms.length) requestIdleCallback(etape, { timeout: 8000 }); else installer();
+    };
+    requestIdleCallback(etape, { timeout: 8000 });
+  }
 })();
