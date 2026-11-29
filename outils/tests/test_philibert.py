@@ -1395,7 +1395,7 @@ ok(
     "lumière de la scène : sens de la lumière, lueur et rais du soleil bas, flamme de la lanterne, ombres à l'opposé de l'astre",
 )
 ok(
-    'perso.style.setProperty("--lux"' in ile_js and "var(--lux, 0)" in css and 'if (ph === "nuit" && e.lumiere && Math.abs(x - 33) < 18)' in ile_js,
+    'perso.style.setProperty("--lux"' in ile_js and "var(--lux, 0)" in css and 'if (ph === "nuit" && e.lumiere && Math.abs(x - 31.4) < 18)' in ile_js,
     "la nuit, Philibert est éclairé par la lanterne selon sa distance (et de son côté quand il est tout près)",
 )
 ok(

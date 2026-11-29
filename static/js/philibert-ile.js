@@ -510,9 +510,9 @@
   function lumierePerso(e, x, y) {
     const S = astrePos(e), met = e.ciel.meteo, ph = e.ciel.phase;
     // la nuit, lanterne allumée et Philibert tout près : c'est elle qui l'éclaire (lumière chaude, de côté)
-    if (ph === "nuit" && e.lumiere && Math.abs(x - 33) < 18) {
-      const a = Math.round(Math.atan2(72.8 - y, 33 - x) * 180 / Math.PI / 10) * 10;
-      return { a, k: Math.round((.45 - Math.abs(x - 33) / 18 * .25) * 20) / 20, c: "#ffc27a" };
+    if (ph === "nuit" && e.lumiere && Math.abs(x - 31.4) < 18) {
+      const a = Math.round(Math.atan2(75.2 - y, 31.4 - x) * 180 / Math.PI / 10) * 10;
+      return { a, k: Math.round((.45 - Math.abs(x - 31.4) / 18 * .25) * 20) / 20, c: "#ffc27a" };
     }
     const a = Math.round(Math.atan2(S.y - y * 5, S.x - x * 10) * 180 / Math.PI / 10) * 10;
     let k = S.soleil ? .3 + .45 * S.haut : .26;
@@ -900,10 +900,11 @@
         ${ombres ? `<ellipse cx="${262 + versOmbre(222) * long * 1.3}" cy="452" rx="74" ry="12" fill="#3b2a12" opacity=".14" filter="url(#phbd-flou)"/>` : ""}
         ${N.stipe({ id: "phbd", base: [262, 426], c1: [258, 362], c2: [246, 292], cime: [222, 200], w0: 23, w1: 12, lum: lumD, coul: P.stipe, clair: nuit ? "#7a7068" : "#e8d6b6", texture: tx("ecorce"),
           sol: { sable: P.sable, y: [338, 500], grain: "phbd-grain", texture: tx("sable"), texOp: nuit ? .35 : .5, racine: nuit ? "#3e3430" : met === "pluie" ? "#6a4a36" : "#7d5638" } })}
-        ${portee(330, 432, long * .7, 3, .2)}
+        ${portee(314, 444, long * .7, 3, .2)}${butte(314, 445, 9, 3)}
+        <g transform="translate(-16 12)">
         <rect x="326.5" y="362" width="7" height="72" rx="2" fill="url(#phbd-bois)"/>${matiere("M326.5 364 h7 v70 h-7 Z", "phbd-m-bois", .6)}
         <path d="M327.5 374 v52 M331.5 368 v58" stroke="#000" stroke-opacity=".15" stroke-width=".8"/>
-        <path d="M330 362 v-6" stroke="#2e2a26" stroke-width="1.6"/>${butte(330, 433, 9, 3)}
+        <path d="M330 362 v-6" stroke="#2e2a26" stroke-width="1.6"/>
         <g><g class="phb-si-lumiere"><g class="phb-flamme">${nuit ? `<ellipse cx="330" cy="436" rx="110" ry="20" fill="url(#phbd-halo)"/><ellipse cx="330" cy="436" rx="46" ry="9" fill="url(#phbd-halo)"/><circle cx="330" cy="364" r="78" fill="url(#phbd-halo)"/>` : `<circle cx="330" cy="364" r="20" fill="url(#phbd-halo)"/>`}</g></g>
           <path d="M321 352 L339 352 L336 346 L324 346 Z" fill="#2e2a26"/>
           <g class="phb-si-lumiere"><rect x="322" y="352" width="16" height="20" rx="1.5" fill="#ffd98a"/><ellipse cx="330" cy="363" rx="3" ry="5" fill="#fff8de"/><ellipse cx="330" cy="364" rx="6" ry="7" fill="#ffb347" opacity=".45"/></g>
@@ -911,7 +912,7 @@
           ${matiere("M322 352 h16 v20 h-16 Z", "phbd-m-verre", .55)}<path d="M${lumD > 0 ? "335.4 354 l1 0 l-.6 16 l-1 0" : "323.6 354 l1 0 l.4 16 l-1 0"} Z" fill="#fff" opacity="${nuit ? .25 : .5}"/>
           <path d="M322 352 h16 M322 372 h16 M326 352 v20 M334 352 v20" stroke="#2e2a26" stroke-width="1.3"/><path d="M321 372 L339 372 L337 376 L323 376 Z" fill="#2e2a26"/>
           ${nuit ? `<g class="phb-si-lumiere">${[0, 1].map(i => `<g class="phb-pn" style="animation-delay:-${i * 1.9}s;animation-duration:${(3.4 + i * .9).toFixed(1)}s"><g transform="translate(${346 + i * 4} ${358 - i * 8})"><g class="phb-pn-ailes">
-            <path d="M0 0 C-3 -3 -5 -1 -4 1 C-3 2 -1 1.4 0 0 Z M0 0 C3 -3 5 -1 4 1 C3 2 1 1.4 0 0 Z" fill="#f2e6c8" opacity=".85"/><path d="M0 -1 v2.4" stroke="#6a5a40" stroke-width=".7"/></g></g></g>`).join("")}</g>` : ""}</g>
+            <path d="M0 0 C-3 -3 -5 -1 -4 1 C-3 2 -1 1.4 0 0 Z M0 0 C3 -3 5 -1 4 1 C3 2 1 1.4 0 0 Z" fill="#f2e6c8" opacity=".85"/><path d="M0 -1 v2.4" stroke="#6a5a40" stroke-width=".7"/></g></g></g>`).join("")}</g>` : ""}</g></g>
         ${lampe ? `<g>${portee(178, 432, long * .9, 3, .18)}
           <path d="M178 432 V262 Q178 248 194 244" stroke="${nuit ? "#3d4248" : "#8d959c"}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
           <path d="M178 432 V262" stroke="#fff" stroke-opacity=".25" stroke-width="1.2"/><ellipse cx="178" cy="433" rx="14" ry="3.6" fill="${nuit ? "#2b2f33" : "#5f666c"}"/>
@@ -1302,8 +1303,8 @@
     perso.style.setProperty("--x", p.x);
     perso.style.setProperty("--y", p.y);
     perso.style.setProperty("--rot", (p.rot || 0) + "deg");
-    // la nuit, la lanterne (x ≈ 33 %) éclaire Philibert d'autant plus qu'il en est près (--lux, utilisé par le CSS)
-    perso.style.setProperty("--lux", e.ciel.phase === "nuit" && e.lumiere ? Math.max(0, 1 - Math.abs(p.x + 8.5 - 33) / 32).toFixed(2) : "0");
+    // la nuit, la lanterne (x ≈ 31 %) éclaire Philibert d'autant plus qu'il en est près (--lux, utilisé par le CSS)
+    perso.style.setProperty("--lux", e.ciel.phase === "nuit" && e.lumiere ? Math.max(0, 1 - Math.abs(p.x + 8.5 - 31.4) / 32).toFixed(2) : "0");
     const h = e.humeur === "appel" ? "calme" : e.humeur;
     const html = D.svg({ stade: e.stade, variante: e.variante, mutation: e.mutation, marques: e.marques, humeur: e.dort ? "dort" : reaction === "refus" ? "grognon" : h, pose: p.pose,
       portes: e.portes, mue: e.mue, ventre: e.ventre_rond, malade: !!e.malade, froid: e.jauges.chaleur < 35, label: e.titre, fendu: e.stade === "oeuf" && e.age_jours > .004, uid: "i",
