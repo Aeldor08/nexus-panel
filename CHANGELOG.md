@@ -76,6 +76,10 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 - Nouveau **coffre au trésor** : une caisse rectangulaire cerclée de métal, couvercle rabattu, pleine de pièces (un
   vrai tas posé dedans, quelques pièces sur le bord, une pierre rouge) avec une lueur dorée ; le bas dépasse un peu du
   sable, la pelle est plantée dans le tas de sable creusé et une petite carte au trésor se soulève au vent
+- La **bouée** devient un flamant rose gonflable qui flotte vraiment sur l'eau (anneau gonflé posé à plat, cou et tête du
+  même plastique, reflet, vaguelettes tout autour)
+- Quand Philibert est chez le vétérinaire, la **tortue vétérinaire** nage vers l'île (vraie nage des tortues de mer,
+  trousse à croix rouge sur la carapace, écume sous le menton, sillage) au lieu du radeau
 - Les **accessoires de Philibert** ont leurs matières : paille tressée, toile, feutre, or brossé, nacre, velours, jade
   et corail ; le diadème de nacre retrouve son éclat (il prenait par erreur le dégradé translucide de la joue)
 

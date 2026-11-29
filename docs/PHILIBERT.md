@@ -864,3 +864,17 @@ sur la copie de test), avec les retouches demandées à chaque tour.
   reculé (translate(−15 −40)) et le cœur de coquillages remonté de 11.
 - **Bas de l'île** : le sable mouillé et le ressac sont tracés sur `PLAGE` (le bord de la plage seul, contour ouvert) et
   non plus sur `ILE` (fermé par le bas de la scène), dont le trait faisait une barre foncée tout le long du bas.
+
+### Version 6, D4 : dans l'eau (choisis en quatre tours)
+
+- **Bouée** : un flamant rose gonflable, vu au ras de l'eau : l'anneau est un boudin gonflé posé tout entier sur l'eau
+  (dessus clair, flanc plus sombre, reflet blanc, ligne d'eau tout autour, l'eau visible dans le trou) ; le cou part du
+  milieu du boudin sur le bord droit, cou et tête dans le même plastique (même dégradé, même reflet), bec jaune au bout
+  noir. Il flotte et se balance (`.phb-fl-flotte`), son reflet tremblé suit (`.phb-fl-reflet`), vaguelettes en
+  pointillé qui respirent (`.phb-vaguelette`) et ronds. Dessin local 160 × 100, échelle 0,8.
+- **Tortue vétérinaire** (quand Philibert est chez elle) : elle nage vers l'île, vue de côté : carapace qui affleure (le
+  dessous découpé sous la surface, plus pâle), tête dehors ; la grande nageoire avant bat comme une aile
+  (`.phb-to-av`), la petite arrière gouverne (`.phb-to-ar`), petite poussée à chaque battement ; trousse à croix rouge
+  sur la carapace ; petit bourrelet d'écume sous le menton qui file vers l'arrière (jamais devant la tête) et sillage
+  en V. Échelle 0,9.
+- **Phare** et **bénitier** : en cours de validation.

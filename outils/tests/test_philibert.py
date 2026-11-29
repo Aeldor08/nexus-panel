@@ -1355,16 +1355,22 @@ ok(
             'mask="url(#phbd-ph-m)"',
             'N.rocher("phbd-pr"',
             'class="phb-faisceau"',
-            'clip-path="url(#phbd-bo-b)"',
-            'class="phb-flotte"',
+            'class="phb-fl-flotte"',
             "${ronds(72, 472,",
         )
     )
     and all(
         k in css
-        for k in (".phb-deco-rond {", ".phb-clapot {", ".phb-flotte {", ".phb-faisceau {", "animation: phb-deco-rond 6.5s", "animation: phb-flotte 3.25s")
+        for k in (".phb-deco-rond {", ".phb-clapot {", ".phb-fl-flotte {", ".phb-faisceau {", "animation: phb-deco-rond 6.5s", "animation: phb-fl-flotte 3.25s")
     ),
-    "objets dans l'eau : phare (rocher, reflet, faisceau), bouée qui flotte (à moitié immergée), bénitier, ronds et clapot au rythme du ressac",
+    "objets dans l'eau : phare (rocher, reflet, faisceau), bouée qui flotte, bénitier, ronds et clapot au rythme du ressac",
+)
+# D4 : la bouée (flamant gonflable) et la tortue vétérinaire qui nage (choisis en quatre tours)
+ok(
+    "un flamant rose gonflable (choisi en quatre tours de propositions)" in ile_js
+    and "la tortue vétérinaire (choisie en quatre tours de propositions)" in ile_js
+    and all(k in css for k in (".phb-fl-flotte {", ".phb-vaguelette {", ".phb-to-av {", ".phb-to-sillage {", ".phb-to-moustache {")),
+    "bouée flamant qui flotte (anneau entier sur l'eau, reflet, vaguelettes) ; tortue vétérinaire qui nage (nageoires, écume sous le menton, sillage)",
 )
 ok(
     "function lumiereScene(P, S)" in ile_js

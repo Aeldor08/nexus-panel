@@ -1026,17 +1026,29 @@
             ${n ? "" : [[50, 42, 0], [94, 42, 1.4], [72, 72, 2.4]].map(([x, y, d]) => `<path class="phb-eclat" style="animation-delay:-${d}s" d="M${x} ${y - 2.6} l.7 2 l2 .6 l-2 .7 l-.7 2 l-.7 -2 l-2 -.7 l2 -.6 Z" fill="#fff"/>`).join("")}</g>`;
         })() : ""}
         ${deco.has("bouee") ? (() => {
-          // la bouée flotte : elle monte, descend et se balance ; sous la ligne de flottaison on la voit à travers l'eau
-          const anneau = `<path d="M928 372 a22 14 0 1 0 44 0 a22 14 0 1 0 -44 0 Z M940 372 a10 6 0 1 1 20 0 a10 6 0 1 1 -20 0 Z" fill="${nuit ? "#7a3a3a" : "#e5484d"}" fill-rule="evenodd"/>
-            <path d="M944 359 l-4 8 M956 359 l4 8 M944 385 l-4 -8 M956 385 l4 -8" stroke="${nuit ? "#9a9590" : "#f6f1ea"}" stroke-width="7"/>
-            <path d="M928 372 a22 14 0 1 0 44 0 a22 14 0 1 0 -44 0 Z M940 372 a10 6 0 1 1 20 0 a10 6 0 1 1 -20 0 Z" fill="url(#phbd-bo)" fill-rule="evenodd"/>`;
-          return `<g><defs><radialGradient id="phbd-bo" cx=".5" cy=".42" r=".55"><stop offset=".5" stop-color="#000" stop-opacity=".3"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset=".86" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>
-              <clipPath id="phbd-bo-h"><rect x="900" y="330" width="100" height="47.5"/></clipPath><clipPath id="phbd-bo-b"><rect x="900" y="377.5" width="100" height="30"/></clipPath></defs>
-            <ellipse cx="950" cy="381" rx="27" ry="4.6" fill="#04243a" opacity=".25"/>
-            ${ronds(950, 378, 30, 4.6)}
-            <g clip-path="url(#phbd-bo-b)" opacity=".38"><g class="phb-flotte">${anneau}</g></g>
-            <g clip-path="url(#phbd-bo-h)"><g class="phb-flotte">${anneau}</g></g>
-            <g class="phb-clapot"><path d="M926 378 q12 2.2 24 .4 q12 1.6 24 -.4" stroke="#fff" stroke-opacity="${nuit ? .35 : .75}" stroke-width="1.3" fill="none" stroke-linecap="round"/></g></g>`;
+          // la bouée : un flamant rose gonflable (choisi en quatre tours de propositions), vu au ras de l'eau ; l'anneau est un
+          // boudin gonflé posé tout entier sur l'eau (dessus clair, flanc plus sombre, reflet blanc), l'eau se voit dans le
+          // trou ; le cou part du milieu du boudin sur le bord droit, cou et tête dans le même plastique, bec jaune au bout
+          // noir ; vaguelettes et ronds tout autour, reflet tremblé. Dessin local 160 × 100, échelle 0,8.
+          const cy = 60, rx = 28, ry = 7, h = 5, k = (j, a) => nuit ? a : j;
+          const tube = `<path d="M52 ${cy} a${rx} ${ry} 0 0 0 56 0 v${h} a${rx} ${ry + .6} 0 0 1 -56 0 Z" fill="url(#phbd-fl-f)"/>
+            <path d="M52 ${cy} a${rx} ${ry} 0 1 0 56 0 a${rx} ${ry} 0 1 0 -56 0 Z M66 ${cy - .6} a14 ${ry * .42} 0 1 1 28 0 a14 ${ry * .42} 0 1 1 -28 0 Z" fill="url(#phbd-fl-t)" fill-rule="evenodd"/>
+            <path d="M55 ${cy - 2} C66 ${cy - ry - 1} 94 ${cy - ry - 1.2} 102 ${cy - 3}" stroke="#fff" stroke-width="2.2" opacity="${nuit ? .3 : .7}" fill="none" stroke-linecap="round"/>
+            <path d="M52.5 ${cy + h * .55} a27.5 ${ry} 0 0 0 55 0" stroke="#fff" stroke-width=".9" opacity=".35" fill="none"/>`;
+          const cou = `<path d="M101 ${cy - 1.4} C108 ${cy - 14} 100 ${cy - 26} 104 ${cy - 34} C106 ${cy - 39} 112 ${cy - 39} 114 ${cy - 35}" stroke="url(#phbd-fl-c)" stroke-width="5.4" fill="none" stroke-linecap="round"/>
+            <path d="M102.4 ${cy - 2.6} C108 ${cy - 14} 100.6 ${cy - 26} 104.6 ${cy - 33}" stroke="#fff" stroke-width="1.1" opacity="${nuit ? .25 : .6}" fill="none" stroke-linecap="round"/>
+            <ellipse cx="113.6" cy="${cy - 34.4}" rx="4.6" ry="4" fill="url(#phbd-fl-t)"/><ellipse cx="112" cy="${cy - 36}" rx="1.6" ry="1" fill="#fff" opacity="${nuit ? .3 : .7}"/>
+            <path d="M117.4 ${cy - 35.4} C120 ${cy - 35} 122.4 ${cy - 33.6} 123 ${cy - 31.4} C121.6 ${cy - 31} 119.6 ${cy - 31.6} 117.6 ${cy - 32.6} Z" fill="${k("#f6e08a", "#8a8050")}"/><path d="M121.4 ${cy - 32.6} C122.2 ${cy - 32.4} 122.8 ${cy - 32} 123 ${cy - 31.4} C122.2 ${cy - 31.2} 121.6 ${cy - 31.4} 121 ${cy - 31.8} Z" fill="#2a2420"/>
+            <circle cx="114.4" cy="${cy - 35}" r=".85" fill="#2a2420"/>`;
+          return `<g><defs><linearGradient id="phbd-fl-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${k("#f48fb1", "#8a5a6a")}"/><stop offset=".55" stop-color="${k("#e86a96", "#7a4a5a")}"/><stop offset="1" stop-color="${k("#b8486e", "#5a3444")}"/></linearGradient>
+              <linearGradient id="phbd-fl-t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${k("#fbb0c8", "#9a6a7a")}"/><stop offset="1" stop-color="${k("#f07aa2", "#8a5a6a")}"/></linearGradient>
+              <linearGradient id="phbd-fl-c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${k("#fbb0c8", "#9a6a7a")}"/><stop offset=".6" stop-color="${k("#f07aa2", "#8a5a6a")}"/><stop offset="1" stop-color="${k("#c8507a", "#6a3a4a")}"/></linearGradient></defs>
+            <g transform="translate(886 327) scale(.8)">
+              <ellipse class="phb-vaguelette" cx="80" cy="${cy + h}" rx="${rx + 4}" ry="${ry + 2}" fill="none" stroke="#fff" stroke-width=".8" stroke-dasharray="6 4 10 5" opacity="${nuit ? .35 : .7}"/>
+              ${[0, 3.25].map(d => `<ellipse class="phb-deco-rond" style="animation-delay:-${d}s" cx="80" cy="${cy + h}" rx="${rx + 8}" ry="${ry + 4}" fill="none" stroke="#fff" stroke-width=".8" opacity="${nuit ? .25 : .5}"/>`).join("")}
+              <g class="phb-fl-reflet"><g transform="translate(0 ${2 * (cy + h + 1)}) scale(1 -1)" opacity=".5">${tube}${cou}</g></g><path d="M54 ${cy + h + 9} h52 M60 ${cy + h + 13} h40" stroke="${P.mer[0]}" stroke-width="1.4" opacity=".7"/>
+              <ellipse cx="80" cy="${cy + h + .6}" rx="${rx + 1.6}" ry="${ry * .6}" fill="#0a3a5a" opacity=".3"/><ellipse cx="80" cy="${cy - .6}" rx="13.6" ry="${ry * .38}" fill="${P.mer[0]}"/>
+              <g class="phb-fl-flotte">${tube}<path d="M52 ${cy + h} a${rx} ${ry + .6} 0 0 0 56 0" stroke="#fff" stroke-width="1.1" fill="none" opacity="${nuit ? .4 : .8}"/>${cou}</g></g></g>`;
         })() : ""}
         ${deco.has("tiki") ? `<g>${ombre(404, 392, 18, 3.4, .22)}${portee(404, 390, long * .5, 8, .18)}
           <defs><linearGradient id="phbd-ti" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${nuit ? "#2a1e14" : "#5a3d22"}"/><stop offset=".5" stop-color="${nuit ? "#4a3624" : "#9a6a3a"}"/><stop offset="1" stop-color="${nuit ? "#20160e" : "#4a3018"}"/></linearGradient></defs>
@@ -1143,14 +1155,25 @@
           <g class="phb-clapot"><path d="M38 471 q8 -1.6 16 0 q9 -1.6 18 0 q9 -1.6 18 0 q8 -1.6 16 0" stroke="#fff" stroke-opacity="${nuit ? .3 : .7}" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>
           <circle cx="72" cy="466" r="7" fill="url(#phbd-pg)"/><circle cx="69.6" cy="463.6" r="2" fill="#fff"/>
           ${nuit ? `<circle cx="72" cy="466" r="16" fill="#f4eef6" opacity=".15"/>` : `<path d="M80 458 l1 -3 l1 3 l3 1 l-3 1 l-1 3 l-1 -3 l-3 -1 Z" fill="#fff"/>`}</g>` : ""}
-        ${e.veto ? `<g><ellipse cx="822" cy="322" rx="70" ry="6" fill="#fff" opacity=".25"/>
-          <path d="M758 300 C780 304 860 304 884 300 L872 320 C846 324 794 324 770 320 Z" fill="${nuit ? "#4a3424" : "#9a6436"}"/><path d="M764 306 h114 M768 313 h106" stroke="#000" stroke-opacity=".2" stroke-width="1.2"/>
-          <path d="M758 300 C780 304 860 304 884 300" stroke="${nuit ? "#6a4a32" : "#c48a52"}" stroke-width="2.4" fill="none"/>
-          <path d="M804 300 C804 284 820 276 836 278 C850 280 858 290 856 300 Z" fill="${nuit ? "#3c4a2a" : "#6f7d3a"}"/>
-          <path d="M812 298 l8 -14 l12 -2 l10 6 l4 10 M820 284 l2 14 M832 282 l2 16 M842 288 l-2 10" stroke="${nuit ? "#2a3420" : "#4a5426"}" stroke-width="1.4" fill="none"/>
-          <path d="M854 294 C862 290 868 290 872 294 C872 298 866 300 858 299 Z" fill="${nuit ? "#5a6a3e" : "#9aa868"}"/><circle cx="867" cy="293" r="1" fill="#1a1a1a"/>
-          <path d="M860 289 C862 283 870 283 872 288 Z" fill="#fff"/><path d="M866 284 v3.4 M864.3 285.7 h3.4" stroke="#e2464f" stroke-width="1.2"/>
-          <path d="M808 299 q-10 2 -14 -2 M850 300 q8 4 14 2" stroke="${nuit ? "#5a6a3e" : "#9aa868"}" stroke-width="3.4" stroke-linecap="round" fill="none"/></g>` : ""}
+        ${e.veto ? (() => {
+          // la tortue vétérinaire (choisie en quatre tours de propositions) nage vers l'île pendant que Philibert est soigné :
+          // vue de côté, carapace qui affleure (le dessous plus pâle sous la surface), la tête dehors ; la grande nageoire avant
+          // bat comme une aile, la petite arrière gouverne ; sa trousse à croix rouge attachée sur la carapace ; un petit
+          // bourrelet d'écume sous le menton (jamais devant la tête), sillage en V derrière. Dessin local, échelle 0,9.
+          const k = (j, a) => nuit ? a : j, surf = 59;
+          const dessous = `<g class="phb-to-av"><path d="M78 60 C72 64 62 70 54 72 C60 66 68 61 76 57 Z" fill="${k("#7a9a4a", "#3e4e2a")}"/></g><g class="phb-to-ar"><path d="M58 60 C54 62 50 64 46 64 C50 61 54 59 58 58 Z" fill="${k("#7a9a4a", "#3e4e2a")}"/></g>
+            <path d="M56 60 C56 52 66 48 76 48 C86 48 94 52 96 60 C90 64 64 64 56 60 Z" fill="${k("#5a7a3a", "#2e3e22")}"/>`;
+          const carapace = `<path d="M56 60 C56 52 66 48 76 48 C86 48 94 52 96 60 Z" fill="${k("#5a7a3a", "#2e3e22")}"/><path d="M62 56 L70 51 L80 50 L88 52 M70 51 L72 58 M80 50 L81 58 M88 52 L86 58" stroke="${k("#3a5a24", "#1e2a14")}" stroke-width=".8" fill="none"/>
+            <ellipse cx="72" cy="52.4" rx="9" ry="1.8" fill="#fff" opacity="${nuit ? .08 : .22}"/>
+            <g transform="translate(70 43)"><rect x="0" y="0" width="11" height="6.4" rx="1.4" fill="${k("#f4efe6", "#8a867e")}" stroke="#b8b0a0" stroke-width=".5"/><path d="M5.5 1 v4.4 M3.3 3.2 h4.4" stroke="#d9343c" stroke-width="1.2"/><path d="M1 6 L-2 9 M10 6 L13 9" stroke="#8a7a5a" stroke-width=".6"/></g>`;
+          const tete = `<path d="M94 58 C98 52 106 50 110 54 C111 57 106 59 98 59 Z" fill="${k("#8aaa5a", "#46562e")}"/><circle cx="106" cy="53.4" r=".9" fill="#111"/><path d="M106.6 56.4 q1.4 .4 2.6 -.4" stroke="#3a5a24" stroke-width=".5" fill="none"/>`;
+          return `<g transform="translate(743 248) scale(.9)"><defs><clipPath id="phbd-to-sous"><rect x="0" y="${surf}" width="160" height="41"/></clipPath><clipPath id="phbd-to-sur"><rect x="0" y="0" width="160" height="${surf}"/></clipPath></defs>
+            ${[0, .6, 1.2].map(d => `<path class="phb-to-sillage" style="animation-delay:-${d}s" d="M56 58.6 C48 56 40 54.6 30 55 M56 60.6 C48 63 40 64.4 30 64" stroke="#fff" stroke-width="1" opacity="${nuit ? .4 : .8}" fill="none"/>`).join("")}
+            <g class="phb-to-avance"><g clip-path="url(#phbd-to-sous)" opacity=".45">${dessous}</g><g clip-path="url(#phbd-to-sur)">${carapace}</g>
+              <g class="phb-to-moustache"><path d="M110 59.4 C107 59 103 59.2 100 59.8" stroke="#fff" stroke-width="1.1" fill="none" opacity="${nuit ? .45 : .9}" stroke-linecap="round"/></g><ellipse cx="109.4" cy="59.4" rx="2.2" ry=".8" fill="#fff" opacity="${nuit ? .45 : .9}"/>
+              <g clip-path="url(#phbd-to-sur)">${tete}</g></g>
+            <path d="M54 ${surf} C70 ${surf - 1.6} 90 ${surf - 1.6} 96 ${surf}" stroke="#fff" stroke-width="1" opacity="${nuit ? .35 : .75}" fill="none"/></g>`;
+        })() : ""}
       </svg>
       <svg class="phb-l phb-palmes ${PC ? "js" : "vent"}"${PC ? " data-cocotier" : ""} viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
         ${(PC || N).couronne([222, 200], { palmes: P.palmes, sec: P.sec, noix: P.noix }, "phbd-cr")}
