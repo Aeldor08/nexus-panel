@@ -1067,9 +1067,10 @@
           <g fill="${nuit ? "#3a4a2a" : "#9ab858"}" opacity=".8"><circle cx="394.6" cy="386" r="1"/><circle cx="396.4" cy="383.4" r=".7"/><circle cx="413.6" cy="387.4" r=".8"/></g></g>` : ""}
         ${deco.has("phare") ? (() => {
           // le phare au large, sur son rocher (choisi en quatre tours de propositions) : reflet tremblé dans l'eau, rocher
-          // mouillé à sa base ; des anneaux d'écume (trait continu) se resserrent vers le rocher au rythme du ressac et
-          // s'arrêtent à son pied : ils sont dessinés derrière la roche, la moitié du fond passe derrière elle, ils ne
-          // montent jamais dessus ; un liseré clair au pied à chaque contact ; la nuit, le faisceau balaie la mer
+          // mouillé à sa base ; des anneaux d'écume (trait continu) naissent au pied du rocher au rythme du ressac et
+          // s'élargissent vers le large en s'effaçant : ils sont dessinés derrière la roche, la moitié du fond passe
+          // derrière elle, ils ne montent jamais dessus ; un liseré clair au pied à chaque départ ; la nuit, le faisceau
+          // balaie la mer
           const tour = `<path d="M45 318 L48 272 H62 L65 318 Z" fill="url(#phbd-ph)" stroke="#6d757c" stroke-width="1"/>
             <path d="M46.6 300 L47.4 288 H62.6 L63.4 300 Z M45.6 314 L46 308 H64 L64.4 314 Z" fill="${nuit ? "#6a2a2a" : "#d9434a"}"/>
             <path d="M51.6 318 v-6.4 q3.4 -3 6.8 0 v6.4 Z" fill="#3a3f44"/><rect x="53.4" y="279" width="3.2" height="4.4" rx="1.4" fill="${nuit ? "#ffe9a0" : "#3a3f44"}"/>
@@ -1150,7 +1151,7 @@
           // bénitier géant (choisi en quatre tours de propositions), d'après les vrais Tridacna : vu de face et un peu
           // d'au-dessus, la fente entre les deux valves fait un grand zigzag ; chaque pli est éclairé d'un côté, ombré de
           // l'autre, avec de petites écailles ; le manteau vert et doré à taches bleu vif remplit la fente et déborde sur
-          // la lèvre ; la perle posée dessus luit. À sa gauche (côté large, la plage est à droite) : une algue ruban verte, deux
+          // la lèvre. À sa gauche (côté large, la plage est à droite) : une algue ruban verte, deux
           // plumes rouges et des herbes qui ondulent segment par segment ; deux petits poissons nagent devant, aller et retour.
           // Coquille dessinée à l'échelle 0,8 (repère local 160 × 100).
           const n = 5, x0 = 40, x1 = 120, base = 64, A = 5, gap = 5, levre = 1.2, fond = 90, dos = 48, k = 60;
@@ -1164,7 +1165,6 @@
           const ecailles = Array.from({ length: n }, (_, i) => { const t = (i + .5) / n, x = x0 + (x1 - x0) * t, y = bord(t); return [5, 11, 17].map((dy, j) => { const xx = x + (80 - x) * dy / (fond - y), yy = y + dy, w = 3.4 - j * .7; return `<path d="M${(xx - w).toFixed(1)} ${yy.toFixed(1)} q${w} ${(-w * .8).toFixed(2)} ${(2 * w).toFixed(1)} 0" stroke="${nuit ? "#a8a090" : "#fffaf0"}" stroke-width=".9" fill="none" opacity=".85" clip-path="url(#phbd-bn-cb)"/>`; }).join(""); }).join("");
           const manteau = `M${Q((t) => haut(t) + .3).join(" L")} L${Q((t) => bord(t) + levre * env(t)).reverse().join(" L")} Z`;
           const taches = Array.from({ length: 14 }, (_, i) => { const t = .08 + .84 * (i + .5) / 14, y = (haut(t) + bord(t)) / 2 + (i % 2 ? -.6 : .6) * gap * .2; return `<circle cx="${(x0 + (x1 - x0) * t).toFixed(1)}" cy="${y.toFixed(1)}" r="${(.55 + (i % 3) * .22).toFixed(2)}" fill="${nuit ? "#2a8aa8" : "#3ad0ff"}"/>`; }).join("");
-          const tp = .5 + .5 / n, px = x0 + (x1 - x0) * tp, py = (haut(tp) + bord(tp)) / 2 - .4, pr = 3;
           const c = nuit ? { vh: "#5a5648", vhc: "#7a766a", vhs: "#4a4638", vb: "#6a6656", vbc: "#8a8676", vbs: "#55513f", tr: "#3a362a" }
             : { vh: "#cfc2a4", vhc: "#efe6d2", vhs: "#c2b394", vb: "#e2d6bc", vbc: "#fbf5e8", vbs: "#cbbc9c", tr: "#8a7a60" };
           const coquille = `<g transform="translate(8 406.8) scale(.8)"><defs><clipPath id="phbd-bn-cb"><path d="${vBas}"/></clipPath><clipPath id="phbd-bn-ch"><path d="${vHaut}"/></clipPath><clipPath id="phbd-bn-eau"><rect x="0" y="84" width="160" height="20"/></clipPath></defs>
@@ -1176,8 +1176,7 @@
             <path d="${manteau}" fill="url(#phbd-mt)" opacity="${nuit ? .6 : 1}" stroke="#2a6a4a" stroke-width=".6" stroke-linejoin="round"/>
             <path class="phb-bn-reflet" d="${manteau}" fill="#fff"/>${taches}
             <path d="M${Q((t) => bord(t) + levre * env(t) - .5, .04, .96).join(" L")}" stroke="#eaf8a8" stroke-width=".7" fill="none" opacity="${nuit ? .4 : .8}"/>
-            <path d="M${Q((t) => bord(t) + levre * env(t) + 1.3, .03, .97).join(" L")}" stroke="${nuit ? "#a8a090" : "#fffaf0"}" stroke-width="1.3" fill="none" stroke-linejoin="round" opacity=".9"/>
-            <circle class="phb-lueur" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr * 2.4}" fill="url(#phbd-bn-halo)"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr}" fill="url(#phbd-pg)"/><circle cx="${(px - pr * .35).toFixed(1)}" cy="${(py - pr * .35).toFixed(1)}" r="${(pr * .28).toFixed(2)}" fill="#fff"/></g>`;
+            <path d="M${Q((t) => bord(t) + levre * env(t) + 1.3, .03, .97).join(" L")}" stroke="${nuit ? "#a8a090" : "#fffaf0"}" stroke-width="1.3" fill="none" stroke-linejoin="round" opacity=".9"/></g>`;
           // une algue articulée : chaque segment est un groupe qui tourne autour de sa base, dans celui du segment du dessous
           const algue = (x, y, h, m, forme, fill, d, a = 5) => {
             const L = h / m;
@@ -1198,14 +1197,11 @@
           const poisson = (k1, k2, sc) => `<g transform="scale(${sc})"><g class="phb-pq-corps"><path d="M0 0 C3 -3.4 9 -3.6 12 0 C9 3.6 3 3.4 0 0 Z" fill="${k1}"/><path d="M4 -2.6 C6 -4.6 8 -4.4 8.6 -2.8" fill="${k2}"/><circle cx="9.8" cy="-.6" r=".7" fill="#111"/><circle cx="10" cy="-.8" r=".25" fill="#fff"/></g><g class="phb-pq-queue"><path d="M0 0 L-4.4 -3.4 L-3.4 0 L-4.4 3.4 Z" fill="${k2}"/></g></g>`;
           const poissons = `<g opacity="${nuit ? .35 : .8}"><g class="phb-pq1"><g>${poisson("#f4a020", "#e0601a", .7)}</g></g><g class="phb-pq2"><g>${poisson("#3a8ad8", "#1a5aa8", .62)}</g></g></g>`;
           return `<g><defs><linearGradient id="phbd-mt" x1="0" y1="0" x2="1" y2="0">${["#6aa83a", "#c8a83a", "#4a9a6a", "#c8a83a", "#6aa83a"].map((k2, i) => `<stop offset="${i / 4}" stop-color="${k2}"/>`).join("")}</linearGradient>
-              <radialGradient id="phbd-pg" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f4eef6"/><stop offset="1" stop-color="#c8bcd0"/></radialGradient>
-              <radialGradient id="phbd-bn-halo"><stop offset="0" stop-color="#fff" stop-opacity="${nuit ? .5 : .7}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
               <linearGradient id="phbd-bn-al" gradientUnits="userSpaceOnUse" x1="0" y1="481" x2="0" y2="456"><stop offset="0" stop-color="#2f6a3a"/><stop offset="1" stop-color="#7ac86a"/></linearGradient></defs>
             <ellipse cx="72" cy="480" rx="40" ry="5" fill="#06121c" opacity=".18"/>${ronds(72, 474, 42, 5.4, .8)}
             ${algues}${coquille}
             ${poissons}
-            <g class="phb-clapot"><path d="M36 474.4 q8 -1.4 16 0 q9 -1.4 18 0 q9 -1.4 18 0 q8 -1.4 16 0" stroke="#fff" stroke-opacity="${nuit ? .3 : .6}" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>
-            ${nuit ? `<circle cx="${(8 + px * .8).toFixed(1)}" cy="${(406.8 + py * .8).toFixed(1)}" r="12" fill="#f4eef6" opacity=".12"/>` : ""}</g>`;
+            <g class="phb-clapot"><path d="M36 474.4 q8 -1.4 16 0 q9 -1.4 18 0 q9 -1.4 18 0 q8 -1.4 16 0" stroke="#fff" stroke-opacity="${nuit ? .3 : .6}" stroke-width="1.1" fill="none" stroke-linecap="round"/></g></g>`;
         })() : ""}
         ${e.veto ? (() => {
           // la tortue vétérinaire (choisie en quatre tours de propositions) nage vers l'île pendant que Philibert est soigné :

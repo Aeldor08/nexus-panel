@@ -80,9 +80,9 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   même plastique, reflet, vaguelettes tout autour)
 - Quand Philibert est chez le vétérinaire, la **tortue vétérinaire** nage vers l'île (vraie nage des tortues de mer,
   trousse à croix rouge sur la carapace, écume sous le menton, sillage) au lieu du radeau
-- Autour du **phare**, des anneaux d'écume se resserrent vers le rocher et s'arrêtent à son pied, sans monter dessus
+- Autour du **phare**, des anneaux d'écume partent du pied du rocher et s'élargissent vers le large, sans monter dessus
 - Le **bénitier** est redessiné d'après les vrais bénitiers géants (fente en zigzag, plis, manteau vert et doré à
-  taches bleues, perle qui luit), avec des algues vertes et rouges qui ondulent et deux petits poissons qui nagent
+  taches bleues), avec des algues vertes et rouges qui ondulent et deux petits poissons qui nagent
 - Les **accessoires de Philibert** ont leurs matières : paille tressée, toile, feutre, or brossé, nacre, velours, jade
   et corail ; le diadème de nacre retrouve son éclat (il prenait par erreur le dégradé translucide de la joue)
 
