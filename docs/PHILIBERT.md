@@ -877,4 +877,14 @@ sur la copie de test), avec les retouches demandées à chaque tour.
   (`.phb-to-av`), la petite arrière gouverne (`.phb-to-ar`), petite poussée à chaque battement ; trousse à croix rouge
   sur la carapace ; petit bourrelet d'écume sous le menton qui file vers l'arrière (jamais devant la tête) et sillage
   en V. Échelle 0,9.
-- **Phare** et **bénitier** : en cours de validation.
+- **Phare** : des anneaux d'écume en trait continu se resserrent vers le rocher au rythme du ressac (`.phb-anneau`,
+  trois décalés sur 6,5 s) et s'arrêtent à son pied : ils sont dessinés derrière la roche, la moitié du fond passe
+  derrière elle, ils ne montent jamais dessus ; un liseré clair au pied à chaque contact (`.phb-lechee`). Le clapot
+  posé sur le pied du rocher est retiré.
+- **Bénitier** géant (Tridacna), vu de face et un peu d'au-dessus : la fente entre les deux valves fait un grand
+  zigzag ; chaque pli est éclairé d'un côté et ombré de l'autre, petites écailles sur les plis du bas ; le manteau vert
+  et doré à taches bleu vif remplit la fente et déborde sur la lèvre, un reflet passe dessus (`.phb-bn-reflet`) ; la
+  perle luit ; le bas de la coquille est dans l'eau. À sa gauche (la plage est à droite) : une algue ruban verte, deux
+  plumes rouges et des herbes articulées segment par segment (`.phb-seg`, chaque segment tourne autour de sa base dans
+  le groupe du segment du dessous) ; deux petits poissons nagent devant, aller et retour (`.phb-pq1`, `.phb-pq2`,
+  corps et queue qui battent). Coquille à l'échelle 0,8.

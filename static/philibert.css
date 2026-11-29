@@ -267,6 +267,24 @@
 @keyframes phb-deco-rond { 0% { transform: scale(.7); opacity: 0; } 18% { opacity: 1; } 100% { transform: scale(1.45, 1.3); opacity: 0; } }
 .phb-clapot { animation: phb-clapot 6.5s ease-in-out infinite; }
 @keyframes phb-clapot { 0%, 100% { opacity: .55; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-.6px); } 70% { opacity: .35; transform: translateY(.4px); } }
+/* phare : anneaux d'écume qui se resserrent vers le rocher (trait continu) et liseré au pied à chaque contact */
+.phb-anneau { transform-box: fill-box; transform-origin: center; animation: phb-anneau 6.5s ease-in infinite; }
+@keyframes phb-anneau { 0% { transform: scale(2); opacity: 0; } 20% { opacity: .85; } 72% { transform: scale(1); opacity: .9; } 84%, 100% { transform: scale(1.02); opacity: 0; } }
+.phb-lechee { animation: phb-lechee 2.1667s ease-in-out -1.3s infinite; }
+@keyframes phb-lechee { 0%, 60%, 100% { opacity: 0; } 74% { opacity: .9; } 88% { opacity: .2; } }
+/* bénitier : reflet qui passe sur le manteau, algues qui ondulent segment par segment, deux poissons qui nagent */
+.phb-bn-reflet { opacity: 0; animation: phb-bn-reflet 5s ease-in-out infinite; }
+@keyframes phb-bn-reflet { 0%, 100% { opacity: 0; } 50% { opacity: .14; } }
+.phb-seg { transform-box: view-box; animation: phb-seg 3.4s ease-in-out infinite alternate; }
+@keyframes phb-seg { from { transform: rotate(calc(var(--a) * -1)); } to { transform: rotate(var(--a)); } }
+.phb-pq-queue { transform-box: fill-box; transform-origin: 100% 50%; animation: phb-pq-queue .45s ease-in-out infinite alternate; }
+@keyframes phb-pq-queue { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+.phb-pq-corps { transform-box: fill-box; transform-origin: 70% 50%; animation: phb-pq-corps .45s ease-in-out infinite alternate; }
+@keyframes phb-pq-corps { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.phb-pq1 { animation: phb-pq1 11s ease-in-out infinite; }
+@keyframes phb-pq1 { 0% { transform: translate(-8px, 486px) scaleX(1); } 45% { transform: translate(64px, 485px) scaleX(1); } 50% { transform: translate(69px, 486px) scaleX(-1); } 95% { transform: translate(-4px, 488px) scaleX(-1); } 100% { transform: translate(-8px, 486px) scaleX(1); } }
+.phb-pq2 { animation: phb-pq2 13s ease-in-out infinite; }
+@keyframes phb-pq2 { 0% { transform: translate(72px, 494px) scaleX(-1); } 48% { transform: translate(-2px, 495px) scaleX(-1); } 52% { transform: translate(-6px, 494px) scaleX(1); } 100% { transform: translate(72px, 494px) scaleX(1); } }
 .phb-faisceau { transform-box: view-box; transform-origin: 62px 267px; animation: phb-faisceau 9s ease-in-out infinite; }
 @keyframes phb-faisceau { 0%, 100% { transform: scaleX(1); opacity: 1; } 45% { transform: scaleX(.08); opacity: .2; } 50% { transform: scaleX(-.6); opacity: .5; } 55% { transform: scaleX(.08); opacity: .2; } }
 /* traces sur le sable (empreintes de Philibert et des crabes), sable projeté, ronds dans l'eau */
@@ -747,7 +765,7 @@ button.phb-carte:hover:not(:disabled) { transform: translateY(-2px); box-shadow:
   .phb-zz i { opacity: .85; } .phb-zz i:nth-child(2) { transform: translate(1cqw, -2cqw); } .phb-zz i:nth-child(3) { transform: translate(2cqw, -4cqw); }
   .phb-reflets i { opacity: .5; }
   .phb-fl-flotte, .phb-fl-reflet, .phb-vaguelette, .phb-to-av, .phb-to-ar, .phb-to-avance, .phb-to-sillage, .phb-to-moustache,
-  .phb-drapeau, .phb-douves, .phb-rides, .phb-eclat, .phb-miette, .phb-lueur, .phb-coin-carte, .phb-etoile-bras, .phb-hamac-b, .phb-franges, .phb-pn, .phb-pn-ailes, .phb-rais, .phb-flamme, .phb-deco-rond, .phb-clapot, .phb-faisceau, .phb-lame, .phb-sable-mouille, .phb-herbe, .phb-impacts i, .phb-impacts i::before, .phb-flaque.pluie, .phb-mer-tex { animation: none; }
+  .phb-drapeau, .phb-douves, .phb-rides, .phb-eclat, .phb-miette, .phb-lueur, .phb-coin-carte, .phb-etoile-bras, .phb-hamac-b, .phb-franges, .phb-pn, .phb-pn-ailes, .phb-rais, .phb-flamme, .phb-deco-rond, .phb-clapot, .phb-faisceau, .phb-anneau, .phb-lechee, .phb-bn-reflet, .phb-seg, .phb-pq-queue, .phb-pq-corps, .phb-pq1, .phb-pq2, .phb-lame, .phb-sable-mouille, .phb-herbe, .phb-impacts i, .phb-impacts i::before, .phb-flaque.pluie, .phb-mer-tex { animation: none; }
   .phb-traces { display: none; }
   .phb-fx { display: none; }
 }

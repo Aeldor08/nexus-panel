@@ -1356,7 +1356,7 @@ ok(
             'N.rocher("phbd-pr"',
             'class="phb-faisceau"',
             'class="phb-fl-flotte"',
-            "${ronds(72, 472,",
+            "${ronds(72, 474,",
         )
     )
     and all(
@@ -1371,6 +1371,20 @@ ok(
     and "la tortue vétérinaire (choisie en quatre tours de propositions)" in ile_js
     and all(k in css for k in (".phb-fl-flotte {", ".phb-vaguelette {", ".phb-to-av {", ".phb-to-sillage {", ".phb-to-moustache {")),
     "bouée flamant qui flotte (anneau entier sur l'eau, reflet, vaguelettes) ; tortue vétérinaire qui nage (nageoires, écume sous le menton, sillage)",
+)
+_ph = ile_js[ile_js.index('deco.has("phare")') : ile_js.index('deco.has("coffre")')]
+_bn = ile_js[ile_js.index('deco.has("benitier")') : ile_js.index("e.veto ?")]
+ok(
+    'class="phb-anneau"' in _ph
+    and 'class="phb-lechee"' in _ph
+    and "phb-clapot" not in _ph
+    and _ph.index('class="phb-anneau"') < _ph.index('N.rocher("phbd-pr"')
+    and "stroke-dasharray" not in _ph
+    and "bénitier géant (choisi en quatre tours de propositions)" in _bn
+    and all(k in _bn for k in ('class="phb-seg"', 'class="phb-pq1"', 'class="phb-pq2"', 'class="phb-bn-reflet"', 'clip-path="url(#phbd-bn-eau)"'))
+    and all(k in css for k in (".phb-anneau {", ".phb-lechee {", ".phb-seg {", ".phb-pq1 {", ".phb-pq2 {", ".phb-bn-reflet {"))
+    and ".phb-anneau, .phb-lechee, .phb-bn-reflet, .phb-seg" in css,
+    "phare : anneaux d'écume continus derrière le rocher qui s'arrêtent à son pied ; bénitier en zigzag, algues articulées, deux poissons",
 )
 ok(
     "function lumiereScene(P, S)" in ile_js

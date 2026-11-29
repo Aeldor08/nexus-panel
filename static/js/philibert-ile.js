@@ -1066,8 +1066,10 @@
           <g fill="${nuit ? "#2c3a22" : "#6f8f3a"}"><path d="M393 391 q1 -5 2.6 -1 q.6 -4 2 -.4 q1.4 -3 2.4 .8 Z M411 391 q1 -4 2.2 -.6 q1 -3.6 2.4 0 Z M402 392 q.8 -3 1.8 -.4 q.8 -2.4 1.6 .2 Z"/></g>
           <g fill="${nuit ? "#3a4a2a" : "#9ab858"}" opacity=".8"><circle cx="394.6" cy="386" r="1"/><circle cx="396.4" cy="383.4" r=".7"/><circle cx="413.6" cy="387.4" r=".8"/></g></g>` : ""}
         ${deco.has("phare") ? (() => {
-          // le phare au large, sur son rocher : reflet tremblé dans l'eau, rocher mouillé à sa base, clapot d'écume
-          // et ronds au rythme du ressac ; la nuit, le faisceau balaie la mer
+          // le phare au large, sur son rocher (choisi en quatre tours de propositions) : reflet tremblé dans l'eau, rocher
+          // mouillé à sa base ; des anneaux d'écume (trait continu) se resserrent vers le rocher au rythme du ressac et
+          // s'arrêtent à son pied : ils sont dessinés derrière la roche, la moitié du fond passe derrière elle, ils ne
+          // montent jamais dessus ; un liseré clair au pied à chaque contact ; la nuit, le faisceau balaie la mer
           const tour = `<path d="M45 318 L48 272 H62 L65 318 Z" fill="url(#phbd-ph)" stroke="#6d757c" stroke-width="1"/>
             <path d="M46.6 300 L47.4 288 H62.6 L63.4 300 Z M45.6 314 L46 308 H64 L64.4 314 Z" fill="${nuit ? "#6a2a2a" : "#d9434a"}"/>
             <path d="M51.6 318 v-6.4 q3.4 -3 6.8 0 v6.4 Z" fill="#3a3f44"/><rect x="53.4" y="279" width="3.2" height="4.4" rx="1.4" fill="${nuit ? "#ffe9a0" : "#3a3f44"}"/>
@@ -1080,11 +1082,11 @@
               <mask id="phbd-ph-m" maskUnits="userSpaceOnUse"><rect x="0" y="334" width="110" height="60" fill="url(#phbd-ph-rf)"/></mask></defs>
             <g mask="url(#phbd-ph-m)" opacity="${nuit ? .4 : .45}"><g transform="translate(0 668) scale(1 -1)">${tour}<path d="M24 334 C30 316 46 311 56 312 C70 313 82 320 86 334 Z" fill="${P.rocher[3] || P.rocher[2]}"/></g>
               <path d="M30 342 h46 M26 350 h56 M34 358 h40 M28 367 h50" stroke="${P.mer[0]}" stroke-width="1.6" opacity=".8"/></g>
-            ${ronds(55, 335, 36, 4.4)}
+            ${[0, 2.17, 4.33].map(d => `<ellipse class="phb-anneau" style="animation-delay:-${d}s" cx="55" cy="336.4" rx="42" ry="5" fill="none" stroke="#fff" stroke-opacity="${nuit ? .35 : .85}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`).join("")}
             ${N.rocher("phbd-pr", 22, 336, 66, 24, { lum: lumD, coul: P.rocher, texture: tx("roche"), lichen: false })}
             <path d="M80 336 C82 330 88 328 93 330 C96 332 96 335 95 336 Z" fill="${P.rocher[2]}"/><path d="M14 336 C15 332 20 331 23 333 L24 336 Z" fill="${P.rocher[2]}"/>
             <path d="M22 336 C34 333 76 333 88 336 C76 338 34 338 22 336 Z" fill="#06121c" opacity=".3"/>
-            <g class="phb-clapot"><path d="M18 336 q6 -2.4 12 -.4 q7 -2 14 0 M60 335.6 q8 -2 15 0 q6 -1.6 12 .6 M88 336 q4 -1.4 8 0" stroke="#fff" stroke-opacity="${nuit ? .35 : .8}" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>
+            <path class="phb-lechee" d="M14 336.2 C30 340 80 340 96 336.2" stroke="#e8fbff" stroke-opacity="${nuit ? .4 : .9}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
             ${tour}
             ${nuit ? `<g class="phb-faisceau"><path d="M62 267 L178 242 L178 294 Z" fill="#ffe9a0" opacity=".16"/></g><circle cx="55" cy="267" r="26" fill="url(#phbd-halo)"/>` : ""}</g>`;
         })() : ""}
@@ -1144,17 +1146,67 @@
               ${piece(52, 84, 2.2)}
               ${nuit ? "" : [[76, 54, 0], [96, 53, 1.1], [104, 62, 1.8], [52, 80, 2.6]].map(([x, y, d]) => `<path class="phb-eclat" style="animation-delay:-${d}s" d="M${x} ${y - 2.6} l.7 2 l2 .6 l-2 .7 l-.7 2 l-.7 -2 l-2 -.7 l2 -.6 Z" fill="#fff"/>`).join("")}</g></g>`;
         })() : ""}
-        ${deco.has("benitier") ? `<g><ellipse cx="72" cy="476" rx="40" ry="6" fill="#fff" opacity=".25"/>${ronds(72, 472, 40, 5.4, .8)}
-          <defs><linearGradient id="phbd-bn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nuit ? "#8a8676" : "#f6f2e8"}"/><stop offset="1" stop-color="${nuit ? "#4a4638" : "#a89a7c"}"/></linearGradient>
-            <linearGradient id="phbd-mt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3fb6a8"/><stop offset=".5" stop-color="#2a6fb0"/><stop offset="1" stop-color="#6a3fa0"/></linearGradient>
-            <radialGradient id="phbd-pg" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f4eef6"/><stop offset="1" stop-color="#c8bcd0"/></radialGradient></defs>
-          <path d="M40 470 C41 452 56 444 72 444 C88 444 103 452 104 470 C94 466 84 466 72 468 C60 466 50 466 40 470 Z" fill="url(#phbd-bn)" stroke="#7a6c50" stroke-width="1"/>
-          <path d="M46 456 q4 -3 7 2 q4 -5 9 0 q5 -5 10 0 q5 -5 10 0 q5 -5 9 0 q3 -4 7 -2" stroke="#a89878" stroke-width="1.2" fill="none"/>
-          <path d="M44 470 C54 467 90 467 100 470 C92 476 52 476 44 470 Z" fill="url(#phbd-mt)" opacity="${nuit ? .5 : .9}"/>
-          <path d="M38 471 C50 468 94 468 106 471 L106 480 L38 480 Z" fill="${P.lagon[1]}" opacity=".35"/>
-          <g class="phb-clapot"><path d="M38 471 q8 -1.6 16 0 q9 -1.6 18 0 q9 -1.6 18 0 q8 -1.6 16 0" stroke="#fff" stroke-opacity="${nuit ? .3 : .7}" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>
-          <circle cx="72" cy="466" r="7" fill="url(#phbd-pg)"/><circle cx="69.6" cy="463.6" r="2" fill="#fff"/>
-          ${nuit ? `<circle cx="72" cy="466" r="16" fill="#f4eef6" opacity=".15"/>` : `<path d="M80 458 l1 -3 l1 3 l3 1 l-3 1 l-1 3 l-1 -3 l-3 -1 Z" fill="#fff"/>`}</g>` : ""}
+        ${deco.has("benitier") ? (() => {
+          // bénitier géant (choisi en quatre tours de propositions), d'après les vrais Tridacna : vu de face et un peu
+          // d'au-dessus, la fente entre les deux valves fait un grand zigzag ; chaque pli est éclairé d'un côté, ombré de
+          // l'autre, avec de petites écailles ; le manteau vert et doré à taches bleu vif remplit la fente et déborde sur
+          // la lèvre ; la perle posée dessus luit. À sa gauche (côté large, la plage est à droite) : une algue ruban verte, deux
+          // plumes rouges et des herbes qui ondulent segment par segment ; deux petits poissons nagent devant, aller et retour.
+          // Coquille dessinée à l'échelle 0,8 (repère local 160 × 100).
+          const n = 5, x0 = 40, x1 = 120, base = 64, A = 5, gap = 5, levre = 1.2, fond = 90, dos = 48, k = 60;
+          const env = (t) => Math.sin(Math.PI * t) ** .6;
+          const ondule = (t) => 1 - 2 * Math.abs(((n * t) % 1) - .5) * 2;
+          const bord = (t) => base - A * env(t) * ondule(t), haut = (t) => bord(t) - gap * env(t) ** 1.4;
+          const Q = (fn, a0 = 0, a1 = 1, m = k) => Array.from({ length: m + 1 }, (_, i) => { const t = a0 + (a1 - a0) * i / m; return `${(x0 + (x1 - x0) * t).toFixed(2)} ${fn(t).toFixed(2)}`; });
+          const vBas = `M${Q(bord).join(" L")} C${x1 + 2} ${base + 16} 96 ${fond} 80 ${fond} C64 ${fond} ${x0 - 2} ${base + 16} ${x0} ${base} Z`;
+          const vHaut = `M${Q(haut).join(" L")} C${x1 - 4} ${base - 14} 98 ${dos} 80 ${dos} C62 ${dos} ${x0 + 4} ${base - 14} ${x0} ${base} Z`;
+          const pans = (fn, py, clair, sombre, cid) => Array.from({ length: n * 2 }, (_, i) => `<path d="M${Q(fn, i / (n * 2), (i + 1) / (n * 2), 8).join(" L")} L80 ${py} Z" fill="${i % 2 ? sombre : clair}" clip-path="url(#${cid})"/>`).join("");
+          const ecailles = Array.from({ length: n }, (_, i) => { const t = (i + .5) / n, x = x0 + (x1 - x0) * t, y = bord(t); return [5, 11, 17].map((dy, j) => { const xx = x + (80 - x) * dy / (fond - y), yy = y + dy, w = 3.4 - j * .7; return `<path d="M${(xx - w).toFixed(1)} ${yy.toFixed(1)} q${w} ${(-w * .8).toFixed(2)} ${(2 * w).toFixed(1)} 0" stroke="${nuit ? "#a8a090" : "#fffaf0"}" stroke-width=".9" fill="none" opacity=".85" clip-path="url(#phbd-bn-cb)"/>`; }).join(""); }).join("");
+          const manteau = `M${Q((t) => haut(t) + .3).join(" L")} L${Q((t) => bord(t) + levre * env(t)).reverse().join(" L")} Z`;
+          const taches = Array.from({ length: 14 }, (_, i) => { const t = .08 + .84 * (i + .5) / 14, y = (haut(t) + bord(t)) / 2 + (i % 2 ? -.6 : .6) * gap * .2; return `<circle cx="${(x0 + (x1 - x0) * t).toFixed(1)}" cy="${y.toFixed(1)}" r="${(.55 + (i % 3) * .22).toFixed(2)}" fill="${nuit ? "#2a8aa8" : "#3ad0ff"}"/>`; }).join("");
+          const tp = .5 + .5 / n, px = x0 + (x1 - x0) * tp, py = (haut(tp) + bord(tp)) / 2 - .4, pr = 3;
+          const c = nuit ? { vh: "#5a5648", vhc: "#7a766a", vhs: "#4a4638", vb: "#6a6656", vbc: "#8a8676", vbs: "#55513f", tr: "#3a362a" }
+            : { vh: "#cfc2a4", vhc: "#efe6d2", vhs: "#c2b394", vb: "#e2d6bc", vbc: "#fbf5e8", vbs: "#cbbc9c", tr: "#8a7a60" };
+          const coquille = `<g transform="translate(8 406.8) scale(.8)"><defs><clipPath id="phbd-bn-cb"><path d="${vBas}"/></clipPath><clipPath id="phbd-bn-ch"><path d="${vHaut}"/></clipPath><clipPath id="phbd-bn-eau"><rect x="0" y="84" width="160" height="20"/></clipPath></defs>
+            <path d="${vHaut}" fill="${c.vh}"/>${pans(haut, dos - 6, c.vhc, c.vhs, "phbd-bn-ch")}<path d="${vHaut}" fill="none" stroke="${c.tr}" stroke-width=".8"/>
+            <path d="${vBas}" fill="${c.vb}"/>${pans(bord, fond + 8, c.vbc, c.vbs, "phbd-bn-cb")}${ecailles}
+            <path d="M${x0 + 6} ${fond - 9} C${x0 + 20} ${fond + 1} ${x1 - 20} ${fond + 1} ${x1 - 6} ${fond - 9}" stroke="${c.tr}" stroke-width="1.6" fill="none" opacity=".25"/>
+            <path d="${vBas}" fill="none" stroke="${c.tr}" stroke-width=".8"/>
+            <path d="${vBas}" fill="${P.mer[0]}" opacity=".4" clip-path="url(#phbd-bn-eau)"/>
+            <path d="${manteau}" fill="url(#phbd-mt)" opacity="${nuit ? .6 : 1}" stroke="#2a6a4a" stroke-width=".6" stroke-linejoin="round"/>
+            <path class="phb-bn-reflet" d="${manteau}" fill="#fff"/>${taches}
+            <path d="M${Q((t) => bord(t) + levre * env(t) - .5, .04, .96).join(" L")}" stroke="#eaf8a8" stroke-width=".7" fill="none" opacity="${nuit ? .4 : .8}"/>
+            <path d="M${Q((t) => bord(t) + levre * env(t) + 1.3, .03, .97).join(" L")}" stroke="${nuit ? "#a8a090" : "#fffaf0"}" stroke-width="1.3" fill="none" stroke-linejoin="round" opacity=".9"/>
+            <circle class="phb-lueur" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr * 2.4}" fill="url(#phbd-bn-halo)"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr}" fill="url(#phbd-pg)"/><circle cx="${(px - pr * .35).toFixed(1)}" cy="${(py - pr * .35).toFixed(1)}" r="${(pr * .28).toFixed(2)}" fill="#fff"/></g>`;
+          // une algue articulée : chaque segment est un groupe qui tourne autour de sa base, dans celui du segment du dessous
+          const algue = (x, y, h, m, forme, fill, d, a = 5) => {
+            const L = h / m;
+            let html = "";
+            for (let i = m - 1; i >= 0; i--) {
+              const y0 = y - i * L;
+              let corps = "";
+              if (forme === "ruban") { const W = t => 2.2 * Math.sin(Math.PI * (t * .88 + .1)) + .4, w0 = W(i / m), w1 = W((i + 1) / m), o = (i % 2 ? 1 : -1) * .4;
+                corps = `<path d="M${(x - w0).toFixed(2)} ${(y0 + .4).toFixed(2)} Q${(x - (w0 + w1) / 2 + o).toFixed(2)} ${(y0 - L / 2).toFixed(2)} ${(x - w1).toFixed(2)} ${(y0 - L - .4).toFixed(2)} L${(x + w1).toFixed(2)} ${(y0 - L - .4).toFixed(2)} Q${(x + (w0 + w1) / 2 + o).toFixed(2)} ${(y0 - L / 2).toFixed(2)} ${(x + w0).toFixed(2)} ${(y0 + .4).toFixed(2)} Z" fill="${fill}"/><path d="M${x} ${(y0 + .4).toFixed(2)} V${(y0 - L - .4).toFixed(2)}" stroke="#2a5a2a" stroke-width=".4" opacity=".5"/>`; }
+              if (forme === "herbe") { const w = 1 * (1 - i / m) + .25; corps = `<path d="M${(x - w).toFixed(2)} ${y0.toFixed(2)} L${(x - w * .7).toFixed(2)} ${(y0 - L - .5).toFixed(2)} L${(x + w * .7).toFixed(2)} ${(y0 - L - .5).toFixed(2)} L${(x + w).toFixed(2)} ${y0.toFixed(2)} Z" fill="${fill}"/>`; }
+              if (forme === "plume") corps = `<path d="M${x} ${y0.toFixed(2)} V${(y0 - L - .4).toFixed(2)}" stroke="${fill}" stroke-width="1"/><path d="M${x} ${(y0 - L * .4).toFixed(2)} q-2.4 -.8 -3.2 -2.4 M${x} ${(y0 - L * .8).toFixed(2)} q2.4 -.8 3.2 -2.4" stroke="${fill}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
+              html = `<g class="phb-seg" style="--a:${(a * (.5 + i / m)).toFixed(1)}deg;transform-origin:${x}px ${y0.toFixed(2)}px;animation-delay:-${(d + i * .28).toFixed(2)}s">${corps}${html}</g>`;
+            }
+            return html;
+          };
+          const vert = nuit ? "#2a4a2a" : "url(#phbd-bn-al)", rouge = nuit ? "#5a2a30" : "#c84a5a", rouge2 = nuit ? "#5a2a30" : "#d85a6a", herbe = nuit ? "#2a4a2a" : "#5aae6a";
+          const algues = `${algue(26, 481, 24, 5, "ruban", vert, 0)}${algue(34, 481, 16, 4, "plume", rouge, .6, 7)}${algue(10, 478, 14, 4, "plume", rouge2, 1.1, 7)}${[16, 18.4, 20.8].map((x, i) => algue(x, 481, 13 + i * 3, 4, "herbe", herbe, i * .3, 7)).join("")}`;
+          const poisson = (k1, k2, sc) => `<g transform="scale(${sc})"><g class="phb-pq-corps"><path d="M0 0 C3 -3.4 9 -3.6 12 0 C9 3.6 3 3.4 0 0 Z" fill="${k1}"/><path d="M4 -2.6 C6 -4.6 8 -4.4 8.6 -2.8" fill="${k2}"/><circle cx="9.8" cy="-.6" r=".7" fill="#111"/><circle cx="10" cy="-.8" r=".25" fill="#fff"/></g><g class="phb-pq-queue"><path d="M0 0 L-4.4 -3.4 L-3.4 0 L-4.4 3.4 Z" fill="${k2}"/></g></g>`;
+          const poissons = `<g opacity="${nuit ? .35 : .8}"><g class="phb-pq1"><g>${poisson("#f4a020", "#e0601a", .7)}</g></g><g class="phb-pq2"><g>${poisson("#3a8ad8", "#1a5aa8", .62)}</g></g></g>`;
+          return `<g><defs><linearGradient id="phbd-mt" x1="0" y1="0" x2="1" y2="0">${["#6aa83a", "#c8a83a", "#4a9a6a", "#c8a83a", "#6aa83a"].map((k2, i) => `<stop offset="${i / 4}" stop-color="${k2}"/>`).join("")}</linearGradient>
+              <radialGradient id="phbd-pg" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f4eef6"/><stop offset="1" stop-color="#c8bcd0"/></radialGradient>
+              <radialGradient id="phbd-bn-halo"><stop offset="0" stop-color="#fff" stop-opacity="${nuit ? .5 : .7}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+              <linearGradient id="phbd-bn-al" gradientUnits="userSpaceOnUse" x1="0" y1="481" x2="0" y2="456"><stop offset="0" stop-color="#2f6a3a"/><stop offset="1" stop-color="#7ac86a"/></linearGradient></defs>
+            <ellipse cx="72" cy="480" rx="40" ry="5" fill="#06121c" opacity=".18"/>${ronds(72, 474, 42, 5.4, .8)}
+            ${algues}${coquille}
+            ${poissons}
+            <g class="phb-clapot"><path d="M36 474.4 q8 -1.4 16 0 q9 -1.4 18 0 q9 -1.4 18 0 q8 -1.4 16 0" stroke="#fff" stroke-opacity="${nuit ? .3 : .6}" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>
+            ${nuit ? `<circle cx="${(8 + px * .8).toFixed(1)}" cy="${(406.8 + py * .8).toFixed(1)}" r="12" fill="#f4eef6" opacity=".12"/>` : ""}</g>`;
+        })() : ""}
         ${e.veto ? (() => {
           // la tortue vétérinaire (choisie en quatre tours de propositions) nage vers l'île pendant que Philibert est soigné :
           // vue de côté, carapace qui affleure (le dessous plus pâle sous la surface), la tête dehors ; la grande nageoire avant
