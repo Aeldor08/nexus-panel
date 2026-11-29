@@ -81,6 +81,9 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ### Corrigé
 
+- La **barre foncée en bas de l'île** a disparu : le sable mouillé et le ressac suivent la plage seulement
+- Le **coffre** est un peu plus gros et posé à gauche du rocher (le chemin de Philibert vers le palmier reste libre), le
+  **parasol** est plus au fond et le **cœur de coquillages** un peu plus haut
 - Le **parasol** n'est plus planté au milieu de la flaque : il est sur le sable, juste à côté
 - En **mode repos** de NEXUS (fenêtre plus au premier plan), les animations de Philibert et de son île (squelette,
   crabes, goélands, palmes, houle) s'arrêtent désormais aussi, comme les animations CSS, et reprennent au retour

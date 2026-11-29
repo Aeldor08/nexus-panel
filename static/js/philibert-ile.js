@@ -580,6 +580,7 @@
 
   // ---- la plage : forme de l'île, et les mêmes formes agrandies pour le sable mouillé, l'écume et le lagon ----
   const ILE = "M108 500 C138 404 262 352 470 342 C560 338 640 340 702 352 C800 372 868 418 894 500 Z";
+  const PLAGE = "M108 500 C138 404 262 352 470 342 C560 338 640 340 702 352 C800 372 868 418 894 500";   // le bord seul (pour les traits)
   const autour = (sx, sy) => `transform="translate(500 500) scale(${sx} ${sy}) translate(-500 -500)"`;
   const ILE_S = [[[108, 500], [138, 404], [262, 352], [470, 342]], [[470, 342], [560, 338], [640, 340], [702, 352]], [[702, 352], [800, 372], [868, 418], [894, 500]]];
   // écume : petites taches irrégulières semées le long du contour agrandi (sx, sy), plus serrées là où la vague se brise
@@ -871,9 +872,9 @@
         <path d="${ILE}" fill="url(#phbd-grain)"/>
         ${tx("sable") ? `<path d="${ILE}" fill="url(#${tx("sable")})" ${inc} opacity="${nuit ? .35 : .5}"/>` : ""}
         <g class="phb-ressac">
-          <path class="phb-sable-mouille" d="${ILE}" fill="none" stroke="${solFonce}" stroke-width="26"/>
-          <g class="phb-lame"><path d="${ILE}" fill="none" stroke="${P.lagon[0]}" stroke-opacity="${nuit ? .3 : .55}" stroke-width="11"/>
-            <path d="${ILE}" ${autour(.992, .984)} fill="none" stroke="#fff" stroke-opacity="${nuit ? .35 : .85}" stroke-width="1.8" stroke-dasharray="9 4 16 6 5 3" stroke-linecap="round"/></g></g>
+          <path class="phb-sable-mouille" d="${PLAGE}" fill="none" stroke="${solFonce}" stroke-width="26"/>
+          <g class="phb-lame"><path d="${PLAGE}" fill="none" stroke="${P.lagon[0]}" stroke-opacity="${nuit ? .3 : .55}" stroke-width="11"/>
+            <path d="${PLAGE}" ${autour(.992, .984)} fill="none" stroke="#fff" stroke-opacity="${nuit ? .35 : .85}" stroke-width="1.8" stroke-dasharray="9 4 16 6 5 3" stroke-linecap="round"/></g></g>
         <ellipse cx="470" cy="372" rx="300" ry="30" fill="url(#phbd-dune)"/>
         <path d="M150 470 C200 418 330 384 500 378 C640 376 760 396 846 452" stroke="#fff" stroke-opacity="${nuit ? .03 : .1}" stroke-width="14" fill="none"/>
         <path d="M150 478 C160 452 200 418 260 398 M760 404 C810 424 840 448 856 480" stroke="${nuit ? "#2f2a20" : "#7f6a3c"}" stroke-width="2.6" stroke-dasharray="7 15 3 22 10 30 4 12" fill="none" opacity=".45" stroke-linecap="round"/>
@@ -945,9 +946,9 @@
             <path d="M262 306 C276 344 316 346 330 308 C320 352 272 352 262 306 Z" fill="url(#phbd-hamac-o)"/>
             <path d="M262 306 C276 344 316 346 330 308" stroke="#000" stroke-opacity=".16" stroke-width="1.2" fill="none"/>
             <path d="M265 312 C278 345 314 347 327 313" stroke="#fff" stroke-opacity="${nuit ? .06 : .2}" stroke-width="1" fill="none"/></g></g>` : ""}
-        ${deco.has("parasol") ? `<g transform="translate(42 12)">${ombres ? `<ellipse cx="${470 + versOmbre(512) * long * .5}" cy="444" rx="56" ry="9" fill="#3b2a12" opacity=".2" filter="url(#phbd-flou)"/>` : ombre(470, 440, 40, 5, .12)}
+        ${deco.has("parasol") ? `<g transform="translate(-15 -40)">${ombres ? `<ellipse cx="${470 + versOmbre(455) * long * .5}" cy="444" rx="56" ry="9" fill="#3b2a12" opacity=".2" filter="url(#phbd-flou)"/>` : ombre(470, 440, 40, 5, .12)}
           <path d="M470 440 V322" stroke="${nuit ? "#4a3e34" : "#b8916a"}" stroke-width="3.4"/>${matiere("M468.3 322 h3.4 v118 h-3.4 Z", "phbd-m-bois", .6)}
-          <path d="M${lumD > 0 ? 471 : 469} 324 V438" stroke="#fff" stroke-opacity="${nuit ? .06 : .25}" stroke-width=".8"/>${butte(470, 439, 8, 2.6)}
+          <path d="M${lumD > 0 ? 471 : 469} 324 V438" stroke="#fff" stroke-opacity="${nuit ? .06 : .25}" stroke-width=".8"/><g transform="translate(15 40)">${butte(455, 399, 8, 2.6)}</g>
           <g class="phb-franges">${Array.from({ length: 8 }, (_, i) => { const x0 = 410 + i * 15, x1 = x0 + 15; return `<path d="M${x0 + 1} 353 q${3.25} 6 6.5 0 q3.25 6 6.5 0" fill="${i % 2 ? (nuit ? "#5a5654" : "#f6f1e6") : (nuit ? "#5a2a2a" : "#d9434a")}" opacity=".95"/>`; }).join("")}</g>
           ${Array.from({ length: 8 }, (_, i) => { const x0 = 410 + i * 15, x1 = x0 + 15; return `<path d="M470 316 L${x0} 352 Q${(x0 + x1) / 2} 358 ${x1} 352 Z" fill="${i % 2 ? (nuit ? "#5a5654" : "#f6f1e6") : (nuit ? "#5a2a2a" : "#d9434a")}"/>`; }).join("")}
           ${matiere("M470 316 L410 352 Q417.5 358 425 352 Q432.5 358 440 352 Q447.5 358 455 352 Q462.5 358 470 352 Q477.5 358 485 352 Q492.5 358 500 352 Q507.5 358 515 352 Q522.5 358 530 352 Z", "phbd-m-toile", .5)}
@@ -1014,7 +1015,7 @@
           const tige = Array.from({ length: 24 }, (_, i) => [30 + i * (82 / 23), 64 - i * (30 / 23)]);
           const traits = trait(coeur(70), true) + trait(tige, false) + [[[103.6, 35], [112, 34]], [[112, 34], [107.6, 40.4]], [[35, 62.4], [30.4, 57.6]], [[35, 62.4], [32.6, 68]], [[39.4, 60.8], [35, 56]], [[39.4, 60.8], [37, 66.6]]].map(s2 => trait(s2, false)).join("");
           const pts = coeur(14);
-          return `<g transform="translate(694 442) scale(.55)"><g fill="none" stroke-linecap="round" stroke-linejoin="round">${traits}</g>
+          return `<g transform="translate(694 431) scale(.55)"><g fill="none" stroke-linecap="round" stroke-linejoin="round">${traits}</g>
             ${pts.map(([x, y]) => `<ellipse cx="${(x + .8 - lumD * .8).toFixed(1)}" cy="${(y + 1).toFixed(1)}" rx="4" ry="1.2" fill="#3b2a12" opacity=".2"/>`).join("")}
             ${pts.map(([x, y], i) => [coq.rose, coq.st, coq.bulot, coq.porc][i % 4](x.toFixed(1), y.toFixed(1), .55)).join("")}
             <g transform="translate(72 50) scale(.95) rotate(12)"><path class="phb-etoile-bras" d="M0 -9 L2.4 -3 L8.6 -2.8 L3.8 1.2 L5.4 7.4 L0 3.8 L-5.4 7.4 L-3.8 1.2 L-8.6 -2.8 L-2.4 -3 Z" fill="${k("#e8743a", "#6a3a22")}" stroke="#c0521e" stroke-width=".6"/>
@@ -1082,7 +1083,7 @@
           // rangs de pièces du fond vers l'avant posés les uns sur les autres, quelques-unes sur le bord avant, une qui a
           // glissé contre la caisse, une pierre rouge ; lueur dorée. Le bas dépasse un peu du sable (butte au sable exact de la
           // plage), tas de sable creusé avec la pelle plantée dedans (le haut du fer dépasse), petite carte au trésor.
-          // Dessin local 160 × 100, posé à l'échelle 0,55.
+          // Dessin local 160 × 100, posé à l'échelle 0,7, à gauche du rocher (le chemin de Philibert vers le palmier reste libre).
           const bois = nuit ? ["#4a2e14", "#2a1808"] : ["#9a5e2a", "#5a3010"], fer = nuit ? "#2a2c30" : "#3c3f44";
           const r = (i, s2) => { const v = Math.sin(i * 12.9898 + s2 * 78.233) * 43758.5453; return v - Math.floor(v); };
           let pieces = "";
@@ -1100,8 +1101,8 @@
               <linearGradient id="phbd-dm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4cf5a"/><stop offset=".6" stop-color="#c8922a"/><stop offset="1" stop-color="#7a4e10"/></linearGradient>
               <radialGradient id="phbd-gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a0" stop-opacity="${nuit ? 1 : .9}"/><stop offset="1" stop-color="#ffd060" stop-opacity="0"/></radialGradient>
               ${motifL("phbd-m-bois-h", "bois", "rotate(90) scale(.42)")}${motifL("phbd-m-metal", "metal", "scale(2.2)")}</defs>
-            ${ombre(764, 452, 30, 3.4, .18)}
-            <g transform="translate(713.8 405.6) scale(.55)">
+            ${ombre(550, 418, 38, 4.2, .18)}
+            <g transform="translate(489.2 360.1) scale(.7)">
               <path d="M58 42.8 H110 V44.4 H58 Z" fill="${nuit ? "#3a2410" : "#6a3c18"}"/>
               <path d="M58 44.4 H110 V62 H58 Z" fill="${nuit ? "#24140a" : "#3a2010"}" stroke="#2a1608" stroke-width=".7"/>${matiere("M58 44.4 H110 V62 H58 Z", "phbd-m-bois-h", .45)}
               <path d="M58 53.2 H110" stroke="#2a1608" stroke-width=".5" opacity=".7"/>
@@ -1119,8 +1120,8 @@
               <rect x="80.6" y="66.4" width="7" height="6" rx="1.2" fill="url(#phbd-or)" stroke="#7a4e10" stroke-width=".5"/><circle cx="84.1" cy="68.6" r=".8" fill="#3a2408"/>
               ${[[61, 65.6, -15], [66.6, 65.8, 10], [102, 65.6, -8], [107.4, 65.6, 20]].map(([x, y, an]) => `<g transform="rotate(${an} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="2.6" ry="1" fill="url(#phbd-or)" stroke="#8a5a12" stroke-width=".3"/></g>`).join("")}
               <ellipse cx="62.4" cy="74.6" rx="1" ry="2.5" fill="url(#phbd-or)" stroke="#8a5a12" stroke-width=".3" transform="rotate(8 62.4 74.6)"/></g>
-            ${butte(764, 450, 34, 4.4)}${butte(729, 450, 12, 7.5)}
-            <g transform="translate(713.8 405.6) scale(.55)">
+            ${butte(550, 416, 43, 5.6)}${butte(507, 416, 15, 9.5)}
+            <g transform="translate(489.2 360.1) scale(.7)">
               <path d="M31.4 66.6 L32.2 61.4 Q35.2 59.6 38.4 61.8 L37.6 67 Z" fill="${nuit ? "#4a4e54" : "#8a9096"}"/><path d="M32.4 62 Q35 60.6 37.6 62.2" stroke="${nuit ? "#7a8086" : "#d8dde0"}" stroke-width=".7" fill="none"/><path d="M37.6 67 L38.4 61.8" stroke="#5a5f64" stroke-width=".6"/>
               <path d="M35.2 60.6 L40 26" stroke="${nuit ? "#3e3020" : "#7a5a32"}" stroke-width="2.2" stroke-linecap="round"/><path d="M36.4 24.6 h7.4" stroke="${nuit ? "#3e3020" : "#7a5a32"}" stroke-width="2.4" stroke-linecap="round"/>
               <path d="M29.4 67 C31.6 65.2 37.6 65 39.8 66.8" stroke="#fff" stroke-opacity="${nuit ? .08 : .3}" stroke-width="1.4" fill="none"/>

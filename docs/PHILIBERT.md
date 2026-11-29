@@ -860,4 +860,7 @@ sur la copie de test), avec les retouches demandées à chaque tour.
   contre la caisse, une pierre rouge, lueur dorée qui respire (`.phb-lueur`). Le bas dépasse un peu de la butte de sable
   (`butte`, sable exact de la plage) ; tas de sable creusé avec la pelle plantée dedans (le haut du fer dépasse) ;
   petite carte au trésor dont le coin se soulève au vent (`.phb-coin-carte`) ; pièces qui scintillent ; sable qui glisse
-  du tas. Échelle 0,55.
+  du tas. Échelle 0,7, à gauche du rocher (le chemin de Philibert vers le palmier reste libre) ; le parasol est
+  reculé (translate(−15 −40)) et le cœur de coquillages remonté de 11.
+- **Bas de l'île** : le sable mouillé et le ressac sont tracés sur `PLAGE` (le bord de la plage seul, contour ouvert) et
+  non plus sur `ILE` (fermé par le bas de la scène), dont le trait faisait une barre foncée tout le long du bas.

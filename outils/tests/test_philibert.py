@@ -1344,8 +1344,8 @@ ok(
 ok(
     "const butte = (x, y, r, h) =>" in ile_js
     and 'id="phbd-sable-u" gradientUnits="userSpaceOnUse"' in ile_js
-    and all(k in ile_js for k in ("${butte(330, 433,", "${butte(342, 431,", "${butte(470, 439,", "${butte(404, 391,", "${butte(764, 450,"))
-    and '<g transform="translate(42 12)">' in ile_js,
+    and all(k in ile_js for k in ("${butte(330, 433,", "${butte(342, 431,", "${butte(455, 399,", "${butte(404, 391,", "${butte(550, 416,"))
+    and '<g transform="translate(-15 -40)">' in ile_js,
     "objets de la plage plantés dans le sable (lanterne, piquet du hamac, parasol hors de la flaque, tiki, coffre enfoui)",
 )
 ok(
@@ -1435,11 +1435,15 @@ ok(
 )
 ok(
     "coffre au trésor (choisi en quatre tours de propositions)" in ile_js
-    and 'transform="translate(713.8 405.6) scale(.55)"' in ile_js
+    and 'transform="translate(489.2 360.1) scale(.7)"' in ile_js
     and 'class="phb-lueur"' in ile_js
     and 'class="phb-coin-carte"' in ile_js
     and all(k in css for k in (".phb-lueur {", ".phb-coin-carte {")),
     "coffre : rectangle plein de pièces (tas posé dans la caisse), couvercle rabattu, pelle plantée, petite carte au vent",
+)
+ok(
+    'class="phb-sable-mouille" d="${PLAGE}"' in ile_js and '<g class="phb-lame"><path d="${PLAGE}"' in ile_js,
+    "sable mouillé et ressac le long de la plage seulement (pas de barre foncée en bas de l'île)",
 )
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------
