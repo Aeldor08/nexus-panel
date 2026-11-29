@@ -860,7 +860,6 @@
           <linearGradient id="phbd-flaque" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nuit ? "#3a5a78" : melange(P.c[2], "#ffffff", .2)}"/><stop offset=".5" stop-color="${P.lagon[1]}"/><stop offset="1" stop-color="${P.lagon[2]}"/></linearGradient>
           <radialGradient id="phbd-cail" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="${P.rocher[0]}"/><stop offset="1" stop-color="${P.rocher[2]}"/></radialGradient>
           <radialGradient id="phbd-halo"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
-          <radialGradient id="phbd-feu"><stop offset="0" stop-color="#ffb070" stop-opacity=".5"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient>
           ${bois}${grain}
           ${motifL("phbd-m-bois", "bois", "translate(2 0)")}${motifL("phbd-m-toile", "toile", "scale(3.2)")}${motifL("phbd-m-corde", "corde", "scale(.7)")}${motifL("phbd-m-verre", "verre", "scale(.6)")}
           <linearGradient id="phbd-sable-u" gradientUnits="userSpaceOnUse" x1="0" y1="338" x2="0" y2="500"><stop offset="0" stop-color="${P.sable[0]}"/><stop offset=".55" stop-color="${P.sable[1]}"/><stop offset="1" stop-color="${P.sable[2]}"/></linearGradient>
@@ -912,14 +911,59 @@
           <path d="M322 352 h16 M322 372 h16 M326 352 v20 M334 352 v20" stroke="#2e2a26" stroke-width="1.3"/><path d="M321 372 L339 372 L337 376 L323 376 Z" fill="#2e2a26"/>
           ${nuit ? `<g class="phb-si-lumiere">${[0, 1].map(i => `<g class="phb-pn" style="animation-delay:-${i * 1.9}s;animation-duration:${(3.4 + i * .9).toFixed(1)}s"><g transform="translate(${346 + i * 4} ${358 - i * 8})"><g class="phb-pn-ailes">
             <path d="M0 0 C-3 -3 -5 -1 -4 1 C-3 2 -1 1.4 0 0 Z M0 0 C3 -3 5 -1 4 1 C3 2 1 1.4 0 0 Z" fill="#f2e6c8" opacity=".85"/><path d="M0 -1 v2.4" stroke="#6a5a40" stroke-width=".7"/></g></g></g>`).join("")}</g>` : ""}</g></g>
-        ${lampe ? `<g>${portee(178, 432, long * .9, 3, .18)}
-          <path d="M178 432 V262 Q178 248 194 244" stroke="${nuit ? "#3d4248" : "#8d959c"}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
-          <path d="M178 432 V262" stroke="#fff" stroke-opacity=".25" stroke-width="1.2"/><ellipse cx="178" cy="433" rx="14" ry="3.6" fill="${nuit ? "#2b2f33" : "#5f666c"}"/>
-          <path d="M186 236 C192 226 208 222 214 230 L206 256 C198 254 188 246 186 236 Z" fill="${nuit ? "#4a4f55" : "#b9c0c6"}" stroke="${nuit ? "#2a2e32" : "#6d757c"}" stroke-width="1.5"/>
-          <path d="M190 236 C196 229 206 227 210 232" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" fill="none"/>
-          <g class="phb-si-lampe"><ellipse cx="206" cy="246" rx="5.6" ry="7" fill="#ff7a2a" transform="rotate(-20 206 246)"/><ellipse cx="206" cy="246" rx="3" ry="4" fill="#ffd2a0" transform="rotate(-20 206 246)"/>
-            <path d="M206 236 L254 196 L240 238 Z" fill="url(#phbd-feu)"/><circle cx="214" cy="232" r="40" fill="url(#phbd-feu)"/></g>
-          <g class="phb-sinon-lampe"><ellipse cx="206" cy="246" rx="5" ry="6.4" fill="#3a3330" transform="rotate(-20 206 246)"/></g></g>` : ""}
+        ${lampe ? (() => {
+          // lampe chauffante (choisie en quatre tours de propositions) : une vraie lampe de terrarium. Pied en métal, câble
+          // noir enroulé autour (un tour devant, un tour derrière), réflecteur gris uni avec sa rangée de trous d'aération
+          // et sa douille en laiton ; l'émetteur en céramique est rentré dedans, seul son bout dépasse du bord. Elle vise
+          // Philibert dans la cime ; allumée, le bout et l'intérieur du réflecteur braisent et des ondes de chaleur montent
+          // vers lui (céramique : elle chauffe sans éclairer). Le câble passe derrière le socle jusqu'à la batterie
+          // (interrupteur rouge, voyants vert et orange), posée contre le panneau solaire ; le câble de la batterie passe
+          // derrière le panneau pour s'y brancher. Tête dessinée en unités locales, échelle 1,7, tournée de −45°.
+          const HXl = 204, HYl = 246, K = 1.7, Rr = 10, prof = 13.6, dep = 1.4;
+          const met = nuit ? ["#8a9096", "#4a5056", "#2a2e32"] : ["#f4f6f8", "#b6bec6", "#6d757c"];
+          const dome = `M1 ${-Rr} C-6 ${-Rr} ${-prof} ${-Rr * .6} ${-prof - .4} 0 C${-prof} ${Rr * .6} -6 ${Rr} 1 ${Rr} Z`;
+          const trous = Array.from({ length: 7 }, (_, i) => { const y = -6 + i * 2; return `<circle cx="${(-prof + 2.2 + Math.abs(y) * .12).toFixed(1)}" cy="${y}" r=".45" fill="#2a2e32"/>`; }).join("");
+          const bout = (on) => `<g clip-path="url(#phbd-lp-bout)"><ellipse cx="${(1 + dep - 4.6).toFixed(1)}" cy="0" rx="4.6" ry="4.8" fill="${on ? "#e8dccb" : nuit ? "#6a665e" : "#b8b0a4"}"/>${on ? `<ellipse class="phb-braise" cx="${(1 + dep - 4.6).toFixed(1)}" cy="0" rx="4.6" ry="4.8" fill="url(#phbd-lp-br)"/>` : ""}</g>`;
+          const tete = `<g transform="translate(${HXl} ${HYl}) rotate(-45) scale(${K})">
+              <path d="M${-prof} -2.2 h-4 v4.4 h4 Z" fill="#3a3f44"/><path d="M${-prof - 4} -3 h-2.4 v6 h2.4 Z" fill="${nuit ? "#7a6a40" : "#c8b070"}"/><path d="M${-prof - 4.4} -3 v6 M${-prof - 5.4} -3 v6" stroke="#8a7a40" stroke-width=".4"/>
+              <path d="${dome}" fill="url(#phbd-lp-al)" stroke="#5a6268" stroke-width=".5"/>${trous}
+              <ellipse cx="1" cy="0" rx="1.7" ry="${Rr}" fill="#3a3f44"/>
+              <g class="phb-si-lampe"><ellipse cx="1" cy="0" rx="1.1" ry="${Rr - .8}" fill="#5a2a22"/><ellipse class="phb-braise" cx="1.1" cy="0" rx=".9" ry="6.2" fill="#ff6a3a" opacity=".8"/>${bout(true)}</g>
+              <g class="phb-sinon-lampe"><ellipse cx="1" cy="0" rx="1.1" ry="${Rr - .8}" fill="${nuit ? "#2a2e32" : "#5a6268"}"/>${bout(false)}</g>
+              <path d="M1 ${-Rr} A1.7 ${Rr} 0 0 1 1 ${Rr}" stroke="${nuit ? "#6a7076" : "#c8ced4"}" stroke-width=".6" fill="none"/></g>`;
+          // câble enroulé autour du pied : les passages derrière sont dessinés avant le pied
+          const spir = (devant) => { let p = ""; const n = 220, tours = 8; for (let i = 1; i <= n; i++) { const t0 = (i - 1) / n, t1 = i / n, a0 = t0 * Math.PI * 2 * tours, a1 = t1 * Math.PI * 2 * tours;
+              if ((Math.cos((a0 + a1) / 2) > 0) !== devant) continue;
+              const pt = (t, an) => `${(178 + Math.sin(an) * 5.2).toFixed(1)} ${(286 + t * 140 + Math.cos(an) * 1.6).toFixed(1)}`; p += `M${pt(t0, a0)} L${pt(t1, a1)} `; } return p; };
+          const cable = nuit ? "#121416" : "#1e2226";
+          // batterie et panneau solaire, à droite du pied (à gauche, c'est l'eau)
+          const bX = 195, bY = 421, kb = 2.3;
+          const batt = `<g transform="translate(${bX} ${bY}) scale(${kb})"><rect x="0" y="0" width="4.6" height="3.8" rx=".6" fill="${nuit ? "#2a342a" : "#3a4a3a"}" stroke="#1e2226" stroke-width=".4"/><rect x="0" y="0" width="4.6" height="1" rx=".5" fill="${nuit ? "#38443a" : "#4a5a4a"}"/>
+              <rect x=".7" y="-.6" width="1" height=".6" fill="#c8ced4"/><rect x="2.9" y="-.6" width="1" height=".6" fill="#c8ced4"/><circle cx="1.1" cy="2.4" r=".42" fill="#5aff7a"/>
+              <g class="phb-si-lampe"><circle cx="2.2" cy="2.4" r=".42" fill="#ffa040"/><rect x="3" y="1.8" width="1.2" height="1.3" rx=".3" fill="#1e2226"/><rect x="3.2" y="1.9" width=".8" height=".55" fill="#d84a3a"/></g>
+              <g class="phb-sinon-lampe"><circle cx="2.2" cy="2.4" r=".42" fill="#6a5040"/><rect x="3" y="1.8" width="1.2" height="1.3" rx=".3" fill="#1e2226"/><rect x="3.2" y="2.5" width=".8" height=".55" fill="#d84a3a"/></g></g>`;
+          const pX = 210, pY = 434, kp = 2.1;
+          const panneau = `<path d="M${pX + 4} ${pY - 1} v4 M${pX + 22} ${pY - 1} v4" stroke="#6d757c" stroke-width="1.8"/><ellipse cx="${pX + 13}" cy="${pY + 3.6}" rx="15" ry="2.2" fill="#3b2a12" opacity="${ombres ? .2 : .1}"/>
+            <g transform="translate(${pX} ${pY}) scale(${kp}) skewX(12)"><rect x="0" y="-6" width="11" height="7" rx=".6" fill="${nuit ? "#1a2438" : "#2a3a5a"}" stroke="#8a9298" stroke-width=".45"/>
+              <path d="M2.75 -6 v7 M5.5 -6 v7 M8.25 -6 v7 M0 -2.5 h11" stroke="${nuit ? "#34486a" : "#5a7aaa"}" stroke-width=".32"/><rect x=".4" y="-5.6" width="10.2" height="6.2" fill="#9ac0ff" opacity="${nuit ? .05 : .14}"/></g>`;
+          const bcx = bX + 2.3 * kb, bcy = bY + 1.9 * kb;
+          const derriere = `<path d="M178 426 C186 430 ${bcx - 10} ${bcy + 4} ${bcx} ${bcy} M${bcx} ${bcy} C${bcx + 8} ${bcy + 4} ${pX + 8} ${pY - 6} ${pX + 14} ${pY - 9}" stroke="${cable}" stroke-width="1.7" fill="none" stroke-linecap="round"/>`;
+          const ondes = [0, 1, 2].map(i => `<path class="phb-onde" style="animation-delay:-${(i * .87).toFixed(2)}s" d="M${208 + i * 4} ${240 - i * 4} q3.4 -3.8 0 -7.6 q-3.4 -3.8 0 -7.6" stroke="#ffb070" stroke-width="1.6" fill="none" stroke-linecap="round"/>`).join("");
+          return `<g><defs><linearGradient id="phbd-lp-al" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${met[0]}"/><stop offset=".5" stop-color="${met[1]}"/><stop offset="1" stop-color="${met[2]}"/></linearGradient>
+                <radialGradient id="phbd-lp-br"><stop offset="0" stop-color="#ff5a2a"/><stop offset=".6" stop-color="#d8401a" stop-opacity=".8"/><stop offset="1" stop-color="#a02a10" stop-opacity="0"/></radialGradient>
+                <radialGradient id="phbd-lp-ha"><stop offset="0" stop-color="#ff6a3a" stop-opacity="${nuit ? .4 : .32}"/><stop offset="1" stop-color="#ff6a3a" stop-opacity="0"/></radialGradient>
+                <clipPath id="phbd-lp-bout"><rect x="1.3" y="-10" width="8" height="20"/></clipPath></defs>
+              ${portee(178, 432, long * .9, 3, .18)}
+              <g class="phb-si-lampe"><circle class="phb-braise" cx="208" cy="242" r="${nuit ? 60 : 38}" fill="url(#phbd-lp-ha)"/></g>
+              <path d="${spir(false)}" stroke="${cable}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".85"/>${derriere}${batt}
+              <path d="M178 431 V280 Q178 271 183.4 268" fill="none" stroke="${nuit ? "#3d4248" : "#8d959c"}" stroke-width="5" stroke-linecap="round"/><path d="M176.6 428 V282" stroke="#fff" stroke-opacity="${nuit ? .08 : .35}" stroke-width="1.3"/>
+              <rect x="180" y="263" width="8" height="8.4" rx="2" fill="#2e3236" transform="rotate(-45 184 267)"/>
+              <ellipse cx="178" cy="432.6" rx="16" ry="4" fill="${nuit ? "#2b2f33" : "#4a4f55"}"/><path d="M164 431.6 C170 429.6 186 429.6 192 431.6" stroke="#fff" stroke-opacity="${nuit ? .05 : .2}" stroke-width="1" fill="none"/>
+              <path d="${spir(true)}" stroke="${cable}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+              ${panneau}
+              ${tete}
+              <g class="phb-si-lampe">${ondes}</g></g>`;
+        })() : ""}
         ${deco.has("hamac") ? `<g>${(() => {
           const dx = ombres ? versOmbre(296) * 14 : 0, y = 436;
           return `<path d="M${(262 + dx).toFixed(1)} ${y - 2} C${(278 + dx).toFixed(1)} ${y + 4} ${(314 + dx).toFixed(1)} ${y + 4} ${(330 + dx).toFixed(1)} ${y - 1.4} C${(318 + dx).toFixed(1)} ${y + 7} ${(274 + dx).toFixed(1)} ${y + 7} ${(262 + dx).toFixed(1)} ${y - 2} Z" fill="#3b2a12" opacity="${ombres ? .18 : .1}" filter="url(#phbd-flou)"/>`;

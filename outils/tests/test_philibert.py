@@ -1383,8 +1383,31 @@ ok(
     and "bénitier géant (choisi en quatre tours de propositions)" in _bn
     and all(k in _bn for k in ('class="phb-seg"', 'class="phb-pq1"', 'class="phb-pq2"', 'class="phb-bn-reflet"', 'clip-path="url(#phbd-bn-eau)"'))
     and all(k in css for k in (".phb-anneau {", ".phb-lechee {", ".phb-seg {", ".phb-pq1 {", ".phb-pq2 {", ".phb-bn-reflet {"))
-    and ".phb-anneau, .phb-lechee, .phb-bn-reflet, .phb-seg" in css,
+    and ".phb-anneau, .phb-lechee, .phb-braise, .phb-onde, .phb-bn-reflet, .phb-seg" in css,
     "phare : anneaux d'écume continus derrière le rocher qui s'arrêtent à son pied ; bénitier en zigzag, algues articulées, deux poissons",
+)
+# D5 : la lampe chauffante (choisie en quatre tours) et plus de guirlande de décembre
+_lp = ile_js[ile_js.index("${lampe ? (() => {") : ile_js.index('deco.has("hamac")')]
+ok(
+    "lampe chauffante (choisie en quatre tours de propositions)" in _lp
+    and all(
+        k in _lp
+        for k in (
+            'clip-path="url(#phbd-lp-bout)"',
+            'class="phb-onde"',
+            'class="phb-braise"',
+            "spir(false)",
+            "spir(true)",
+            'class="phb-si-lampe"',
+            'class="phb-sinon-lampe"',
+        )
+    )
+    and _lp.index("spir(false)") < _lp.index('<path d="M178 431 V280') < _lp.index("spir(true)")
+    and _lp.index("${derriere}") < _lp.index("${panneau}")
+    and all(k in css for k in (".phb-braise {", ".phb-onde {"))
+    and "guirlande" not in ile_js
+    and "guirlande" not in css,
+    "lampe chauffante : réflecteur uni, ampoule rentrée, câble enroulé devant/derrière, batterie et panneau branchés par derrière ; pas de guirlande",
 )
 ok(
     "function lumiereScene(P, S)" in ile_js

@@ -889,3 +889,15 @@ sur la copie de test), avec les retouches demandées à chaque tour.
   plumes rouges et des herbes articulées segment par segment (`.phb-seg`, chaque segment tourne autour de sa base dans
   le groupe du segment du dessous) ; deux petits poissons nagent devant, aller et retour (`.phb-pq1`, `.phb-pq2`,
   corps et queue qui battent). Coquille à l'échelle 0,8.
+
+### Version 6, D5 : la lampe chauffante (choisie en quatre tours)
+
+- **Lampe chauffante** : une vraie lampe de terrarium. Pied en métal, câble noir enroulé autour (un tour devant, un
+  tour derrière : les passages derrière sont dessinés avant le pied), réflecteur gris uni avec sa rangée de trous
+  d'aération et sa douille en laiton. L'émetteur en céramique est rentré dans le réflecteur : seul son bout dépasse
+  du bord (découpé au plan de l'ouverture). Elle vise Philibert dans la cime (tête tournée de −45°, échelle 1,7).
+  Allumée (`.phb-si-lampe`), le bout et l'intérieur du réflecteur braisent (`.phb-braise`) et des ondes de chaleur
+  montent vers lui (`.phb-onde`) : céramique, elle chauffe sans éclairer. Le câble passe derrière le socle jusqu'à la
+  batterie (interrupteur rouge, voyants vert et orange, posée contre le panneau solaire), puis derrière le panneau
+  pour s'y brancher. Panneau et batterie sont à droite du pied (à gauche, c'est l'eau).
+- **Guirlande de décembre** : retirée.

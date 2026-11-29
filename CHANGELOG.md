@@ -82,6 +82,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   trousse à croix rouge sur la carapace, écume sous le menton, sillage) au lieu du radeau
 - Autour du **phare**, des anneaux d'écume partent du pied du rocher et s'élargissent vers le large, sans monter dessus
 - Plus de **guirlande de décembre** sur l'île
+- La **lampe chauffante** devient une vraie lampe de terrarium : réflecteur gris, ampoule en céramique qui rougeoie
+  au fond, ondes de chaleur vers Philibert, câble enroulé autour du pied, batterie et petit panneau solaire
 - La **lanterne** est un peu plus bas, à gauche du poteau du hamac (elle ne le touche plus)
 - Le **bénitier** est redessiné d'après les vrais bénitiers géants (fente en zigzag, plis, manteau vert et doré à
   taches bleues), avec des algues vertes et rouges qui ondulent et deux petits poissons qui nagent
