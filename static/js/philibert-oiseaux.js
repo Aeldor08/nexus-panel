@@ -125,7 +125,7 @@
       this.batt = 1; this.sale = true;
     }
     vivant() { return this.el.isConnected; }
-    visible() { return this.el.getClientRects().length > 0; }
+    visible() { return Mo.visible(this.el); }
     cadence() { return this.batt > .3 ? 40 : 20; }
     fin() {}
     pas(dt, fige) {
@@ -189,7 +189,7 @@
       this.cerveau.fin = 2 + Math.random() * 6;
     }
     vivant() { return this.el.isConnected; }
-    visible() { return this.el.getClientRects().length > 0; }
+    visible() { return Mo.visible(this.el); }
     cadence() { const e = this.cerveau.etat; return e === "absent" ? 4 : ["repos", "regarde"].includes(e) ? 20 : 40; }
     fin() {}
     pas(dt, fige) {

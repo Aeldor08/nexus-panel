@@ -95,7 +95,7 @@
       this.sale = true;
     }
     vivant() { return this.svg.isConnected; }
-    visible() { return this.svg.getClientRects().length > 0; }
+    visible() { return Mo.visible(this.svg); }
     cadence() { return this.vf > .25 ? 30 : 20; }
     fin() {}
     // les rafales : montée en 0,5 s, retombée en 1,8 s

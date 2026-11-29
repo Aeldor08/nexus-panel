@@ -426,7 +426,7 @@
     a(c) { return !!(this.cont && this.cont.classList.contains(c)); }
     signaler(nom, detail) { if (this.cont) this.cont.dispatchEvent(new CustomEvent(nom, { detail })); }
     vivant() { return this.el.isConnected; }
-    visible() { return this.el.getClientRects().length > 0; }
+    visible() { return Mo.visible(this.el); }
     // ce qu'il regarde : la souris si elle a bougé récemment, sinon la bête la plus proche devant lui (île)
     chercherCible(Mi) {
       const k = this.spec.teteK || 1, E = [86 + 15.4 * k, 36 - 5.4 * k];       // l'œil, dans le repère du dessin

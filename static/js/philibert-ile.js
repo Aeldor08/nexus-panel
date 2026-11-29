@@ -1408,6 +1408,9 @@
 
   function rendreFeuille() {
     const f = dlg.querySelector(".phb-feuille");
+    // pendant un mini-jeu, la faune de la scène (cachée derrière le jeu) se met en pause (js/philibert-moteur.js)
+    const sc = dlg.querySelector(".phb-scene");
+    if (sc) sc.toggleAttribute("data-phb-pause", feuille === "jeu");
     if (!f) return;
     if (!feuille || !cat) { f.hidden = true; f.innerHTML = ""; return; }
     if (feuille === "jeu") return;                        // géré par js/philibert-jeux.js
@@ -1694,7 +1697,7 @@
       return;
     }
     if (a === "carte-lue") { feuille = null; await action("carte_lue"); rendreFeuille(); return; }
-    if (a === "jeu") { if (window.PhilibertJeux) { feuille = "jeu"; window.PhilibertJeux.lancer(b.dataset.jeu, dlg.querySelector(".phb-feuille"), { etat: () => e, fin: finJeu }); } return; }
+    if (a === "jeu") { if (window.PhilibertJeux) { feuille = "jeu"; rendreFeuille(); window.PhilibertJeux.lancer(b.dataset.jeu, dlg.querySelector(".phb-feuille"), { etat: () => e, fin: finJeu }); } return; }
     if (a === "caresser" && (["veto", "pension", "oeuf"].includes(e && e.niveau))) return;
     action(a);
   });
@@ -1710,7 +1713,7 @@
   });
   dlg.addEventListener("change", ev => {
     const sq = ev.target.closest("[data-phb-sq]");                 // animations naturelles (squelette) : réglage de ce navigateur
-    if (sq) { if (window.PhilibertSquelette) window.PhilibertSquelette.choisir(sq.checked); if (e) appliquer(e); return; }
+    if (sq) { if (window.PhilibertSquelette) window.PhilibertSquelette.choisir(sq.checked); cleScene = ""; if (e) appliquer(e); return; }   // (le décor aussi : crabes, goélands, palmes, houle)
     const i = ev.target.closest("[data-phb-r]");
     if (!i) return;
     if (i.type === "range" && i.dataset.phbR === "volume_jeux") son("ding");

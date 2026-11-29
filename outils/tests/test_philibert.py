@@ -1313,6 +1313,22 @@ ok(
     'classList.contains("nx-repos")' in moteur_js and '"nexus:repos"' in moteur_js and "if (repos()) return;" in moteur_js,
     "moteur : tout s'arrête en mode repos de NEXUS et repart au retour (comme les animations CSS)",
 )
+# vérification d'ensemble (O6)
+ok(
+    'const visible = el => el.getClientRects().length > 0 && !el.closest("[data-phb-pause]")' in moteur_js
+    and 'sc.toggleAttribute("data-phb-pause", feuille === "jeu")' in ile_js
+    and all(
+        "visible() { return Mo.visible(" in (js / f"philibert-{f}.js").read_text(encoding="utf-8")
+        for f in ("squelette", "crabes", "oiseaux", "cocotier", "vagues")
+    ),
+    "pendant un mini-jeu, la faune de la scène cachée derrière le jeu se met en pause",
+)
+ok('PhilibertSquelette.choisir(sq.checked); cleScene = "";' in ile_js, "« Animations naturelles » bascule aussi le décor (crabes, goélands, palmes, houle)")
+ok(
+    ".phb-dlg[data-nuit] :is(.phb-crabe, .phb-violon)" in css
+    and '.phb-dlg[data-phase="coucher"] :is(.phb-crabe, .phb-violon, .phb-mouette, .phb-goeland-sol)' in css,
+    "la faune prend la lumière de la nuit, du coucher et de l'aube",
+)
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------
 doc = (BASE / "docs" / "PHILIBERT-REGLES.md").read_text(encoding="utf-8")

@@ -179,7 +179,7 @@
       this.t = 0; this.cm = null; this.fuiteFin = 0; this.sale = true;
     }
     vivant() { return this.el.isConnected; }
-    visible() { return this.el.getClientRects().length > 0; }
+    visible() { return Mo.visible(this.el); }
     cadence() { return this.vit > 2 ? 60 : this.vit > .05 || ["creuse", "sort", "signe"].includes(this.cerveau.etat) ? 30 : 12; }
     fin() {}
     // fuite : Philibert (sur l'île) s'approche à moins de 8 largeurs de crabe

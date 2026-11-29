@@ -711,6 +711,27 @@ moteur sans changer : mêmes mesures qu'avant (pieds posés, gestes, durées du 
 - **Mode repos** : le moteur commun s'arrête tout à fait en mode repos de NEXUS (`html.nx-repos`, js/repos.js), comme
   les animations CSS, et repart à l'évènement `nexus:repos` ; avant, Philibert et la faune continuaient de s'animer.
 
+### Version 6, O6 : vérification d'ensemble (29/11/2026)
+
+Sur une copie isolée, panneau du navigateur affiché :
+
+- **Ambiances** : aube, jour, coucher, nuit ; soleil, nuages, pluie, arc-en-ciel ; printemps, été, automne, hiver ;
+  saisons des tempêtes et des brumes : 165 images/s partout, aucune image de plus de 25 ms, aucune erreur. 10
+  créatures animées le jour (Philibert du haut et de l'île, 3 crabes, 2 goélands en vol, 1 goéland de plage,
+  cocotier, houle), 7 la nuit et sous la pluie (pas de goélands).
+- **Mémoire** : après 10 ouvertures et fermetures de l'île, toujours 10 créatures (aucune en double), mémoire stable.
+- **Mode jeu** : toutes les créatures figées (0 calcul par seconde), ressac CSS en pause. **Mode repos** : boucle
+  arrêtée, reprise au retour. **Écran de téléphone** (375 px) : 165 images/s, houle à la bonne taille.
+- **Mini-jeux** : « Course au rocher chaud » (avec le nouveau crabe) et « En rythme » démarrent sans erreur.
+- **Corrigé pendant la vérification** :
+  - pendant un mini-jeu, la faune de la scène (cachée derrière le jeu) continuait de s'animer : la scène porte
+    `data-phb-pause` tant qu'un jeu est ouvert, et `PhilibertMoteur.visible(el)` saute les créatures qui s'y trouvent
+    (Philibert du haut et le squelette du jeu continuent) ;
+  - décocher « Animations naturelles » ne changeait que Philibert ; le décor restait animé jusqu'au redessin
+    suivant : il est maintenant redessiné tout de suite (dans les deux sens) ;
+  - la nuit, les crabes restaient clairs sur le sable sombre ; au coucher et à l'aube, crabes et goélands restaient
+    blancs : ils prennent maintenant les mêmes filtres de lumière que Philibert (lanterne allumée comprise).
+
 ## 17. Performance et accessibilité
 
 - Philibert du haut : un seul élément SVG, déplacé par `transform` (transition CSS), pattes et queue animées en

@@ -36,7 +36,7 @@
       this.t = Math.random() * 100; this.tau = 0; this.vd = 1; this.vf = .3; this.ventT = 0; this.sale = true; this.taille = "";
     }
     vivant() { return this.cv.isConnected; }
-    visible() { return this.cv.getClientRects().length > 0; }
+    visible() { return Mo.visible(this.cv); }
     cadence() { return 30; }
     fin() {}
     pas(dt, fige) {

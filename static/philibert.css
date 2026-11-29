@@ -378,6 +378,11 @@
 .phb-dlg[data-nuit][data-lumiere] .phb-perso .phb-flip { filter: brightness(.78) saturate(.82); }
 .phb-dlg[data-phase="coucher"] .phb-perso .phb-flip { filter: sepia(.28) saturate(.92) brightness(.9); }
 .phb-dlg[data-phase="aube"] .phb-perso .phb-flip { filter: sepia(.15) brightness(.95); }
+/* la faune de l'île prend la même lumière que Philibert (nuit, lanterne, coucher, aube) */
+.phb-dlg[data-nuit] :is(.phb-crabe, .phb-violon) { filter: brightness(.55) saturate(.65); }
+.phb-dlg[data-nuit][data-lumiere] :is(.phb-crabe, .phb-violon) { filter: brightness(.7) saturate(.75); }
+.phb-dlg[data-phase="coucher"] :is(.phb-crabe, .phb-violon, .phb-mouette, .phb-goeland-sol) { filter: sepia(.28) saturate(.92) brightness(.9); }
+.phb-dlg[data-phase="aube"] :is(.phb-crabe, .phb-violon, .phb-mouette, .phb-goeland-sol) { filter: sepia(.15) brightness(.95); }
 .phb-perso:focus-visible { outline: 3px solid #ff8c00; outline-offset: 2px; border-radius: 12px; }
 .phb-perso .phb-paupiere { animation: phb-cligne 6s infinite; }
 @keyframes phb-cligne { 0%, 95%, 100% { transform: scaleY(0); } 97% { transform: scaleY(1); } }

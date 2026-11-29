@@ -56,6 +56,11 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 - En **mode repos** de NEXUS (fenêtre plus au premier plan), les animations de Philibert et de son île (squelette,
   crabes, goélands, palmes, houle) s'arrêtent désormais aussi, comme les animations CSS, et reprennent au retour
+- Pendant un **mini-jeu**, la faune de l'île cachée derrière le jeu se met en pause (le jeu reste plus fluide)
+- Décocher **« Animations naturelles »** remet aussi tout le décor (crabes, goélands, palmes, mer) à l'ancienne
+  animation tout de suite, et pas seulement Philibert
+- La nuit, les **crabes** ne brillent plus sur le sable sombre ; au coucher et à l'aube, crabes et goélands prennent
+  la même lumière que Philibert
 - **Importer mes données** retrouve maintenant les dossiers `data` et `actions` déplacés seuls, sans le reste
   de NEXUS à côté.
 

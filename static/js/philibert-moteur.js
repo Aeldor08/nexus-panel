@@ -102,6 +102,9 @@
   // animations CSS, et repart au retour (évènement « nexus:repos ») ; onglet caché : pareil (visibilitychange)
   const repos = () => document.documentElement.classList.contains("nx-repos");
   const creatures = new Set();
+  // une créature est visible si son élément est affiché et n'est pas dans une zone en pause (la scène de l'île
+  // pendant un mini-jeu : attribut data-phb-pause)
+  const visible = el => el.getClientRects().length > 0 && !el.closest("[data-phb-pause]");
   let raf = 0, avant = 0;
   function retirer(c) { try { if (c.fin) c.fin(); } catch (x) { /* rien */ } creatures.delete(c); }
   // une erreur sur une créature ne doit jamais arrêter les autres : elle est retirée (elle garde sa dernière pose)
@@ -132,6 +135,6 @@
   window.PhilibertMoteur = {
     RAD, dist, lerp, lerp2, lisse, borne, rot, mul, app, tr, rotM, echM, txt, cles, approche, ressort, ik2,
     ecran, versEcran, versLocal, pointeur, publier, repere, Cerveau,
-    ajouter, retirer, sur, fige, creatures,
+    ajouter, retirer, sur, fige, creatures, visible,
   };
 })();
