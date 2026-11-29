@@ -1344,7 +1344,7 @@ ok(
 ok(
     "const butte = (x, y, r, h) =>" in ile_js
     and 'id="phbd-sable-u" gradientUnits="userSpaceOnUse"' in ile_js
-    and all(k in ile_js for k in ("${butte(330, 433,", "${butte(342, 431,", "${butte(455, 399,", "${butte(404, 391,", "${butte(550, 416,"))
+    and all(k in ile_js for k in ("${butte(314, 445,", "${butte(342, 431,", "${butte(455, 399,", "${butte(404, 391,", "${butte(550, 416,"))
     and '<g transform="translate(-15 -40)">' in ile_js,
     "objets de la plage plantés dans le sable (lanterne, piquet du hamac, parasol hors de la flaque, tiki, coffre enfoui)",
 )
