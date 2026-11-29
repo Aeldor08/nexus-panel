@@ -58,6 +58,10 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   ombre ; dans l'eau, le phare se dresse sur un vrai rocher avec son reflet, son clapot d'écume et, la nuit, un
   faisceau qui balaie la mer, la bouée flotte (elle monte, descend, se balance, à moitié immergée) et le bénitier
   a ses ronds dans l'eau, au rythme du ressac
+- **Lumière de l'île** retravaillée : la lumière vient vraiment du soleil (ou de la lune) — côté éclairé plus chaud,
+  côté opposé plus froid —, lumière dorée rasante et rais de soleil à l'aube et au coucher, ombres portées à
+  l'opposé du soleil (plus sombres au pied) ; la nuit, la flamme de la lanterne vacille, sa flaque de lumière est
+  plus large, et Philibert n'est éclairé que s'il est près d'elle (sinon il reste dans la pénombre)
 - Les **accessoires de Philibert** ont leurs matières : paille tressée, toile, feutre, or brossé, nacre, velours, jade
   et corail ; le diadème de nacre retrouve son éclat (il prenait par erreur le dégradé translucide de la joue)
 

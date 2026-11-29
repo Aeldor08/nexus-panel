@@ -260,6 +260,17 @@
 .phb-horizon { pointer-events: none; background: linear-gradient(transparent 38%, color-mix(in srgb, var(--brume) calc(var(--k) * 60%), transparent) 47%,
   color-mix(in srgb, var(--brume) calc(var(--k) * 100%), transparent) 50.4%, color-mix(in srgb, var(--brume) calc(var(--k) * 45%), transparent) 54%, transparent 63%); }
 /* la nuit : un grain très léger sur toute la scène (comme l'œil dans la pénombre) */
+/* lumière de la scène (js/philibert-ile.js, lumiereScene) : sens de la lumière, lueur du soleil, rais quand il est bas */
+.phb-lumiere { pointer-events: none; }
+.phb-lm-dir { mix-blend-mode: soft-light; }
+.phb-lm-lueur { mix-blend-mode: screen; }
+/* rais : deux calques (un faisceau sur deux) qui respirent en décalé ; seule leur opacité bouge (pas de redessin) */
+.phb-rais { pointer-events: none; mix-blend-mode: screen; animation: phb-rai 9s ease-in-out infinite; will-change: opacity; }
+@keyframes phb-rai { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+/* flamme de la lanterne : le halo et la flaque de lumière vacillent un peu */
+.phb-flamme { transform-box: view-box; transform-origin: 330px 364px; animation: phb-flamme 2.6s steps(1) infinite; }
+@keyframes phb-flamme { 0% { opacity: 1; } 14% { opacity: .9; transform: scale(.985); } 22% { opacity: .97; transform: none; } 41% { opacity: .86; transform: scale(.98); }
+  48% { opacity: 1; transform: none; } 66% { opacity: .92; } 79% { opacity: .98; transform: scale(1.01); } 90% { opacity: .88; transform: scale(.985); } }
 .phb-grain { pointer-events: none; background-size: 110px 110px; mix-blend-mode: overlay; opacity: .16; }
 /* crabes animés par le moteur commun (js/philibert-crabes.js) : leur déplacement vient du script, pas du CSS */
 .phb-crabe.js, .phb-violon.js { animation: none; will-change: transform; }
@@ -391,7 +402,8 @@
   100% { opacity: 0; transform: translate(2.2cqw, -5cqw) rotate(12deg); } }
 /* la nuit, Philibert est dans la pénombre comme le reste de l'île (un peu moins quand la lanterne est allumée) */
 .phb-dlg[data-nuit] .phb-perso .phb-flip { filter: brightness(.6) saturate(.7); }
-.phb-dlg[data-nuit][data-lumiere] .phb-perso .phb-flip { filter: brightness(.78) saturate(.82); }
+/* lanterne allumée : plus il en est près (--lux, 0 à 1), plus il est éclairé, d'une lumière chaude */
+.phb-dlg[data-nuit][data-lumiere] .phb-perso .phb-flip { filter: brightness(calc(.6 + .32 * var(--lux, 0))) saturate(calc(.7 + .2 * var(--lux, 0))) sepia(calc(.2 * var(--lux, 0))); }
 .phb-dlg[data-phase="coucher"] .phb-perso .phb-flip { filter: sepia(.28) saturate(.92) brightness(.9); }
 .phb-dlg[data-phase="aube"] .phb-perso .phb-flip { filter: sepia(.15) brightness(.95); }
 /* la faune de l'île prend la même lumière que Philibert (nuit, lanterne, coucher, aube) */
@@ -687,7 +699,7 @@ button.phb-carte:hover:not(:disabled) { transform: translateY(-2px); box-shadow:
   .phb-mouette { transform: translateX(800%); }
   .phb-zz i { opacity: .85; } .phb-zz i:nth-child(2) { transform: translate(1cqw, -2cqw); } .phb-zz i:nth-child(3) { transform: translate(2cqw, -4cqw); }
   .phb-reflets i { opacity: .5; }
-  .phb-deco-rond, .phb-clapot, .phb-flotte, .phb-faisceau, .phb-lame, .phb-sable-mouille, .phb-herbe, .phb-impacts i, .phb-impacts i::before, .phb-flaque.pluie, .phb-mer-tex { animation: none; }
+  .phb-rais, .phb-flamme, .phb-deco-rond, .phb-clapot, .phb-flotte, .phb-faisceau, .phb-lame, .phb-sable-mouille, .phb-herbe, .phb-impacts i, .phb-impacts i::before, .phb-flaque.pluie, .phb-mer-tex { animation: none; }
   .phb-traces { display: none; }
   .phb-fx { display: none; }
 }

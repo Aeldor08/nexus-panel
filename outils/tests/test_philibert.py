@@ -1366,6 +1366,18 @@ ok(
     ),
     "objets dans l'eau : phare (rocher, reflet, faisceau), bouée qui flotte (à moitié immergée), bénitier, ronds et clapot au rythme du ressac",
 )
+ok(
+    "function lumiereScene(P, S)" in ile_js
+    and "${lumiereScene(P, S)}" in ile_js
+    and all(k in css for k in (".phb-lm-dir { mix-blend-mode: soft-light; }", ".phb-rais {", ".phb-flamme {"))
+    and "const versOmbre = x =>" in ile_js
+    and "sens * l" not in ile_js,
+    "lumière de la scène : sens de la lumière, lueur et rais du soleil bas, flamme de la lanterne, ombres à l'opposé de l'astre",
+)
+ok(
+    'perso.style.setProperty("--lux"' in ile_js and "var(--lux, 0)" in css and 'if (ph === "nuit" && e.lumiere && Math.abs(x - 33) < 18)' in ile_js,
+    "la nuit, Philibert est éclairé par la lanterne selon sa distance (et de son côté quand il est tout près)",
+)
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------
 doc = (BASE / "docs" / "PHILIBERT-REGLES.md").read_text(encoding="utf-8")

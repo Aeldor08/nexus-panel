@@ -764,6 +764,22 @@ Sur une copie isolée, panneau du navigateur affiché :
   - Bénitier : ronds, clapot et eau peu profonde sur le bas de la coquille.
 - Ces animations s'arrêtent avec « réduire les animations », en mode jeu et en mode repos (animations CSS).
 
+### Version 6 : effets de lumière (29/11/2026)
+
+- **Calque de lumière** (`lumiereScene`, js/philibert-ile.js), par-dessus le décor et sous la pénombre de nuit (pas
+  sur Philibert, qui a sa propre lumière) :
+  - sens de la lumière : un dégradé de l'astre vers le côté opposé, chaud et clair côté astre, froid de l'autre,
+    en mélange « lumière douce » ; force 0,7 à l'aube et au coucher, 0,25 à 0,45 le jour (plus quand le soleil est
+    bas), 0,35 la nuit (lune bleutée) ; × 0,5 sous les nuages, × 0,2 sous la pluie ;
+  - lueur autour du soleil (mélange « écran »), large (rayon 520) quand il est bas ;
+  - rais de soleil quand il est bas et dégagé : 7 faisceaux flous partant du soleil, sur deux calques qui
+    respirent en décalé (9 s) ; seule l'opacité des calques est animée (pas de redessin).
+- **Ombres portées** : à l'opposé du soleil selon la position de chaque objet (courtes quand le soleil est
+  au-dessus), en deux couches (longue et pâle, courte et dense : plus sombres au pied).
+- **Lanterne** la nuit : halo et flaque de lumière plus larges, flamme qui vacille (`.phb-flamme`, par à-coups).
+- **Philibert la nuit** : éclairé par la lanterne selon sa distance (`--lux` de 0 à 1 sur `.phb-perso` : luminosité
+  0,6 → 0,92, teinte chaude) ; tout près, la lumière de son dessin vient de la lanterne (chaude, de côté).
+
 ## 17. Performance et accessibilité
 
 - Philibert du haut : un seul élément SVG, déplacé par `transform` (transition CSS), pattes et queue animées en

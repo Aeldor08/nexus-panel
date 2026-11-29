@@ -509,6 +509,11 @@
   // Arrondie (10°, 0,05) pour ne pas redessiner Philibert à chaque petit pas.
   function lumierePerso(e, x, y) {
     const S = astrePos(e), met = e.ciel.meteo, ph = e.ciel.phase;
+    // la nuit, lanterne allumée et Philibert tout près : c'est elle qui l'éclaire (lumière chaude, de côté)
+    if (ph === "nuit" && e.lumiere && Math.abs(x - 33) < 18) {
+      const a = Math.round(Math.atan2(72.8 - y, 33 - x) * 180 / Math.PI / 10) * 10;
+      return { a, k: Math.round((.45 - Math.abs(x - 33) / 18 * .25) * 20) / 20, c: "#ffc27a" };
+    }
     const a = Math.round(Math.atan2(S.y - y * 5, S.x - x * 10) * 180 / Math.PI / 10) * 10;
     let k = S.soleil ? .3 + .45 * S.haut : .26;
     k *= met === "pluie" ? .4 : met === "nuages" ? .6 : 1;
@@ -679,6 +684,42 @@
       <path d="M526 471 c16 -3 34 -7 52 -8" stroke="${n ? "#5a5650" : "#cdc2b2"}" stroke-width="1.2" fill="none" opacity=".7"/></g>`;
   }
 
+  // La lumière de la scène, par-dessus le décor (pas sur Philibert, qui a la sienne) :
+  // - un dégradé dans le sens de la lumière (mélange « lumière douce ») : côté astre plus chaud et plus clair, côté
+  //   opposé plus froid ; fort à l'aube et au coucher (lumière dorée rasante), discret à midi, bleuté sous la lune ;
+  // - une lueur autour du soleil (mélange « écran »), large quand il est bas ;
+  // - des rais de lumière quand le soleil est bas et dégagé : faisceaux flous qui partent du soleil et respirent.
+  // Atténués par les nuages, presque rien sous la pluie.
+  function lumiereScene(P, S) {
+    const { ph, met, nuit } = P, bas = ph === "aube" || ph === "coucher";
+    const voile = met === "pluie" ? .2 : met === "nuages" ? .5 : 1;
+    const chaud = nuit ? "#c8d6ff" : bas ? (ph === "aube" ? "#ffc89a" : "#ffb070") : "#fff0c8";
+    const froid = nuit ? "#020818" : bas ? "#3a3a7a" : "#3a5a8a";
+    const k = (nuit ? .35 : bas ? .7 : .25 + .2 * (1 - S.haut)) * voile;
+    const gauche = S.x < 500;
+    const rais = !nuit && met !== "pluie" && met !== "nuages" && (bas || S.haut < .55);
+    const faisceaux = ["", ""];
+    if (rais) {
+      for (let i = 0; i < 7; i++) {
+        const a = (gauche ? 20 : 160) + (gauche ? 1 : -1) * (i * 11 - 4) + (i % 2 ? 3 : -2), r = 900, d = 2.4 + (i % 3) * 1.6;
+        const A = [S.x + Math.cos((a - d) * Math.PI / 180) * r, S.y + Math.sin((a - d) * Math.PI / 180) * r];
+        const B = [S.x + Math.cos((a + d) * Math.PI / 180) * r, S.y + Math.sin((a + d) * Math.PI / 180) * r];
+        faisceaux[i % 2] += `<path d="M${S.x.toFixed(0)} ${S.y.toFixed(0)} L${A[0].toFixed(0)} ${A[1].toFixed(0)} L${B[0].toFixed(0)} ${B[1].toFixed(0)} Z"/>`;
+      }
+    }
+    return `<svg class="phb-l phb-lumiere" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="phbd-lm-d" x1="${gauche ? 0 : 1}" y1="0" x2="${gauche ? 1 : 0}" y2=".35"><stop offset="0" stop-color="${chaud}"/><stop offset=".55" stop-color="${chaud}" stop-opacity=".25"/><stop offset="1" stop-color="${froid}"/></linearGradient>
+        <radialGradient id="phbd-lm-g" gradientUnits="userSpaceOnUse" cx="${S.x.toFixed(0)}" cy="${S.y.toFixed(0)}" r="${bas ? 520 : 320}"><stop offset="0" stop-color="${chaud}" stop-opacity="${((nuit ? .12 : bas ? .5 : .22) * voile).toFixed(2)}"/><stop offset="1" stop-color="${chaud}" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect class="phb-lm-dir" width="1000" height="500" fill="url(#phbd-lm-d)" opacity="${k.toFixed(2)}"/>
+      <rect class="phb-lm-lueur" width="1000" height="500" fill="url(#phbd-lm-g)"/>
+    </svg>
+    ${rais ? faisceaux.map((f, i) => `<svg class="phb-l phb-rais" viewBox="0 0 1000 500" preserveAspectRatio="none" style="animation-delay:-${i * 4.5}s" aria-hidden="true">
+      <defs><radialGradient id="phbd-lm-r${i}" gradientUnits="userSpaceOnUse" cx="${S.x.toFixed(0)}" cy="${S.y.toFixed(0)}" r="760"><stop offset="0" stop-color="${chaud}" stop-opacity="${bas ? .34 : .2}"/><stop offset="1" stop-color="${chaud}" stop-opacity="0"/></radialGradient>
+        <filter id="phbd-lm-f${i}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+      <g fill="url(#phbd-lm-r${i})" filter="url(#phbd-lm-f${i})">${f}</g></svg>`).join("") : ""}`;
+  }
+
   function decor(e) {
     const P = palette(e), { ph, met, nuit } = P;
     // matières de l'île (textures générées, js/philibert-textures.js), posées en incrustation sur les couleurs
@@ -694,7 +735,7 @@
     const jourSec = !nuit && met !== "pluie";
     const decembre = new Date().getMonth() === 11;
     const ombres = jourSec && met !== "nuages";                  // ombres portées nettes seulement au soleil
-    const sens = S.x < 450 ? 1 : -1, long = 40 + 140 * (1 - S.haut);
+    const long = 40 + 140 * (1 - S.haut);
     const lumD = S.x > 500 ? 1 : -1;
     const lune = phaseLune(), luneVisible = nuit && (1 - Math.cos(2 * Math.PI * lune)) / 2 > .25;
     const scintille = met !== "pluie" && (!nuit || luneVisible);
@@ -739,7 +780,14 @@
     })();
     const solFonce = melange(P.sable[2], P.lagon[2], .35);
     const ombre = (cx, cy, rx, ry, op = .2) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#3b2a12" opacity="${op}" filter="url(#phbd-flou)"/>`;
-    const portee = (x, y, l, w, op = .2) => ombres ? `<path d="M${x - w} ${y} L${x + sens * l - w} ${y + 16} L${x + sens * l + w} ${y + 19} L${x + w} ${y + 2} Z" fill="#3b2a12" opacity="${op}" filter="url(#phbd-flou)"/>` : "";
+    // ombre portée à l'opposé du soleil : son sens et sa longueur dépendent de la position de l'objet par rapport au
+    // soleil (courte quand il est juste au-dessus) ; plus sombre près du pied (deux couches : longue et pâle, courte et dense)
+    const versOmbre = x => { const v = Math.max(-1.3, Math.min(1.3, (x - S.x) / 260)); return Math.abs(v) < .3 ? .3 * (v < 0 ? -1 : 1) : v; };
+    const portee = (x, y, l, w, op = .2) => {
+      if (!ombres) return "";
+      const k = versOmbre(x) * l, q = (f, o) => `<path d="M${x - w} ${y} L${x + k * f - w * (1 - .3 * f)} ${y + 16 * f} L${x + k * f + w * (1 - .3 * f)} ${y + 19 * f} L${x + w} ${y + 2} Z" fill="#3b2a12" opacity="${o}" filter="url(#phbd-flou)"/>`;
+      return q(1, op * .6) + q(.55, op * .7);
+    };
     // ancrage des objets : une petite butte de sable qui recouvre leur pied, avec exactement le remplissage de la
     // plage (même dégradé en coordonnées de la scène, même grain, même texture) : seule son ombre et sa crête
     // éclairée la font voir ; dans l'eau, des ronds qui s'élargissent au rythme du ressac
@@ -843,14 +891,14 @@
         ${[[580, 414, 6, 4], [722, 413, 7, 4.4], [732, 418, 4, 2.6]].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#phbd-cail)"/>`).join("")}
         ${solSaison(P)}
         ${ombre(262, 426, 34, 6, .22)}${portee(262, 424, long * 1.15, 6, .2)}
-        ${ombres ? `<ellipse cx="${262 + sens * long * 1.3}" cy="452" rx="74" ry="12" fill="#3b2a12" opacity=".14" filter="url(#phbd-flou)"/>` : ""}
+        ${ombres ? `<ellipse cx="${262 + versOmbre(222) * long * 1.3}" cy="452" rx="74" ry="12" fill="#3b2a12" opacity=".14" filter="url(#phbd-flou)"/>` : ""}
         ${N.stipe({ id: "phbd", base: [262, 426], c1: [258, 362], c2: [246, 292], cime: [222, 200], w0: 23, w1: 12, lum: lumD, coul: P.stipe, clair: nuit ? "#7a7068" : "#e8d6b6", texture: tx("ecorce"),
           sol: { sable: P.sable, y: [338, 500], grain: "phbd-grain", texture: tx("sable"), texOp: nuit ? .35 : .5, racine: nuit ? "#3e3430" : met === "pluie" ? "#6a4a36" : "#7d5638" } })}
         ${portee(330, 432, long * .7, 3, .2)}
         <rect x="326.5" y="362" width="7" height="72" rx="2" fill="url(#phbd-bois)"/>
         <path d="M327.5 374 v52 M331.5 368 v58" stroke="#000" stroke-opacity=".15" stroke-width=".8"/>
         <path d="M330 362 v-6" stroke="#2e2a26" stroke-width="1.6"/>${butte(330, 433, 9, 3)}
-        <g><g class="phb-si-lumiere">${nuit ? `<ellipse cx="330" cy="436" rx="90" ry="16" fill="url(#phbd-halo)"/><circle cx="330" cy="364" r="70" fill="url(#phbd-halo)"/>` : `<circle cx="330" cy="364" r="20" fill="url(#phbd-halo)"/>`}</g>
+        <g><g class="phb-si-lumiere"><g class="phb-flamme">${nuit ? `<ellipse cx="330" cy="436" rx="110" ry="20" fill="url(#phbd-halo)"/><ellipse cx="330" cy="436" rx="46" ry="9" fill="url(#phbd-halo)"/><circle cx="330" cy="364" r="78" fill="url(#phbd-halo)"/>` : `<circle cx="330" cy="364" r="20" fill="url(#phbd-halo)"/>`}</g></g>
           <path d="M321 352 L339 352 L336 346 L324 346 Z" fill="#2e2a26"/>
           <g class="phb-si-lumiere"><rect x="322" y="352" width="16" height="20" rx="1.5" fill="#ffd98a"/><ellipse cx="330" cy="363" rx="3" ry="5" fill="#fff8de"/><ellipse cx="330" cy="364" rx="6" ry="7" fill="#ffb347" opacity=".45"/></g>
           <g class="phb-sinon-lumiere"><rect x="322" y="352" width="16" height="20" rx="1.5" fill="${nuit ? "#2a2a30" : "#5a5f63"}"/><path d="M324.5 354 l3 0 l-1.4 15 l-2 0 Z" fill="#fff" opacity=".2"/></g>
@@ -869,7 +917,7 @@
           <path d="M262 306 C276 344 316 346 330 308 C320 352 272 352 262 306 Z" fill="url(#phbd-hamac)" opacity="${nuit ? .55 : 1}"/>
           <path d="M262 306 C276 344 316 346 330 308" stroke="#000" stroke-opacity=".18" stroke-width="2" fill="none"/>
           <path d="M268 330 C282 348 310 348 324 330" stroke="#000" stroke-opacity=".15" stroke-width="5" fill="none"/></g>` : ""}
-        ${deco.has("parasol") ? `<g transform="translate(42 12)">${ombres ? `<ellipse cx="${470 + sens * long * .5}" cy="444" rx="56" ry="9" fill="#3b2a12" opacity=".2" filter="url(#phbd-flou)"/>` : ombre(470, 440, 40, 5, .12)}
+        ${deco.has("parasol") ? `<g transform="translate(42 12)">${ombres ? `<ellipse cx="${470 + versOmbre(512) * long * .5}" cy="444" rx="56" ry="9" fill="#3b2a12" opacity=".2" filter="url(#phbd-flou)"/>` : ombre(470, 440, 40, 5, .12)}
           <path d="M470 440 V322" stroke="${nuit ? "#4a4440" : "#d9d2c6"}" stroke-width="3"/>${butte(470, 439, 8, 2.6)}
           ${Array.from({ length: 8 }, (_, i) => { const x0 = 410 + i * 15, x1 = x0 + 15; return `<path d="M470 316 L${x0} 352 Q${(x0 + x1) / 2} 358 ${x1} 352 Z" fill="${i % 2 ? (nuit ? "#5a5654" : "#f6f1e6") : (nuit ? "#5a2a2a" : "#d9434a")}"/>`; }).join("")}
           <path d="M410 352 C430 340 450 332 470 316 C490 332 510 340 530 352" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="2"/>
@@ -985,6 +1033,7 @@
       <div class="phb-l phb-brume" aria-hidden="true"></div><div class="phb-l phb-pluie" aria-hidden="true"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none">${gouttes()}</svg></div>` : ""}
       ${P.sp === "brumes" && met !== "pluie" ? `<div class="phb-l phb-brume phb-brume-saison" aria-hidden="true"></div>` : ""}
       ${nuit && TX ? `<div class="phb-l phb-grain" style="background-image:url(${window.PhilibertTextures.image("grain", 128)})" aria-hidden="true"></div>` : ""}
+      ${lumiereScene(P, S)}
       <div class="phb-l phb-nuit" style="--o-on:${nuit ? .2 : ph === "coucher" ? .1 : ph === "aube" ? .08 : 0};--o-off:${nuit ? .34 : ph === "coucher" ? .1 : ph === "aube" ? .08 : 0}" aria-hidden="true"></div>
       ${absent() ? `<div class="phb-l phb-pancarte" role="status"><div>${e.veto
         ? `<b>Philibert se repose chez le vétérinaire</b><span>retour dans ${fmtH(e.veto.reste_s)} · la tortue s'occupe bien de lui</span>`
@@ -1041,6 +1090,8 @@
     perso.style.setProperty("--x", p.x);
     perso.style.setProperty("--y", p.y);
     perso.style.setProperty("--rot", (p.rot || 0) + "deg");
+    // la nuit, la lanterne (x ≈ 33 %) éclaire Philibert d'autant plus qu'il en est près (--lux, utilisé par le CSS)
+    perso.style.setProperty("--lux", e.ciel.phase === "nuit" && e.lumiere ? Math.max(0, 1 - Math.abs(p.x + 8.5 - 33) / 32).toFixed(2) : "0");
     const h = e.humeur === "appel" ? "calme" : e.humeur;
     const html = D.svg({ stade: e.stade, variante: e.variante, mutation: e.mutation, marques: e.marques, humeur: e.dort ? "dort" : reaction === "refus" ? "grognon" : h, pose: p.pose,
       portes: e.portes, mue: e.mue, ventre: e.ventre_rond, malade: !!e.malade, froid: e.jauges.chaleur < 35, label: e.titre, fendu: e.stade === "oeuf" && e.age_jours > .004, uid: "i",
