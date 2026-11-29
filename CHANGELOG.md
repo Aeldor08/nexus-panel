@@ -73,6 +73,9 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   s'allonge au coucher)
 - Les **coquillages décoratifs** deviennent un cœur traversé d'une flèche, tracé dans le sable avec un bâton laissé à
   côté, des coquillages le long du trait et une étoile de mer au milieu
+- Nouveau **coffre au trésor** : une caisse rectangulaire cerclée de métal, couvercle rabattu, pleine de pièces (un
+  vrai tas posé dedans, quelques pièces sur le bord, une pierre rouge) avec une lueur dorée ; le bas dépasse un peu du
+  sable, la pelle est plantée dans le tas de sable creusé et une petite carte au trésor se soulève au vent
 - Les **accessoires de Philibert** ont leurs matières : paille tressée, toile, feutre, or brossé, nacre, velours, jade
   et corail ; le diadème de nacre retrouve son éclat (il prenait par erreur le dégradé translucide de la joue)
 

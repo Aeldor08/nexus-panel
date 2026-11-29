@@ -853,4 +853,11 @@ sur la copie de test), avec les retouches demandées à chaque tour.
   bâton posé à droite : sillon marron foncé seulement, épaisseur et petite tremblote de la main, marques où le bâton
   est entré et s'est levé ; 14 coquillages le long du cœur (ombre de contact), étoile de mer au milieu (un bras qui
   bouge), éclats de nacre au soleil. Échelle 0,55.
-- **Coffre** : en cours de validation (le coffre d'avant reste en place).
+- **Coffre au trésor** : tout est rectangle, vu de face un peu d'en haut (caisse en planches cerclées de métal, coins
+  renforcés, serrure dorée ; couvercle rabattu en arrière, sa face intérieure, son épaisseur, ses charnières). Pleine :
+  un tas de pièces aplati presque à ras bord, des rangs de pièces du fond vers l'avant posés les uns sur les autres
+  (positions tirées d'une suite fixe : même dessin à chaque fois), quelques pièces sur le bord avant, une qui a glissé
+  contre la caisse, une pierre rouge, lueur dorée qui respire (`.phb-lueur`). Le bas dépasse un peu de la butte de sable
+  (`butte`, sable exact de la plage) ; tas de sable creusé avec la pelle plantée dedans (le haut du fer dépasse) ;
+  petite carte au trésor dont le coin se soulève au vent (`.phb-coin-carte`) ; pièces qui scintillent ; sable qui glisse
+  du tas. Échelle 0,55.

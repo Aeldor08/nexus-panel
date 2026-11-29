@@ -1344,7 +1344,7 @@ ok(
 ok(
     "const butte = (x, y, r, h) =>" in ile_js
     and 'id="phbd-sable-u" gradientUnits="userSpaceOnUse"' in ile_js
-    and all(k in ile_js for k in ("${butte(330, 433,", "${butte(342, 431,", "${butte(470, 439,", "${butte(404, 391,", "${butte(760, 446,"))
+    and all(k in ile_js for k in ("${butte(330, 433,", "${butte(342, 431,", "${butte(470, 439,", "${butte(404, 391,", "${butte(764, 450,"))
     and '<g transform="translate(42 12)">' in ile_js,
     "objets de la plage plantés dans le sable (lanterne, piquet du hamac, parasol hors de la flaque, tiki, coffre enfoui)",
 )
@@ -1432,6 +1432,14 @@ ok(
     and "const trait = (pts, ferme) =>" in ile_js
     and "#fff6dc" not in ile_js.split("cœur et flèche tracés")[1][:3000],
     "cœur de coquillages : cœur et flèche tracés au bâton (traits foncés seulement), coquillages, étoile de mer, bâton à droite",
+)
+ok(
+    "coffre au trésor (choisi en quatre tours de propositions)" in ile_js
+    and 'transform="translate(713.8 405.6) scale(.55)"' in ile_js
+    and 'class="phb-lueur"' in ile_js
+    and 'class="phb-coin-carte"' in ile_js
+    and all(k in css for k in (".phb-lueur {", ".phb-coin-carte {")),
+    "coffre : rectangle plein de pièces (tas posé dans la caisse), couvercle rabattu, pelle plantée, petite carte au vent",
 )
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------

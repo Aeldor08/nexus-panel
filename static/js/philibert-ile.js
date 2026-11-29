@@ -1075,15 +1075,62 @@
             ${tour}
             ${nuit ? `<g class="phb-faisceau"><path d="M62 267 L178 242 L178 294 Z" fill="#ffe9a0" opacity=".16"/></g><circle cx="55" cy="267" r="26" fill="url(#phbd-halo)"/>` : ""}</g>`;
         })() : ""}
-        ${deco.has("coffre") ? `<g>${ombre(760, 444, 30, 4, .22)}
-          <defs><linearGradient id="phbd-cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nuit ? "#4a2e14" : "#9a5e2a"}"/><stop offset="1" stop-color="${nuit ? "#2a1808" : "#5a3010"}"/></linearGradient>
-            <linearGradient id="phbd-or" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".4" stop-color="#f1c84a"/><stop offset="1" stop-color="#a8741a"/></linearGradient></defs>
-          <path d="M738 424 C736 410 744 404 760 404 C776 404 784 410 782 424 Z" fill="url(#phbd-cf)" stroke="#3a1e08" stroke-width="1" transform="rotate(-18 738 424)"/>
-          <rect x="738" y="424" width="44" height="20" rx="2" fill="url(#phbd-cf)" stroke="#3a1e08" stroke-width="1"/>
-          ${[[744, 423], [750, 421], [756, 422], [762, 420], [768, 422], [774, 421], [753, 418], [765, 417]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="url(#phbd-or)" stroke="#8a5a12" stroke-width=".6"/>`).join("")}
-          <path d="M738 424 H782 M749 424 V444 M771 424 V444" stroke="url(#phbd-or)" stroke-width="2.4"/><rect x="757" y="428" width="6" height="7" rx="1.2" fill="url(#phbd-or)" stroke="#7a4e10" stroke-width=".6"/>
-          ${butte(760, 446, 34, 6.5)}
-          ${nuit ? "" : `<path d="M753 414 l1 -3 l1 3 l3 1 l-3 1 l-1 3 l-1 -3 l-3 -1 Z M770 416 l.7 -2 l.7 2 l2 .7 l-2 .7 l-.7 2 l-.7 -2 l-2 -.7 Z" fill="#fff"/>`}</g>` : ""}
+        ${deco.has("coffre") ? (() => {
+          // coffre au trésor (choisi en quatre tours de propositions) : tout est rectangle, vu de face un peu d'en haut ;
+          // caisse en planches cerclées de métal, coins renforcés, serrure dorée ; couvercle rabattu en arrière (sa face
+          // intérieure, son épaisseur, ses charnières) ; elle est pleine : un tas de pièces aplati presque à ras bord, des
+          // rangs de pièces du fond vers l'avant posés les uns sur les autres, quelques-unes sur le bord avant, une qui a
+          // glissé contre la caisse, une pierre rouge ; lueur dorée. Le bas dépasse un peu du sable (butte au sable exact de la
+          // plage), tas de sable creusé avec la pelle plantée dedans (le haut du fer dépasse), petite carte au trésor.
+          // Dessin local 160 × 100, posé à l'échelle 0,55.
+          const bois = nuit ? ["#4a2e14", "#2a1808"] : ["#9a5e2a", "#5a3010"], fer = nuit ? "#2a2c30" : "#3c3f44";
+          const r = (i, s2) => { const v = Math.sin(i * 12.9898 + s2 * 78.233) * 43758.5453; return v - Math.floor(v); };
+          let pieces = "";
+          for (let k = 0; k < 6; k++) {
+            const t = k / 5, y = 58.6 + t * 6.4, demi = 21 + t * 4, n = 8 + k * 2;
+            for (let j = 0; j < n; j++) {
+              const u = (j + .5) / n * 2 - 1, x = 84 + u * demi + (r(k * 31 + j, 1) - .5) * 2, yy = y - Math.cos(u * Math.PI / 2) * (1 - t * .6) + (r(k * 31 + j, 2) - .5) * .8;
+              const rx = 2.2 + t * .7, ry = .9 + r(k * 31 + j, 3) * .8, an = (r(k * 31 + j, 4) - .5) * 30;
+              pieces += `<g transform="rotate(${an.toFixed(0)} ${x.toFixed(1)} ${yy.toFixed(1)})"><ellipse cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="url(#phbd-or)" stroke="#8a5a12" stroke-width=".3"/><ellipse cx="${(x - rx * .25).toFixed(1)}" cy="${(yy - ry * .3).toFixed(1)}" rx="${(rx * .42).toFixed(1)}" ry="${(ry * .3).toFixed(1)}" fill="#fff6c8" opacity=".5"/></g>`;
+            }
+          }
+          const piece = (x, y, rr) => `<circle cx="${x}" cy="${y}" r="${rr}" fill="url(#phbd-or)" stroke="#8a5a12" stroke-width=".5"/><circle cx="${x}" cy="${y}" r="${rr * .62}" fill="none" stroke="#b8841f" stroke-width=".4" opacity=".7"/>`;
+          return `<g><defs><linearGradient id="phbd-cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bois[0]}"/><stop offset="1" stop-color="${bois[1]}"/></linearGradient>
+              <linearGradient id="phbd-or" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".4" stop-color="#f1c84a"/><stop offset="1" stop-color="#a8741a"/></linearGradient>
+              <linearGradient id="phbd-dm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4cf5a"/><stop offset=".6" stop-color="#c8922a"/><stop offset="1" stop-color="#7a4e10"/></linearGradient>
+              <radialGradient id="phbd-gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a0" stop-opacity="${nuit ? 1 : .9}"/><stop offset="1" stop-color="#ffd060" stop-opacity="0"/></radialGradient>
+              ${motifL("phbd-m-bois-h", "bois", "rotate(90) scale(.42)")}${motifL("phbd-m-metal", "metal", "scale(2.2)")}</defs>
+            ${ombre(764, 452, 30, 3.4, .18)}
+            <g transform="translate(713.8 405.6) scale(.55)">
+              <path d="M58 42.8 H110 V44.4 H58 Z" fill="${nuit ? "#3a2410" : "#6a3c18"}"/>
+              <path d="M58 44.4 H110 V62 H58 Z" fill="${nuit ? "#24140a" : "#3a2010"}" stroke="#2a1608" stroke-width=".7"/>${matiere("M58 44.4 H110 V62 H58 Z", "phbd-m-bois-h", .45)}
+              <path d="M58 53.2 H110" stroke="#2a1608" stroke-width=".5" opacity=".7"/>
+              <path d="M70 44.4 V62 M98 44.4 V62" stroke="${fer}" stroke-width="2.6"/>${tx("metal") ? `<path d="M70 44.4 V62 M98 44.4 V62" stroke="url(#phbd-m-metal)" stroke-width="2.6" ${inc} opacity=".6"/>` : ""}
+              <path d="M58 48 V44.4 H62 M106 44.4 H110 V48" stroke="${fer}" stroke-width="1.6" fill="none"/>${[64, 104].map(x => `<rect x="${x - 2}" y="60.6" width="4" height="2.6" rx=".6" fill="${fer}"/>`).join("")}
+              <path d="M58 62 H110 V66 H58 Z" fill="#2a1608"/><path d="M58 62 H110 V63.6 H58 Z" fill="#3e2410"/>
+              <ellipse class="phb-lueur" cx="84" cy="56" rx="30" ry="10" fill="url(#phbd-gl)"/>
+              <path d="M58 66 V62 C59 59.4 62 58.4 66 58.2 H102 C106 58.4 109 59.4 110 62 V66 Z" fill="url(#phbd-dm)"/>${pieces}
+              <path d="M90 55 l2.4 -2.2 l2.4 2.2 l-2.4 3 Z" fill="#d81c3a" stroke="#7a0a1a" stroke-width=".35"/><path d="M91 54.2 l1.4 -.7" stroke="#fff" stroke-width=".45"/>
+              <path d="M58 66 H110 V77 H58 Z" fill="url(#phbd-cf)" stroke="#3a1e08" stroke-width=".7"/>${matiere("M58 66 H110 V77 H58 Z", "phbd-m-bois-h", .6)}
+              <path d="M58 71.2 H110" stroke="#2a1608" stroke-width=".5" opacity=".6"/><path d="M70 66 V77 M98 66 V77" stroke="${fer}" stroke-width="3"/>
+              ${[[70, 69.4], [70, 74], [98, 69.4], [98, 74]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".6" fill="#9aa0a6"/>`).join("")}
+              <path d="M58 66.4 H110" stroke="${nuit ? "#6a4a30" : "#d8a26a"}" stroke-width="1" opacity=".8"/>
+              <path d="M58 70 V66 H62 M106 66 H110 V70 M58 73 V77 H62 M106 77 H110 V73" stroke="${fer}" stroke-width="1.6" fill="none"/>
+              <rect x="80.6" y="66.4" width="7" height="6" rx="1.2" fill="url(#phbd-or)" stroke="#7a4e10" stroke-width=".5"/><circle cx="84.1" cy="68.6" r=".8" fill="#3a2408"/>
+              ${[[61, 65.6, -15], [66.6, 65.8, 10], [102, 65.6, -8], [107.4, 65.6, 20]].map(([x, y, an]) => `<g transform="rotate(${an} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="2.6" ry="1" fill="url(#phbd-or)" stroke="#8a5a12" stroke-width=".3"/></g>`).join("")}
+              <ellipse cx="62.4" cy="74.6" rx="1" ry="2.5" fill="url(#phbd-or)" stroke="#8a5a12" stroke-width=".3" transform="rotate(8 62.4 74.6)"/></g>
+            ${butte(764, 450, 34, 4.4)}${butte(729, 450, 12, 7.5)}
+            <g transform="translate(713.8 405.6) scale(.55)">
+              <path d="M31.4 66.6 L32.2 61.4 Q35.2 59.6 38.4 61.8 L37.6 67 Z" fill="${nuit ? "#4a4e54" : "#8a9096"}"/><path d="M32.4 62 Q35 60.6 37.6 62.2" stroke="${nuit ? "#7a8086" : "#d8dde0"}" stroke-width=".7" fill="none"/><path d="M37.6 67 L38.4 61.8" stroke="#5a5f64" stroke-width=".6"/>
+              <path d="M35.2 60.6 L40 26" stroke="${nuit ? "#3e3020" : "#7a5a32"}" stroke-width="2.2" stroke-linecap="round"/><path d="M36.4 24.6 h7.4" stroke="${nuit ? "#3e3020" : "#7a5a32"}" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M29.4 67 C31.6 65.2 37.6 65 39.8 66.8" stroke="#fff" stroke-opacity="${nuit ? .08 : .3}" stroke-width="1.4" fill="none"/>
+              <circle class="phb-miette" cx="44" cy="70" r="1" fill="${nuit ? "#5a5040" : "#c9a66a"}"/>
+              <g transform="translate(120 82) rotate(-10)"><ellipse cx="7" cy="6.6" rx="8" ry="1.4" fill="#3b2a12" opacity=".18"/><path d="M0 0 H14 V7 H0 Z" fill="${nuit ? "#6a6250" : "#efe0b8"}"/>
+                <g class="phb-coin-carte"><path d="M14 0 c2.4 0 3 2 1.4 4 c-.8 1.2 -1.4 2 -1.4 3" fill="${nuit ? "#5a5242" : "#e2cf9e"}"/></g><path d="M0 0 c-2 0 -2 7 0 7" fill="${nuit ? "#5a5242" : "#d8c48e"}"/>
+                <path d="M2 5.4 q2.6 -4 5 -2 q2 1.4 4 -1.4" stroke="#8a6a3a" stroke-width=".45" stroke-dasharray="1 .8" fill="none"/><path d="M10 1.6 l2 2 M12 1.6 l-2 2" stroke="#d9434a" stroke-width=".8"/></g>
+              ${piece(52, 84, 2.2)}
+              ${nuit ? "" : [[76, 54, 0], [96, 53, 1.1], [104, 62, 1.8], [52, 80, 2.6]].map(([x, y, d]) => `<path class="phb-eclat" style="animation-delay:-${d}s" d="M${x} ${y - 2.6} l.7 2 l2 .6 l-2 .7 l-.7 2 l-.7 -2 l-2 -.7 l2 -.6 Z" fill="#fff"/>`).join("")}</g></g>`;
+        })() : ""}
         ${deco.has("benitier") ? `<g><ellipse cx="72" cy="476" rx="40" ry="6" fill="#fff" opacity=".25"/>${ronds(72, 472, 40, 5.4, .8)}
           <defs><linearGradient id="phbd-bn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nuit ? "#8a8676" : "#f6f2e8"}"/><stop offset="1" stop-color="${nuit ? "#4a4638" : "#a89a7c"}"/></linearGradient>
             <linearGradient id="phbd-mt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3fb6a8"/><stop offset=".5" stop-color="#2a6fb0"/><stop offset="1" stop-color="#6a3fa0"/></linearGradient>

@@ -235,6 +235,10 @@
 .phb-eclat { transform-box: fill-box; transform-origin: center; opacity: 0; animation: phb-eclat 3.2s ease-in-out infinite; }
 @keyframes phb-eclat { 0%, 70%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 80% { opacity: 1; transform: scale(1) rotate(20deg); } 90% { opacity: 0; transform: scale(.5) rotate(40deg); } }
 .phb-miette { animation: phb-miette 4.5s ease-in infinite; }
+.phb-lueur { animation: phb-lueur 3s ease-in-out infinite; }
+@keyframes phb-lueur { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.phb-coin-carte { transform-box: fill-box; transform-origin: 0 50%; animation: phb-coin-carte calc(3.6s - 1.6s * var(--vf, .3)) ease-in-out infinite alternate; }
+@keyframes phb-coin-carte { from { transform: rotate(0); } to { transform: rotate(calc(-4deg - var(--vf, .3) * 10deg)); } }
 @keyframes phb-miette { 0%, 60% { transform: translateY(0); opacity: 1; } 90% { transform: translateY(6px); opacity: 1; } 100% { transform: translateY(7px); opacity: 0; } }
 .phb-etoile-bras { transform-box: fill-box; transform-origin: center; animation: phb-etoile-bras 9s ease-in-out infinite; }
 @keyframes phb-etoile-bras { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(4deg) scale(1.02); } }
@@ -726,7 +730,7 @@ button.phb-carte:hover:not(:disabled) { transform: translateY(-2px); box-shadow:
   .phb-mouette { transform: translateX(800%); }
   .phb-zz i { opacity: .85; } .phb-zz i:nth-child(2) { transform: translate(1cqw, -2cqw); } .phb-zz i:nth-child(3) { transform: translate(2cqw, -4cqw); }
   .phb-reflets i { opacity: .5; }
-  .phb-drapeau, .phb-douves, .phb-rides, .phb-eclat, .phb-miette, .phb-etoile-bras, .phb-hamac-b, .phb-franges, .phb-pn, .phb-pn-ailes, .phb-rais, .phb-flamme, .phb-deco-rond, .phb-clapot, .phb-flotte, .phb-faisceau, .phb-lame, .phb-sable-mouille, .phb-herbe, .phb-impacts i, .phb-impacts i::before, .phb-flaque.pluie, .phb-mer-tex { animation: none; }
+  .phb-drapeau, .phb-douves, .phb-rides, .phb-eclat, .phb-miette, .phb-lueur, .phb-coin-carte, .phb-etoile-bras, .phb-hamac-b, .phb-franges, .phb-pn, .phb-pn-ailes, .phb-rais, .phb-flamme, .phb-deco-rond, .phb-clapot, .phb-flotte, .phb-faisceau, .phb-lame, .phb-sable-mouille, .phb-herbe, .phb-impacts i, .phb-impacts i::before, .phb-flaque.pluie, .phb-mer-tex { animation: none; }
   .phb-traces { display: none; }
   .phb-fx { display: none; }
 }
