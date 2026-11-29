@@ -213,9 +213,11 @@
 @keyframes phb-sable-m { 0%, 100% { opacity: .28; } 42% { opacity: .72; } }
 /* décorations de la plage : le hamac se balance et les franges du parasol flottent au vent (--vd, --vf de l'île) ;
    la nuit, deux papillons de nuit tournent autour de la lanterne allumée */
-.phb-hamac-b { transform-box: view-box; transform-origin: 296px 305px; animation: phb-hamac calc(5s - 1.8s * var(--vf, .3)) ease-in-out infinite; }
-@keyframes phb-hamac { 0%, 100% { transform: rotate(calc(var(--vd, 1) * (.4deg + var(--vf, .3) * 2.6deg))) scaleY(1); }
-  50% { transform: rotate(calc(var(--vd, 1) * (-.3deg - var(--vf, .3) * 1deg))) scaleY(.985); } }
+/* le hamac se balance autour de la ligne de ses attaches (y = 303) : inclinaison et léger affaissement, sans bouger
+   les anneaux, donc sans décrocher les cordes */
+.phb-hamac-b { transform-box: view-box; transform-origin: 296px 303px; animation: phb-hamac calc(5s - 1.8s * var(--vf, .3)) ease-in-out infinite; }
+@keyframes phb-hamac { 0%, 100% { transform: skewX(calc(var(--vd, 1) * (-1deg - var(--vf, .3) * 7deg))) scaleY(1); }
+  50% { transform: skewX(calc(var(--vd, 1) * (.6deg + var(--vf, .3) * 2.5deg))) scaleY(.975); } }
 .phb-franges { transform-box: view-box; transform-origin: 470px 353px; animation: phb-franges calc(1.9s - .9s * var(--vf, .3)) ease-in-out infinite alternate; }
 @keyframes phb-franges { from { transform: skewX(calc(var(--vd, 1) * var(--vf, .3) * -10deg)); } to { transform: skewX(calc(var(--vd, 1) * (var(--vf, .3) * -22deg - 3deg))); } }
 .phb-pn { transform-box: view-box; transform-origin: 330px 362px; animation: phb-pn 3.4s linear infinite; }

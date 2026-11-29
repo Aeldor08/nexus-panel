@@ -919,17 +919,31 @@
           <g class="phb-si-lampe"><ellipse cx="206" cy="246" rx="5.6" ry="7" fill="#ff7a2a" transform="rotate(-20 206 246)"/><ellipse cx="206" cy="246" rx="3" ry="4" fill="#ffd2a0" transform="rotate(-20 206 246)"/>
             <path d="M206 236 L254 196 L240 238 Z" fill="url(#phbd-feu)"/><circle cx="214" cy="232" r="40" fill="url(#phbd-feu)"/></g>
           <g class="phb-sinon-lampe"><ellipse cx="206" cy="246" rx="5" ry="6.4" fill="#3a3330" transform="rotate(-20 206 246)"/></g></g>` : ""}
-        ${deco.has("hamac") ? `<g>${ombre(296, 438, 46, 6, .16)}<rect x="339" y="298" width="6" height="134" rx="2" fill="url(#phbd-bois)"/>${matiere("M339 300 h6 v132 h-6 Z", "phbd-m-bois", .6)}
+        ${deco.has("hamac") ? `<g>${(() => {
+          const dx = ombres ? versOmbre(296) * 14 : 0, y = 436;
+          return `<path d="M${(262 + dx).toFixed(1)} ${y - 2} C${(278 + dx).toFixed(1)} ${y + 4} ${(314 + dx).toFixed(1)} ${y + 4} ${(330 + dx).toFixed(1)} ${y - 1.4} C${(318 + dx).toFixed(1)} ${y + 7} ${(274 + dx).toFixed(1)} ${y + 7} ${(262 + dx).toFixed(1)} ${y - 2} Z" fill="#3b2a12" opacity="${ombres ? .18 : .1}" filter="url(#phbd-flou)"/>`;
+        })()}<rect x="339" y="298" width="6" height="134" rx="2" fill="url(#phbd-bois)"/>${matiere("M339 300 h6 v132 h-6 Z", "phbd-m-bois", .6)}
           <path d="M339.6 300 v130" stroke="#fff" stroke-opacity="${lumD < 0 ? .22 : .08}" stroke-width="1"/>${butte(342, 431, 9, 3)}
-          <defs><linearGradient id="phbd-hamac" x1="0" y1="0" x2="1" y2="0">${["#d9653a", "#f1c27a", "#3f8aa8", "#f6ead2", "#d9653a", "#f1c27a", "#3f8aa8", "#f6ead2"].map((k, i) => `<stop offset="${i / 8}" stop-color="${k}"/><stop offset="${(i + 1) / 8}" stop-color="${k}"/>`).join("")}</linearGradient></defs>
-          <path d="M252 300 l12 6 M252 300 l11 10 M342 302 l-12 5 M342 302 l-11 9" stroke="${nuit ? "#7a7262" : "#d9c9a0"}" stroke-width="1.7" stroke-linecap="round"/>
-          ${tx("corde") ? `<path d="M252 300 l12 6 M252 300 l11 10 M342 302 l-12 5 M342 302 l-11 9" stroke="url(#phbd-m-corde)" stroke-width="1.7" ${inc} opacity=".7"/>` : ""}
-          <circle cx="252" cy="300" r="2" fill="${nuit ? "#5a5244" : "#a8946a"}"/><circle cx="342" cy="302" r="2" fill="${nuit ? "#5a5244" : "#a8946a"}"/>
+          <defs><linearGradient id="phbd-hamac-o" gradientUnits="userSpaceOnUse" x1="0" y1="318" x2="0" y2="349"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".55" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></linearGradient>
+            <linearGradient id="phbd-hamac" x1="0" y1="0" x2="1" y2="0">${["#d9653a", "#f1c27a", "#3f8aa8", "#f6ead2", "#d9653a", "#f1c27a", "#3f8aa8", "#f6ead2"].map((k, i) => `<stop offset="${i / 8}" stop-color="${k}"/><stop offset="${(i + 1) / 8}" stop-color="${k}"/>`).join("")}</linearGradient></defs>
+          ${(() => {
+            // attaches d'un vrai hamac : une corde nouée deux fois autour du tronc (et du piquet), une seule corde jusqu'à
+            // un anneau, puis un éventail de fines cordelettes jusqu'au bout froncé de la toile (elles se balancent avec elle)
+            const c = nuit ? "#7a7262" : "#e3d7b8", c2 = nuit ? "#5c5548" : "#b9a98a";
+            return `<path d="M238.4 297.6 Q245.2 300.8 252.3 298.8 M238.6 300.8 Q245.4 304 252.5 302" stroke="${c2}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <path d="M238.4 297.2 Q245.2 300.4 252.3 298.4 M238.6 300.4 Q245.4 303.6 252.5 301.6" stroke="${c}" stroke-width=".9" fill="none" stroke-linecap="round"/>
+              <path d="M338.6 300.6 Q342 302.4 345.4 300.6 M338.6 303.4 Q342 305.2 345.4 303.4" stroke="${c2}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <path d="M338.6 300.2 Q342 302 345.4 300.2 M338.6 303 Q342 304.8 345.4 303" stroke="${c}" stroke-width=".9" fill="none" stroke-linecap="round"/>
+              <path d="M252.4 300.4 Q255.2 302 258 303 M338.8 302.2 Q336.4 303.6 334 304.6" stroke="${c}" stroke-width="1.05" fill="none" stroke-linecap="round"/>`;
+          })()}
           <g class="phb-hamac-b">
+            <g stroke="${nuit ? "#8a8272" : "#efe6cf"}" stroke-width=".45" fill="none" stroke-linecap="round" opacity=".95">
+              <path d="M258 303 L261.8 305.6 M258 303 L262.6 306.8 M258 303 L263.4 308 M258 303 L264.2 309.4 M258 303 L264.8 310.8"/>
+              <path d="M334 304.6 L330.2 307.8 M334 304.6 L329.6 309 M334 304.6 L329 310.2 M334 304.6 L328.4 311.4 M334 304.6 L327.8 312.6"/></g>
             <path d="M262 306 C276 344 316 346 330 308 C320 352 272 352 262 306 Z" fill="url(#phbd-hamac)" opacity="${nuit ? .55 : 1}"/>
             ${matiere("M262 306 C276 344 316 346 330 308 C320 352 272 352 262 306 Z", "phbd-m-toile", .55)}
-            <path d="M262 306 C276 344 316 346 330 308" stroke="#000" stroke-opacity=".18" stroke-width="2" fill="none"/>
-            <path d="M268 330 C282 348 310 348 324 330" stroke="#000" stroke-opacity=".15" stroke-width="5" fill="none"/>
+            <path d="M262 306 C276 344 316 346 330 308 C320 352 272 352 262 306 Z" fill="url(#phbd-hamac-o)"/>
+            <path d="M262 306 C276 344 316 346 330 308" stroke="#000" stroke-opacity=".16" stroke-width="1.2" fill="none"/>
             <path d="M265 312 C278 345 314 347 327 313" stroke="#fff" stroke-opacity="${nuit ? .06 : .2}" stroke-width="1" fill="none"/></g></g>` : ""}
         ${deco.has("parasol") ? `<g transform="translate(42 12)">${ombres ? `<ellipse cx="${470 + versOmbre(512) * long * .5}" cy="444" rx="56" ry="9" fill="#3b2a12" opacity=".2" filter="url(#phbd-flou)"/>` : ombre(470, 440, 40, 5, .12)}
           <path d="M470 440 V322" stroke="${nuit ? "#4a3e34" : "#b8916a"}" stroke-width="3.4"/>${matiere("M468.3 322 h3.4 v118 h-3.4 Z", "phbd-m-bois", .6)}

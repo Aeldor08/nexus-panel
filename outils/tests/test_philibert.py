@@ -1406,9 +1406,17 @@ ok(
     'class="phb-hamac-b"' in ile_js
     and 'class="phb-franges"' in ile_js
     and 'class="phb-pn"' in ile_js
-    and all(k in css for k in (".phb-hamac-b {", ".phb-franges {", ".phb-pn {", "var(--vf, .3) * 2.6deg"))
+    and all(k in css for k in (".phb-hamac-b {", ".phb-franges {", ".phb-pn {", "var(--vf, .3) * 7deg"))
     and ".phb-hamac-b, .phb-franges, .phb-pn, .phb-pn-ailes," in css,
     "hamac qui se balance et franges du parasol au vent, papillons de nuit autour de la lanterne, mousse au pied du tiki",
+)
+ok(
+    "attaches d'un vrai hamac" in ile_js
+    and 'r="1.3" fill="none"' not in ile_js
+    and 'fill="url(#phbd-hamac-o)"' in ile_js
+    and "transform-origin: 296px 303px" in css
+    and "skewX(calc(var(--vd, 1) * (-1deg" in css,
+    "hamac : cordes nouées au tronc et au piquet, éventail de cordelettes, ombrage dans la toile ; il se balance sans décrocher les cordes",
 )
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------

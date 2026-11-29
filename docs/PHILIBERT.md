@@ -824,9 +824,12 @@ navigateur (`requestIdleCallback`, jamais d'un seul bloc), puis posées dans la 
 - Outils (js/philibert-ile.js) : `motifL(id, nom, transformation)` reprend un motif partagé en le tournant ou
   l'agrandissant (`phbd-m-bois`, `phbd-m-toile` × 3,2, `phbd-m-corde` × 0,7, `phbd-m-verre` × 0,6) ;
   `matiere(chemin, motif, opacité)` le pose en incrustation sur la forme (opacité × 0,6 la nuit).
-- **Hamac** : piquet en bois veiné avec un reflet du côté du soleil ; cordes plus épaisses, texture de corde,
-  anneaux d'attache ; toile tissée et un pli clair. La toile se balance au vent (`.phb-hamac-b` : rotation autour de
-  la ligne des attaches, d'autant plus ample et rapide que le vent est fort, dans son sens).
+- **Hamac** : piquet en bois veiné avec un reflet du côté du soleil ; attaches d'un vrai hamac : une corde fine nouée
+  deux fois autour du tronc (et du piquet), puis un éventail de cinq cordelettes très fines jusqu'au bout froncé de
+  la toile ; toile tissée, un pli clair, et un ombrage qui reste dans la toile (plus sombre au creux) ; au sol, une
+  ombre douce de la forme du hamac, décalée à l'opposé du soleil. La toile, l'anneau et les cordelettes
+  se balancent au vent (`.phb-hamac-b` : inclinaison et léger affaissement autour de la ligne des attaches, y = 303,
+  donc les points d'attache ne bougent pas et rien ne se décroche ; plus ample et plus rapide quand le vent forcit).
 - **Parasol** : mât en bois (au lieu d'un mât gris), reflet du côté du soleil ; toile tissée ; franges festonnées
   sous le bord qui flottent au vent (`.phb-franges`, inclinaison selon le sens et la force du vent).
 - **Lanterne** : poteau en bois veiné, vitres en verre avec un reflet du côté du soleil ; la nuit, lanterne allumée,
