@@ -740,6 +740,16 @@
     const solFonce = melange(P.sable[2], P.lagon[2], .35);
     const ombre = (cx, cy, rx, ry, op = .2) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#3b2a12" opacity="${op}" filter="url(#phbd-flou)"/>`;
     const portee = (x, y, l, w, op = .2) => ombres ? `<path d="M${x - w} ${y} L${x + sens * l - w} ${y + 16} L${x + sens * l + w} ${y + 19} L${x + w} ${y + 2} Z" fill="#3b2a12" opacity="${op}" filter="url(#phbd-flou)"/>` : "";
+    // ancrage des objets : une petite butte de sable qui recouvre leur pied, avec exactement le remplissage de la
+    // plage (même dégradé en coordonnées de la scène, même grain, même texture) : seule son ombre et sa crête
+    // éclairée la font voir ; dans l'eau, des ronds qui s'élargissent au rythme du ressac
+    const butte = (x, y, r, h) => {
+      const d = `M${x - r} ${y + 1} C${x - r * .55} ${y - h * 1.3} ${x + r * .55} ${y - h * 1.3} ${x + r} ${y + 1} Q${x} ${y + h * .7} ${x - r} ${y + 1} Z`;   // (dessus aplati : couvre tout le pied)
+      return `<g><path d="${d}" fill="url(#phbd-sable-u)"/><path d="${d}" fill="url(#phbd-grain)"/>${tx("sable") ? `<path d="${d}" fill="url(#${tx("sable")})" ${inc} opacity="${nuit ? .35 : .5}"/>` : ""}
+        <path d="M${x - r * .7} ${y - h * .45} C${x - r * .35} ${y - h * .98} ${x + r * .35} ${y - h * .98} ${x + r * .7} ${y - h * .45}" stroke="#fff" stroke-opacity="${nuit ? .06 : .2}" stroke-width=".9" fill="none"/>
+        <path d="M${x - lumD * r * .9} ${y + 1} Q${x - lumD * r * .45} ${y - h * .9} ${x} ${y - h * .2} Q${x - lumD * r * .4} ${y + h * .5} ${x - lumD * r * .9} ${y + 1} Z" fill="#3b2a12" opacity=".1"/></g>`;
+    };
+    const ronds = (x, y, rx, ry, k = 1) => `<g class="phb-deco-ronds">${[0, 1].map(i => `<ellipse class="phb-deco-rond" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="#fff" stroke-opacity="${(nuit ? .25 : .5) * k}" stroke-width="1.2" style="animation-delay:-${(i * 3.25).toFixed(2)}s"/>`).join("")}</g>`;
     const bois = `<linearGradient id="phbd-bois" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${nuit ? "#2e241c" : "#6b4a2a"}"/><stop offset=".45" stop-color="${nuit ? "#4a3a2c" : "#a87a4a"}"/><stop offset="1" stop-color="${nuit ? "#2a2018" : "#5a3d22"}"/></linearGradient>`;
     return `
       <div class="phb-l phb-l-ciel" style="background:linear-gradient(${P.c[0]}, ${P.c[1]} 29%, ${P.c[2]} 48.5%, ${P.c[2]} 51%)"></div>
@@ -800,6 +810,7 @@
           <radialGradient id="phbd-halo"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
           <radialGradient id="phbd-feu"><stop offset="0" stop-color="#ffb070" stop-opacity=".5"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient>
           ${bois}${grain}
+          <linearGradient id="phbd-sable-u" gradientUnits="userSpaceOnUse" x1="0" y1="338" x2="0" y2="500"><stop offset="0" stop-color="${P.sable[0]}"/><stop offset=".55" stop-color="${P.sable[1]}"/><stop offset="1" stop-color="${P.sable[2]}"/></linearGradient>
           <filter id="phbd-flou" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3"/></filter></defs>
         <path d="${ILE}" ${autour(1.014, 1.04)} fill="${solFonce}"/>
         <path d="${ILE}" ${autour(1.014, 1.04)} fill="#fff" opacity="${nuit ? .04 : .12}"/>
@@ -838,7 +849,7 @@
         ${portee(330, 432, long * .7, 3, .2)}
         <rect x="326.5" y="362" width="7" height="72" rx="2" fill="url(#phbd-bois)"/>
         <path d="M327.5 374 v52 M331.5 368 v58" stroke="#000" stroke-opacity=".15" stroke-width=".8"/>
-        <path d="M330 362 v-6" stroke="#2e2a26" stroke-width="1.6"/>
+        <path d="M330 362 v-6" stroke="#2e2a26" stroke-width="1.6"/>${butte(330, 433, 9, 3)}
         <g><g class="phb-si-lumiere">${nuit ? `<ellipse cx="330" cy="436" rx="90" ry="16" fill="url(#phbd-halo)"/><circle cx="330" cy="364" r="70" fill="url(#phbd-halo)"/>` : `<circle cx="330" cy="364" r="20" fill="url(#phbd-halo)"/>`}</g>
           <path d="M321 352 L339 352 L336 346 L324 346 Z" fill="#2e2a26"/>
           <g class="phb-si-lumiere"><rect x="322" y="352" width="16" height="20" rx="1.5" fill="#ffd98a"/><ellipse cx="330" cy="363" rx="3" ry="5" fill="#fff8de"/><ellipse cx="330" cy="364" rx="6" ry="7" fill="#ffb347" opacity=".45"/></g>
@@ -852,14 +863,14 @@
           <g class="phb-si-lampe"><ellipse cx="206" cy="246" rx="5.6" ry="7" fill="#ff7a2a" transform="rotate(-20 206 246)"/><ellipse cx="206" cy="246" rx="3" ry="4" fill="#ffd2a0" transform="rotate(-20 206 246)"/>
             <path d="M206 236 L254 196 L240 238 Z" fill="url(#phbd-feu)"/><circle cx="214" cy="232" r="40" fill="url(#phbd-feu)"/></g>
           <g class="phb-sinon-lampe"><ellipse cx="206" cy="246" rx="5" ry="6.4" fill="#3a3330" transform="rotate(-20 206 246)"/></g></g>` : ""}
-        ${deco.has("hamac") ? `<g>${ombre(296, 438, 46, 6, .16)}<rect x="339" y="298" width="6" height="134" rx="2" fill="url(#phbd-bois)"/>
+        ${deco.has("hamac") ? `<g>${ombre(296, 438, 46, 6, .16)}<rect x="339" y="298" width="6" height="134" rx="2" fill="url(#phbd-bois)"/>${butte(342, 431, 9, 3)}
           <defs><linearGradient id="phbd-hamac" x1="0" y1="0" x2="1" y2="0">${["#d9653a", "#f1c27a", "#3f8aa8", "#f6ead2", "#d9653a", "#f1c27a", "#3f8aa8", "#f6ead2"].map((k, i) => `<stop offset="${i / 8}" stop-color="${k}"/><stop offset="${(i + 1) / 8}" stop-color="${k}"/>`).join("")}</linearGradient></defs>
           <path d="M252 300 l12 6 M252 300 l11 10 M342 302 l-12 5 M342 302 l-11 9" stroke="#e8dcc0" stroke-width="1.2"/>
           <path d="M262 306 C276 344 316 346 330 308 C320 352 272 352 262 306 Z" fill="url(#phbd-hamac)" opacity="${nuit ? .55 : 1}"/>
           <path d="M262 306 C276 344 316 346 330 308" stroke="#000" stroke-opacity=".18" stroke-width="2" fill="none"/>
           <path d="M268 330 C282 348 310 348 324 330" stroke="#000" stroke-opacity=".15" stroke-width="5" fill="none"/></g>` : ""}
-        ${deco.has("parasol") ? `<g>${ombres ? `<ellipse cx="${470 + sens * long * .5}" cy="444" rx="56" ry="9" fill="#3b2a12" opacity=".2" filter="url(#phbd-flou)"/>` : ombre(470, 440, 40, 5, .12)}
-          <path d="M470 440 V322" stroke="${nuit ? "#4a4440" : "#d9d2c6"}" stroke-width="3"/>
+        ${deco.has("parasol") ? `<g transform="translate(42 12)">${ombres ? `<ellipse cx="${470 + sens * long * .5}" cy="444" rx="56" ry="9" fill="#3b2a12" opacity=".2" filter="url(#phbd-flou)"/>` : ombre(470, 440, 40, 5, .12)}
+          <path d="M470 440 V322" stroke="${nuit ? "#4a4440" : "#d9d2c6"}" stroke-width="3"/>${butte(470, 439, 8, 2.6)}
           ${Array.from({ length: 8 }, (_, i) => { const x0 = 410 + i * 15, x1 = x0 + 15; return `<path d="M470 316 L${x0} 352 Q${(x0 + x1) / 2} 358 ${x1} 352 Z" fill="${i % 2 ? (nuit ? "#5a5654" : "#f6f1e6") : (nuit ? "#5a2a2a" : "#d9434a")}"/>`; }).join("")}
           <path d="M410 352 C430 340 450 332 470 316 C490 332 510 340 530 352" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="2"/>
           <path d="M470 316 L410 352 Q440 358 470 354 Z" fill="#fff" opacity="${lumD < 0 ? .18 : 0}"/><path d="M470 316 L530 352 Q500 358 470 354 Z" fill="#000" opacity=".14"/>
@@ -870,19 +881,27 @@
           <path d="M558 472 V440 h3 v-4 h3 v4 h3 v-4 h3 v4 h3 v-4 h3 v4 h3 V472 Z" fill="url(#phbd-ch)"/>
           <path d="M567 472 v-8 q4 -5 8 0 v8 Z" fill="${nuit ? "#2e2a22" : "#8a6f42"}"/><rect x="551" y="454" width="3" height="4" fill="${nuit ? "#2e2a22" : "#9a7e50"}"/><rect x="589" y="454" width="3" height="4" fill="${nuit ? "#2e2a22" : "#9a7e50"}"/>
           <path d="M571 436 V418" stroke="#7a5a3a" stroke-width="1.2"/><path d="M571 418 l11 3 l-11 4 Z" fill="#d9434a"/>
-          <ellipse cx="572" cy="474" rx="34" ry="3.6" fill="${P.lagon[1]}" opacity=".5"/></g>` : ""}
-        ${deco.has("coquillages_deco") ? `<g>${[0, 1, 2, 3].map(i => {
+          ${butte(572, 472, 32, 2.2)}<ellipse cx="572" cy="475" rx="34" ry="3.2" fill="${P.lagon[1]}" opacity=".45"/></g>` : ""}
+        ${deco.has("coquillages_deco") ? `<g>${[0, 1, 2, 3].map(i => `<ellipse cx="${692 + i * 26 + lumD * -1.5}" cy="477" rx="9" ry="1.8" fill="#3b2a12" opacity=".2"/>`).join("")}${[0, 1, 2, 3].map(i => {
           const x = 692 + i * 26, y = 476;
           return i === 0 ? `<path d="M${x - 9} ${y} C${x - 10} ${y - 12} ${x + 10} ${y - 12} ${x + 9} ${y} Z" fill="${nuit ? "#7a6a64" : "#f4b8a0"}"/><path d="M${x} ${y} L${x} ${y - 10} M${x} ${y} L${x - 5} ${y - 9} M${x} ${y} L${x + 5} ${y - 9} M${x} ${y} L${x - 8} ${y - 5} M${x} ${y} L${x + 8} ${y - 5}" stroke="#c97f68" stroke-width="1"/>`
             : i === 1 ? `<path d="M${x - 8} ${y} C${x - 10} ${y - 8} ${x} ${y - 13} ${x + 8} ${y - 7} C${x + 6} ${y - 2} ${x + 2} ${y + 1} ${x - 8} ${y} Z" fill="${nuit ? "#7a7064" : "#f2dcc0"}" stroke="#b9987a"/><path d="M${x - 2} ${y - 3} q4 -6 8 -4" stroke="#c9a888" fill="none"/>`
               : i === 2 ? `<ellipse cx="${x}" cy="${y - 3.4}" rx="8" ry="5" fill="${nuit ? "#5a4a3a" : "#a06a3a"}"/><ellipse cx="${x - 2}" cy="${y - 5}" rx="4" ry="1.6" fill="#fff" opacity=".4"/>${[[-4, -2], [1, -1.4], [4, -4]].map(([u, v]) => `<circle cx="${x + u}" cy="${y + v}" r="1" fill="#f2dcc0"/>`).join("")}`
                 : `<path d="M${x - 7} ${y} C${x - 7} ${y - 9} ${x + 7} ${y - 9} ${x + 7} ${y} Z" fill="${nuit ? "#6a6064" : "#ffd6e0"}" stroke="#d8a0b0"/>`;
         }).join("")}</g>` : ""}
-        ${deco.has("bouee") ? `<g><ellipse cx="950" cy="384" rx="34" ry="5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/><ellipse cx="950" cy="386" rx="46" ry="7" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.2"/>
-          <defs><radialGradient id="phbd-bo" cx=".5" cy=".42" r=".55"><stop offset=".5" stop-color="#000" stop-opacity=".3"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset=".86" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient></defs>
-          <path d="M928 372 a22 14 0 1 0 44 0 a22 14 0 1 0 -44 0 Z M940 372 a10 6 0 1 1 20 0 a10 6 0 1 1 -20 0 Z" fill="${nuit ? "#7a3a3a" : "#e5484d"}" fill-rule="evenodd"/>
-          <path d="M944 359 l-4 8 M956 359 l4 8 M944 385 l-4 -8 M956 385 l4 -8" stroke="${nuit ? "#9a9590" : "#f6f1ea"}" stroke-width="7"/>
-          <path d="M928 372 a22 14 0 1 0 44 0 a22 14 0 1 0 -44 0 Z M940 372 a10 6 0 1 1 20 0 a10 6 0 1 1 -20 0 Z" fill="url(#phbd-bo)" fill-rule="evenodd"/></g>` : ""}
+        ${deco.has("bouee") ? (() => {
+          // la bouée flotte : elle monte, descend et se balance ; sous la ligne de flottaison on la voit à travers l'eau
+          const anneau = `<path d="M928 372 a22 14 0 1 0 44 0 a22 14 0 1 0 -44 0 Z M940 372 a10 6 0 1 1 20 0 a10 6 0 1 1 -20 0 Z" fill="${nuit ? "#7a3a3a" : "#e5484d"}" fill-rule="evenodd"/>
+            <path d="M944 359 l-4 8 M956 359 l4 8 M944 385 l-4 -8 M956 385 l4 -8" stroke="${nuit ? "#9a9590" : "#f6f1ea"}" stroke-width="7"/>
+            <path d="M928 372 a22 14 0 1 0 44 0 a22 14 0 1 0 -44 0 Z M940 372 a10 6 0 1 1 20 0 a10 6 0 1 1 -20 0 Z" fill="url(#phbd-bo)" fill-rule="evenodd"/>`;
+          return `<g><defs><radialGradient id="phbd-bo" cx=".5" cy=".42" r=".55"><stop offset=".5" stop-color="#000" stop-opacity=".3"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset=".86" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>
+              <clipPath id="phbd-bo-h"><rect x="900" y="330" width="100" height="47.5"/></clipPath><clipPath id="phbd-bo-b"><rect x="900" y="377.5" width="100" height="30"/></clipPath></defs>
+            <ellipse cx="950" cy="381" rx="27" ry="4.6" fill="#04243a" opacity=".25"/>
+            ${ronds(950, 378, 30, 4.6)}
+            <g clip-path="url(#phbd-bo-b)" opacity=".38"><g class="phb-flotte">${anneau}</g></g>
+            <g clip-path="url(#phbd-bo-h)"><g class="phb-flotte">${anneau}</g></g>
+            <g class="phb-clapot"><path d="M926 378 q12 2.2 24 .4 q12 1.6 24 -.4" stroke="#fff" stroke-opacity="${nuit ? .35 : .75}" stroke-width="1.3" fill="none" stroke-linecap="round"/></g></g>`;
+        })() : ""}
         ${deco.has("tiki") ? `<g>${ombre(404, 392, 18, 3.4, .22)}${portee(404, 390, long * .5, 8, .18)}
           <defs><linearGradient id="phbd-ti" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${nuit ? "#2a1e14" : "#5a3d22"}"/><stop offset=".5" stop-color="${nuit ? "#4a3624" : "#9a6a3a"}"/><stop offset="1" stop-color="${nuit ? "#20160e" : "#4a3018"}"/></linearGradient></defs>
           <path d="M393 392 V354 C393 347 397 344 404 344 C411 344 415 347 415 354 V392 Z" fill="url(#phbd-ti)" stroke="#2a1a0c" stroke-width="1"/>
@@ -891,15 +910,30 @@
           <circle cx="398.6" cy="362.6" r="1.2" fill="#1a1008"/><circle cx="409.4" cy="362.6" r="1.2" fill="#1a1008"/>
           <path d="M402.4 365.6 l1.6 4.6 l1.6 -4.6" fill="none" stroke="#2a1a0c" stroke-width="1.2"/>
           <rect x="396.6" y="373.4" width="14.8" height="5.6" rx="2" fill="#2a1a0c"/><path d="M398 376.2 h12" stroke="${nuit ? "#8a806a" : "#f2e2c0"}" stroke-width="1.4" stroke-dasharray="1.8 1"/>
-          <path d="M393 384 h22 M396 389 h16" stroke="#2a1a0c" stroke-width="1" opacity=".7"/><path d="M396 350 q8 -4 16 0" stroke="#fff" stroke-width="1.2" opacity="${nuit ? .05 : .2}" fill="none"/></g>` : ""}
-        ${deco.has("phare") ? `<g><ellipse cx="54" cy="332" rx="34" ry="5" fill="#fff" opacity=".3"/>
-          <path d="M26 334 C30 318 44 314 56 315 C70 316 80 322 82 334 Z" fill="${P.rocher[2]}"/><path d="M34 324 C42 318 54 318 62 320" stroke="${P.rocher[0]}" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/>
-          <defs><linearGradient id="phbd-ph" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${nuit ? "#8a8e94" : "#ffffff"}"/><stop offset="1" stop-color="${nuit ? "#4a4e54" : "#b9bec4"}"/></linearGradient></defs>
-          <path d="M45 318 L48 272 H62 L65 318 Z" fill="url(#phbd-ph)" stroke="#6d757c" stroke-width="1"/>
-          <path d="M46.6 300 L47.4 288 H62.6 L63.4 300 Z M45.6 314 L46 308 H64 L64.4 314 Z" fill="${nuit ? "#6a2a2a" : "#d9434a"}"/>
-          <rect x="47.6" y="262" width="14.8" height="10" rx="1" fill="${nuit ? "#ffe9a0" : "#dfe8ee"}" stroke="#3a3f44" stroke-width="1.2"/>
-          <path d="M46 262 L55 254 L64 262 Z" fill="#3a3f44"/><rect x="45.6" y="271.4" width="18.8" height="2" fill="#3a3f44"/>
-          ${nuit ? `<path d="M62 267 L170 244 L170 292 Z" fill="#ffe9a0" opacity=".16"/><circle cx="55" cy="267" r="26" fill="url(#phbd-halo)"/>` : `<path d="M50 264 l2 6" stroke="#fff" stroke-width="1.4" opacity=".6"/>`}</g>` : ""}
+          <path d="M393 384 h22 M396 389 h16" stroke="#2a1a0c" stroke-width="1" opacity=".7"/><path d="M396 350 q8 -4 16 0" stroke="#fff" stroke-width="1.2" opacity="${nuit ? .05 : .2}" fill="none"/>${butte(404, 391, 17, 3)}</g>` : ""}
+        ${deco.has("phare") ? (() => {
+          // le phare au large, sur son rocher : reflet tremblé dans l'eau, rocher mouillé à sa base, clapot d'écume
+          // et ronds au rythme du ressac ; la nuit, le faisceau balaie la mer
+          const tour = `<path d="M45 318 L48 272 H62 L65 318 Z" fill="url(#phbd-ph)" stroke="#6d757c" stroke-width="1"/>
+            <path d="M46.6 300 L47.4 288 H62.6 L63.4 300 Z M45.6 314 L46 308 H64 L64.4 314 Z" fill="${nuit ? "#6a2a2a" : "#d9434a"}"/>
+            <path d="M51.6 318 v-6.4 q3.4 -3 6.8 0 v6.4 Z" fill="#3a3f44"/><rect x="53.4" y="279" width="3.2" height="4.4" rx="1.4" fill="${nuit ? "#ffe9a0" : "#3a3f44"}"/>
+            <rect x="47.6" y="262" width="14.8" height="10" rx="1" fill="${nuit ? "#ffe9a0" : "#dfe8ee"}" stroke="#3a3f44" stroke-width="1.2"/>
+            <path d="M46 262 L55 254 L64 262 Z" fill="#3a3f44"/><rect x="44.6" y="271.4" width="20.8" height="2" fill="#3a3f44"/>
+            <path d="M45.2 271.4 v-3.4 M49 271.4 v-3.4 M61 271.4 v-3.4 M64.8 271.4 v-3.4 M45.2 268 H64.8" stroke="#3a3f44" stroke-width=".7"/>
+            <path d="M${lumD > 0 ? "58 274 L60 316" : "50 274 L48.2 316"}" stroke="#fff" stroke-opacity="${nuit ? .08 : .45}" stroke-width="1.6"/>`;
+          return `<g><defs><linearGradient id="phbd-ph" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${nuit ? "#8a8e94" : "#ffffff"}"/><stop offset="1" stop-color="${nuit ? "#4a4e54" : "#b9bec4"}"/></linearGradient>
+              <linearGradient id="phbd-ph-rf" gradientUnits="userSpaceOnUse" x1="0" y1="334" x2="0" y2="392"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+              <mask id="phbd-ph-m" maskUnits="userSpaceOnUse"><rect x="0" y="334" width="110" height="60" fill="url(#phbd-ph-rf)"/></mask></defs>
+            <g mask="url(#phbd-ph-m)" opacity="${nuit ? .4 : .45}"><g transform="translate(0 668) scale(1 -1)">${tour}<path d="M24 334 C30 316 46 311 56 312 C70 313 82 320 86 334 Z" fill="${P.rocher[3] || P.rocher[2]}"/></g>
+              <path d="M30 342 h46 M26 350 h56 M34 358 h40 M28 367 h50" stroke="${P.mer[0]}" stroke-width="1.6" opacity=".8"/></g>
+            ${ronds(55, 335, 36, 4.4)}
+            ${N.rocher("phbd-pr", 22, 336, 66, 24, { lum: lumD, coul: P.rocher, texture: tx("roche"), lichen: false })}
+            <path d="M80 336 C82 330 88 328 93 330 C96 332 96 335 95 336 Z" fill="${P.rocher[2]}"/><path d="M14 336 C15 332 20 331 23 333 L24 336 Z" fill="${P.rocher[2]}"/>
+            <path d="M22 336 C34 333 76 333 88 336 C76 338 34 338 22 336 Z" fill="#06121c" opacity=".3"/>
+            <g class="phb-clapot"><path d="M18 336 q6 -2.4 12 -.4 q7 -2 14 0 M60 335.6 q8 -2 15 0 q6 -1.6 12 .6 M88 336 q4 -1.4 8 0" stroke="#fff" stroke-opacity="${nuit ? .35 : .8}" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>
+            ${tour}
+            ${nuit ? `<g class="phb-faisceau"><path d="M62 267 L178 242 L178 294 Z" fill="#ffe9a0" opacity=".16"/></g><circle cx="55" cy="267" r="26" fill="url(#phbd-halo)"/>` : ""}</g>`;
+        })() : ""}
         ${deco.has("coffre") ? `<g>${ombre(760, 444, 30, 4, .22)}
           <defs><linearGradient id="phbd-cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nuit ? "#4a2e14" : "#9a5e2a"}"/><stop offset="1" stop-color="${nuit ? "#2a1808" : "#5a3010"}"/></linearGradient>
             <linearGradient id="phbd-or" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".4" stop-color="#f1c84a"/><stop offset="1" stop-color="#a8741a"/></linearGradient></defs>
@@ -907,15 +941,17 @@
           <rect x="738" y="424" width="44" height="20" rx="2" fill="url(#phbd-cf)" stroke="#3a1e08" stroke-width="1"/>
           ${[[744, 423], [750, 421], [756, 422], [762, 420], [768, 422], [774, 421], [753, 418], [765, 417]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="url(#phbd-or)" stroke="#8a5a12" stroke-width=".6"/>`).join("")}
           <path d="M738 424 H782 M749 424 V444 M771 424 V444" stroke="url(#phbd-or)" stroke-width="2.4"/><rect x="757" y="428" width="6" height="7" rx="1.2" fill="url(#phbd-or)" stroke="#7a4e10" stroke-width=".6"/>
-          <path d="M732 446 C744 440 776 440 788 446 C778 450 742 450 732 446 Z" fill="${P.sable[1]}"/>
+          ${butte(760, 446, 34, 6.5)}
           ${nuit ? "" : `<path d="M753 414 l1 -3 l1 3 l3 1 l-3 1 l-1 3 l-1 -3 l-3 -1 Z M770 416 l.7 -2 l.7 2 l2 .7 l-2 .7 l-.7 2 l-.7 -2 l-2 -.7 Z" fill="#fff"/>`}</g>` : ""}
-        ${deco.has("benitier") ? `<g><ellipse cx="72" cy="476" rx="40" ry="6" fill="#fff" opacity=".25"/>
+        ${deco.has("benitier") ? `<g><ellipse cx="72" cy="476" rx="40" ry="6" fill="#fff" opacity=".25"/>${ronds(72, 472, 40, 5.4, .8)}
           <defs><linearGradient id="phbd-bn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nuit ? "#8a8676" : "#f6f2e8"}"/><stop offset="1" stop-color="${nuit ? "#4a4638" : "#a89a7c"}"/></linearGradient>
             <linearGradient id="phbd-mt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3fb6a8"/><stop offset=".5" stop-color="#2a6fb0"/><stop offset="1" stop-color="#6a3fa0"/></linearGradient>
             <radialGradient id="phbd-pg" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f4eef6"/><stop offset="1" stop-color="#c8bcd0"/></radialGradient></defs>
           <path d="M40 470 C41 452 56 444 72 444 C88 444 103 452 104 470 C94 466 84 466 72 468 C60 466 50 466 40 470 Z" fill="url(#phbd-bn)" stroke="#7a6c50" stroke-width="1"/>
           <path d="M46 456 q4 -3 7 2 q4 -5 9 0 q5 -5 10 0 q5 -5 10 0 q5 -5 9 0 q3 -4 7 -2" stroke="#a89878" stroke-width="1.2" fill="none"/>
           <path d="M44 470 C54 467 90 467 100 470 C92 476 52 476 44 470 Z" fill="url(#phbd-mt)" opacity="${nuit ? .5 : .9}"/>
+          <path d="M38 471 C50 468 94 468 106 471 L106 480 L38 480 Z" fill="${P.lagon[1]}" opacity=".35"/>
+          <g class="phb-clapot"><path d="M38 471 q8 -1.6 16 0 q9 -1.6 18 0 q9 -1.6 18 0 q8 -1.6 16 0" stroke="#fff" stroke-opacity="${nuit ? .3 : .7}" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>
           <circle cx="72" cy="466" r="7" fill="url(#phbd-pg)"/><circle cx="69.6" cy="463.6" r="2" fill="#fff"/>
           ${nuit ? `<circle cx="72" cy="466" r="16" fill="#f4eef6" opacity=".15"/>` : `<path d="M80 458 l1 -3 l1 3 l3 1 l-3 1 l-1 3 l-1 -3 l-3 -1 Z" fill="#fff"/>`}</g>` : ""}
         ${e.veto ? `<g><ellipse cx="822" cy="322" rx="70" ry="6" fill="#fff" opacity=".25"/>

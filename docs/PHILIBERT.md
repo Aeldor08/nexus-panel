@@ -746,6 +746,24 @@ Sur une copie isolée, panneau du navigateur affiché :
   la lame monte (de 5 s à 1 s du cycle), 30 sinon ; l'écume fixe autour de l'île (`.phb-ecume.sync`) respire sur
   le même cycle de 6,5 s que le ressac (elle s'écarte quand la vague déferle) au lieu de 5 s.
 
+### Version 6 : décorations intégrées au sable et à l'eau (29/11/2026)
+
+- **Sur la plage** : `butte(x, y, r, h)` (js/philibert-ile.js) pose au pied d'un objet une petite butte de sable au
+  dessus aplati, avec exactement le remplissage de la plage (`phbd-sable-u` : le dégradé de la plage en coordonnées
+  de la scène, plus le grain et la texture) : on ne voit que sa crête éclairée et son côté à l'ombre (opposé au
+  soleil). Lanterne, piquet du hamac, mât du parasol, tiki et château y sont plantés ; le coffre est enfoui dans une
+  butte plus haute (il est « à moitié enfoui ») ; les coquillages ont une ombre de contact. Le parasol, dont le mât
+  tombait dans la flaque, est décalé sur le sable (+42, +12).
+- **Dans l'eau**, au rythme du ressac (6,5 s) : `ronds(x, y, rx, ry)` (deux ronds qui s'élargissent, décalés d'un
+  demi-cycle) et un clapot d'écume (`.phb-clapot`) à la ligne de flottaison.
+  - Phare : sur un rocher à facettes texturé (`N.rocher`), base mouillée, petits rochers autour ; reflet tremblé
+    dans la mer (copie retournée, fondue par un masque, rayée de vaguelettes) ; tour détaillée (porte, fenêtre,
+    garde-corps, reflet du côté du soleil) ; la nuit, le faisceau balaie la mer (`.phb-faisceau`, 9 s).
+  - Bouée : elle flotte (`.phb-flotte` : monte, descend et se balance, deux fois par cycle) ; la partie sous la
+    ligne de flottaison est découpée et vue à travers l'eau (moins opaque), avec son ombre dans l'eau.
+  - Bénitier : ronds, clapot et eau peu profonde sur le bas de la coquille.
+- Ces animations s'arrêtent avec « réduire les animations », en mode jeu et en mode repos (animations CSS).
+
 ## 17. Performance et accessibilité
 
 - Philibert du haut : un seul élément SVG, déplacé par `transform` (transition CSS), pattes et queue animées en

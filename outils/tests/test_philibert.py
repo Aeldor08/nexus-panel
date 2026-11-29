@@ -1341,6 +1341,31 @@ ok(
     and 'phb-ecume${HO ? " sync" : ""}' in ile_js,
     "boucle de la houle sans saut (crêtes numérotées d'un cycle à l'autre), 60 images/s quand elle déferle, écume au rythme du ressac",
 )
+ok(
+    "const butte = (x, y, r, h) =>" in ile_js
+    and 'id="phbd-sable-u" gradientUnits="userSpaceOnUse"' in ile_js
+    and all(k in ile_js for k in ("${butte(330, 433,", "${butte(342, 431,", "${butte(470, 439,", "${butte(404, 391,", "${butte(760, 446,", "${butte(572, 472,"))
+    and '<g transform="translate(42 12)">' in ile_js,
+    "objets de la plage plantés dans le sable (lanterne, piquet du hamac, parasol hors de la flaque, tiki, coffre enfoui, château)",
+)
+ok(
+    all(
+        k in ile_js
+        for k in (
+            'mask="url(#phbd-ph-m)"',
+            'N.rocher("phbd-pr"',
+            'class="phb-faisceau"',
+            'clip-path="url(#phbd-bo-b)"',
+            'class="phb-flotte"',
+            "${ronds(72, 472,",
+        )
+    )
+    and all(
+        k in css
+        for k in (".phb-deco-rond {", ".phb-clapot {", ".phb-flotte {", ".phb-faisceau {", "animation: phb-deco-rond 6.5s", "animation: phb-flotte 3.25s")
+    ),
+    "objets dans l'eau : phare (rocher, reflet, faisceau), bouée qui flotte (à moitié immergée), bénitier, ronds et clapot au rythme du ressac",
+)
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------
 doc = (BASE / "docs" / "PHILIBERT-REGLES.md").read_text(encoding="utf-8")

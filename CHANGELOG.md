@@ -53,11 +53,17 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   bas du tronc assombri, au lieu de racines posées sur la plage
 - La **boucle des vagues est fluide** : plus de saut toutes les 6,5 s quand le ressac recommence, la vague qui
   déferle est animée à 60 images/s, et l'écume autour de l'île respire au même rythme que le ressac
+- Les **décorations de l'île** sont mieux intégrées : sur la plage, la lanterne, le piquet du hamac, le parasol, le
+  tiki et le château sont plantés dans le sable, le coffre est vraiment à moitié enfoui, les coquillages ont leur
+  ombre ; dans l'eau, le phare se dresse sur un vrai rocher avec son reflet, son clapot d'écume et, la nuit, un
+  faisceau qui balaie la mer, la bouée flotte (elle monte, descend, se balance, à moitié immergée) et le bénitier
+  a ses ronds dans l'eau, au rythme du ressac
 - Les **accessoires de Philibert** ont leurs matières : paille tressée, toile, feutre, or brossé, nacre, velours, jade
   et corail ; le diadème de nacre retrouve son éclat (il prenait par erreur le dégradé translucide de la joue)
 
 ### Corrigé
 
+- Le **parasol** n'est plus planté au milieu de la flaque : il est sur le sable, juste à côté
 - En **mode repos** de NEXUS (fenêtre plus au premier plan), les animations de Philibert et de son île (squelette,
   crabes, goélands, palmes, houle) s'arrêtent désormais aussi, comme les animations CSS, et reprennent au retour
 - Pendant un **mini-jeu**, la faune de l'île cachée derrière le jeu se met en pause (le jeu reste plus fluide)

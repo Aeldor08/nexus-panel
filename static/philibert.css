@@ -211,6 +211,17 @@
   64% { transform: scale(1.012); opacity: .25; } 100% { transform: scale(1.022); opacity: 0; } }
 .phb-sable-mouille { animation: phb-sable-m 6.5s linear infinite; }
 @keyframes phb-sable-m { 0%, 100% { opacity: .28; } 42% { opacity: .72; } }
+/* objets dans l'eau (phare, bouée, bénitier) : ronds qui s'élargissent et clapot d'écume au rythme du ressac (6,5 s,
+   deux ronds décalés d'un demi-cycle) ; la bouée monte, descend et se balance deux fois par cycle ; le faisceau du
+   phare balaie la mer la nuit */
+.phb-deco-rond { transform-box: fill-box; transform-origin: center; animation: phb-deco-rond 6.5s ease-out infinite; }
+@keyframes phb-deco-rond { 0% { transform: scale(.7); opacity: 0; } 18% { opacity: 1; } 100% { transform: scale(1.45, 1.3); opacity: 0; } }
+.phb-clapot { animation: phb-clapot 6.5s ease-in-out infinite; }
+@keyframes phb-clapot { 0%, 100% { opacity: .55; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-.6px); } 70% { opacity: .35; transform: translateY(.4px); } }
+.phb-flotte { transform-box: view-box; transform-origin: 950px 378px; animation: phb-flotte 3.25s ease-in-out infinite; }
+@keyframes phb-flotte { 0%, 100% { transform: translateY(-1.6px) rotate(-4deg); } 50% { transform: translateY(1.4px) rotate(3.5deg); } }
+.phb-faisceau { transform-box: view-box; transform-origin: 62px 267px; animation: phb-faisceau 9s ease-in-out infinite; }
+@keyframes phb-faisceau { 0%, 100% { transform: scaleX(1); opacity: 1; } 45% { transform: scaleX(.08); opacity: .2; } 50% { transform: scaleX(-.6); opacity: .5; } 55% { transform: scaleX(.08); opacity: .2; } }
 /* traces sur le sable (empreintes de Philibert et des crabes), sable projeté, ronds dans l'eau */
 .phb-traces { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .phb-trace { position: absolute; width: calc(.95% * var(--k, 1)); height: calc(.5% * var(--k, 1)); transform: translate(-50%, -50%); border-radius: 50%;
@@ -676,7 +687,7 @@ button.phb-carte:hover:not(:disabled) { transform: translateY(-2px); box-shadow:
   .phb-mouette { transform: translateX(800%); }
   .phb-zz i { opacity: .85; } .phb-zz i:nth-child(2) { transform: translate(1cqw, -2cqw); } .phb-zz i:nth-child(3) { transform: translate(2cqw, -4cqw); }
   .phb-reflets i { opacity: .5; }
-  .phb-lame, .phb-sable-mouille, .phb-herbe, .phb-impacts i, .phb-impacts i::before, .phb-flaque.pluie, .phb-mer-tex { animation: none; }
+  .phb-deco-rond, .phb-clapot, .phb-flotte, .phb-faisceau, .phb-lame, .phb-sable-mouille, .phb-herbe, .phb-impacts i, .phb-impacts i::before, .phb-flaque.pluie, .phb-mer-tex { animation: none; }
   .phb-traces { display: none; }
   .phb-fx { display: none; }
 }
