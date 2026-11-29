@@ -1344,9 +1344,9 @@ ok(
 ok(
     "const butte = (x, y, r, h) =>" in ile_js
     and 'id="phbd-sable-u" gradientUnits="userSpaceOnUse"' in ile_js
-    and all(k in ile_js for k in ("${butte(330, 433,", "${butte(342, 431,", "${butte(470, 439,", "${butte(404, 391,", "${butte(760, 446,", "${butte(572, 472,"))
+    and all(k in ile_js for k in ("${butte(330, 433,", "${butte(342, 431,", "${butte(470, 439,", "${butte(404, 391,", "${butte(760, 446,"))
     and '<g transform="translate(42 12)">' in ile_js,
-    "objets de la plage plantés dans le sable (lanterne, piquet du hamac, parasol hors de la flaque, tiki, coffre enfoui, château)",
+    "objets de la plage plantés dans le sable (lanterne, piquet du hamac, parasol hors de la flaque, tiki, coffre enfoui)",
 )
 ok(
     all(
@@ -1417,6 +1417,21 @@ ok(
     and "transform-origin: 296px 303px" in css
     and "skewX(calc(var(--vd, 1) * (-1deg" in css,
     "hamac : cordes nouées au tronc et au piquet, éventail de cordelettes, ombrage dans la toile ; il se balance sans décrocher les cordes",
+)
+# D3 : château de sable et cœur de coquillages (choisis en quatre tours de propositions)
+ok(
+    "château de sable au seau (choisi en quatre tours de propositions)" in ile_js
+    and 'clip-path="url(#phbd-ch-cs)"' in ile_js
+    and 'const cote = lumD > 0 ? "g" : "d", dx = -versOmbre(572)' in ile_js
+    and 'class="phb-rides"' in ile_js
+    and ".phb-rides {" in css,
+    "château au seau : texture limitée à la silhouette, ombres douces et ombre portée qui suivent le soleil ou la lune",
+)
+ok(
+    "cœur et flèche tracés dans le sable avec le bâton posé à droite" in ile_js
+    and "const trait = (pts, ferme) =>" in ile_js
+    and "#fff6dc" not in ile_js.split("cœur et flèche tracés")[1][:3000],
+    "cœur de coquillages : cœur et flèche tracés au bâton (traits foncés seulement), coquillages, étoile de mer, bâton à droite",
 )
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------

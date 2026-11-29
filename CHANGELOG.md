@@ -68,6 +68,11 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   (corde nouée au tronc et au piquet, éventail de cordelettes), ombres du hamac plus justes ; le hamac se balance au
   vent et les franges du parasol flottent, la nuit deux papillons de nuit tournent autour de la lanterne allumée,
   le tiki est sculpté plus profond avec un peu de mousse à son pied
+- Nouveau **château de sable** : moulé au seau (trois tours cerclées, créneaux, meurtrières, porte au coquillage,
+  douves en eau), drapeau au vent ; ses ombres suivent le soleil ou la lune (côté à l'ombre bleuté, ombre au sol qui
+  s'allonge au coucher)
+- Les **coquillages décoratifs** deviennent un cœur traversé d'une flèche, tracé dans le sable avec un bâton laissé à
+  côté, des coquillages le long du trait et une étoile de mer au milieu
 - Les **accessoires de Philibert** ont leurs matières : paille tressée, toile, feutre, or brossé, nacre, velours, jade
   et corail ; le diadème de nacre retrouve son éclat (il prenait par erreur le dégradé translucide de la joue)
 

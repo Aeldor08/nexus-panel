@@ -837,70 +837,20 @@ navigateur (`requestIdleCallback`, jamais d'un seul bloc), puis posées dans la 
 - **Tiki** : bois veiné, creux de sculpture plus marqués, reflet du côté du soleil, mousse et lichen à son pied.
 - Ces animations s'arrêtent avec « réduire les animations », en mode jeu et en mode repos.
 
-## 17. Performance et accessibilité
+### Version 6, D3 : sable et trésors (choisis en quatre tours)
 
-- Philibert du haut : un seul élément SVG, déplacé par `transform` (transition CSS), pattes et queue animées en
-  CSS ; minuterie d'humeur toutes les quelques secondes, rien quand l'onglet est caché, rien en mode jeu
-  (`body.gamemode`) ; immobile avec `prefers-reduced-motion`. Lecture de l'état toutes les 60 s (onglet visible).
-- Il marche dans un couloir à lui sous la barre du haut : il ne recouvre jamais un bouton, et seul son corps est
-  cliquable (bouton nommé, focus visible, Entrée l'ouvre).
-- L'île : animations CSS seulement (vagues, nuages, pluie, crabes, mouettes), coupées en mode jeu et avec
-  `prefers-reduced-motion` ; le mini-jeu « Pluie de feuilles » dessine avec `nxImage()` (60 i/s au plus) et
-  s'arrête quand l'onglet est caché. Fenêtre `<dialog>` : Échap ferme, boutons nommés, focus visible.
-- Squelette (version 4) : une seule boucle `requestAnimationFrame` pour tous les Philibert visibles, 60 images/s au
-  plus (30 pour celui du haut, 15 à 24 au repos) ; environ 0,9 ms par image en marche et 0,25 ms au repos (la position à
-  l'écran n'y est lue que 2 à 3 fois par seconde), toutes les lectures avant toutes les écritures (une seule mise en page) ; rien quand l'onglet est caché
-  ou le dessin invisible ; en mode jeu et avec « réduire les animations » : pose fixe, mise à jour seulement quand son
-  état change. Une erreur sur un Philibert ne fige jamais les autres.
-- Version 3 : le décor reste un dessin fixe recalculé seulement quand le ciel change (phase, météo, saison, demi-heure),
-  les filtres (flou des ombres et des nuages, caustiques) sont donc calculés une fois ; ce qui bouge reste en
-  `transform`/`opacity`. Les dégradés de chaque dessin de Philibert ont un préfixe par endroit de la page (`uid`),
-  pour qu'un dessin caché ne prive jamais un autre de ses dégradés.
+Chaque objet a été choisi parmi trois propositions, puis affiné en trois tours de trois variantes (planches de choix
+sur la copie de test), avec les retouches demandées à chaque tour.
 
-## 18. Où j'en suis / reste à faire
-
-État au 16/11/2026 (une seule longue session a couvert les deux sessions prévues).
-
-**Fait et vérifié**
-- Moteur serveur complet (`philibert.py`) et routes `/api/philibert…` ; 133 tests sans navigateur
-  (`outils/tests/test_philibert.py`, inscrit dans `run_all.py`) : temps simulé, nuit ralentie, planchers d'absence,
-  chaleur jour/nuit/pluie/lampe, refus des aliments non végétaux, maladie → remède / repos au chaud, vétérinaire
-  (gel, retour, carte postale, coût jamais bloquant), aucune mort après 1, 3 et 8 semaines d'absence, pension et
-  vacances, vitesse lente, évolution et les 5 variantes, boutique et garde-robe, mini-jeux et anti-triche,
-  discipline, réglages, nouvel œuf, routes HTTP.
-- Philibert du haut (`philibert.js`) : couloir sous la barre du haut, marche (transition de `transform`),
-  regards, clignements, hochements, fanon, bain de soleil à plat ventre, sommeil (Zzz), bulles d'humeur, panneau
-  « chez le vétérinaire / en pension », notification Windows facultative ; seul son corps est cliquable.
-- Dessin original (`philibert-dessin.js`) : 5 stades, 5 variantes, humeurs (calme, joyeux, dort, malade, froid,
-  grognon), mue, ventre rond, 5 accessoires, œuf qui se fend.
-- L'île (`philibert-ile.js`) : ciel par phase et météo, soleil/lune qui suivent l'heure, étoiles, nuages,
-  mouettes, vagues, crabes, pluie, arc-en-ciel, île voisine avec la cabane de la voisine, barque de la tortue
-  vétérinaire, palmier, rocher chaud, flaque, lanterne (lumière), lampe chauffante, déco, crottes cliquables ;
-  jauges, « ce qui ne va pas », évènements, tous les soins, panneaux nourrir / bain / jouer / boutique /
-  garde-robe / carnet / réglages, carte postale, bandeaux de succès et de fiches.
-- Mini-jeux (`philibert-jeux.js`) : Pluie de feuilles (canevas + `nxImage`), Gauche ou droite ?, En rythme.
-- Vérifié dans le navigateur intégré (copie isolée, port 8015) : jour, nuit, coucher + pluie, aube + arc-en-ciel,
-  boutique, nourrir, 3 mini-jeux joués jusqu'au bout, téléphone (375 px), Échap (panneau puis île), mode jeu
-  (animations coupées), profils Pure, Sakura, Dés du destin, Phosphore, Néon minuit (couloir bien placé).
-
-**Pas pu être vérifié**
-- Mesure réelle du coût CPU de l'iguane du haut (le panneau du navigateur était masqué pendant la session : les
-  images y sont ralenties). Par construction : aucune boucle d'animation en JavaScript, déplacement par
-  `transform` (composité), pattes animées par `steps()` seulement pendant la marche, rien quand l'onglet est caché.
-- Les notifications Windows et Discord (code en place, non déclenchées pour de vrai).
-- Les profils Ardoise et Pluie d'étoiles en capture (même mécanisme d'en-tête que les autres).
-
-**Version 2 (16/11/2026)** — faites et vérifiées dans la copie isolée : tuile du sommaire (accès direct aux
-panneaux), course au rocher chaud jouée jusqu'au bout (arrivée sur le vrai rocher, gain calculé par le serveur),
-saisons (jour, nuit, pluie), album après un nouvel œuf, nouvelles animations et nouveau design (jour, nuit,
-téléphone). 151 tests serveur.
-
-**Version 3 (16/11/2026)** — dessin réaliste de Philibert, de l'île, des objets et des mini-jeux, vérifié dans la
-copie isolée : jour, coucher, nuit (lune à sa phase réelle), pluie, saisons, toutes les décorations, boutique et
-nourriture, pluie de feuilles et course jouées jusqu'au bout, pancarte du vétérinaire, téléphone (375 px).
-Pas mesuré : le coût réel des nouveaux filtres sur une petite carte graphique (calculés une fois par changement de ciel).
-
-**Idées pour la suite**
-- Plus d'évènements de saison (ponte de tortues marines au printemps, grande marée en saison des pluies).
-- Une fiche « Le savais-tu ? » illustrée.
-- Sons plus riches (toujours synthétisés, pas de fichiers).
+- **Château de sable** (au seau, ombres douces) : trois tours moulées au seau (cerclages en relief, meurtrières,
+  créneaux), remparts, porte surmontée d'un coquillage, douves en eau (rides qui glissent au rythme du ressac), sable
+  humide plus foncé en bas, texture de sable moulé limitée à la silhouette (`clipPath` posé sur chaque calque : un
+  groupe découpé isolerait le mélange). Ombres qui suivent la lumière de l'île : chaque tour et le rempart se teintent
+  de bleu du côté opposé au soleil (ou à la lune) ; l'ombre au sol est la silhouette du château projetée à l'opposé
+  de l'astre (`matrix`, courte à midi, longue au coucher, très légère la nuit, floue). Drapeau à bande blanche au vent.
+  Dessin local 160 × 100 posé à l'échelle 0,5 (base des tours à y = 473 sur la plage).
+- **Coquillages décoratifs** : un cœur traversé d'une flèche (pointe et empennage), tracés dans le sable avec le
+  bâton posé à droite : sillon marron foncé seulement, épaisseur et petite tremblote de la main, marques où le bâton
+  est entré et s'est levé ; 14 coquillages le long du cœur (ombre de contact), étoile de mer au milieu (un bras qui
+  bouge), éclats de nacre au soleil. Échelle 0,55.
+- **Coffre** : en cours de validation (le coffre d'avant reste en place).

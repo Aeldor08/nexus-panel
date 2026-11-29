@@ -954,20 +954,76 @@
           <path d="M410 352 C430 340 450 332 470 316 C490 332 510 340 530 352" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="2"/>
           <path d="M470 316 L410 352 Q440 358 470 354 Z" fill="#fff" opacity="${lumD < 0 ? .18 : 0}"/><path d="M470 316 L530 352 Q500 358 470 354 Z" fill="#000" opacity=".14"/>
           <circle cx="470" cy="314" r="2.6" fill="#c9c2b6"/></g>` : ""}
-        ${deco.has("chateau") ? `<g>${ombre(572, 472, 34, 4, .16)}
-          <defs><linearGradient id="phbd-ch" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${nuit ? "#6a604c" : "#e3c994"}"/><stop offset="1" stop-color="${nuit ? "#4d4538" : "#b9995e"}"/></linearGradient></defs>
-          <path d="M546 472 V448 h3 v-3 h3 v3 h3 v-3 h3 v3 h2 V472 Z M584 472 V448 h3 v-3 h3 v3 h3 v-3 h3 v3 h2 V472 Z" fill="url(#phbd-ch)"/>
-          <path d="M558 472 V440 h3 v-4 h3 v4 h3 v-4 h3 v4 h3 v-4 h3 v4 h3 V472 Z" fill="url(#phbd-ch)"/>
-          <path d="M567 472 v-8 q4 -5 8 0 v8 Z" fill="${nuit ? "#2e2a22" : "#8a6f42"}"/><rect x="551" y="454" width="3" height="4" fill="${nuit ? "#2e2a22" : "#9a7e50"}"/><rect x="589" y="454" width="3" height="4" fill="${nuit ? "#2e2a22" : "#9a7e50"}"/>
-          <path d="M571 436 V418" stroke="#7a5a3a" stroke-width="1.2"/><path d="M571 418 l11 3 l-11 4 Z" fill="#d9434a"/>
-          ${butte(572, 472, 32, 2.2)}<ellipse cx="572" cy="475" rx="34" ry="3.2" fill="${P.lagon[1]}" opacity=".45"/></g>` : ""}
-        ${deco.has("coquillages_deco") ? `<g>${[0, 1, 2, 3].map(i => `<ellipse cx="${692 + i * 26 + lumD * -1.5}" cy="477" rx="9" ry="1.8" fill="#3b2a12" opacity=".2"/>`).join("")}${[0, 1, 2, 3].map(i => {
-          const x = 692 + i * 26, y = 476;
-          return i === 0 ? `<path d="M${x - 9} ${y} C${x - 10} ${y - 12} ${x + 10} ${y - 12} ${x + 9} ${y} Z" fill="${nuit ? "#7a6a64" : "#f4b8a0"}"/><path d="M${x} ${y} L${x} ${y - 10} M${x} ${y} L${x - 5} ${y - 9} M${x} ${y} L${x + 5} ${y - 9} M${x} ${y} L${x - 8} ${y - 5} M${x} ${y} L${x + 8} ${y - 5}" stroke="#c97f68" stroke-width="1"/>`
-            : i === 1 ? `<path d="M${x - 8} ${y} C${x - 10} ${y - 8} ${x} ${y - 13} ${x + 8} ${y - 7} C${x + 6} ${y - 2} ${x + 2} ${y + 1} ${x - 8} ${y} Z" fill="${nuit ? "#7a7064" : "#f2dcc0"}" stroke="#b9987a"/><path d="M${x - 2} ${y - 3} q4 -6 8 -4" stroke="#c9a888" fill="none"/>`
-              : i === 2 ? `<ellipse cx="${x}" cy="${y - 3.4}" rx="8" ry="5" fill="${nuit ? "#5a4a3a" : "#a06a3a"}"/><ellipse cx="${x - 2}" cy="${y - 5}" rx="4" ry="1.6" fill="#fff" opacity=".4"/>${[[-4, -2], [1, -1.4], [4, -4]].map(([u, v]) => `<circle cx="${x + u}" cy="${y + v}" r="1" fill="#f2dcc0"/>`).join("")}`
-                : `<path d="M${x - 7} ${y} C${x - 7} ${y - 9} ${x + 7} ${y - 9} ${x + 7} ${y} Z" fill="${nuit ? "#6a6064" : "#ffd6e0"}" stroke="#d8a0b0"/>`;
-        }).join("")}</g>` : ""}
+        ${deco.has("chateau") ? (() => {
+          // château de sable au seau (choisi en quatre tours de propositions) : trois tours moulées au seau, cerclages en
+          // relief, meurtrières, créneaux, remparts, porte avec un coquillage, douves en eau ; sable humide plus foncé en bas,
+          // texture de sable moulé limitée à la silhouette. Ombres douces qui suivent la lumière de l'île : chaque tour se teinte
+          // de bleu du côté opposé au soleil (ou à la lune) ; l'ombre au sol est la silhouette du château projetée à l'opposé de
+          // l'astre (courte à midi, longue au coucher, très légère la nuit). Dessin local 160 × 100, posé à l'échelle 0,5.
+          const c = nuit ? ["#7a6e56", "#625844", "#4d4535"] : ["#efd59e", "#d6b47a", "#b9955c"];
+          const cote = lumD > 0 ? "g" : "d", dx = -versOmbre(572) * (1 - S.haut) * 1.4, sy = .16, base = 78;
+          const tours = [[40, 26, 13], [120, 24, 12], [80, 36, 15]];
+          const face = (x, h, w) => `M${x - w} 78 L${x - w * .82} ${78 - h} H${x + w * .82} L${x + w} 78 Z`;
+          const crens = (x, h, w) => `M${x - w * .82} ${78 - h} h${w * .33} v-4 h${w * .33} v4 h${w * .32} v-4 h${w * .33} v4 h${w * .32}`;
+          const rempart = "M30 78 V64 h6 v-3 h5 v3 h6 v-3 h5 v3 h40 v-3 h5 v3 h6 v-3 h5 v3 h6 V78 Z";
+          const silhouette = `<path d="M30 78 V61 H130 V78 Z"/>${tours.map(([x, h, w]) => `<path d="${face(x, h, w)}"/><path d="${crens(x, h, w)} v4 H${x - w * .82} Z"/>`).join("")}<path d="M80 42 V18 h1 V42 Z"/>`;
+          const tour = (x, h, w) => `<path d="${face(x, h, w)}" fill="url(#phbd-ch)"/><path d="${crens(x, h, w)}" fill="url(#phbd-ch)"/>
+            ${[.35, .7].map(f => `<path d="M${x - w * (1 - .18 * f)} ${78 - h * f} H${x + w * (1 - .18 * f)}" stroke="#fff" stroke-opacity="${nuit ? .12 : .3}" stroke-width=".8"/><path d="M${x - w * (1 - .18 * f)} ${78 - h * f + 1.2} H${x + w * (1 - .18 * f)}" stroke="#000" stroke-opacity=".12" stroke-width=".9"/>`).join("")}
+            <rect x="${x - .9}" y="${78 - h * .6}" width="1.8" height="${h * .18}" rx=".9" fill="#5a3c18" opacity=".7"/>
+            <path d="${face(x, h, w)}" fill="url(#phbd-ch-o${cote})"/><path d="M${x - w * .82} ${78 - h - 4} H${x + w * .82} V${78 - h} H${x - w * .82} Z" fill="url(#phbd-ch-o${cote})"/>`;
+          return `<g><defs><linearGradient id="phbd-ch" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c[0]}"/><stop offset=".6" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient>
+              <linearGradient id="phbd-ch-od" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a3060" stop-opacity="0"/><stop offset=".5" stop-color="#2a3060" stop-opacity=".05"/><stop offset="1" stop-color="#2a3060" stop-opacity="${nuit ? .3 : .24}"/></linearGradient>
+              <linearGradient id="phbd-ch-og" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#2a3060" stop-opacity="0"/><stop offset=".5" stop-color="#2a3060" stop-opacity=".05"/><stop offset="1" stop-color="#2a3060" stop-opacity="${nuit ? .3 : .24}"/></linearGradient>
+              <linearGradient id="phbd-ch-hu" gradientUnits="userSpaceOnUse" x1="0" y1="78" x2="0" y2="54"><stop offset="0" stop-color="#5a3c18" stop-opacity=".3"/><stop offset="1" stop-color="#5a3c18" stop-opacity="0"/></linearGradient>
+              <clipPath id="phbd-ch-cs"><path d="${rempart}"/>${tours.map(([x, h, w]) => `<path d="${face(x, h, w)}"/><path d="${crens(x, h, w)} v4 H${x - w * .82} Z"/>`).join("")}</clipPath>
+              ${motifL("phbd-m-sm", "sablemoule", "scale(.84)")}</defs>
+            <g transform="translate(532 434) scale(.5)">
+              <g transform="matrix(1 0 ${(-dx).toFixed(3)} ${-sy} ${(dx * base).toFixed(2)} ${(base * (1 + sy)).toFixed(2)})" fill="#3b2a12" opacity="${nuit ? .1 : (.12 + .1 * (1 - S.haut)).toFixed(2)}" filter="url(#phbd-flou)">${silhouette}</g>
+              <ellipse cx="80" cy="84" rx="60" ry="7" fill="${nuit ? "#3a3022" : "#9a7a4a"}" opacity=".35"/><ellipse class="phb-douves" cx="80" cy="85" rx="52" ry="4.4" fill="${P.lagon[1]}"/><ellipse cx="80" cy="85" rx="52" ry="4.4" fill="${P.lagon[2]}" opacity=".5"/>
+              <g class="phb-rides"><path d="M30 83.4 h6 M44 86 h5 M62 84 h8 M90 86.4 h6 M112 84 h7 M120 86 h4" stroke="#fff" stroke-opacity="${nuit ? .3 : .8}" stroke-width=".8" stroke-linecap="round"/></g>
+              <path d="${rempart}" fill="url(#phbd-ch)"/><path d="${rempart}" fill="url(#phbd-ch-o${cote})" opacity=".7"/>
+              ${tours.map(([x, h, w]) => tour(x, h, w)).join("")}
+              <path d="M74 78 v-10 q6 -7 12 0 v10 Z" fill="${nuit ? "#3a2e1e" : "#6a4a2a"}" opacity=".8"/>
+              <g transform="translate(80 64.4) scale(.32)"><path d="M-9 0 C-10 -12 10 -12 9 0 Z" fill="${nuit ? "#7a6a64" : "#f6c8c0"}"/>${[-6, 0, 6].map(a => `<path d="M0 0 L${a} -9" stroke="#c97f68" stroke-width="1.4"/>`).join("")}</g>
+              <rect clip-path="url(#phbd-ch-cs)" x="26" y="54" width="108" height="24" fill="url(#phbd-ch-hu)"/>
+              ${tx("sablemoule") ? `<path clip-path="url(#phbd-ch-cs)" d="M26 78 L28 30 H132 L134 78 Z" fill="url(#phbd-m-sm)" ${inc} opacity="${nuit ? .42 : .7}"/>` : ""}
+              <path d="M80 38 V18" stroke="#6a4a2a" stroke-width="1.1"/><circle cx="80" cy="17.4" r=".9" fill="#e8c84a"/>
+              <g class="phb-drapeau"><path d="M80 18 l15 3.6 l-15 4.6 Z" fill="${nuit ? "#6a2a2a" : "#d9434a"}"/><path d="M80 21.4 l13.4 .4 l-13.4 1.2 Z" fill="${nuit ? "#9a9590" : "#fff"}" opacity=".9"/></g></g></g>`;
+        })() : ""}
+        ${deco.has("coquillages_deco") ? (() => {
+          const n = nuit, k = (j, a) => n ? a : j;
+          const coq = {
+            st: (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 0 C-10 -12 10 -12 9 0 Z" fill="${k("#f4b8a0", "#7a6a64")}"/>${[-8, -4, 0, 4, 8].map(a => `<path d="M0 0 L${a * .9} ${-10 + Math.abs(a) * .3}" stroke="#c97f68" stroke-width=".9"/>`).join("")}</g>`,
+            porc: (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="-3" rx="8" ry="5" fill="${k("#a06a3a", "#5a4a3a")}"/><ellipse cx="-2" cy="-5" rx="4" ry="1.6" fill="#fff" opacity=".45"/></g>`,
+            bulot: (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-8 0 C-10 -8 0 -13 8 -7 C6 -2 2 1 -8 0 Z" fill="${k("#f2dcc0", "#7a7064")}" stroke="#b9987a" stroke-width=".6"/></g>`,
+            rose: (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-7 0 C-7 -9 7 -9 7 0 Z" fill="${k("#ffd6e0", "#6a6064")}" stroke="#d8a0b0" stroke-width=".6"/></g>`,
+          };
+          // cœur et flèche tracés dans le sable avec le bâton posé à droite (choisis en quatre tours de propositions) :
+          // sillon marron foncé seulement, épaisseur et petite tremblote de la main, marques où le bâton est entré et
+          // s'est levé ; coquillages le long du cœur, étoile de mer au milieu
+          const coeur = (n, cx = 72, cy = 50, sx = 1.7, sy = 1.45) => Array.from({ length: n }, (_, i) => {
+            const t = i / n * Math.PI * 2, x = 16 * Math.pow(Math.sin(t), 3), y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            return [cx + x * sx, cy + y * sy];
+          });
+          const trait = (pts, ferme) => {
+            const h = i => Math.sin(i * 1.7) * .25 + Math.sin(i * .63 + 1) * .2, P = pts.map(([x, y], i) => [x + h(i), y + h(i + 9)]), m = P.length - 1;
+            const d = "M" + P.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(" L") + (ferme ? " Z" : "");
+            return `<path d="${d}" stroke="${k("#8a6438", "#4a3620")}" stroke-width="2" opacity=".85"/><path d="${d}" stroke="${k("#6a4a26", "#3a2814")}" stroke-width=".9" opacity=".75" transform="translate(.3 .3)"/>
+              ${ferme ? "" : `<ellipse cx="${P[0][0].toFixed(1)}" cy="${P[0][1].toFixed(1)}" rx="1.8" ry="1.2" fill="#8a6a3a" opacity=".45"/><ellipse cx="${P[m][0].toFixed(1)}" cy="${P[m][1].toFixed(1)}" rx="1.1" ry=".8" fill="#8a6a3a" opacity=".3"/>`}`;
+          };
+          const tige = Array.from({ length: 24 }, (_, i) => [30 + i * (82 / 23), 64 - i * (30 / 23)]);
+          const traits = trait(coeur(70), true) + trait(tige, false) + [[[103.6, 35], [112, 34]], [[112, 34], [107.6, 40.4]], [[35, 62.4], [30.4, 57.6]], [[35, 62.4], [32.6, 68]], [[39.4, 60.8], [35, 56]], [[39.4, 60.8], [37, 66.6]]].map(s2 => trait(s2, false)).join("");
+          const pts = coeur(14);
+          return `<g transform="translate(694 442) scale(.55)"><g fill="none" stroke-linecap="round" stroke-linejoin="round">${traits}</g>
+            ${pts.map(([x, y]) => `<ellipse cx="${(x + .8 - lumD * .8).toFixed(1)}" cy="${(y + 1).toFixed(1)}" rx="4" ry="1.2" fill="#3b2a12" opacity=".2"/>`).join("")}
+            ${pts.map(([x, y], i) => [coq.rose, coq.st, coq.bulot, coq.porc][i % 4](x.toFixed(1), y.toFixed(1), .55)).join("")}
+            <g transform="translate(72 50) scale(.95) rotate(12)"><path class="phb-etoile-bras" d="M0 -9 L2.4 -3 L8.6 -2.8 L3.8 1.2 L5.4 7.4 L0 3.8 L-5.4 7.4 L-3.8 1.2 L-8.6 -2.8 L-2.4 -3 Z" fill="${k("#e8743a", "#6a3a22")}" stroke="#c0521e" stroke-width=".6"/>
+              ${[[0, -5], [4, -1.6], [2.6, 3.6], [-2.6, 3.6], [-4, -1.6], [0, 0]].map(([u, v]) => `<circle cx="${u}" cy="${v}" r=".75" fill="${k("#ffc890", "#8a5a3a")}"/>`).join("")}</g>
+            <ellipse cx="130" cy="80" rx="20" ry="2" fill="#3b2a12" opacity=".16"/>
+            <path d="M112 84 C124 79 138 72 152 66" stroke="${k("#b4a280", "#4a4234")}" stroke-width="3.4" stroke-linecap="round"/><path d="M114 83.4 C126 78.4 139 71.6 151 66.4" stroke="${k("#ddd0b0", "#5a5242")}" stroke-width="1.1" stroke-linecap="round"/>
+            <path d="M128 76.6 l2 -2 M140 70.4 l2.4 -1.4" stroke="#8a7a5a" stroke-width=".7"/><path d="M112 84 l3 -1.4" stroke="${k("#d8b67c", "#5a5040")}" stroke-width="3.6" stroke-linecap="round"/>
+            ${n ? "" : [[50, 42, 0], [94, 42, 1.4], [72, 72, 2.4]].map(([x, y, d]) => `<path class="phb-eclat" style="animation-delay:-${d}s" d="M${x} ${y - 2.6} l.7 2 l2 .6 l-2 .7 l-.7 2 l-.7 -2 l-2 -.7 l2 -.6 Z" fill="#fff"/>`).join("")}</g>`;
+        })() : ""}
         ${deco.has("bouee") ? (() => {
           // la bouée flotte : elle monte, descend et se balance ; sous la ligne de flottaison on la voit à travers l'eau
           const anneau = `<path d="M928 372 a22 14 0 1 0 44 0 a22 14 0 1 0 -44 0 Z M940 372 a10 6 0 1 1 20 0 a10 6 0 1 1 -20 0 Z" fill="${nuit ? "#7a3a3a" : "#e5484d"}" fill-rule="evenodd"/>
