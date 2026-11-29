@@ -787,7 +787,7 @@
       ${reflets}
       <svg class="phb-l phb-miroite" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path d="${crete2}" stroke="#fff" stroke-opacity="${nuit ? .1 : .26}" stroke-width="1" fill="none"/></svg>
       ${HO ? `<canvas class="phb-l phb-houle" data-houle data-crete="${nuit ? "#c8d7ff" : ph === "jour" ? "#ffffff" : "#ffe2c4"}" data-creux="${P.mer[1]}" data-ecume="${nuit ? "#dce6ff" : "#ffffff"}"${nuit ? " data-nuit" : ""} aria-hidden="true"></canvas>` : ""}
-      <svg class="phb-l phb-ecume" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+      <svg class="phb-l phb-ecume${HO ? " sync" : ""}" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
         <path d="${ILE}" ${autour(1.028, 1.085)} fill="#effcf8" opacity=".35"/>
         <path d="${ecume(1.026, 1.08, 1, 150)}" fill="#fff" opacity="${nuit ? .5 : .9}"/>
         <path d="${ecume(1.05, 1.16, .6, 90)}" fill="#fff" opacity="${nuit ? .25 : .5}"/>
@@ -833,7 +833,8 @@
         ${solSaison(P)}
         ${ombre(262, 426, 34, 6, .22)}${portee(262, 424, long * 1.15, 6, .2)}
         ${ombres ? `<ellipse cx="${262 + sens * long * 1.3}" cy="452" rx="74" ry="12" fill="#3b2a12" opacity=".14" filter="url(#phbd-flou)"/>` : ""}
-        ${N.stipe({ id: "phbd", base: [262, 426], c1: [258, 362], c2: [246, 292], cime: [222, 200], w0: 23, w1: 12, lum: lumD, coul: P.stipe, clair: nuit ? "#7a7068" : "#e8d6b6", texture: tx("ecorce") })}
+        ${N.stipe({ id: "phbd", base: [262, 426], c1: [258, 362], c2: [246, 292], cime: [222, 200], w0: 23, w1: 12, lum: lumD, coul: P.stipe, clair: nuit ? "#7a7068" : "#e8d6b6", texture: tx("ecorce"),
+          sol: { sable: P.sable, y: [338, 500], grain: "phbd-grain", texture: tx("sable"), texOp: nuit ? .35 : .5, racine: nuit ? "#3e3430" : met === "pluie" ? "#6a4a36" : "#7d5638" } })}
         ${portee(330, 432, long * .7, 3, .2)}
         <rect x="326.5" y="362" width="7" height="72" rx="2" fill="url(#phbd-bois)"/>
         <path d="M327.5 374 v52 M331.5 368 v58" stroke="#000" stroke-opacity=".15" stroke-width=".8"/>

@@ -1302,8 +1302,8 @@ ordre_v = [index.find(f"/static/js/{f}.js") for f in ("philibert-moteur", "phili
 ok(all(i > 0 for i in ordre_v) and ordre_v == sorted(ordre_v), "houle chargée après le moteur et avant l'île")
 ok(
     all(k in vagues_js for k in ("CYCLE = 6.5", "VAGUES = 6", ".phb-lame", "getAnimations()", 'getContext("2d")', "lagon", "embruns", "Mo.ajouter(h)"))
-    and "cadence() { return 30; }" in vagues_js,
-    "houle : crêtes en perspective qui s'effacent dans le lagon, vague qui déferle à l'horloge du ressac, canvas à 30 images/s",
+    and "? 60 : 30; }" in vagues_js,
+    "houle : crêtes en perspective qui s'effacent dans le lagon, vague qui déferle à l'horloge du ressac, canvas à 30 images/s (60 quand elle déferle)",
 )
 ok(
     "data-houle" in ile_js and "PhilibertVagues.animer(dec)" in ile_js and ".phb-houle { pointer-events: none; }" in css,
@@ -1328,6 +1328,18 @@ ok(
     ".phb-dlg[data-nuit] :is(.phb-crabe, .phb-violon)" in css
     and '.phb-dlg[data-phase="coucher"] :is(.phb-crabe, .phb-violon, .phb-mouette, .phb-goeland-sol)' in css,
     "la faune prend la lumière de la nuit, du coucher et de l'aube",
+)
+ok(
+    "function piedDansLeSable(" in nature_js and 'sol: { sable: P.sable, y: [338, 500], grain: "phbd-grain"' in ile_js and '${pied ? "" :' in nature_js,
+    "pied du cocotier planté dans une butte de sable (remplissage de la plage), racines qui y plongent",
+)
+ok(
+    "this.cycles++" in vagues_js
+    and "const idB = tau >= 5.2 ? this.cycles : this.cycles - 1" in vagues_js
+    and "this.tau >= 5 || this.tau < 1 ? 60 : 30" in vagues_js
+    and ".phb-ecume.sync { animation: phb-ecume-s 6.5s" in css
+    and 'phb-ecume${HO ? " sync" : ""}' in ile_js,
+    "boucle de la houle sans saut (crêtes numérotées d'un cycle à l'autre), 60 images/s quand elle déferle, écume au rythme du ressac",
 )
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------

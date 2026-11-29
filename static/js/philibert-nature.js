@@ -2,7 +2,7 @@
 /* Éléments de nature de l'île de Philibert (SVG originaux, d'après des observations réelles), partagés par l'île
    (philibert-ile.js) et les mini-jeux (philibert-jeux.js) :
    - cocotier : stipe courbe, gris-brun, annelé par les cicatrices des palmes tombées (plus serrées en haut),
-     base renflée et racines ; palmes pennées (une nervure, des dizaines de folioles étroites qui retombent en V),
+     base renflée et racines (sur l'île : pied planté dans une butte de sable, racines fines qui y plongent) ; palmes pennées (une nervure, des dizaines de folioles étroites qui retombent en V),
      une vieille palme sèche qui pend, grappe de noix vertes et brunes ;
    - nuages cumulus : sommet bombé et éclairé, base plate et plus sombre ; plus petits et plus plats vers l'horizon ;
    - oiseaux : goéland argenté en vol (bras et main de l'aile articulés pour un vrai battement) et posé (il marche),
@@ -50,14 +50,63 @@
     const id = o.id;
     const racines = [[-1, 18, 6], [-.6, 12, 8], [.5, 14, 7], [1, 20, 5], [0, 4, 9]].map(([dx, l, y]) =>
       `M${r1(o.base[0] + dx * o.w0 * .3)} ${r1(o.base[1] - 2)} q${r1(dx * l * .5)} ${r1(y * .4)} ${r1(dx * l)} ${y}`).join(" ");
+    const pied = o.sol ? piedDansLeSable(o, larg(0), cote, id, L) : null;
     return `<defs><linearGradient id="${id}-st" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0" stop-color="${L ? o.coul[0] : o.coul[2]}"/><stop offset=".32" stop-color="${L ? o.coul[1] : o.coul[2]}"/>
-        <stop offset=".62" stop-color="${L ? o.coul[2] : o.coul[1]}"/><stop offset="1" stop-color="${L ? o.coul[1] : o.coul[0]}"/></linearGradient></defs>
-      <path d="${racines}" stroke="${o.coul[0]}" stroke-width="4" stroke-linecap="round" fill="none" opacity=".85"/>
+        <stop offset=".62" stop-color="${L ? o.coul[2] : o.coul[1]}"/><stop offset="1" stop-color="${L ? o.coul[1] : o.coul[0]}"/></linearGradient>${pied ? pied.defs : ""}</defs>
+      ${pied ? "" : `<path d="${racines}" stroke="${o.coul[0]}" stroke-width="4" stroke-linecap="round" fill="none" opacity=".85"/>`}
       <path d="${contour}" fill="url(#${id}-st)"/>${o.texture ? `<path d="${contour}" fill="url(#${o.texture})" style="mix-blend-mode:overlay"/>` : ""}
       <path d="${fibres}" stroke="${o.coul[0]}" stroke-width=".8" fill="none" opacity=".25"/>
       <path d="${reflets}" stroke="${o.clair}" stroke-width="1.1" fill="none" opacity=".28"/>
-      <path d="${anneaux}" stroke="${o.coul[0]}" stroke-width="1.5" fill="none" opacity=".55" stroke-linecap="round"/>`;
+      <path d="${anneaux}" stroke="${o.coul[0]}" stroke-width="1.5" fill="none" opacity=".55" stroke-linecap="round"/>${pied ? pied.corps : ""}`;
+  }
+  // Le pied du cocotier planté dans le sable (o.sol = { sable: [clair, moyen, foncé], y: [haut, bas] du dégradé de la
+  // plage, grain, texture, texOp : la butte a exactement le remplissage de la plage ; racine }) : le bas du
+  // tronc assombri et poussiéreux, une touffe de racines fines qui sortent du renflement et plongent dans le sable,
+  // une petite butte de sable qui recouvre le bas du tronc et les racines (éclairée du côté du soleil, fondue dans
+  // la plage), quelques grains collés à l'écorce. R : demi-largeur du tronc au pied ; cote(t, k) : bord du tronc.
+  function piedDansLeSable(o, R, cote, id, L) {
+    const [bx, by] = o.base, S = o.sol.sable, rnd = alea(o.graine || 91), rac = o.sol.racine || "#7d5638";
+    // bas du tronc : plus sombre en bas (humidité, sable), jusqu'à un tiers de la largeur en hauteur
+    const bas = [], n = 8;
+    for (let i = 0; i <= n; i++) bas.push(cote(.12 * i / n, 1));
+    for (let i = n; i >= 0; i--) bas.push(cote(.12 * i / n, -1));
+    // racines : fines, rouge-brun, du renflement vers l'extérieur et vers le bas, puis sous le sable
+    let racines = "", reflets = "";
+    for (let i = 0; i < 9; i++) {
+      const u = (i + .5) / 9 - .5, x0 = bx + u * R * 1.7 + (rnd() - .5) * 3, y0 = by - 1.5 - (1 - Math.abs(u) * 2) * 3 - rnd() * 2.5;
+      const dir = Math.sign(u || .1), l = 6 + rnd() * 6 + Math.abs(u) * 7;
+      const x1 = x0 + dir * l * (.55 + rnd() * .4), y1 = by + 3 + rnd() * 4, cx = (x0 + x1) / 2 + dir * 1.5, cy = Math.min(y0, y1) - 1.5 - rnd() * 1.5;
+      const w = 1.5 + rnd() * 1.3;
+      racines += `M${r1(x0 - w)} ${r1(y0)} Q${r1(cx)} ${r1(cy - w * .6)} ${r1(x1)} ${r1(y1)} Q${r1(cx)} ${r1(cy + w * .6)} ${r1(x0 + w)} ${r1(y0)} Z `;
+      reflets += `M${r1(x0)} ${r1(y0 - w * .4)} Q${r1(cx)} ${r1(cy - w * .5)} ${r1((x1 + cx) / 2)} ${r1((y1 + cy) / 2 - w * .3)} `;
+    }
+    // la butte de sable : bord du haut irrégulier qui passe devant le tronc, bas fondu dans la plage
+    const B = R * 1.85, H = [];
+    for (let i = 0; i <= 12; i++) {
+      const u = i / 12 * 2 - 1, bosse = Math.cos(u * Math.PI / 2);
+      H.push([bx + u * B, by + 4.5 - bosse * 6 + (rnd() - .5) * 1.2]);
+    }
+    const butte = `M${pt(H[0])} ${H.slice(1).map((p, i) => `Q${pt([(H[i][0] + p[0]) / 2, H[i][1] - .8])} ${pt(p)}`).join(" ")} L${r1(bx + B)} ${by + 9} Q${bx} ${by + 12} ${r1(bx - B)} ${by + 9} Z`;
+    const grains = Array.from({ length: 12 }, () => `<circle cx="${r1(bx + (rnd() - .5) * R * 1.6)}" cy="${r1(by - 1 - rnd() * 9)}" r="${r1(.35 + rnd() * .5)}"/>`).join("");
+    const defs = `<linearGradient id="${id}-pb" gradientUnits="userSpaceOnUse" x1="0" y1="${by + 1}" x2="0" y2="${by - 30}">
+        <stop offset="0" stop-color="${o.coul[0]}" stop-opacity=".75"/><stop offset=".35" stop-color="${o.coul[0]}" stop-opacity=".3"/><stop offset="1" stop-color="${o.coul[0]}" stop-opacity="0"/></linearGradient>
+      <linearGradient id="${id}-sb" gradientUnits="userSpaceOnUse" x1="0" y1="${o.sol.y ? o.sol.y[0] : by - 3}" x2="0" y2="${o.sol.y ? o.sol.y[1] : by + 11}">
+        <stop offset="0" stop-color="${S[0]}"/><stop offset=".55" stop-color="${S[1]}"/><stop offset="1" stop-color="${S[2]}"/></linearGradient>
+      <linearGradient id="${id}-sf" gradientUnits="userSpaceOnUse" x1="0" y1="${by - 2}" x2="0" y2="${by + 11}">
+        <stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+      <mask id="${id}-sm" maskUnits="userSpaceOnUse"><rect x="${bx - 2 * R - 30}" y="${by - 30}" width="${4 * R + 60}" height="50" fill="url(#${id}-sf)"/></mask>
+      <linearGradient id="${id}-sl" gradientUnits="userSpaceOnUse" x1="${bx - B}" y1="0" x2="${bx + B}" y2="0">
+        <stop offset="0" stop-color="${L ? "#3b2a12" : "#fff"}" stop-opacity="${L ? .14 : .16}"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="${L ? "#fff" : "#3b2a12"}" stop-opacity="${L ? .16 : .14}"/></linearGradient>`;
+    const corps = `<path d="M${bas.map(pt).join(" L")} Z" fill="url(#${id}-pb)"/>
+      <g fill="${S[0]}" opacity=".55">${grains}</g>
+      <path d="${racines}" fill="${rac}"/><path d="${racines}" fill="${o.coul[0]}" opacity=".35"/><path d="${reflets}" stroke="#fff" stroke-opacity=".14" stroke-width=".6" fill="none"/>
+      <g mask="url(#${id}-sm)"><path d="${butte}" fill="url(#${id}-sb)"/>
+        ${o.sol.grain ? `<path d="${butte}" fill="url(#${o.sol.grain})"/>` : ""}
+        ${o.sol.texture ? `<path d="${butte}" fill="url(#${o.sol.texture})" style="mix-blend-mode:overlay" opacity="${o.sol.texOp || .5}"/>` : ""}
+        <path d="${butte}" fill="url(#${id}-sl)"/></g>
+      <path d="M${pt(H[3])} ${H.slice(4, 10).map((p, i) => `Q${pt([(H[i + 3][0] + p[0]) / 2, H[i + 3][1] - .8])} ${pt(p)}`).join(" ")}" stroke="#fff" stroke-opacity=".25" stroke-width=".8" fill="none"/>`;
+    return { defs, corps };
   }
   // palme : depuis la cime C, angle (degrés, 0 = droite, -90 = haut), longueur, retombée ; couleurs [claire, foncée, nervure]
   function palme(C, ang, L, droop, coul, o = {}) {

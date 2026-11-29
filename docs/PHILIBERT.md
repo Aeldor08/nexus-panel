@@ -732,6 +732,20 @@ Sur une copie isolée, panneau du navigateur affiché :
   - la nuit, les crabes restaient clairs sur le sable sombre ; au coucher et à l'aube, crabes et goélands restaient
     blancs : ils prennent maintenant les mêmes filtres de lumière que Philibert (lanterne allumée comprise).
 
+### Version 6 : pied du cocotier et boucle des vagues (29/11/2026)
+
+- **Pied du cocotier** (`PhilibertNature.stipe` avec `o.sol`, île seulement ; le cocotier du mini-jeu garde ses
+  racines) : le bas du tronc assombri (jusqu'à 12 % de sa hauteur), quelques grains de sable collés, 9 racines fines
+  rouge-brun qui sortent du renflement et plongent dans le sable, et une butte de sable qui recouvre le bas du tronc
+  et le bout des racines. La butte a exactement le remplissage de la plage (même dégradé en coordonnées de la scène,
+  même grain, même texture), fondue vers le bas par un masque, avec un côté éclairé (soleil) et un côté ombré.
+- **Boucle des vagues** : chaque crête de houle porte un numéro qui ne change pas tant qu'elle est visible (cycles
+  du ressac comptés), donc son dessin ne saute plus quand le ressac recommence (écart d'image mesuré au
+  recommencement : 0,21, comme un pas ordinaire, contre 2,96 avant) ; la frange d'écume de la vague qui déferle garde
+  le même dessin de part et d'autre du recommencement ; la houle passe à 60 images/s pendant qu'elle déferle et que
+  la lame monte (de 5 s à 1 s du cycle), 30 sinon ; l'écume fixe autour de l'île (`.phb-ecume.sync`) respire sur
+  le même cycle de 6,5 s que le ressac (elle s'écarte quand la vague déferle) au lieu de 5 s.
+
 ## 17. Performance et accessibilité
 
 - Philibert du haut : un seul élément SVG, déplacé par `transform` (transition CSS), pattes et queue animées en

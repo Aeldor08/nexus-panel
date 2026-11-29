@@ -33,11 +33,12 @@
       const rgb = (h, defaut) => /^#[0-9a-f]{6}$/i.test(h || "") ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(",") : defaut;
       this.crete = rgb(d.crete, "255,255,255"); this.creux = rgb(d.creux, "6,40,70"); this.ecume = rgb(d.ecume, "255,255,255");
       this.k = d.nuit ? .45 : 1;
-      this.t = Math.random() * 100; this.tau = 0; this.vd = 1; this.vf = .3; this.ventT = 0; this.sale = true; this.taille = "";
+      this.t = Math.random() * 100; this.tau = 0; this.cycles = 0; this.tauPrec = 0; this.vd = 1; this.vf = .3; this.ventT = 0; this.sale = true; this.taille = "";
     }
     vivant() { return this.cv.isConnected; }
     visible() { return Mo.visible(this.cv); }
-    cadence() { return 30; }
+    // 30 images/s pour la houle (elle avance lentement) ; 60 pendant que la vague déferle et que la lame monte
+    cadence() { return this.tau >= 5 || this.tau < 1 ? 60 : 30; }
     fin() {}
     pas(dt, fige) {
       this.t += dt;
@@ -51,6 +52,9 @@
       let tau = null;
       if (this.lame && this.lame.getAnimations) { const a = this.lame.getAnimations()[0]; if (a && a.currentTime != null) tau = (a.currentTime / 1000) % CYCLE; }
       this.tau = fige ? 2 : tau != null ? tau : (this.t % CYCLE);
+      // cycles écoulés : chaque crête garde son dessin d'un cycle à l'autre (pas de saut quand le ressac recommence)
+      if (this.tau < this.tauPrec - CYCLE / 2) this.cycles++;
+      this.tauPrec = this.tau;
       // taille du calque (pixels de l'écran, au plus 1,5 par pixel CSS)
       const r = this.cv.getBoundingClientRect(), dpr = Math.min(1.5, devicePixelRatio || 1), w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
       if (w + "x" + h !== this.taille) { this.cv.width = w; this.cv.height = h; this.taille = w + "x" + h; }
@@ -63,10 +67,12 @@
       c.lineCap = "butt";                                   // (pas de perles aux jointures)
       const tau = this.tau, vf = this.vf, vd = this.vd, K = this.k, derive = this.t * vd * (2 + 6 * vf);
       // ---- les crêtes de houle ----
-      for (let n = 0; n < VAGUES; n++) {
-        // avancée de la crête : 0 à l'horizon, 1 au bord de la scène ; elle atteint le lagon (≈ 0,55) quand le ressac déferle
-        let u = (n + (tau - 5.2) / CYCLE) / VAGUES + .55;
-        u = ((u % 1) + 1) % 1;
+      // avancée d'une crête : 0 à l'horizon, 1 au bord de la scène ; elle atteint le lagon (≈ 0,55) quand le ressac
+      // déferle. Chaque crête a son numéro n (qui ne change pas tant qu'elle est visible) : son dessin en dépend.
+      const s = this.cycles + (tau - 5.2) / CYCLE, n0 = Math.ceil(-.55 * VAGUES - s - 1e-9);
+      for (let n = n0; n < n0 + VAGUES; n++) {
+        const u = (n + s) / VAGUES + .55;
+        if (u < 0 || u >= 1) continue;
         const y0 = HORIZON + 249 * Math.pow(u, 2.1), pres = (y0 - HORIZON) / 249;
         const ep = .5 + pres * 4, haut = .4 + pres * 4 * (.6 + vf), entree = borne(u / .08, 0, 1);
         const pasX = 6 + pres * 10;
@@ -96,6 +102,7 @@
       let v = null;
       if (tau >= 5.2) v = (tau - 5.2) / (CYCLE - 5.2); else if (tau < .9) v = 1 + tau / .9;
       if (v != null) {
+        const idB = tau >= 5.2 ? this.cycles : this.cycles - 1;   // (une même vague de part et d'autre du recommencement)
         const k = lisse(Math.min(1, v)), sx = lerp(1.06, 1.022, k), sy = lerp(1.2, 1.022, k);
         const fort = (v < 1 ? lisse(v) : 1 - lisse(v - 1)) * K;
         const P = CONTOUR.map(p => [500 + (p[0] - 500) * sx, 500 + (p[1] - 500) * sy]);
@@ -105,7 +112,7 @@
         c.strokeStyle = rgba(this.ecume, fort * .3); c.lineWidth = 10;
         c.beginPath(); P.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.stroke();
         for (let i = 1; i < P.length; i++) {
-          const g = bruit(i * .35 + n0(this.t)), a = fort * borne((g - .2) * 1.6, 0, 1);
+          const g = bruit(i * .35 + idB * 17.3), a = fort * borne((g - .2) * 1.6, 0, 1);
           if (a < .03 || P[i][1] > 498) continue;
           c.strokeStyle = rgba(this.ecume, a); c.lineWidth = 1.6 + 3.6 * g * (v < 1 ? .4 + .6 * v : 1);
           c.beginPath(); c.moveTo(P[i - 1][0], P[i - 1][1]); c.lineTo(P[i][0], P[i][1]); c.stroke();
@@ -123,8 +130,6 @@
       }
     }
   }
-  // décalage lent de la frange d'écume (elle ne se répète pas d'une vague à l'autre)
-  const n0 = t => Math.floor(t / CYCLE) * 17.3;
 
   function animer(racine) {
     for (const cv of racine.querySelectorAll("canvas[data-houle]:not([data-vu])")) {

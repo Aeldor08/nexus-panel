@@ -49,6 +49,10 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   lesquelles Philibert dort bougent à peine
 - La **mer a de la houle** : des crêtes arrivent de l'horizon en perspective, s'effacent dans le lagon et
   **déferlent autour de l'île** juste avant que la lame monte sur le sable (frange d'écume, embruns poussés par le vent)
+- Le **pied du cocotier** est planté dans une petite butte de sable, avec une touffe de racines qui y plongent et le
+  bas du tronc assombri, au lieu de racines posées sur la plage
+- La **boucle des vagues est fluide** : plus de saut toutes les 6,5 s quand le ressac recommence, la vague qui
+  déferle est animée à 60 images/s, et l'écume autour de l'île respire au même rythme que le ressac
 - Les **accessoires de Philibert** ont leurs matières : paille tressée, toile, feutre, or brossé, nacre, velours, jade
   et corail ; le diadème de nacre retrouve son éclat (il prenait par erreur le dégradé translucide de la joue)
 

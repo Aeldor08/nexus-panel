@@ -182,6 +182,11 @@
 @keyframes phb-miroite { from { opacity: .15; } to { opacity: 1; } }
 .phb-ecume { transform-origin: 50% 100%; animation: phb-ecume 5s ease-in-out infinite; }
 @keyframes phb-ecume { 50% { transform: scale(1.014, 1.035); opacity: .7; } }
+/* avec la houle (js/philibert-vagues.js) : même cycle que le ressac (6,5 s, départ commun) ; l'écume s'écarte quand
+   la vague déferle (fin du cycle), se resserre pendant que la lame monte, et respire doucement entre les deux */
+.phb-ecume.sync { animation: phb-ecume-s 6.5s ease-in-out infinite; }
+@keyframes phb-ecume-s { 0%, 100% { transform: scale(1.012, 1.03); opacity: .95; } 30% { transform: scale(1); opacity: 1; }
+  62% { transform: scale(.998, .995); opacity: .72; } 90% { transform: scale(1.018, 1.045); opacity: 1; } }
 .phb-palmes { transform-origin: 22.2% 39.2%; }
 .phb-palmes.vent { animation: phb-palme 5.5s cubic-bezier(.45, .05, .55, .95) infinite alternate; }
 .phb-palmes.vent.fort { animation: phb-palme-fort 2.4s cubic-bezier(.45, .05, .55, .95) infinite alternate; }
