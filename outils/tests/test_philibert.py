@@ -1395,6 +1395,21 @@ ok(
     "do image(noms[i++], 128); while (i < noms.length && d.timeRemaining() > 8);" in tex_js,
     "textures générées par petits morceaux quand le navigateur est libre (jamais d'un seul bloc)",
 )
+# D2 : bois et tissus de la plage
+ok(
+    "const motifL = (id, nom, tr) =>" in ile_js
+    and 'const matiere = (d, id, op = .5, attrs = "") =>' in ile_js
+    and all(f'motifL("phbd-m-{n}", "{n}"' in ile_js for n in ("bois", "toile", "corde", "verre")),
+    "décorations : matières en incrustation légère (bois, toile, corde, verre)",
+)
+ok(
+    'class="phb-hamac-b"' in ile_js
+    and 'class="phb-franges"' in ile_js
+    and 'class="phb-pn"' in ile_js
+    and all(k in css for k in (".phb-hamac-b {", ".phb-franges {", ".phb-pn {", "var(--vf, .3) * 2.6deg"))
+    and ".phb-hamac-b, .phb-franges, .phb-pn, .phb-pn-ailes," in css,
+    "hamac qui se balance et franges du parasol au vent, papillons de nuit autour de la lanterne, mousse au pied du tiki",
+)
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------
 doc = (BASE / "docs" / "PHILIBERT-REGLES.md").read_text(encoding="utf-8")

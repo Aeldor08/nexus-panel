@@ -64,6 +64,9 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   plus large, et Philibert n'est éclairé que s'il est près d'elle (sinon il reste dans la pénombre)
 - Les **rochers** (sur l'île, sous le phare, dans la course au rocher chaud) ne sont plus poreux : roche patinée par
   l'eau et le vent, avec de grandes ondulations, un grain fin et quelques fissures
+- **Hamac, parasol, lanterne et tiki** retravaillés : bois veiné, toile tissée, cordes ; le hamac se balance au
+  vent et les franges du parasol flottent, la nuit deux papillons de nuit tournent autour de la lanterne allumée,
+  le tiki est sculpté plus profond avec un peu de mousse à son pied
 - Les **accessoires de Philibert** ont leurs matières : paille tressée, toile, feutre, or brossé, nacre, velours, jade
   et corail ; le diadème de nacre retrouve son éclat (il prenait par erreur le dégradé translucide de la joue)
 

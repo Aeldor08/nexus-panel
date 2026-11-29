@@ -819,6 +819,21 @@ Nouvelles textures générées (unités du décor, motifs partagés `phbt-…`) 
 Les 25 textures prennent environ 120 ms à générer : elles sont faites une ou quelques-unes par moment libre du
 navigateur (`requestIdleCallback`, jamais d'un seul bloc), puis posées dans la page.
 
+### Version 6, D2 : bois et tissus de la plage
+
+- Outils (js/philibert-ile.js) : `motifL(id, nom, transformation)` reprend un motif partagé en le tournant ou
+  l'agrandissant (`phbd-m-bois`, `phbd-m-toile` × 3,2, `phbd-m-corde` × 0,7, `phbd-m-verre` × 0,6) ;
+  `matiere(chemin, motif, opacité)` le pose en incrustation sur la forme (opacité × 0,6 la nuit).
+- **Hamac** : piquet en bois veiné avec un reflet du côté du soleil ; cordes plus épaisses, texture de corde,
+  anneaux d'attache ; toile tissée et un pli clair. La toile se balance au vent (`.phb-hamac-b` : rotation autour de
+  la ligne des attaches, d'autant plus ample et rapide que le vent est fort, dans son sens).
+- **Parasol** : mât en bois (au lieu d'un mât gris), reflet du côté du soleil ; toile tissée ; franges festonnées
+  sous le bord qui flottent au vent (`.phb-franges`, inclinaison selon le sens et la force du vent).
+- **Lanterne** : poteau en bois veiné, vitres en verre avec un reflet du côté du soleil ; la nuit, lanterne allumée,
+  deux papillons de nuit tournent autour (`.phb-pn`, ailes qui battent).
+- **Tiki** : bois veiné, creux de sculpture plus marqués, reflet du côté du soleil, mousse et lichen à son pied.
+- Ces animations s'arrêtent avec « réduire les animations », en mode jeu et en mode repos.
+
 ## 17. Performance et accessibilité
 
 - Philibert du haut : un seul élément SVG, déplacé par `transform` (transition CSS), pattes et queue animées en

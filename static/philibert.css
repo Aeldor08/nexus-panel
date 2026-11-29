@@ -211,6 +211,17 @@
   64% { transform: scale(1.012); opacity: .25; } 100% { transform: scale(1.022); opacity: 0; } }
 .phb-sable-mouille { animation: phb-sable-m 6.5s linear infinite; }
 @keyframes phb-sable-m { 0%, 100% { opacity: .28; } 42% { opacity: .72; } }
+/* décorations de la plage : le hamac se balance et les franges du parasol flottent au vent (--vd, --vf de l'île) ;
+   la nuit, deux papillons de nuit tournent autour de la lanterne allumée */
+.phb-hamac-b { transform-box: view-box; transform-origin: 296px 305px; animation: phb-hamac calc(5s - 1.8s * var(--vf, .3)) ease-in-out infinite; }
+@keyframes phb-hamac { 0%, 100% { transform: rotate(calc(var(--vd, 1) * (.4deg + var(--vf, .3) * 2.6deg))) scaleY(1); }
+  50% { transform: rotate(calc(var(--vd, 1) * (-.3deg - var(--vf, .3) * 1deg))) scaleY(.985); } }
+.phb-franges { transform-box: view-box; transform-origin: 470px 353px; animation: phb-franges calc(1.9s - .9s * var(--vf, .3)) ease-in-out infinite alternate; }
+@keyframes phb-franges { from { transform: skewX(calc(var(--vd, 1) * var(--vf, .3) * -10deg)); } to { transform: skewX(calc(var(--vd, 1) * (var(--vf, .3) * -22deg - 3deg))); } }
+.phb-pn { transform-box: view-box; transform-origin: 330px 362px; animation: phb-pn 3.4s linear infinite; }
+@keyframes phb-pn { 0% { transform: rotate(0); } 25% { transform: rotate(90deg) translateY(-3px); } 50% { transform: rotate(180deg); } 75% { transform: rotate(270deg) translateY(3px); } 100% { transform: rotate(360deg); } }
+.phb-pn-ailes { transform-box: fill-box; transform-origin: center; animation: phb-pn-ailes .16s ease-in-out infinite alternate; }
+@keyframes phb-pn-ailes { from { transform: scaleX(1); } to { transform: scaleX(.35); } }
 /* objets dans l'eau (phare, bouée, bénitier) : ronds qui s'élargissent et clapot d'écume au rythme du ressac (6,5 s,
    deux ronds décalés d'un demi-cycle) ; la bouée monte, descend et se balance deux fois par cycle ; le faisceau du
    phare balaie la mer la nuit */
@@ -699,7 +710,7 @@ button.phb-carte:hover:not(:disabled) { transform: translateY(-2px); box-shadow:
   .phb-mouette { transform: translateX(800%); }
   .phb-zz i { opacity: .85; } .phb-zz i:nth-child(2) { transform: translate(1cqw, -2cqw); } .phb-zz i:nth-child(3) { transform: translate(2cqw, -4cqw); }
   .phb-reflets i { opacity: .5; }
-  .phb-rais, .phb-flamme, .phb-deco-rond, .phb-clapot, .phb-flotte, .phb-faisceau, .phb-lame, .phb-sable-mouille, .phb-herbe, .phb-impacts i, .phb-impacts i::before, .phb-flaque.pluie, .phb-mer-tex { animation: none; }
+  .phb-hamac-b, .phb-franges, .phb-pn, .phb-pn-ailes, .phb-rais, .phb-flamme, .phb-deco-rond, .phb-clapot, .phb-flotte, .phb-faisceau, .phb-lame, .phb-sable-mouille, .phb-herbe, .phb-impacts i, .phb-impacts i::before, .phb-flaque.pluie, .phb-mer-tex { animation: none; }
   .phb-traces { display: none; }
   .phb-fx { display: none; }
 }
