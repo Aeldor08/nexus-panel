@@ -62,7 +62,7 @@ Deux principes guident toutes les règles :
     hasard, reproductible), jamais la même deux fois de suite, parfois du temps ordinaire. Grande floraison, saison
     des tempêtes, saison des brumes, ponte des tortues : elles **s'ajoutent** à la saison de l'année (un peu plus
     ou moins de pluie et de nuages, de chaleur), donnent un 2ᵉ produit de saison et leur décor ; succès « Saisons de
-    l'île ». L'en-tête montre les deux puces. La guirlande de décembre reste liée au vrai mois de décembre.
+    l'île ». L'en-tête montre les deux puces.
 - **Sieste sur le rocher** : fatigué en plein soleil, il fait sa sieste à plat ventre sur le rocher chaud et s'y
   réchauffe ; des « z z Z » montent au-dessus de sa tête dès qu'il dort (sable, rocher ou palmier).
 - **Mutations de couleur** : à chaque mue, sa peau peut changer selon sa vie (alimentation, soleil, bains, jeux,
@@ -800,7 +800,7 @@ CSS ; tout s'arrête en mode jeu, en mode repos et avec « réduire les animatio
 | D2 | Bois et tissus de la plage : hamac, parasol, lanterne, tiki |
 | D3 | Sable et trésors : château de sable, coquillages, coffre |
 | D4 | Dans l'eau : bouée, phare, bénitier, radeau du vétérinaire |
-| D5 | Équipement et saisons : lampe chauffante, guirlande de décembre, décor de saison |
+| D5 | Équipement et saisons : lampe chauffante, décor de saison (la guirlande de décembre est retirée) |
 | D6 | Vérification d'ensemble |
 
 ### Version 6, D1 : matières des décorations

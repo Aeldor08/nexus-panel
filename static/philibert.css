@@ -150,7 +150,7 @@
 .phb-l { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .phb-decor svg.phb-l { overflow: hidden; }
 .phb-nuit { background: #061230; pointer-events: none; transition: opacity 1s; }
-.phb-etoiles, .phb-nuages, .phb-mouettes, .phb-chaleur, .phb-miroite, .phb-brume, .phb-reflets, .phb-vagues, .phb-crabes, .phb-pluie, .phb-papillons, .phb-lucioles, .phb-guirlande, .phb-ecume, .phb-palmes { pointer-events: none; }
+.phb-etoiles, .phb-nuages, .phb-mouettes, .phb-chaleur, .phb-miroite, .phb-brume, .phb-reflets, .phb-vagues, .phb-crabes, .phb-pluie, .phb-papillons, .phb-lucioles, .phb-ecume, .phb-palmes { pointer-events: none; }
 .phb-nuages, .phb-mouettes, .phb-vagues, .phb-crabes, .phb-pluie, .phb-papillons { overflow: hidden; }
 /* nuages, oiseaux et pluie s'effacent doucement sur les bords de la scène (pas de coupure nette sur écran large) */
 .phb-nuages, .phb-mouettes, .phb-pluie { -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
@@ -169,7 +169,7 @@
 .phb-astre svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .phb-soleil { width: 14%; }   /* disque et halo dessinés dans le SVG (pas de rayons « dessin animé ») */
 .phb-lune { width: 9%; }
-/* nuages, mouettes, vagues, reflets, écume, palmes, crabes, papillons, lucioles, guirlande, pluie */
+/* nuages, mouettes, vagues, reflets, écume, palmes, crabes, papillons, lucioles, pluie */
 .phb-nuage { position: absolute; left: 0; animation: phb-nuage var(--d) linear infinite; animation-delay: var(--r); will-change: transform; }
 .phb-nuage svg { display: block; width: 100%; height: auto; }
 @keyframes phb-nuage { from { transform: translateX(-110%); } to { transform: translateX(640%); } }
@@ -429,8 +429,6 @@
 .phb-lucioles i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #fff6a0; box-shadow: 0 0 8px 3px rgba(255, 238, 120, .7);
   animation: phb-luciole var(--d) ease-in-out infinite alternate, phb-scintille 2.4s ease-in-out infinite; }
 @keyframes phb-luciole { to { transform: translate(22px, -16px); } }
-.phb-guirlande i { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--k); opacity: .7; animation: phb-scintille 2.2s ease-in-out infinite; }
-.phb-guirlande.nuit i { box-shadow: 0 0 9px 2px var(--k); opacity: 1; }
 /* air qui tremble au-dessus du rocher chaud (soleil), brume de pluie */
 .phb-chaleur { pointer-events: none; }
 .phb-chaleur i { position: absolute; top: 62%; width: 2.4%; height: 9%; border-radius: 50%; border-left: 2px solid rgba(255, 255, 255, .35); opacity: 0;

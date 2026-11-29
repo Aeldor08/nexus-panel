@@ -3,7 +3,7 @@
    Une île au milieu de la mer, en couches : ciel à l'heure réelle (aube, jour, coucher, nuit étoilée), soleil et
    ses rayons, lune, nuages, mouettes, mer et reflets, vagues, écume autour de l'île, palmier dont les palmes
    ondulent (il y dort), rocher chaud, flaque, lanterne, lampe chauffante, déco, crabes, papillons, lucioles,
-   guirlande en décembre, pluie et arc-en-ciel ; et les SAISONS de l'île (printemps, été, saison des pluies,
+   pluie et arc-en-ciel ; et les SAISONS de l'île (printemps, été, saison des pluies,
    saison fraîche) qui changent les couleurs et le décor.
    En dessous : ses jauges, ce qu'il dit, ce qui ne va pas, et les soins. Panneaux : nourrir, bain, jouer,
    boutique, garde-robe, carnet (album compris), réglages ; carte postale de la tortue vétérinaire.
@@ -734,7 +734,6 @@
     const deco = new Set(e.deco || []);
     const lampe = e.lampe.possede;                  // lanterne et lampe allumées ou non : affichées par le CSS (data-lumiere, data-lampe)
     const jourSec = !nuit && met !== "pluie";
-    const decembre = new Date().getMonth() === 11;
     const ombres = jourSec && met !== "nuages";                  // ombres portées nettes seulement au soleil
     const long = 40 + 140 * (1 - S.haut);
     const lumD = S.x > 500 ? 1 : -1;
@@ -1227,8 +1226,6 @@
       <svg class="phb-l phb-palmes ${PC ? "js" : "vent"}"${PC ? " data-cocotier" : ""} viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
         ${(PC || N).couronne([222, 200], { palmes: P.palmes, sec: P.sec, noix: P.noix }, "phbd-cr")}
       </svg>
-      ${decembre ? `<div class="phb-l phb-guirlande${nuit ? " nuit" : ""}" aria-hidden="true">${[[12.2, 37.6], [14.6, 34.6], [17.4, 33.8], [20.2, 35.4], [22.8, 38.6], [25.2, 36.4], [27.8, 33.2], [30.2, 35], [32.8, 40]].map(([x, y], i) =>
-        `<i style="left:${x}%;top:${y}%;--k:${["#ff5a5a", "#ffd34d", "#6fe07a", "#5ab4ff"][i % 4]};animation-delay:-${i * .4}s"></i>`).join("")}</div>` : ""}
       ${jourSec && ombres ? `<div class="phb-l phb-chaleur" aria-hidden="true">${[0, 1, 2].map(i => `<i style="left:${61 + i * 3.4}%;animation-delay:-${i * .9}s"></i>`).join("")}
         ${S.haut > .55 ? [[24, 80], [36, 76], [50, 80], [74, 82], [82, 88], [44, 92]].map(([x, y], i) => `<i class="sable" style="left:${x}%;top:${y}%;animation-delay:-${(i * .7).toFixed(1)}s"></i>`).join("") : ""}</div>` : ""}
       <div class="phb-l phb-crabes" aria-hidden="true">${[0, 1].map(i => `<div class="phb-crabe${CR ? " js" : ""}"${CR ? ` data-crabe="fantome" data-min="${[-1, -3.2][i]}" data-max="${[4, 2.6][i]}"` : ""} style="left:${18 + i * 50}%;top:${85 - i * 4}%;--d:${13 + i * 3}s;--r:-${i * 5}s">${CR ? CR.svg("fantome", "phbd-cb" + i) : N.crabe("phbd-cb" + i)}</div>`).join("")}
