@@ -31,7 +31,7 @@
   // textures de l'île (unités du décor, viewBox 1000 × 500) : bruit fractal pavable, rides, alvéoles, fibres, vaguelettes
   const MATIERES = {
     sable: { w: 48, h: 48, type: "sable", relief: .6, graine: 41 },       // grains fins et petites rides laissées par le vent
-    roche: { w: 36, h: 36, type: "roche", relief: 1.4, graine: 43 },      // basalte poreux : bosses et alvéoles
+    roche: { w: 44, h: 44, type: "roche", relief: 1.05, graine: 43 },     // roche patinée : ondulations, fin grain, fissures, rares petits creux
     ecorce: { w: 14, h: 28, type: "ecorce", relief: 1.2, graine: 47 },    // fibres du stipe du cocotier
     eau: { w: 60, h: 10, type: "eau", relief: 1, graine: 53 },            // vaguelettes allongées (en perspective : deux tailles)
     nuage: { w: 60, h: 40, type: "nuage", relief: 1.6, graine: 59 },      // bourrelets des cumulus (repère des nuages : 240 × 100)
@@ -98,8 +98,13 @@
         H[k] = .22 * ride * (.4 + gros[k]) + .4 * fin[k] + .38 * hasard(k, 1, g);   // rides douces et irrégulières, surtout du grain
       }
     } else if (M.type === "roche") {
-      const b = fbm(c, 4, 4, 4, g), A = f1(c, 9, g + 3);
-      for (let k = 0; k < H.length; k++) H[k] = .75 * b[k] - .55 * Math.max(0, 1 - A[k] / .28) + .12 * hasard(k, 2, g);
+      // surface polie par l'eau et le vent : grandes ondulations, fin grain, quelques fissures fines (bruit « en arête »)
+      // et seulement de rares petits creux peu profonds (pas de pierre ponce)
+      const b = fbm(c, 3, 3, 4, g), fin = fbm(c, 12, 12, 2, g + 5), v = fbm(c, 3, 3, 3, g + 11), A = f1(c, 5, g + 3);
+      for (let k = 0; k < H.length; k++) {
+        const fissure = Math.pow(1 - Math.abs(2 * v[k] - 1), 22);
+        H[k] = .74 * b[k] + .18 * fin[k] - .17 * fissure - .08 * Math.max(0, 1 - A[k] / .11) + .04 * hasard(k, 2, g);
+      }
     } else if (M.type === "ecorce") {
       const fibres = fbm(c, 14, 2, 3, g), noeuds = fbm(c, 3, 6, 2, g + 7);
       for (let k = 0; k < H.length; k++) H[k] = .7 * fibres[k] + .3 * noeuds[k];

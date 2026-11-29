@@ -1378,6 +1378,13 @@ ok(
     'perso.style.setProperty("--lux"' in ile_js and "var(--lux, 0)" in css and 'if (ph === "nuit" && e.lumiere && Math.abs(x - 33) < 18)' in ile_js,
     "la nuit, Philibert est éclairé par la lanterne selon sa distance (et de son côté quand il est tout près)",
 )
+ok(
+    'roche: { w: 44, h: 44, type: "roche"' in tex_js
+    and "const fissure = Math.pow(" in tex_js
+    and "f1(c, 9, g + 3)" not in tex_js
+    and '<circle cx="3" cy="3" r="1" fill="#000" opacity=".12"/>' not in nature_js,
+    "roches patinées et non poreuses (île, phare, mini-jeu) : ondulations, fin grain, fissures fines",
+)
 
 # ---- le document pour l'administrateur suit le code -------------------------------------------
 doc = (BASE / "docs" / "PHILIBERT-REGLES.md").read_text(encoding="utf-8")

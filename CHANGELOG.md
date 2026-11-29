@@ -62,6 +62,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   côté opposé plus froid —, lumière dorée rasante et rais de soleil à l'aube et au coucher, ombres portées à
   l'opposé du soleil (plus sombres au pied) ; la nuit, la flamme de la lanterne vacille, sa flaque de lumière est
   plus large, et Philibert n'est éclairé que s'il est près d'elle (sinon il reste dans la pénombre)
+- Les **rochers** (sur l'île, sous le phare, dans la course au rocher chaud) ne sont plus poreux : roche patinée par
+  l'eau et le vent, avec de grandes ondulations, un grain fin et quelques fissures
 - Les **accessoires de Philibert** ont leurs matières : paille tressée, toile, feutre, or brossé, nacre, velours, jade
   et corail ; le diadème de nacre retrouve son éclat (il prenait par erreur le dégradé translucide de la joue)
 

@@ -576,7 +576,7 @@ Textures **générées par le code** (`philibert-textures.js`), sans aucune imag
 ### Version 5, T3 : les matières de l'île
 
 - **Nouvelles textures générées** (bruit fractal pavable, alvéoles, fibres) : **sable** (grain fin et rides douces et
-  irrégulières laissées par le vent), **roche** (basalte poreux, bosses et alvéoles), **écorce** (fibres du stipe),
+  irrégulières laissées par le vent), **roche** (roche patinée : grandes ondulations, grain fin, fissures fines, rares petits creux ; depuis le 29/11/2026, plus de basalte poreux), **écorce** (fibres du stipe),
   **eau** (vaguelettes allongées). ≈ 0,1 ms une fois générées (elles le sont d'avance, quand le navigateur est libre).
 - **Sur l'île** : le sable de toute l'île, le **fond du lagon** vu à travers l'eau (rides de sable), le rocher
   (`N.rocher(…, { texture })`) et le tronc du cocotier (`N.stipe({ texture })`) ; la mer a deux calques de
@@ -779,6 +779,14 @@ Sur une copie isolée, panneau du navigateur affiché :
 - **Lanterne** la nuit : halo et flaque de lumière plus larges, flamme qui vacille (`.phb-flamme`, par à-coups).
 - **Philibert la nuit** : éclairé par la lanterne selon sa distance (`--lux` de 0 à 1 sur `.phb-perso` : luminosité
   0,6 → 0,92, teinte chaude) ; tout près, la lumière de son dessin vient de la lanterne (chaude, de côté).
+
+### Version 6 : roches patinées (29/11/2026)
+
+- Texture générée `roche` (motif 44 × 44) : grandes ondulations (bruit fractal), grain fin, fissures fines (bruit
+  « en arête » : 1 − |2b − 1| à la puissance 22) et seulement de rares petits creux peu profonds ; ombrage plus doux
+  (relief 1,05). Elle habille le rocher de l'île et celui du phare.
+- Rocher sans texture générée (`PhilibertNature.rocher` sans `o.texture`, comme dans la course au rocher chaud) :
+  le motif de points (qui faisait des trous) est remplacé par de légères stries claires et foncées.
 
 ## 17. Performance et accessibilité
 

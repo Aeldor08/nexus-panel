@@ -9,7 +9,7 @@
      frégate (longues ailes coudées, queue fourchue) ;
    - crabes de plage : crabe fantôme (Ocypode) couleur sable aux grands yeux sur pédoncules, et crabe violoniste (Uca)
      à l'énorme pince orange ; papillons (julia orange, soufré jaune) ;
-   - rocher volcanique à facettes (lumière du côté du soleil), lichens ; noix de coco tombée ;
+   - rocher à facettes, patiné (lumière du côté du soleil), lichens ; noix de coco tombée ;
    - feuille, fleur d'hibiscus et scarabée pour la « pluie de feuilles ».
    Chaque fonction rend un fragment SVG (dans les coordonnées données) ou un <svg> complet ; « id » préfixe les
    identifiants de dégradés (un préfixe unique par endroit de la page). */
@@ -350,8 +350,8 @@
     const facette = (pts, f, op) => `<path d="M${pts.map(([u, v]) => P(u, v)).join(" L")} Z" fill="${f}" opacity="${op}"/>`;
     return `<defs><linearGradient id="${id}-r" x1="${L ? 1 : 0}" y1="0" x2="${L ? 0 : 1}" y2="1">
         <stop offset="0" stop-color="${C[0]}"/><stop offset=".45" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[2]}"/></linearGradient>
-        <pattern id="${id}-t" width="14" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#000" opacity=".12"/><circle cx="10" cy="8" r=".8" fill="#000" opacity=".1"/>
-          <circle cx="8" cy="2" r=".7" fill="#fff" opacity=".1"/><circle cx="2" cy="9" r=".6" fill="#fff" opacity=".12"/></pattern></defs>
+        <pattern id="${id}-t" width="23" height="17" patternUnits="userSpaceOnUse"><path d="M2 4 q5 -1.4 9 .4 M13 12 q4 -1 8 .6" stroke="#000" stroke-opacity=".06" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+          <path d="M6 10 q3 -.8 6 .2 M15 3 q3 -.6 5 .4" stroke="#fff" stroke-opacity=".08" stroke-width=".9" fill="none" stroke-linecap="round"/><circle cx="19" cy="8" r=".45" fill="#000" opacity=".07"/></pattern></defs>
       <path d="M${P(0, 0)} C${P(-.03, .3)} ${P(.05, .62)} ${P(.16, .8)} C${P(.3, .98)} ${P(.52, 1.02)} ${P(.68, .95)} C${P(.86, .86)} ${P(1, .6)} ${P(1.03, .3)} C${P(1.05, .14)} ${P(1.02, .05)} ${P(1, 0)} Z" fill="url(#${id}-r)"/>
       ${facette([[.14, .78], [.34, .96], [.6, .98], [.56, .7], [.3, .6]], L ? C[0] : C[1], .55)}
       ${facette([[.56, .7], [.6, .98], [.82, .88], [.97, .55], [.74, .48]], L ? "#fff" : C[3], L ? .12 : .25)}
