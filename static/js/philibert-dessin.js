@@ -428,6 +428,9 @@
     }
     if (dyCou && cou) cou = `<g transform="translate(0 ${dyCou})">${cou}</g>`;
     // chapeaux, couronnes, diadème : posés sur le crâne, derrière les yeux (jamais sur l'œil), un peu inclinés comme le front
+    // les couronnes et le diadème reposent sur le crâne (sans espace dessous), juste derrière l'œil
+    const posee = { couronne_or: [-1.8, 2], couronne_corail: [-1.2, 1.5], diademe: [-.8, 1.3] }[p.tete];
+    if (tete && posee) tete = `<g transform="translate(${posee[0]} ${posee[1]})">${tete}</g>`;
     if (tete) tete = `<g transform="translate(-4.2 -.5) rotate(-4 97 26)">${tete}</g>`;
     return { tete, yeux, cou, dos };
   }
