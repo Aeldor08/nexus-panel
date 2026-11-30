@@ -7,6 +7,7 @@ variantes, boutique et garde-robe, mini-jeux et anti-triche, réglages, recommen
 Usage : python outils/tests/test_philibert.py [dossier de NEXUS]"""
 
 import os
+import re
 import sys
 import tempfile
 from datetime import datetime
@@ -410,6 +411,9 @@ dessin_js = (BASE / "static" / "js" / "philibert-dessin.js").read_text(encoding=
 ile_js = (BASE / "static" / "js" / "philibert-ile.js").read_text(encoding="utf-8")
 acc = {k: o["emplacement"] for k, o in P.OBJETS.items() if o["type"] == "accessoire"}
 ok(all(f'p.{e} === "{k}"' in dessin_js for k, e in acc.items()), "chaque accessoire est dessiné sur Philibert")
+_ids = re.findall(r'id="\$\{u\}-([\w-]+)"', dessin_js) + re.findall(r'degradeLumiere\(`\$\{u\}-([\w-]+)`', dessin_js)
+ok("lu" in _ids and _ids.count("lu") == 1 and _ids.count("cp") == 1 and _ids.count("ls") == 1,
+   "les verres des lunettes de soleil et les perles de la couronne de corail ont leur propre dégradé (pas celui du corps)")
 _squel = (BASE / "static" / "js" / "philibert-squelette.js").read_text(encoding="utf-8")
 ok("TOUR = {" in dessin_js and "derriere: 32.6" in dessin_js and "couDos" in dessin_js and '${m.acc.couDos}</g>\n        <g class="phb-tete">' in dessin_js and "<g class=\"phb-r-cou\" transform=\"${g.cou}\"><g transform=\"${m.teteEch}\">${m.acc.couDos}" in _squel and "querySelectorAll(\".phb-r-cou\")" in _squel,
    "les colliers sont attachés à la base du cou, pendentif derrière le fanon (dessin fixe et squelette)")

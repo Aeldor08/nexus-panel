@@ -340,7 +340,7 @@
         <circle r=".7" fill="#f0a800"/></g></g>`;
     if (p.tete === "couronne_corail") tete = `<g class="phb-acc">
       <defs><linearGradient id="${u}-cc" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8e1c14"/><stop offset=".45" stop-color="#d8402a"/><stop offset="1" stop-color="#ff9a78"/></linearGradient>
-        <radialGradient id="${u}-cp" cx=".35" cy=".3" r=".72"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f6eef0"/><stop offset="1" stop-color="#c8b4c4"/></radialGradient></defs>
+        <radialGradient id="${u}-ck" cx=".35" cy=".3" r=".72"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f6eef0"/><stop offset="1" stop-color="#c8b4c4"/></radialGradient></defs>
       ${[["M95.8 26.2 C95.6 24.4 94.4 23.4 93.8 21.6", "M94.8 23.6 C93.6 23.2 93 22.4 92.6 21.6"],
          ["M98.2 25.8 C98 23.4 97 21.4 97.4 19.4", "M97.6 22.6 C98.8 21.8 99.2 20.8 99.2 19.8"],
          ["M101 25.6 C101.2 23 100.6 20.6 101 18", "M100.9 21.8 C102.2 21 102.6 20 102.8 19", "M100.8 23.4 C99.8 22.8 99.4 22 99.6 21.2"],
@@ -348,14 +348,14 @@
          ["M106.2 26.2 C106.4 24.4 107.6 23.4 108.2 21.6", "M107.2 23.6 C108.4 23.2 109 22.4 109.4 21.6"]]
         .map(br => br.map((d, i) => `<path d="${d}" stroke="url(#${u}-cc)" stroke-width="${i ? .55 : .85}" fill="none" stroke-linecap="round"/>`).join("")).join("")}
       <path d="M94.2 26.9 C96 25.4 106 25.4 107.8 26.9 C106 28 96 28 94.2 26.9 Z" fill="url(#${u}-cc)" stroke="#6e140e" stroke-width=".3"/>${mt("M94.2 26.9 C96 25.4 106 25.4 107.8 26.9 C106 28 96 28 94.2 26.9 Z", "corail", .85)}
-      ${[[96.2, 26.5], [98.6, 26.1], [101, 26], [103.4, 26.1], [105.8, 26.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".62" fill="url(#${u}-cp)"/>`).join("")}
-      ${[[93.8, 21.4], [97.4, 19.2], [101, 17.8], [104.6, 19.2], [108.2, 21.4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".55" fill="url(#${u}-cp)"/>`).join("")}
+      ${[[96.2, 26.5], [98.6, 26.1], [101, 26], [103.4, 26.1], [105.8, 26.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".62" fill="url(#${u}-ck)"/>`).join("")}
+      ${[[93.8, 21.4], [97.4, 19.2], [101, 17.8], [104.6, 19.2], [108.2, 21.4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".55" fill="url(#${u}-ck)"/>`).join("")}
       ${etincelle(101, 17.6, .8)}${etincelle(95.4, 25.6, .5)}${etincelle(107.2, 22.6, .55)}</g>`;
     // ----- yeux -----
     if (p.yeux === "lunettes") yeux = `<g class="phb-acc">
-      <defs><linearGradient id="${u}-lu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5676"/><stop offset=".55" stop-color="#16202e"/><stop offset="1" stop-color="#0a0f16"/></linearGradient></defs>
+      <defs><linearGradient id="${u}-ls" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5676"/><stop offset=".55" stop-color="#16202e"/><stop offset="1" stop-color="#0a0f16"/></linearGradient></defs>
       <path d="M90.2 31.2 L97.6 30.2" stroke="#1d1f24" stroke-width=".9" stroke-linecap="round"/>
-      <path d="M97.4 28.2 C99.4 27 104 27 105.8 28.6 C106.6 31.6 105.2 34.2 101.6 34.4 C98.6 34.4 97 32.2 97.4 28.2 Z" fill="url(#${u}-lu)" stroke="#111318" stroke-width=".7"/>
+      <path d="M97.4 28.2 C99.4 27 104 27 105.8 28.6 C106.6 31.6 105.2 34.2 101.6 34.4 C98.6 34.4 97 32.2 97.4 28.2 Z" fill="url(#${u}-ls)" stroke="#111318" stroke-width=".7"/>
       <path d="M98.8 29 q2 -1 4.6 -.4" stroke="#9fc4ef" stroke-width=".55" fill="none" opacity=".8"/><path d="M103.8 32.4 l1 -1.4" stroke="#fff" stroke-width=".4" opacity=".35"/></g>`;
     if (p.yeux === "lunettes_coeur") yeux = `<g class="phb-acc">
       <defs><linearGradient id="${u}-lc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb0cc"/><stop offset=".6" stop-color="#f0548a"/><stop offset="1" stop-color="#b8285c"/></linearGradient></defs>
