@@ -716,8 +716,9 @@
         ${m.acc.dos}
         ${patte("phb-p-ar", [51, 43.4], [56.4, 48.6], [52.4, 54.8], { ...PA, w: [5.8, 3.4, 2.3], fill: `url(#${u}-m)`, doigt: teinte(c.membre, -.08), arriere: true, lum: true, tex: m.texPeau, texMel: m.texMel, a: J.ar, g: J.gar })}
         ${patte("phb-p-av", [80, 43], [76.6, 48.4], [80.6, 54.8], { ...PA, w: [4.4, 3, 2.1], fill: `url(#${u}-m)`, doigt: teinte(c.membre, -.08), lum: true, tex: m.texPeau, texMel: m.texMel, a: J.av, g: J.gav })}
+        <g transform="${m.teteEch}">${m.acc.couDos}</g>
         <g class="phb-tete"><g transform="${m.teteEch}">
-          ${m.acc.couDos}${m.fanon}
+          ${m.fanon}
           ${m.tete}
         </g></g>
         <g transform="${m.teteEch}">${m.acc.cou}</g>

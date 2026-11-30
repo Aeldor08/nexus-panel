@@ -288,8 +288,9 @@
           ${m.acc.dos}
         </g>
         ${P("ar")}${P("av")}
+        ${m.acc.couDos ? `<g class="phb-r-tronc" transform="${g.troncFixe}"><g class="phb-r-cou" transform="${g.cou}"><g transform="${m.teteEch}">${m.acc.couDos}</g></g></g>` : ""}
         <g class="phb-r-tronc" transform="${g.troncFixe}"><g class="phb-r-tete" transform="${g.tete}"><g transform="${m.teteEch}">
-          ${m.acc.couDos}${m.fanon}
+          ${m.fanon}
           ${m.teteBas}${bouche}${yeux}
         </g></g></g>
         <g class="phb-r-tronc" transform="${g.troncFixe}"><g class="phb-r-cou" transform="${g.cou}"><g transform="${m.teteEch}">${m.acc.cou}</g></g></g>
@@ -371,7 +372,7 @@
       const q = el.querySelector(".phb-r-queue");
       this.qEl = { g: q }; for (const p of q.querySelectorAll("[data-k]")) this.qEl[p.dataset.k] = p;
       this.troncs = [...el.querySelectorAll(".phb-r-tronc")];
-      this.teteEl = el.querySelector(".phb-r-tete"); this.couEl = el.querySelector(".phb-r-cou");
+      this.teteEl = el.querySelector(".phb-r-tete"); this.couEls = [...el.querySelectorAll(".phb-r-cou")];   // le collier (derrière le fanon) et le reste du cou
       this.fanonEl = el.querySelector(".phb-r-fanon"); this.paupEl = el.querySelector(".phb-r-paupiere");
       this.pupEl = el.querySelector(".phb-r-pupille");
       this.ventreEl = el.querySelector(".phb-r-ventre");
@@ -634,7 +635,7 @@
       for (let i = 1; i < this.troncs.length; i++) this.troncs[i].setAttribute("transform", g.troncFixe);
       this.qEl.g.setAttribute("transform", g.troncFixe);
       this.teteEl.setAttribute("transform", g.tete);
-      if (this.couEl) this.couEl.setAttribute("transform", g.cou);
+      for (const c of this.couEls) c.setAttribute("transform", g.cou);
       if (this.fanonEl) { if (g.fanon) this.fanonEl.setAttribute("transform", g.fanon); else this.fanonEl.removeAttribute("transform"); }
       if (this.paupEl) this.paupEl.setAttribute("transform", g.paupiere);
       if (this.pupEl) this.pupEl.setAttribute("transform", `translate(${r2(g.pupille[0])} ${r2(g.pupille[1])})`);
