@@ -240,16 +240,14 @@
   // tete et yeux suivent la tête (hochements) ; cou est autour du cou ; dos (cape) se pose sur le dos, sous les pattes de devant.
   // Chaque pièce est placée d'après les repères de la tête : dessus du crâne y ≈ 26,4 vers x = 99, œil (101,4 ; 30,6),
   // tympan (89,8 ; 31,6), nuque x ≈ 85-89, gorge et haut du fanon x ≈ 96-103, y ≈ 40.
-  // le tour de cou fait une vraie boucle autour du cou et du fanon : le brin avant part de la nuque, passe SUR le fanon
-  // (pendentif à son point le plus bas), contourne le bord avant du fanon, et le brin arrière repasse DERRIÈRE lui :
-  // on ne le voit plus qu'à peine, plus sombre, juste sous le bord du fanon. Une boucle par taille de fanon.
+  // le collier est attaché à la base du cou, derrière le fanon : vu de profil, son tour de cou descend presque droit de la
+  // nuque jusque sous le cou, et le pendentif pend juste derrière le bord arrière du fanon (qui en cache une partie).
+  // av : le brin visible (deux courbes de Bézier) ; bas : décalage des pendentifs (dessinés vers 92,6 ; 46,3) jusqu'au bas
+  // du brin ; k : part des perles gardées (le brin est court) ; derriere : hauteur du bord du fanon (voir accessoires)
   const TOUR = {
-    adulte: { av: [[86.4, 29.6], [85.4, 34], [86.4, 41.4], [90.4, 45.6], [93.4, 48.6], [98.6, 47.6], [101.7, 43.8]],
-      ar: [[101.7, 43.8], [102.8, 46.8], [100.2, 51.8], [95, 51.7], [90.8, 51.7], [87.8, 49], [87.2, 45.2]], bas: [1.5, 1] },
-    bebe: { av: [[86.4, 29.6], [85.6, 33.4], [86.8, 38.6], [89.8, 41.8], [92.2, 44.2], [97.2, 44.2], [100.2, 42.5]],
-      ar: [[100.2, 42.5], [101.2, 44.8], [99, 47.6], [95, 47.6], [91.4, 47.6], [89.2, 46.2], [88.6, 43.6]], bas: [1, -2.7] },
-    sage: { av: [[86.4, 29.6], [85.4, 34.4], [86.2, 42], [90.2, 46.2], [93.4, 49.4], [98.8, 48.8], [101.9, 44.1]],   // (avant le décalage dyCou)
-      ar: [[101.9, 44.1], [103.2, 47.4], [100.6, 53], [95, 53], [90.6, 53], [87.4, 50.2], [86.8, 46]], bas: [1.5, 1.8] },
+    adulte: { av: [[84.2, 30.4], [84.9, 33.4], [85.4, 36.4], [85.5, 39.2], [85.6, 42], [85.5, 44.4], [85.3, 46.4]], bas: [-7.3, .1], k: .55, derriere: 32.6 },
+    bebe: { av: [[84.6, 31.4], [85.1, 34], [85.5, 36.6], [85.6, 39], [85.7, 41.2], [85.6, 43], [85.4, 44.6]], bas: [-7.2, -1.7], k: .5, derriere: 31.6 },
+    sage: { av: [[84.2, 30.4], [84.9, 33.4], [85.4, 36.4], [85.5, 39.2], [85.6, 42], [85.5, 44.4], [85.3, 46.4]], bas: [-7.3, .1], k: .55, derriere: 31.4 },  // (avant le décalage dyCou)
   };
   const chemin = P => `M${P[0]} C${P[1]} ${P[2]} ${P[3]} C${P[4]} ${P[5]} ${P[6]}`;
   const surBrin = (P, n) => {           // n points répartis le long d'un brin (deux courbes de Bézier)
@@ -264,7 +262,7 @@
     const p = portes || {};
     let tete = "", yeux = "", cou = "", dos = "";
     const dyCou = stade === "sage" ? 1.2 : 0;        // grosses bajoues du vieux sage : le tour de cou est un peu plus bas
-    const TC = TOUR[stade] || TOUR.adulte, tourCou = chemin(TC.av), surCollier = n => surBrin(TC.av, n);
+    const TC = TOUR[stade] || TOUR.adulte, tourCou = chemin(TC.av), surCollier = n => surBrin(TC.av, Math.max(4, Math.round(n * (TC.k || 1))));
     const BAS = `translate(${TC.bas[0]} ${TC.bas[1]})`;   // des anciens pendentifs (92,6 ; 46,6) au point le plus bas du brin avant
     const or = k => `<linearGradient id="${u}-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".35" stop-color="#f1c84a"/><stop offset=".7" stop-color="#c8901f"/><stop offset="1" stop-color="#8a5a12"/></linearGradient>`;
     // ----- tête -----
@@ -419,7 +417,7 @@
     if (p.cou === "perles") cou = `<g class="phb-acc">
       <defs><radialGradient id="${u}-pl" cx=".35" cy=".3" r=".72"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f6eef0"/><stop offset=".85" stop-color="#dcc8d4"/><stop offset="1" stop-color="#b8a2b4"/></radialGradient></defs>
       ${surCollier(12).map(([x, y]) => `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r=".95" fill="url(#${u}-pl)"/>`).join("")}
-      <g transform="${BAS}"><path d="M92.6 47.2 v.6" stroke="#c9bcc6" stroke-width=".25"/><ellipse cx="92.6" cy="48.8" rx=".95" ry="1.2" fill="url(#${u}-pl)"/></g>${etincelle(88.8, 42.2, .5)}</g>`;
+      <g transform="${BAS}"><path d="M92.6 47.2 v.6" stroke="#c9bcc6" stroke-width=".25"/><ellipse cx="92.6" cy="48.8" rx=".95" ry="1.2" fill="url(#${u}-pl)"/></g>${etincelle(...surCollier(12)[3], .5)}</g>`;
     if (p.cou === "medaille") cou = `<g class="phb-acc">
       <defs>${or("me")}</defs>
       <path d="${tourCou}" stroke="url(#${u}-me)" stroke-width=".55" fill="none" stroke-dasharray=".8 .3"/>
@@ -448,18 +446,14 @@
         ${[[86.4, 30], [89.2, 31.6], [86.6, 34.6], [89.4, 36.2], [87, 39.4], [89.6, 39.8]].map(([x, y]) => `<path d="M${x} ${y} l.4 1.2 l-.4 -.28 l-.4 .28 Z" fill="#1a1a1a"/>`).join("")}
         <circle cx="88.6" cy="42.6" r="1.05" fill="url(#${u}-ga)" stroke="#7a4e10" stroke-width=".2"/></g>`;
     }
-    // brin arrière (dessiné derrière le fanon) : même matière que le brin avant, un peu plus fine et dans l'ombre
-    const dA = chemin(TC.ar), OMB = `fill="#0c1a0a" fill-opacity=".34"`;
-    const grains = (n, r, f) => surBrin(TC.ar, n).map(([x, y]) => `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r}" fill="${f}"/><circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r}" ${OMB}/>`).join("");
-    const fil = (w, st, extra = "") => `<path d="${dA}" stroke="${st}" stroke-width="${w}" fill="none"${extra}/><path d="${dA}" stroke="#0c1a0a" stroke-opacity=".34" stroke-width="${w}" fill="none"${extra}/>`;
-    const brin = {
-      collier: fil(.3, "#6b5435") + grains(6, .8, `url(#${u}-pe)`),
-      jade: fil(.28, "#3a5a40") + grains(8, .75, `url(#${u}-ja)`),
-      perles: grains(10, .85, `url(#${u}-pl)`),
-      dent_requin: fil(.5, "#6b4a2a"),
-      medaille: fil(.5, `url(#${u}-me)`, ` stroke-dasharray=".8 .3"`),
-    }[p.cou];
-    let couDos = brin ? `<g class="phb-acc">${brin}</g>` : "";
+    let couDos = "";
+    // tout le collier est dessiné derrière le fanon (le fanon cache une partie du pendentif), et le haut du tour de cou
+    // (au-dessus du bord du fanon, là où la tête le cacherait) est redessiné par-dessus le cou
+    if (TC.derriere && cou && p.cou in { collier: 1, jade: 1, perles: 1, dent_requin: 1, medaille: 1 }) {
+      const k = cou.indexOf(`<g transform="${BAS}">`), haut = k > 0 ? cou.slice(0, k) + "</g>" : cou;
+      couDos += cou;
+      cou = `<clipPath id="${u}-hc"><rect x="60" y="10" width="60" height="${TC.derriere}"/></clipPath><g clip-path="url(#${u}-hc)">${haut}</g>`;
+    }
     if (dyCou && couDos) couDos = `<g transform="translate(0 ${dyCou})">${couDos}</g>`;
     if (dyCou && cou) cou = `<g transform="translate(0 ${dyCou})">${cou}</g>`;
     // chapeaux, couronnes, diadème : posés sur le crâne, derrière les yeux (jamais sur l'œil), un peu inclinés comme le front
