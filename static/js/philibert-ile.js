@@ -853,6 +853,9 @@
     const lumD = S.x > 500 ? 1 : -1;
     const lune = phaseLune(), luneVisible = nuit && (1 - Math.cos(2 * Math.PI * lune)) / 2 > .25;
     const scintille = met !== "pluie" && (!nuit || luneVisible);
+    // la nuit, la lumière de la lune sur l'eau (selon sa phase et les nuages) : dessinée par le calque de houle
+    const forceLune = nuit && luneVisible && met !== "pluie" ? +(((1 - Math.cos(2 * Math.PI * lune)) / 2) * (met === "nuages" ? .55 : 1)).toFixed(2) : 0;
+    const nuitHoule = nuit && HO;
     const r = N.alea(17);
     // nuages : plus petits et plus plats vers l'horizon (perspective)
     const nbNuages = met === "pluie" ? 7 : met === "nuages" ? 6 : 3;
@@ -878,12 +881,12 @@
     }
     // reflets du soleil (ou de la lune) sur l'eau : une colonne de scintillements sous l'astre, plus large près de nous
     let glit = "";
-    if (scintille) for (let i = 0; i < 110; i++) {
+    if (scintille && !nuitHoule) for (let i = 0; i < 110; i++) {
       const v = Math.pow(r(), 1.3), y = 254 + v * 236, l = 14 + v * 120, x = S.x + (r() - .5) * 2 * l * (.25 + r() * .75), w = 2 + v * 12 * r();
       glit += `M${x.toFixed(0)} ${y.toFixed(1)} h${w.toFixed(1)} `;
     }
     const coulGlit = nuit ? "#e2e8ff" : ph === "jour" ? "#fffbea" : "#ffd59a";
-    const reflets = scintille ? `<div class="phb-l phb-reflets" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => {
+    const reflets = scintille && !nuitHoule ? `<div class="phb-l phb-reflets" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => {
       const v = ((i * 37) % 100) / 100, x = S.x / 10 + ((i * 53) % 100 - 50) / 50 * (2 + v * 11);
       return `<i style="left:${x.toFixed(1)}%;top:${(51.5 + v * 45).toFixed(1)}%;animation-delay:-${(i * .7) % 3.4}s;${nuit ? "background:#e2e8ff;" : ""}"></i>`;
     }).join("")}</div>` : "";
@@ -919,7 +922,7 @@
     const bois = `<linearGradient id="phbd-bois" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${nuit ? "#2e241c" : "#6b4a2a"}"/><stop offset=".45" stop-color="${nuit ? "#4a3a2c" : "#a87a4a"}"/><stop offset="1" stop-color="${nuit ? "#2a2018" : "#5a3d22"}"/></linearGradient>`;
     return `
       <div class="phb-l phb-l-ciel" style="background:linear-gradient(${P.c[0]}, ${P.c[1]} 29%, ${P.c[2]} 48.5%, ${P.c[2]} 51%)"></div>
-      ${nuit && met !== "pluie" ? etoiles() : ""}${met === "pluie" ? "" : astre(e, P, S)}
+      ${nuit && met !== "pluie" ? etoiles() : ""}${forceLune ? `<div class="phb-l phb-aureole" style="--x:${(S.x / 10).toFixed(1)}%;--y:${(S.y / 5).toFixed(1)}%;--k:${forceLune}" aria-hidden="true"></div>` : ""}${met === "pluie" ? "" : astre(e, P, S)}
       <svg class="phb-l" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
         ${met === "arc" ? `<defs><radialGradient id="phbd-arc" cx="500" cy="560" r="520" gradientUnits="userSpaceOnUse">
           <stop offset=".78" stop-color="#9b6bff" stop-opacity="0"/><stop offset=".8" stop-color="#8a5cff" stop-opacity=".35"/><stop offset=".83" stop-color="#4a8dff" stop-opacity=".4"/>
@@ -962,7 +965,7 @@
       <div class="phb-l phb-horizon" style="--brume:${P.c[2]};--k:${met === "pluie" ? .75 : met === "nuages" ? .55 : nuit ? .3 : .42}" aria-hidden="true"></div>
       ${reflets}
       <svg class="phb-l phb-miroite" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path d="${crete2}" stroke="#fff" stroke-opacity="${nuit ? .1 : .26}" stroke-width="1" fill="none"/></svg>
-      ${HO ? `<canvas class="phb-l phb-houle" data-houle data-crete="${nuit ? "#c8d7ff" : ph === "jour" ? "#ffffff" : "#ffe2c4"}" data-creux="${P.mer[1]}" data-ecume="${nuit ? "#dce6ff" : "#ffffff"}"${nuit ? " data-nuit" : ""} aria-hidden="true"></canvas>` : ""}
+      ${HO ? `<canvas class="phb-l phb-houle" data-houle data-crete="${nuit ? "#c8d7ff" : ph === "jour" ? "#ffffff" : "#ffe2c4"}" data-creux="${P.mer[1]}" data-ecume="${nuit ? "#dce6ff" : "#ffffff"}"${nuit ? ` data-nuit data-lune="${S.x.toFixed(0)},${S.y.toFixed(0)},${forceLune}"${deco.has("phare") ? ' data-phare="55,267,338"' : ""}` : ""} aria-hidden="true"></canvas>` : ""}
       <svg class="phb-l phb-ecume${HO ? " sync" : ""}" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
         <path d="${ILE}" ${autour(1.028, 1.085)} fill="#effcf8" opacity=".35"/>
         <path d="${ecume(1.026, 1.08, 1, 150)}" fill="#fff" opacity="${nuit ? .5 : .9}"/>
@@ -1013,6 +1016,7 @@
         ${N.stipe({ id: "phbd", base: [262, 426], c1: [258, 362], c2: [246, 292], cime: [222, 200], w0: 23, w1: 12, lum: lumD, coul: P.stipe, clair: nuit ? "#7a7068" : "#e8d6b6", texture: tx("ecorce"),
           sol: { sable: P.sable, y: [338, 500], grain: "phbd-grain", texture: tx("sable"), texOp: nuit ? .35 : .5, racine: nuit ? "#3e3430" : met === "pluie" ? "#6a4a36" : "#7d5638" } })}
         ${portee(314, 444, long * .7, 3, .2)}${butte(314, 445, 9, 3)}
+        ${forceLune ? (() => { const dx = (314 > S.x ? 1 : -1) * (26 + 46 * (1 - S.haut)); return `<path d="M311.6 445.4 L${(314 + dx).toFixed(1)} 449 L${(314 + dx * 1.02).toFixed(1)} 451.4 L316.4 446.6 Z" fill="#02040c" opacity="${(.4 * forceLune).toFixed(2)}" filter="url(#phbd-flou)"/>`; })() : ""}
         <g transform="translate(-16 12)">
         <rect x="326.5" y="362" width="7" height="72" rx="2" fill="url(#phbd-bois)"/>${matiere("M326.5 364 h7 v70 h-7 Z", "phbd-m-bois", .6)}
         <path d="M327.5 374 v52 M331.5 368 v58" stroke="#000" stroke-opacity=".15" stroke-width=".8"/>
@@ -1247,7 +1251,24 @@
             <path d="M22 336 C34 333 76 333 88 336 C76 338 34 338 22 336 Z" fill="#06121c" opacity=".3"/>
             <path class="phb-lechee" d="M14 336.2 C30 340 80 340 96 336.2" stroke="#e8fbff" stroke-opacity="${nuit ? .4 : .9}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
             ${tour}
-            ${nuit ? `<g class="phb-faisceau"><path d="M62 267 L178 242 L178 294 Z" fill="#ffe9a0" opacity=".16"/></g><circle cx="55" cy="267" r="26" fill="url(#phbd-halo)"/>` : ""}</g>`;
+            ${nuit ? (() => {
+              // la nuit : deux faisceaux opposés qui tournent (raccourcis quand ils viennent vers nous, puis de l'autre
+              // côté), visibles grâce à l'humidité de l'air : vifs et nets près de la lanterne, puis plus larges, plus
+              // doux et éteints au loin (trois couches floues : cœur, corps, voile) ; halo diffus autour de la lanterne ;
+              // éclair en étoile quand un faisceau nous fait face. Le reflet sur l'eau est dessiné par le calque de houle.
+              const hum = met === "pluie" ? 1.8 : met === "nuages" ? 1.5 : 1;
+              const grad = (id, L, a) => ["d", "g"].map(s => `<linearGradient id="phbd-fx-${id}${s}" gradientUnits="userSpaceOnUse" x1="55" y1="0" x2="${55 + (s === "d" ? L : -L)}" y2="0"><stop offset="0" stop-color="#fff4d0" stop-opacity="${(a * hum).toFixed(3)}"/><stop offset=".45" stop-color="#ffecb8" stop-opacity="${(a * hum * .5).toFixed(3)}"/><stop offset="1" stop-color="#ffe0a0" stop-opacity="0"/></linearGradient>`).join("");
+              const cone = (dir, L, w0, w1, id) => `<path d="M55 ${267 - w0} L${55 + dir * L} ${267 - w1} L${55 + dir * L} ${267 + w1 * .85} L55 ${267 + w0} Z" fill="url(#phbd-fx-${id}${dir > 0 ? "d" : "g"})"/>`;
+              const deux = (L, w0, w1, id) => cone(1, L, w0, w1, id) + cone(-1, L, w0, w1, id);
+              return `<defs>${grad("v", 520, .24)}${grad("b", 440, .42)}${grad("c", 320, .9)}
+                  <radialGradient id="phbd-fx-hp"><stop offset="0" stop-color="#fffef6"/><stop offset=".18" stop-color="#fff0c0" stop-opacity=".85"/><stop offset=".5" stop-color="#ffd890" stop-opacity=".22"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="phbd-fx-loom"><stop offset="0" stop-color="#ffe6b0" stop-opacity="${(.3 * hum).toFixed(2)}"/><stop offset="1" stop-color="#ffe6b0" stop-opacity="0"/></radialGradient>
+                  <filter id="phbd-fx-flou" x="-5%" y="-60%" width="110%" height="220%"><feGaussianBlur stdDeviation="3.2"/></filter><filter id="phbd-fx-flou2"><feGaussianBlur stdDeviation="1.4"/></filter></defs>
+                <circle cx="55" cy="267" r="110" fill="url(#phbd-fx-loom)"/>
+                <g class="phb-fx-rot"><g filter="url(#phbd-fx-flou)">${deux(520, 7, 72, "v")}${deux(440, 5, 34, "b")}${deux(320, 3, 9, "c")}</g></g>
+                <circle cx="55" cy="267" r="18" fill="url(#phbd-fx-hp)"/>
+                <g class="phb-fx-eclair"><circle cx="55" cy="267" r="46" fill="url(#phbd-fx-hp)"/><path d="M-10 267 H120 M55 214 V320" stroke="#fff6d8" stroke-width="1.4" opacity=".8" filter="url(#phbd-fx-flou2)"/></g>`;
+            })() : ""}</g>`;
         })() : ""}
         ${deco.has("coffre") ? (() => {
           // coffre au trésor (choisi en quatre tours de propositions) : tout est rectangle, vu de face un peu d'en haut ;
@@ -1384,6 +1405,7 @@
       <svg class="phb-l phb-palmes ${PC ? "js" : "vent"}"${PC ? " data-cocotier" : ""} viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
         ${(PC || N).couronne([222, 200], { palmes: P.palmes, sec: P.sec, noix: P.noix }, "phbd-cr")}
       </svg>
+      ${nuit ? `<div class="phb-l phb-vignette" aria-hidden="true"></div>` : ""}
       ${jourSec && ombres ? `<div class="phb-l phb-chaleur" aria-hidden="true">${[0, 1, 2].map(i => `<i style="left:${61 + i * 3.4}%;animation-delay:-${i * .9}s"></i>`).join("")}
         ${S.haut > .55 ? [[24, 80], [36, 76], [50, 80], [74, 82], [82, 88], [44, 92]].map(([x, y], i) => `<i class="sable" style="left:${x}%;top:${y}%;animation-delay:-${(i * .7).toFixed(1)}s"></i>`).join("") : ""}</div>` : ""}
       <div class="phb-l phb-crabes" aria-hidden="true">${[0, 1].map(i => `<div class="phb-crabe${CR ? " js" : ""}"${CR ? ` data-crabe="fantome" data-min="${[-1, -3.2][i]}" data-max="${[4, 2.6][i]}"` : ""} style="left:${18 + i * 50}%;top:${85 - i * 4}%;--d:${13 + i * 3}s;--r:-${i * 5}s">${CR ? CR.svg("fantome", "phbd-cb" + i) : N.crabe("phbd-cb" + i)}</div>`).join("")}

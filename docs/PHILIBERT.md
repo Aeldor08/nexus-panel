@@ -918,6 +918,26 @@ sur la copie de test), avec les retouches demandées à chaque tour.
   (chaque marque de nageoire a son bord ombré et son bourrelet clair, sillon du plastron), effacées près de l'eau, et
   un nid de sable retourné fondu dans la plage avec du sable projeté ; la nuit, la tortue pond sur le nid.
 
+### Version 6 : la nuit réaliste (choisie en quatre tours, 30/11/2026)
+
+D'après le comportement réel de la lumière la nuit au bord de la mer (chemin de lune, reflets des lampes, faisceau
+visible grâce à l'humidité de l'air, lumière qui baisse vite autour d'une lampe) :
+
+- **Mer de nuit** (calque de houle, `Houle.prototype.dessinerNuit`) : 46 rangées de petites rides en perspective
+  (tirées une fois), chacune avec son clair et son sombre, qui ondulent chacune à son rythme ; plus claires vers
+  l'horizon.
+- **Chemin de lune** : des éclats posés sur les rides, répartis autour de la verticale de la lune (gaussienne),
+  continus près de l'horizon, plus larges et séparés vers nous, plus étroits quand la lune est basse ; tirage renouvelé
+  environ dix fois par seconde (scintillement) ; les plus vifs ont une petite lueur ; lueur douce en éventail sous la
+  lune. Force selon la phase réelle de la lune et les nuages (rien sous la pluie). Le chemin fixe d'avant (`glit`,
+  `.phb-reflets`) ne sert plus que si le calque de houle est coupé.
+- **Phare** : deux faisceaux opposés qui tournent en 8 s (`.phb-fx-rot`, raccourcis quand ils viennent vers nous),
+  en trois couches floues (cœur, corps, voile), plus visibles quand l'air est humide (nuages, pluie) ; halo diffus ;
+  éclair en étoile quand un faisceau nous fait face (`.phb-fx-eclair`) ; sa longue traînée dorée sur les rides, qui
+  s'allume avec l'éclair (le calque de houle lit l'horloge de l'animation du faisceau).
+- **Lune** : auréole en plusieurs couches (`.phb-aureole`) ; **ombre du poteau de la lanterne** à l'opposé de la lune.
+- **Ambiance** : coins de l'image un peu plus sombres la nuit (`.phb-vignette`).
+
 ### Version 6, D6 : vérification d'ensemble (30/11/2026)
 
 - Les 80 ambiances (4 moments de la journée × 4 saisons de l'année × 5 états de saison de l'île, météo tournante :

@@ -33,7 +33,25 @@
       const rgb = (h, defaut) => /^#[0-9a-f]{6}$/i.test(h || "") ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(",") : defaut;
       this.crete = rgb(d.crete, "255,255,255"); this.creux = rgb(d.creux, "6,40,70"); this.ecume = rgb(d.ecume, "255,255,255");
       this.k = d.nuit ? .45 : 1;
+      // la nuit : la lune (x, y, force) et la lanterne du phare (x, y du pied du rocher) se reflètent sur l'eau
+      this.nuit = d.nuit != null;
+      const nb = (v) => (v || "").split(",").map(Number);
+      this.lune = d.lune ? nb(d.lune) : null; this.phare = d.phare ? nb(d.phare) : null;
+      if (this.nuit) this.rides = Houle.rides();
       this.t = Math.random() * 100; this.tau = 0; this.cycles = 0; this.tauPrec = 0; this.vd = 1; this.vf = .3; this.ventT = 0; this.sale = true; this.taille = "";
+    }
+    // la mer de nuit : des rangées de petites rides en perspective (serrées et petites au loin, plus grandes près de
+    // nous), chacune avec son clair (le ciel qui s'y reflète) et son sombre ; tirées une fois pour toutes
+    static rides() {
+      if (Houle._rides) return Houle._rides;
+      let g = 7; const al = () => ((g = (g * 16807) % 2147483647) / 2147483647);
+      const L = [];
+      for (let i = 0; i < 46; i++) {
+        const u = (i + .5) / 46, y = HORIZON + 1 + 249 * Math.pow(u, 2.1), zz = (y - HORIZON) / 249, n = Math.round(120 - 80 * zz), R = [];
+        for (let j = 0; j < n; j++) R.push([(j + al() * .9) * 1020 / n - 10, (2 + zz * 22) * (.5 + al()), (.3 + zz * 2.6) * (.6 + al() * .8), al() < .55, (al() - .5) * zz * 4]);
+        L.push({ y, zz, R, v: 1.6 + al() * 1.6, p: al() * 6.3, a: .6 + zz * 3.4 });
+      }
+      return (Houle._rides = L);
     }
     vivant() { return this.cv.isConnected; }
     visible() { return Mo.visible(this.cv); }
@@ -66,6 +84,7 @@
       c.clearRect(0, 0, 1000, 500);
       c.lineCap = "butt";                                   // (pas de perles aux jointures)
       const tau = this.tau, vf = this.vf, vd = this.vd, K = this.k, derive = this.t * vd * (2 + 6 * vf);
+      if (this.nuit && this.rides) this.dessinerNuit(c);
       // ---- les crêtes de houle ----
       // avancée d'une crête : 0 à l'horizon, 1 au bord de la scène ; elle atteint le lagon (≈ 0,55) quand le ressac
       // déferle. Chaque crête a son numéro n (qui ne change pas tant qu'elle est visible) : son dessin en dépend.
@@ -130,6 +149,68 @@
       }
     }
   }
+
+  // La nuit (d'après le comportement réel de la lumière sur l'eau) :
+  // - les rides ondulent, chaque rangée à son rythme ; plus claires vers l'horizon (l'eau y reflète davantage le ciel) ;
+  // - le chemin de lune n'est pas une image de la lune : ce sont des éclats posés sur les rides (chaque facette qui a la
+  //   bonne pente renvoie la lune), répartis autour de la verticale de la lune, continus près de l'horizon, plus larges
+  //   et séparés vers nous, plus étroits quand la lune est basse ; ils scintillent (tirage renouvelé ~10 fois par
+  //   seconde) ; les plus vifs ont une petite lueur ; une lueur douce en éventail éclaire l'eau sous la lune ;
+  // - la lanterne du phare se reflète en une longue traînée dorée, étroite et cassée, qui s'allume quand le faisceau
+  //   passe face à nous (même horloge que l'animation CSS du faisceau).
+  Houle.prototype.dessinerNuit = function (c) {
+    const K = this.k, t = this.t;
+    c.lineCap = "round";
+    for (const R of this.rides) {
+      const off = Math.sin(t * R.v + R.p) * R.a, clair = (.16 - R.zz * .1) * 1.15 * K, sombre = (.12 + R.zz * .22) * 1.6 * K;
+      c.beginPath(); c.lineWidth = .5 + R.zz * 2;
+      for (const [x, w, h, cl, dy] of R.R) if (cl) { const X = x + off; c.moveTo(X, R.y + dy); c.quadraticCurveTo(X + w / 2, R.y + dy - h, X + w, R.y + dy); }
+      c.strokeStyle = rgba(this.crete, clair); c.stroke();
+      c.beginPath();
+      for (const [x, w, h, cl, dy] of R.R) if (!cl) { const X = x - off * .7; c.moveTo(X, R.y + dy + h * .5); c.quadraticCurveTo(X + w / 2, R.y + dy + h * 1.3, X + w, R.y + dy + h * .5); }
+      c.strokeStyle = rgba(this.creux, sombre); c.stroke();
+    }
+    let g = 1 + Math.floor(t * 10); const al = () => ((g = (g * 16807 + 11) % 2147483647) / 2147483647);
+    const gauss = () => (al() + al() + al() + al() - 2) / 1.15;
+    if (this.lune && this.lune[2] > .05 && this.lune[1] < HORIZON) {
+      const [mx, my, f] = this.lune, haut = borne((HORIZON - my) / 180, 0, 1), k = .14 + .42 * haut;
+      // lueur douce en éventail sous la lune
+      c.save(); c.translate(mx, HORIZON); c.scale(1, 2.4);
+      const gr = c.createRadialGradient(0, 0, 0, 0, 0, 110); gr.addColorStop(0, `rgba(220,230,255,${(.16 * f).toFixed(3)})`); gr.addColorStop(1, "rgba(220,230,255,0)");
+      c.fillStyle = gr; c.fillRect(-110, 0, 220, 110); c.restore();
+      for (const R of this.rides) {
+        const W = 3 + (R.y - HORIZON) * k, nb = Math.round((4 + R.zz * 20) * (.5 + f));
+        if (R.y < HORIZON + 7) { c.strokeStyle = `rgba(236,242,255,${(.7 * f).toFixed(2)})`; c.lineWidth = .7 + R.zz * 2; c.beginPath(); c.moveTo(mx - W, R.y); c.lineTo(mx + W, R.y); c.stroke(); }
+        for (let j = 0; j < nb; j++) {
+          const q = gauss(), x = mx + q * W * .5, l = 1.2 + al() * (2.4 + R.zz * 22), b = Math.exp(-q * q * .55) * (.4 + al() * .6) * f;
+          if (b < .1) continue;
+          const y = R.y + (al() - .5) * R.zz * 4;
+          c.strokeStyle = `rgba(236,242,255,${b.toFixed(2)})`; c.lineWidth = .6 + R.zz * 3;
+          c.beginPath(); c.moveTo(x - l / 2, y); c.lineTo(x + l / 2, y); c.stroke();
+          if (b > .8 && R.zz > .12) { c.fillStyle = `rgba(236,242,255,.16)`; c.beginPath(); c.ellipse(x, y, l * 1.3, 1.5 + R.zz * 3, 0, 0, Math.PI * 2); c.fill(); }
+        }
+      }
+    }
+    if (this.phare) {
+      const [px, , py0] = this.phare;
+      // éclair : quand le faisceau passe face à nous (même horloge que l'animation CSS .phb-fx-rot, période 8 s)
+      if (!this.faisceau || !this.faisceau.isConnected) { const deco = this.cv.closest(".phb-decor"); this.faisceau = deco && deco.querySelector(".phb-fx-rot"); }
+      let ph = (t % 8) / 8;
+      if (this.faisceau && this.faisceau.getAnimations) { const a = this.faisceau.getAnimations()[0]; if (a && a.currentTime != null) ph = (a.currentTime / 8000) % 1; }
+      const face = Math.pow(Math.max(0, 1 - Math.abs(Math.cos(ph * Math.PI * 2)) * 4), 2), fl = .45 + face * .55;
+      for (const R of this.rides) {
+        if (R.y < py0) continue;
+        const Wp = 2.4 + (R.y - py0) * .1, nbp = Math.round(1 + R.zz * 6);
+        for (let j = 0; j < nbp; j++) {
+          const q = gauss(), x = px + q * Wp * .6, l = 1 + al() * (1.8 + R.zz * 7), b = Math.exp(-q * q * .5) * (.5 + al() * .5) * fl * (1 - (R.y - py0) / 200);
+          if (b < .08) continue;
+          c.strokeStyle = `rgba(255,212,138,${b.toFixed(2)})`; c.lineWidth = .6 + R.zz * 2.6;
+          c.beginPath(); c.moveTo(x - l / 2, R.y + (al() - .5) * R.zz * 3); c.lineTo(x + l / 2, R.y + (al() - .5) * R.zz * 3); c.stroke();
+        }
+      }
+    }
+    c.lineCap = "butt";
+  };
 
   function animer(racine) {
     for (const cv of racine.querySelectorAll("canvas[data-houle]:not([data-vu])")) {

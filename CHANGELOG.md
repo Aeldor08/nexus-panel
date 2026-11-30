@@ -84,6 +84,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 - Plus de **guirlande de décembre** sur l'île
 - Nouveaux **décors de saison** : un buisson d'hibiscus de trois couleurs au printemps, deux étoiles de mer en relief en
   été, une noix de coco qui germe et une flaque de pluie à la saison des pluies, du bois flotté blanchi à la saison fraîche
+- **Nuits réalistes** sur l'île : la mer scintille de petites rides, la lune trace son chemin d'éclats sur l'eau, le phare
+  balaie la nuit de deux faisceaux qui tournent (éclair quand ils nous font face) et se reflète en une longue traînée dorée
 - Les **saisons de l'île** ont de nouveaux décors : pétales et fleurs tombés pendant la grande floraison, laisse
   d'algues et coquillages après les tempêtes, nappes de brume au ras du sable, traces et nid de la ponte des tortues
 - La **lampe chauffante** devient une vraie lampe de terrarium : réflecteur gris, ampoule en céramique qui rougeoie

@@ -272,6 +272,14 @@
 @keyframes phb-anneau { 0% { transform: scale(1); opacity: 0; } 8% { opacity: .9; } 80%, 100% { transform: scale(2); opacity: 0; } }
 .phb-lechee { animation: phb-lechee 2.1667s ease-out infinite; }
 @keyframes phb-lechee { 0% { opacity: .2; } 8% { opacity: .9; } 30%, 100% { opacity: 0; } }
+/* la nuit (d'après le comportement réel de la lumière) : auréole de la lune, faisceaux du phare qui tournent avec un
+   éclair quand ils nous font face, coins de l'image un peu plus sombres */
+.phb-aureole { pointer-events: none; background: radial-gradient(circle at var(--x) var(--y), rgb(214 226 255 / calc(var(--k) * 26%)) 0, rgb(214 226 255 / calc(var(--k) * 9%)) 7%, rgb(200 214 255 / calc(var(--k) * 4%)) 16%, transparent 34%); }
+.phb-vignette { pointer-events: none; background: radial-gradient(ellipse 75% 75% at 50% 45%, transparent 58%, rgb(0 0 8 / 42%) 100%); }
+.phb-fx-rot { transform-box: view-box; transform-origin: 55px 267px; animation: phb-fx-rot 8s linear infinite; }
+@keyframes phb-fx-rot { 0% { transform: scaleX(1); } 12.5% { transform: scaleX(.71); } 25% { transform: scaleX(.02); } 37.5% { transform: scaleX(-.71); } 50% { transform: scaleX(-1); } 62.5% { transform: scaleX(-.71); } 75% { transform: scaleX(-.02); } 87.5% { transform: scaleX(.71); } 100% { transform: scaleX(1); } }
+.phb-fx-eclair { animation: phb-fx-eclair 4s ease-in-out infinite; }
+@keyframes phb-fx-eclair { 0%, 30%, 70%, 100% { opacity: .2; } 50% { opacity: 1; } }
 /* décor de saison : le buisson d'hibiscus ondule et ses fleurs se balancent, les étoiles de mer bougent à peine, le sable
    mouillé brille, la pousse de coco se balance, la laisse de mer remue, ronds dans la flaque quand il pleut ; la nuit, le
    décor de saison est assombri */
@@ -793,7 +801,7 @@ button.phb-carte:hover:not(:disabled) { transform: translateY(-2px); box-shadow:
   .phb-zz i { opacity: .85; } .phb-zz i:nth-child(2) { transform: translate(1cqw, -2cqw); } .phb-zz i:nth-child(3) { transform: translate(2cqw, -4cqw); }
   .phb-reflets i { opacity: .5; }
   .phb-fl-flotte, .phb-fl-reflet, .phb-vaguelette, .phb-to-av, .phb-to-ar, .phb-to-avance, .phb-to-sillage, .phb-to-moustache,
-  .phb-drapeau, .phb-douves, .phb-rides, .phb-eclat, .phb-miette, .phb-lueur, .phb-coin-carte, .phb-etoile-bras, .phb-hamac-b, .phb-franges, .phb-pn, .phb-pn-ailes, .phb-rais, .phb-flamme, .phb-deco-rond, .phb-clapot, .phb-faisceau, .phb-anneau, .phb-lechee, .phb-braise, .phb-onde, .phb-s-vent, .phb-s-fleur, .phb-s-bras, .phb-s-brille, .phb-s-rond, .phb-s-pousse, .phb-s-laisse, .phb-i-petale, .phb-i-ecume, .phb-i-brume, .phb-bn-reflet, .phb-seg, .phb-pq-queue, .phb-pq-corps, .phb-pq1, .phb-pq2, .phb-lame, .phb-sable-mouille, .phb-herbe, .phb-impacts i, .phb-impacts i::before, .phb-flaque.pluie, .phb-mer-tex { animation: none; }
+  .phb-drapeau, .phb-douves, .phb-rides, .phb-eclat, .phb-miette, .phb-lueur, .phb-coin-carte, .phb-etoile-bras, .phb-hamac-b, .phb-franges, .phb-pn, .phb-pn-ailes, .phb-rais, .phb-flamme, .phb-deco-rond, .phb-clapot, .phb-faisceau, .phb-anneau, .phb-lechee, .phb-braise, .phb-onde, .phb-fx-rot, .phb-fx-eclair, .phb-s-vent, .phb-s-fleur, .phb-s-bras, .phb-s-brille, .phb-s-rond, .phb-s-pousse, .phb-s-laisse, .phb-i-petale, .phb-i-ecume, .phb-i-brume, .phb-bn-reflet, .phb-seg, .phb-pq-queue, .phb-pq-corps, .phb-pq1, .phb-pq2, .phb-lame, .phb-sable-mouille, .phb-herbe, .phb-impacts i, .phb-impacts i::before, .phb-flaque.pluie, .phb-mer-tex { animation: none; }
   .phb-traces { display: none; }
   .phb-fx { display: none; }
 }

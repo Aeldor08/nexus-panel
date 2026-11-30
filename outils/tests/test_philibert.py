@@ -1354,14 +1354,14 @@ ok(
         for k in (
             'mask="url(#phbd-ph-m)"',
             'N.rocher("phbd-pr"',
-            'class="phb-faisceau"',
+            'class="phb-fx-rot"',
             'class="phb-fl-flotte"',
             "${ronds(72, 474,",
         )
     )
     and all(
         k in css
-        for k in (".phb-deco-rond {", ".phb-clapot {", ".phb-fl-flotte {", ".phb-faisceau {", "animation: phb-deco-rond 6.5s", "animation: phb-fl-flotte 3.25s")
+        for k in (".phb-deco-rond {", ".phb-clapot {", ".phb-fl-flotte {", ".phb-fx-rot {", "animation: phb-deco-rond 6.5s", "animation: phb-fl-flotte 3.25s")
     ),
     "objets dans l'eau : phare (rocher, reflet, faisceau), bouée qui flotte, bénitier, ronds et clapot au rythme du ressac",
 )
@@ -1372,7 +1372,7 @@ ok(
     and all(k in css for k in (".phb-fl-flotte {", ".phb-vaguelette {", ".phb-to-av {", ".phb-to-sillage {", ".phb-to-moustache {")),
     "bouée flamant qui flotte (anneau entier sur l'eau, reflet, vaguelettes) ; tortue vétérinaire qui nage (nageoires, écume sous le menton, sillage)",
 )
-_ph = ile_js[ile_js.index('deco.has("phare")') : ile_js.index('deco.has("coffre")')]
+_ph = ile_js[ile_js.index('${deco.has("phare") ? (() => {') : ile_js.index('deco.has("coffre")')]
 _bn = ile_js[ile_js.index('deco.has("benitier")') : ile_js.index("e.veto ?")]
 ok(
     'class="phb-anneau"' in _ph
@@ -1419,6 +1419,34 @@ ok(
     and all(k in css for k in (".phb-s-vent {", ".phb-s-fleur {", ".phb-s-bras {", ".phb-s-rond {", ".phb-s-nuit {"))
     and all(f"{k}," in css[css.index("prefers-reduced-motion") :] for k in (".phb-s-vent", ".phb-s-fleur", ".phb-s-laisse")),
     "décor de saison : hibiscus trois couleurs, grande et petite étoile, sable criblé de gouttes et coco qui germe, bois flotté",
+)
+# nuit réaliste (choisie en quatre tours) : rides, chemin de lune et traînée du phare dans le calque de houle ;
+# faisceaux flous qui tournent avec éclair ; auréole de la lune ; vignette ; ombre du poteau sous la lune
+_vg = (BASE / "static" / "js" / "philibert-vagues.js").read_text(encoding="utf-8")
+ok(
+    "Houle.prototype.dessinerNuit = function (c)" in _vg
+    and "static rides()" in _vg
+    and "if (this.nuit && this.rides) this.dessinerNuit(c);" in _vg
+    and ".phb-fx-rot" in _vg
+    and 'data-lune="${S.x.toFixed(0)},${S.y.toFixed(0)},${forceLune}"' in ile_js
+    and 'data-phare="55,267,338"' in ile_js
+    and all(
+        k in ile_js
+        for k in ('class="phb-fx-rot"', 'class="phb-fx-eclair"', 'class="phb-l phb-aureole"', 'class="phb-l phb-vignette"', "scintille && !nuitHoule")
+    )
+    and all(
+        k in css
+        for k in (
+            ".phb-aureole {",
+            ".phb-vignette {",
+            ".phb-fx-rot {",
+            ".phb-fx-eclair {",
+            "animation: phb-fx-rot 8s linear infinite",
+            "animation: phb-fx-eclair 4s",
+        )
+    )
+    and all(f"{k}," in css[css.index("prefers-reduced-motion") :] for k in (".phb-fx-rot", ".phb-fx-eclair")),
+    "nuit réaliste : rides et chemin de lune en éclats, traînée du phare, faisceaux flous qui tournent, auréole, vignette",
 )
 # D5 : décor des saisons de l'île (choisis en quatre tours)
 ok(
