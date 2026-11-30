@@ -82,6 +82,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   trousse à croix rouge sur la carapace, écume sous le menton, sillage) au lieu du radeau
 - Autour du **phare**, des anneaux d'écume partent du pied du rocher et s'élargissent vers le large, sans monter dessus
 - Plus de **guirlande de décembre** sur l'île
+- Nouveaux **décors de saison** : un buisson d'hibiscus de trois couleurs au printemps, deux étoiles de mer en relief en
+  été, une noix de coco qui germe et une flaque de pluie à la saison des pluies, du bois flotté blanchi à la saison fraîche
 - La **lampe chauffante** devient une vraie lampe de terrarium : réflecteur gris, ampoule en céramique qui rougeoie
   au fond, ondes de chaleur vers Philibert, câble enroulé autour du pied, batterie et petit panneau solaire
 - La **lanterne** est un peu plus bas, à gauche du poteau du hamac (elle ne le touche plus)

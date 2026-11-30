@@ -620,27 +620,104 @@
     return `<path d="${tige}" stroke="${P.nuit ? "#3a3a2a" : "#7c6a3a"}" stroke-width="1.4" fill="none"/><path d="${f}" fill="${P.nuit ? "#2f4632" : "#5f9a3e"}" stroke="${P.nuit ? "#243626" : "#3f7a2c"}" stroke-width=".6"/>${fl}`;
   }
 
+  // ---- décor de saison du calendrier (D5, choisis en quatre tours de propositions) ----
+  // Dessins faits en unités locales (repère 160 × 100 des planches), placés sur l'île par translate + scale.
+  // printemps : buisson d'hibiscus aux trois couleurs (rouge, rose, jaune au cœur rouge) ; été : la grande et la petite
+  // étoile de mer en relief, dollar des sables, coquillages ; saison des pluies : sable criblé de gouttes, flaque (ronds
+  // quand il pleut), noix de coco qui germe, laisse de mer ; saison fraîche : branche de bois flotté blanchie aux veines
+  // adoucies. La nuit, le groupe est assombri (classe phb-s-nuit).
+  const DecorSaison = (() => {
+    const INC = 'style="mix-blend-mode:overlay"';
+    let tx = () => "";
+    const coqS = {
+      st: (x, y, s = 1, k = "#f4b8a0", c = "#c97f68") => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 0 C-10 -12 10 -12 9 0 Z" fill="${k}"/>${[-8, -4, 0, 4, 8].map(a => `<path d="M0 0 L${a * .9} ${-10 + Math.abs(a) * .3}" stroke="${c}" stroke-width=".9"/>`).join("")}<path d="M-3 0 h6 l-1 2.4 h-4 Z" fill="${c}"/><path d="M-6 -6 q3 -3 6 -3.4" stroke="#fff" stroke-width=".8" opacity=".5" fill="none"/></g>`,
+      rose: (x, y, s = 1, k = "#ffd6e0") => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-7 0 C-7 -9 7 -9 7 0 Z" fill="${k}" stroke="#d8a0b0" stroke-width=".6"/><path d="M-4 0 v-5 M0 0 v-6.4 M4 0 v-5" stroke="#e8b0c0" stroke-width=".7"/></g>`,
+      galet: (x, y, s = 1, k = "#eae4da") => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="-2.4" rx="5" ry="3" fill="${k}"/><ellipse cx="-1.4" cy="-3.6" rx="2.2" ry=".9" fill="#fff" opacity=".6"/><ellipse cx="0" cy="-1" rx="4.6" ry="1.4" fill="#000" opacity=".08"/></g>`,
+    };
+    const DEFS_SAISON = `<linearGradient id="phbs-bf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8e2d6"/><stop offset=".6" stop-color="#bdb3a2"/><stop offset="1" stop-color="#8a8070"/></linearGradient>
+      <radialGradient id="phbs-co" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#9a6a3a"/><stop offset=".7" stop-color="#6a4020"/><stop offset="1" stop-color="#4a2a12"/></radialGradient>
+      <radialGradient id="phbs-fl" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#8ad0e0"/><stop offset="1" stop-color="#5aa8c0"/></radialGradient>
+      <linearGradient id="phbs-fl1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2f6a30"/><stop offset="1" stop-color="#6aae52"/></linearGradient><linearGradient id="phbs-fl2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1f4a24"/><stop offset="1" stop-color="#3c7d3a"/></linearGradient>
+      <radialGradient id="phbs-do" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#f8f0e0"/><stop offset="1" stop-color="#d8c8a8"/></radialGradient><radialGradient id="phbs-et" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#c84a20"/><stop offset="1" stop-color="#f08a4a"/></radialGradient>`;
+    function feuillesD(cx, cy, rx, ry, n, graine) {
+      let r = graine; const al = () => ((r = (r * 16807) % 2147483647) / 2147483647);
+      let fond = "", devant = "";
+      for (let i = 0; i < n; i++) {
+        const a = Math.PI * (.05 + .9 * al()), dd = .3 + .7 * al(), x = cx + Math.cos(a) * rx * dd, y = cy - Math.sin(a) * ry * dd, ang = (al() - .5) * 140 - 90 + (x - cx) * .8, L = 9.5 + al() * 5, loin = al() < .4;
+        let dents = `M0 0`; for (let k = 1; k <= 6; k++) { const t = k / 6, w = Math.sin(Math.PI * t) * L * .38; dents += ` L${(w + (k % 2 ? .5 : 0)).toFixed(1)} ${(-L * t).toFixed(1)}`; }
+        for (let k = 5; k >= 0; k--) { const t = k / 6, w = Math.sin(Math.PI * t) * L * .38; dents += ` L${(-w - (k % 2 ? .5 : 0)).toFixed(1)} ${(-L * t).toFixed(1)}`; }
+        const g = `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(0)})"><path d="${dents} Z" fill="${loin ? "url(#phbs-fl2)" : "url(#phbs-fl1)"}" stroke-linejoin="round"/><path d="M0 0 V${-L * .9} M0 ${-L * .35} l${L * .2} ${-L * .18} M0 ${-L * .35} l${-L * .2} ${-L * .18} M0 ${-L * .6} l${L * .16} ${-L * .14} M0 ${-L * .6} l${-L * .16} ${-L * .14}" stroke="#2a5a2a" stroke-width=".35" fill="none"/></g>`;
+        if (loin) fond += g; else devant += g;
+      }
+      return fond + devant;
+    }
+    function hibiscusD(x, y, s, r, k, k2, d = 0, kc = null) {
+      const id = "h" + Math.round(x * 10 + y);
+      const pet = [0, 72, 144, 216, 288].map(a => `<g transform="rotate(${a})"><path d="M0 0 C-6 -2 -8.4 -10 -4.4 -14 C-2.4 -15.6 -.8 -14.6 0 -15.4 C1.4 -16 3.6 -15 5 -12 C8 -8 6 -2 0 0 Z" fill="url(#phbs-${id})"/>
+        <path d="M0 0 L-1 -12 M0 0 L-4 -10 M0 0 L3 -10 M0 -6 l-2 -4 M0 -6 l2 -4" stroke="${k2}" stroke-width=".35" opacity=".5"/></g>`).join("");
+      return `<defs><radialGradient id="phbs-${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="15"><stop offset="0" stop-color="${kc || k2}"/><stop offset=".3" stop-color="${k}"/><stop offset="1" stop-color="${k}" stop-opacity=".9"/></radialGradient></defs>
+        <g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><g class="phb-s-fleur" style="animation-delay:-${d}s">${pet}<circle r="2.6" fill="${k2}"/>
+        <path d="M0 0 C3 -4 7 -8 11 -11" stroke="#f6e0e4" stroke-width="1" fill="none"/>${[[10, -10.6], [11.6, -11.6], [10.8, -12.2], [12, -10.4]].map(([u, v]) => `<circle cx="${u}" cy="${v}" r=".8" fill="#ffd23a"/>`).join("")}<circle cx="11.4" cy="-11" r="1" fill="#e0402a"/></g></g>`;
+    }
+    const buissonD = (cx, cy, rx, ry, n, g) => `<ellipse cx="${cx}" cy="${cy + 2}" rx="${rx + 6}" ry="5" fill="#3b2a12" opacity=".18"/><path d="M${cx - rx} ${cy} C${cx - rx} ${cy - ry * 1.1} ${cx + rx} ${cy - ry * 1.1} ${cx + rx} ${cy} Z" fill="#1f4f26"/><g class="phb-s-vent">${feuillesD(cx, cy, rx, ry, n, g)}</g>`;
+    const COULS = [["#e2364f", "#9a1030", null], ["#f05a78", "#9a1030", null], ["#f6c83a", "#c8302a", "#c8302a"]];
+    const fleurs3 = (pos) => pos.map(([x, y, sc, r, c], i) => { const [k, k2, kc] = COULS[c]; return hibiscusD(x, y, sc, r, k, k2, i * .7, kc); }).join("");
+    const boutonK = (x, y, s, r, k) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0 C-2 -4 -1.4 -9 0 -11 C1.4 -9 2 -4 0 0 Z" fill="${k}"/><path d="M0 0 C-2.4 -2 -2.6 -4 -2 -5 M0 0 C2.4 -2 2.6 -4 2 -5" stroke="#3c7d3a" stroke-width="1.2" fill="none"/></g>`;
+    const fanee = (x, y, r, k = "#b8304a") => `<g transform="translate(${x} ${y}) rotate(${r}) scale(.5)" opacity=".8">${[0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a})" d="M0 0 C-5 -2 -6 -8 -3 -10 C0 -11 3 -9 0 0 Z" fill="${k}"/>`).join("")}</g>`;
+    const P3 = [[58, 58, .9, -20, 0], [84, 48, 1, 10, 2], [106, 62, .9, 30, 1], [70, 72, .8, -40, 2], [96, 76, .85, 20, 0], [46, 74, .7, -60, 1]];
+    const reflets = (n, g) => { let r = g; const al = () => ((r = (r * 16807) % 2147483647) / 2147483647); return Array.from({ length: n }, () => { const x = 40 + al() * 80, y = 50 + al() * 34; return `<path d="M${x.toFixed(1)} ${y.toFixed(1)} q2 -1.4 4 -.6" stroke="#d8f0c0" stroke-width=".7" fill="none" opacity=".7"/>`; }).join(""); };
+    const ombresFl = P3.map(([x, y, sc]) => `<ellipse cx="${x + 2}" cy="${y + 4}" rx="${10 * sc}" ry="${4 * sc}" fill="#0f2a14" opacity=".25"/>`).join("");
+    const dollar = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx=".6" cy="1" rx="10" ry="9" fill="#3b2a12" opacity=".15"/><ellipse rx="10" ry="9" fill="url(#phbs-do)" stroke="#c8b898" stroke-width=".5"/>
+      ${[0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a})" d="M0 -1.6 C-1.6 -4 -1.2 -6.6 0 -7.2 C1.2 -6.6 1.6 -4 0 -1.6 Z" fill="none" stroke="#a89878" stroke-width=".55" stroke-dasharray=".7 .5"/>`).join("")}
+      ${[36, 108, 180, 252, 324].map(a => `<path transform="rotate(${a})" d="M0 -6 v1.6" stroke="#a89878" stroke-width=".6"/>`).join("")}<circle r=".8" fill="#a89878"/><path d="M-6 -5 q4 -3 9 -2" stroke="#fff" stroke-width=".7" opacity=".6" fill="none"/></g>`;
+    const etoileR = (x, y, s, r) => { const L = 12, W = 4.6; let d = ""; for (let i = 0; i < 5; i++) { const a = (i * 72 - 90) * Math.PI / 180, b = a + 36 * Math.PI / 180; d += `${i ? "L" : "M"}${(Math.cos(a) * L).toFixed(1)} ${(Math.sin(a) * L).toFixed(1)} L${(Math.cos(b) * W).toFixed(1)} ${(Math.sin(b) * W).toFixed(1)} `; }
+      const pts = [0, 1, 2, 3, 4].flatMap(i => [.25, .45, .65, .82].map(t => { const a = (i * 72 - 90) * Math.PI / 180, px = Math.cos(a) * L * t, py = Math.sin(a) * L * t, rr = 1.2 - t * .6; return `<circle cx="${(px + .25).toFixed(1)}" cy="${(py + .3).toFixed(1)}" r="${rr.toFixed(2)}" fill="#a8401a" opacity=".5"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${rr.toFixed(2)}" fill="#f7b37a"/><circle cx="${(px - .2).toFixed(1)}" cy="${(py - .25).toFixed(1)}" r="${(rr * .4).toFixed(2)}" fill="#fff" opacity=".6"/>`; })).join("");
+      return `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><g class="phb-s-bras"><path d="${d}Z" transform="translate(1 1.4)" fill="#3b2a12" opacity=".15" stroke="#3b2a12" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="${d}Z" fill="url(#phbs-et)" stroke="#e0703a" stroke-width="2.6" stroke-linejoin="round"/>${pts}<path d="M-3 -5 q2 -2 4 -1.4" stroke="#fff" stroke-width=".8" opacity=".5" fill="none"/></g></g>`; };
+    const mouilleN = (cx, cy) => `<path d="M${cx - 58} ${cy} C${cx - 56} ${cy - 14} ${cx - 20} ${cy - 20} ${cx + 4} ${cy - 16} C${cx + 30} ${cy - 22} ${cx + 60} ${cy - 10} ${cx + 56} ${cy + 4} C${cx + 52} ${cy + 18} ${cx + 10} ${cy + 20} ${cx - 16} ${cy + 16} C${cx - 40} ${cy + 18} ${cx - 60} ${cy + 12} ${cx - 58} ${cy} Z" fill="#a08a5a" opacity=".18"/>
+      <path class="phb-s-brille" d="M${cx - 36} ${cy - 4} q10 -2 18 0 M${cx + 10} ${cy + 6} q8 -1.6 14 0 M${cx + 30} ${cy - 8} q6 -1.4 10 0" stroke="#fff" stroke-width=".8" fill="none"/>`;
+    const ombreE = (x, y, s) => `<ellipse cx="${x + 4}" cy="${y + 4}" rx="${16 * s}" ry="${6 * s}" fill="#3b2a12" opacity=".12"/>`;
+    const reflE = (x, y, s) => `<path class="phb-s-brille" d="M${x - 6 * s} ${y - 6 * s} q${3 * s} -2 ${6 * s} -1" stroke="#fff" stroke-width="1" fill="none"/>`;
+    const flaque = (cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx + 2}" ry="${ry + 1.4}" fill="#c8a870" opacity=".5"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#phbs-fl)" opacity=".85"/><path class="phb-s-brille" d="M${cx - rx * .5} ${cy - ry * .3} q${rx * .3} -2 ${rx * .6} 0" stroke="#fff" stroke-width="1" fill="none"/>`;
+    const coco = (x, y, r, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})"><ellipse cx="1" cy="${r * .85}" rx="${r * 1.1}" ry="${r * .3}" fill="#3b2a12" opacity=".2"/><ellipse rx="${r * 1.1}" ry="${r}" fill="url(#phbs-co)"/>
+      ${Array.from({ length: 10 }, (_, i) => { const a = i * .6; return `<path d="M${(Math.cos(a) * r * .8).toFixed(1)} ${(Math.sin(a) * r * .7).toFixed(1)} l${(Math.cos(a + 1) * 2).toFixed(1)} ${(Math.sin(a + 1) * 2).toFixed(1)}" stroke="#b8885a" stroke-width=".5" opacity=".6"/>`; }).join("")}
+      <path d="M${-r * .5} ${-r * .6} q${r * .4} ${-r * .2} ${r * .8} 0" stroke="#fff" stroke-opacity=".25" stroke-width="1" fill="none"/></g>`;
+    const laisse = (y) => `<g class="phb-s-laisse"><path d="M6 ${y} c10 -4 18 2 28 -2 c10 -4 20 2 30 -1 c12 -3 20 3 32 0 c10 -3 22 2 34 -1 c8 -2 16 1 24 0" stroke="#6a5a2a" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".8"/>
+      <path d="M10 ${y + 1} c8 -2 14 1 22 -1 M70 ${y} c8 -2 16 1 24 -1 M120 ${y + 1} c6 -2 12 1 18 0" stroke="#4a6a2a" stroke-width="1.6" fill="none" opacity=".7"/>
+      ${[[20, -1], [44, 0], [58, -2], [88, 1], [112, -1], [140, 0]].map(([x, d]) => `<circle cx="${x}" cy="${y + d}" r="1.6" fill="#b8842c"/>`).join("")}${[[30, 1], [100, -1]].map(([x, d]) => `<ellipse cx="${x}" cy="${y + d}" rx="2" ry="1" fill="#f4f0e8"/>`).join("")}</g>`;
+    const rondsP = (pts) => pts.map(([x, y], i) => `<ellipse class="phb-s-rond" style="animation-delay:-${(i * .55).toFixed(2)}s" cx="${x}" cy="${y}" rx="4" ry="1.6" fill="none" stroke="#fff" stroke-width=".6"/>`).join("");
+    const germe3 = (x, y) => `<g class="phb-s-pousse"><path d="M${x} ${y} C${x - 1} ${y - 10} ${x + 2} ${y - 18} ${x} ${y - 26}" stroke="#5a9a3a" stroke-width="1.8" fill="none"/>
+      <path d="M${x} ${y - 16} C${x - 10} ${y - 21} ${x - 16} ${y - 18} ${x - 18} ${y - 13} C${x - 10} ${y - 15} ${x - 5} ${y - 15} ${x} ${y - 16} Z M${x} ${y - 22} C${x + 8} ${y - 30} ${x + 15} ${y - 28} ${x + 17} ${y - 23} C${x + 10} ${y - 24} ${x + 5} ${y - 23} ${x} ${y - 22} Z M${x} ${y - 26} C${x - 3} ${y - 32} ${x - 1} ${y - 36} ${x + 1} ${y - 38} C${x + 2} ${y - 33} ${x + 2} ${y - 29} ${x} ${y - 26} Z" fill="#6ab04a"/><path d="M${x - 4} ${y - 16.6} L${x - 14} ${y - 14} M${x + 4} ${y - 23} L${x + 13} ${y - 24}" stroke="#4a8a3a" stroke-width=".4"/></g>`;
+    const creuxN = (n, g, anim = false) => { let r = g; const al = () => ((r = (r * 16807) % 2147483647) / 2147483647); let o = "";
+      for (let i = 0; i < n; i++) { const x = 6 + al() * 148, y = 38 + al() * 58, k = .6 + al() * .8; if (x > 56 && x < 136 && y > 56 && y < 88) continue;
+        o += `<g${anim ? ` class="phb-s-creuse" style="animation-delay:-${(al() * 2.4).toFixed(2)}s"` : ""}><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(1 * k).toFixed(2)}" ry="${(.55 * k).toFixed(2)}" fill="#7a5a2a" opacity=".35"/><path d="M${(x - k).toFixed(1)} ${(y + .3).toFixed(1)} q${k} ${(.6 * k).toFixed(2)} ${(2 * k).toFixed(1)} 0" stroke="#fff4d8" stroke-width=".35" fill="none" opacity=".6"/></g>`; }
+      return o; };
+    const boisT = (d, w, o = {}) => `<path d="${d}" stroke="#7a7062" stroke-width="${w + 1.4}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="url(#phbs-bf)" stroke-width="${w}" fill="none" stroke-linecap="round"/>
+      ${tx("bois") ? `<path d="${d}" stroke="url(#phbs-tb)" stroke-width="${w}" fill="none" stroke-linecap="round" ${INC} opacity="${o.tex || .7}"/>` : ""}`;
+    const branche = `M22 70 C50 64 90 66 132 58`, fourche = `M96 64 C104 56 110 50 120 46`;
+    const ombreB = `<path d="M24 74 C52 69 92 71 134 63 L136 66 C94 74 52 75 24 78 Z" fill="#3b2a12" opacity=".14"/>`;
+    const noeuds = `<ellipse cx="70" cy="66.4" rx="2.4" ry="1.6" fill="#6a6052"/><path d="M68 66.4 q2 -1.6 4 0" stroke="#4a4438" stroke-width=".4" fill="none"/><ellipse cx="108" cy="61" rx="2" ry="1.4" fill="#6a6052"/>`;
+    const veinesD = (pts, op) => pts.map(([x, y, l]) => `<path d="M${x} ${y} q${l / 2} -1 ${l} -.2" stroke="#fff" stroke-opacity="${(.55 * op).toFixed(2)}" stroke-width=".5" fill="none"/><path d="M${x + 2} ${y + 2.4} q${l / 2} -.8 ${l} -.4" stroke="#5a5244" stroke-opacity="${(.45 * op).toFixed(2)}" stroke-width=".4" fill="none"/>`).join("");
+    const V = [[30, 68, 16], [52, 66, 18], [78, 66, 16], [104, 62, 18], [100, 60, 8]];
+    function dessin(sa, nuit, pluieVraie, txf) {
+      tx = txf || (() => "");
+      const nu = (nuit ? ' class="phb-s-nuit"' : "") + `><defs>${DEFS_SAISON}${tx("bois") ? `<pattern id="phbs-tb" href="#${tx("bois")}" patternTransform="rotate(90) scale(.42)"/>` : ""}</defs`;
+      if (sa === "printemps") return `<g${nu}><g transform="translate(726.4 362.7) scale(.92)">${buissonD(80, 84, 46, 40, 130, 41)}${ombresFl}${reflets(18, 7)}${fleurs3(P3)}${boutonK(62, 46, .8, -20, "#d8304a")}${boutonK(116, 70, .8, 40, "#f05a78")}${boutonK(92, 40, .7, 10, "#f6c83a")}${fanee(126, 92, 30)}${fanee(36, 93, -20, "#d8a82a")}</g></g>`;
+      if (sa === "ete") return `<g${nu}><g transform="translate(622 432) scale(.62)">${mouilleN(80, 70)}${ombreE(74, 64, 1.7)}${etoileR(74, 64, 1.7, 8)}${reflE(74, 64, 1.7)}${ombreE(106, 74, .9)}${etoileR(106, 74, .9, -24)}${dollar(34, 74, 1)}${coqS.st(130, 86, .9)}${coqS.galet(120, 60, .9)}</g></g>`;
+      if (sa === "automne") return `<g${nu}><g transform="translate(262 380) scale(.62)">${coco(40, 82, 9, -10)}${germe3(46, 75)}</g>
+        <g transform="translate(486 420) scale(.62)">${laisse(30)}</g>
+        <g transform="translate(560 412) scale(.62)"><ellipse cx="96" cy="72" rx="56" ry="20" fill="#8a6a3a" opacity=".16"/>${creuxN(46, 13)}${flaque(96, 72, 38, 13)}${pluieVraie ? rondsP([[78, 70], [90, 74], [104, 69], [116, 73], [100, 77], [84, 66], [110, 66]]) : ""}</g></g>`;
+      return `<g${nu}><g transform="translate(196.8 436) scale(.6)">${ombreB}${boisT(branche, 8, { tex: .5 })}${boisT(fourche, 4, { tex: .5 })}${veinesD(V, .5)}${noeuds}${coqS.st(48, 80, .7)}${coqS.rose(100, 76, .7)}</g></g>`;
+    }
+    return { dessin, defs: () => DEFS_SAISON };
+  })();
+
   // décor au sol : celui de la saison du calendrier, plus celui de la saison de l'île s'il y en a une
   function solSaison(P) { return solCalendrier(P) + solIle(P); }
 
   function solCalendrier(P) {
     const n = P.nuit;
-    if (P.sa === "printemps") {
-      // buisson d'hibiscus : feuilles ovales dentées, fleurs rouges et roses
-      const r = N.alea(41);
-      let fe = "", fe2 = "";
-      for (let i = 0; i < 90; i++) {
-        const a = r() * Math.PI, d = 8 + r() * 36, x = 172 + Math.cos(a) * d * 1.35, y = 430 - Math.sin(a) * d * .95, ang = r() * Math.PI * 2;
-        const ux = Math.cos(ang) * 7, uy = Math.sin(ang) * 4.2, vx = -Math.sin(ang) * 3, vy = Math.cos(ang) * 2;
-        { const _s = `M${(x - ux).toFixed(1)} ${(y - uy).toFixed(1)} Q${(x + vx).toFixed(1)} ${(y + vy).toFixed(1)} ${(x + ux).toFixed(1)} ${(y + uy).toFixed(1)} Q${(x - vx).toFixed(1)} ${(y - vy).toFixed(1)} ${(x - ux).toFixed(1)} ${(y - uy).toFixed(1)} Z `; if (i % 3) fe += _s; else fe2 += _s; }
-      }
-      const fleurs = [[150, 404, "#e2364f"], [178, 394, "#f05a78"], [200, 410, "#e2364f"], [160, 422, "#f05a78"], [192, 426, "#e2364f"]].map(([x, y, k]) =>
-        `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<path d="M0 0 C-4 -2 -4 -8 0 -9 C4 -8 4 -2 0 0 Z" transform="rotate(${a})" fill="${n ? "#6a2a3a" : k}"/>`).join("")}
-          <circle r="1.8" fill="${n ? "#4a1a26" : "#8d1028"}"/><path d="M0 0 l6 -5" stroke="#f3c94a" stroke-width="1.2"/></g>`).join("");
-      return `<g><ellipse cx="172" cy="436" rx="56" ry="9" fill="#3b2a12" opacity=".15"/>
-        <path d="M130 438 C128 414 146 396 172 396 C198 396 216 414 214 438 Z" fill="${n ? "#1f3a26" : "#2a5f2e"}"/>
-        <path d="${fe2}" fill="${n ? "#233f2a" : "#3c7d3a"}"/><path d="${fe}" fill="${n ? "#2c4c32" : "#55984a"}"/>${fleurs}</g>`;
-    }
+    if (P.sa === "printemps") return DecorSaison.dessin("printemps", n, P.met === "pluie", P.tx);
     return solCalendrierSuite(P);
   }
 
@@ -674,15 +751,8 @@
 
   function solCalendrierSuite(P) {
     const n = P.nuit;
-    if (P.sa === "ete") return `<g>${[[612, 470, 1, 12], [372, 476, .72, -20]].map(([x, y, k, a]) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k} .55)">
-      <path d="M0 -15 C2 -6 4 -5 14 -5 C6 0 6 3 9 13 C2 7 -2 7 -9 13 C-6 3 -6 0 -14 -5 C-4 -5 -2 -6 0 -15 Z" fill="${n ? "#6a3a2a" : "#e0703a"}" stroke="${n ? "#4a2a1e" : "#b54d20"}" stroke-width="1.4" stroke-linejoin="round"/>
-      ${[[0, -9], [7, -4], [4, 6], [-4, 6], [-7, -4], [0, -3], [3, 1], [-3, 1]].map(([u, v]) => `<circle cx="${u}" cy="${v}" r="1.2" fill="${n ? "#7a4a36" : "#f7b37a"}"/>`).join("")}</g>`).join("")}</g>`;
-    if (P.sa === "automne") return `<g>${N.coco("phbd-c1", 298, 428, 9)}${N.coco("phbd-c2", 318, 434, 8)}
-      <path d="M492 462 c10 -6 18 -2 24 -6 c8 -5 16 1 26 -3 c8 -3 14 2 22 0" stroke="${n ? "#4a3a22" : "#9a6a2a"}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
-      ${[[500, 458], [518, 452], [536, 455], [556, 451], [572, 456]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${n ? "#4f4024" : "#b8842c"}"/>`).join("")}</g>`;
-    return `<g><path d="M516 474 c18 -4 40 -10 66 -9 c4 0 6 3 2 4 c-22 1 -44 6 -66 10 c-4 .6 -6 -3 -2 -5 Z" fill="${n ? "#4a4642" : "#a89c8c"}"/>
-      <path d="M540 467 c10 -6 18 -12 30 -14" stroke="${n ? "#3a3632" : "#8d8172"}" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <path d="M526 471 c16 -3 34 -7 52 -8" stroke="${n ? "#5a5650" : "#cdc2b2"}" stroke-width="1.2" fill="none" opacity=".7"/></g>`;
+    if (P.sa === "ete" || P.sa === "automne") return DecorSaison.dessin(P.sa, n, P.met === "pluie", P.tx);
+    return DecorSaison.dessin("hiver", n, P.met === "pluie", P.tx);
   }
 
   // La lumière de la scène, par-dessus le décor (pas sur Philibert, qui a la sienne) :
@@ -893,7 +963,7 @@
         ${ombre(652, 414, 70, 7, .3)}${portee(652, 408, long * .55, 26, .22)}
         ${N.rocher("phbd-ro", 588, 413, 124, 55, { lum: lumD, coul: P.rocher, texture: tx("roche") })}
         ${[[580, 414, 6, 4], [722, 413, 7, 4.4], [732, 418, 4, 2.6]].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#phbd-cail)"/>`).join("")}
-        ${solSaison(P)}
+        ${solSaison({ ...P, tx })}
         ${ombre(262, 426, 34, 6, .22)}${portee(262, 424, long * 1.15, 6, .2)}
         ${ombres ? `<ellipse cx="${262 + versOmbre(222) * long * 1.3}" cy="452" rx="74" ry="12" fill="#3b2a12" opacity=".14" filter="url(#phbd-flou)"/>` : ""}
         ${N.stipe({ id: "phbd", base: [262, 426], c1: [258, 362], c2: [246, 292], cime: [222, 200], w0: 23, w1: 12, lum: lumD, coul: P.stipe, clair: nuit ? "#7a7068" : "#e8d6b6", texture: tx("ecorce"),

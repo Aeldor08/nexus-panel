@@ -272,6 +272,24 @@
 @keyframes phb-anneau { 0% { transform: scale(1); opacity: 0; } 8% { opacity: .9; } 80%, 100% { transform: scale(2); opacity: 0; } }
 .phb-lechee { animation: phb-lechee 2.1667s ease-out infinite; }
 @keyframes phb-lechee { 0% { opacity: .2; } 8% { opacity: .9; } 30%, 100% { opacity: 0; } }
+/* décor de saison : le buisson d'hibiscus ondule et ses fleurs se balancent, les étoiles de mer bougent à peine, le sable
+   mouillé brille, la pousse de coco se balance, la laisse de mer remue, ronds dans la flaque quand il pleut ; la nuit, le
+   décor de saison est assombri */
+.phb-s-vent { transform-box: fill-box; transform-origin: 50% 100%; animation: phb-s-vent 3.6s ease-in-out infinite alternate; }
+@keyframes phb-s-vent { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+.phb-s-fleur { transform-box: fill-box; transform-origin: center; animation: phb-s-fleur 4.4s ease-in-out infinite; }
+@keyframes phb-s-fleur { 0%, 100% { transform: rotate(-4deg) scale(1); } 50% { transform: rotate(4deg) scale(1.04); } }
+.phb-s-bras { transform-box: fill-box; transform-origin: center; animation: phb-s-bras 6s ease-in-out infinite; }
+@keyframes phb-s-bras { 0%, 100% { transform: rotate(0) scale(1); } 50% { transform: rotate(3deg) scale(1.02, .98); } }
+.phb-s-brille { animation: phb-s-brille 3s ease-in-out infinite; }
+@keyframes phb-s-brille { 0%, 100% { opacity: .15; } 50% { opacity: .7; } }
+.phb-s-rond { transform-box: fill-box; transform-origin: center; animation: phb-s-rond 2.2s ease-out infinite; }
+@keyframes phb-s-rond { 0% { transform: scale(.2); opacity: .9; } 100% { transform: scale(1.4); opacity: 0; } }
+.phb-s-pousse { transform-box: fill-box; transform-origin: 50% 100%; animation: phb-s-pousse 4s ease-in-out infinite alternate; }
+@keyframes phb-s-pousse { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+.phb-s-laisse { animation: phb-s-laisse 6.5s ease-in-out infinite; }
+@keyframes phb-s-laisse { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.6px); } }
+.phb-s-nuit { filter: brightness(.5) saturate(.7); }
 /* lampe chauffante : la céramique braise, des ondes de chaleur montent vers Philibert dans la cime */
 .phb-braise { animation: phb-braise 3.4s ease-in-out infinite; }
 @keyframes phb-braise { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
@@ -768,7 +786,7 @@ button.phb-carte:hover:not(:disabled) { transform: translateY(-2px); box-shadow:
   .phb-zz i { opacity: .85; } .phb-zz i:nth-child(2) { transform: translate(1cqw, -2cqw); } .phb-zz i:nth-child(3) { transform: translate(2cqw, -4cqw); }
   .phb-reflets i { opacity: .5; }
   .phb-fl-flotte, .phb-fl-reflet, .phb-vaguelette, .phb-to-av, .phb-to-ar, .phb-to-avance, .phb-to-sillage, .phb-to-moustache,
-  .phb-drapeau, .phb-douves, .phb-rides, .phb-eclat, .phb-miette, .phb-lueur, .phb-coin-carte, .phb-etoile-bras, .phb-hamac-b, .phb-franges, .phb-pn, .phb-pn-ailes, .phb-rais, .phb-flamme, .phb-deco-rond, .phb-clapot, .phb-faisceau, .phb-anneau, .phb-lechee, .phb-braise, .phb-onde, .phb-bn-reflet, .phb-seg, .phb-pq-queue, .phb-pq-corps, .phb-pq1, .phb-pq2, .phb-lame, .phb-sable-mouille, .phb-herbe, .phb-impacts i, .phb-impacts i::before, .phb-flaque.pluie, .phb-mer-tex { animation: none; }
+  .phb-drapeau, .phb-douves, .phb-rides, .phb-eclat, .phb-miette, .phb-lueur, .phb-coin-carte, .phb-etoile-bras, .phb-hamac-b, .phb-franges, .phb-pn, .phb-pn-ailes, .phb-rais, .phb-flamme, .phb-deco-rond, .phb-clapot, .phb-faisceau, .phb-anneau, .phb-lechee, .phb-braise, .phb-onde, .phb-s-vent, .phb-s-fleur, .phb-s-bras, .phb-s-brille, .phb-s-rond, .phb-s-pousse, .phb-s-laisse, .phb-bn-reflet, .phb-seg, .phb-pq-queue, .phb-pq-corps, .phb-pq1, .phb-pq2, .phb-lame, .phb-sable-mouille, .phb-herbe, .phb-impacts i, .phb-impacts i::before, .phb-flaque.pluie, .phb-mer-tex { animation: none; }
   .phb-traces { display: none; }
   .phb-fx { display: none; }
 }

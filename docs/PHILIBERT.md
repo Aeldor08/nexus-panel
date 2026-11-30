@@ -901,3 +901,11 @@ sur la copie de test), avec les retouches demandées à chaque tour.
   batterie (interrupteur rouge, voyants vert et orange, posée contre le panneau solaire), puis derrière le panneau
   pour s'y brancher. Panneau et batterie sont à droite du pied (à gauche, c'est l'eau).
 - **Guirlande de décembre** : retirée.
+- **Décor des saisons du calendrier** (choisis en quatre tours), dessinés en unités locales (repère 160 × 100 des
+  planches, `DecorSaison`) et placés sur l'île par translation et échelle ; la nuit, assombris (`.phb-s-nuit`).
+  Printemps : buisson d'hibiscus aux trois couleurs (rouge, rose, jaune au cœur rouge), feuilles dentelées en dégradé,
+  ombres douces sous les fleurs, boutons et fleurs fanées, à droite de la plage (il ne gêne plus la lampe). Été : la
+  grande et la petite étoile de mer en relief (picots éclairés), dollar des sables, coquillage, galet, sable mouillé
+  irrégulier. Saison des pluies : noix de coco qui germe au pied du palmier, laisse de mer, flaque de pluie (ronds
+  seulement quand il pleut) et sable criblé de petits creux. Saison fraîche : branche de bois flotté blanchie aux
+  veines adoucies, avec son ombre et deux coquillages, en bas à gauche.
