@@ -1233,7 +1233,16 @@ ok(all(i > 0 for i in ordre_m) and ordre_m[0] < ordre_m[1], "moteur commun charg
 ok(
     all(
         k in moteur_js
-        for k in ("function ik2(", "class Cerveau", "function ecran(", "const publier", "const sur = ", "requestAnimationFrame(image)", "c.cadence()")
+        for k in (
+            "function ik2(",
+            "class Cerveau",
+            "function ecran(",
+            "const publier",
+            "const sur = ",
+            "raf = prochaine(image)",
+            "window.nxImage ? cb => (window.nxImage(cb), 1)",
+            "c.cadence()",
+        )
     ),
     "moteur : cinématique inverse, cerveau, position à l'écran, repères, une seule boucle (cadence par créature, erreurs isolées)",
 )

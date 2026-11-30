@@ -937,6 +937,9 @@ visible grâce à l'humidité de l'air, lumière qui baisse vite autour d'une la
   s'allume avec l'éclair (le calque de houle lit l'horloge de l'animation du faisceau).
 - **Lune** : auréole en plusieurs couches (`.phb-aureole`) ; **ombre du poteau de la lanterne** à l'opposé de la lune.
 - **Ambiance** : coins de l'image un peu plus sombres la nuit (`.phb-vignette`).
+- **60 images/s au plus** : la boucle du moteur de l'île (`js/philibert-moteur.js`) passe par `nxImage` (index.html,
+  bridé à 60) au lieu de `requestAnimationFrame` ; les animations CSS en boucle de l'île sont déjà avancées à 60 images/s
+  par `js/fps60.js`.
 
 ### Version 6, D6 : vérification d'ensemble (30/11/2026)
 

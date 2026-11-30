@@ -6,7 +6,7 @@
    - cinématique inverse à deux os (cuisse + jambe, bras + avant-bras…) : depuis l'attache et le bout visé, le coude
      du bon côté ;
    - position à l'écran d'un élément SVG (getScreenCTM) pour poser un pied et l'y laisser sans glisser ;
-   - une seule boucle requestAnimationFrame pour toutes les créatures : chacune dit sa cadence (images/s) ; toutes
+   - une seule boucle (60 images/s au plus, via nxImage) pour toutes les créatures : chacune dit sa cadence (images/s) ; toutes
      les lectures (position à l'écran) avant toutes les écritures (une seule mise en page par image) ; rien quand
      l'onglet est caché, en mode repos de NEXUS ou la créature invisible ; en mode jeu et avec « réduire les animations », pose fixe, mise à
      jour seulement quand son état change (« sale ») ; une erreur sur une créature ne fige jamais les autres ;
@@ -105,11 +105,14 @@
   // une créature est visible si son élément est affiché et n'est pas dans une zone en pause (la scène de l'île
   // pendant un mini-jeu : attribut data-phb-pause)
   const visible = el => el.getClientRects().length > 0 && !el.closest("[data-phb-pause]");
+  // 60 images/s au plus : la boucle passe par nxImage (index.html, bridé à 60) quand il existe, sinon par
+  // requestAnimationFrame (pages de test) ; sur un écran 144/165 Hz, inutile de réveiller la boucle plus souvent
+  const prochaine = window.nxImage ? cb => (window.nxImage(cb), 1) : cb => requestAnimationFrame(cb);
   let raf = 0, avant = 0;
   function retirer(c) { try { if (c.fin) c.fin(); } catch (x) { /* rien */ } creatures.delete(c); }
   // une erreur sur une créature ne doit jamais arrêter les autres : elle est retirée (elle garde sa dernière pose)
   const sur = (c, f) => { try { f(); return true; } catch (x) { console.error("Animation de l'île :", x); retirer(c); return false; } };
-  function demarrer() { if (!raf && creatures.size && !document.hidden && !repos()) { avant = performance.now(); raf = requestAnimationFrame(image); } }
+  function demarrer() { if (!raf && creatures.size && !document.hidden && !repos()) { avant = performance.now(); raf = prochaine(image); } }
   function ajouter(c) { creatures.add(c); demarrer(); }
   function image(maintenant) {
     raf = 0;
@@ -127,7 +130,7 @@
     // d'abord toutes les lectures (position à l'écran), puis toutes les écritures : une seule mise en page par image
     const prets = aFaire.filter(c => sur(c, () => { c.pas(f ? 1 : Math.min(c.attente, .1), f); c.attente = 0; c.sale = false; }));
     for (const c of prets) sur(c, () => c.dessiner());
-    if (creatures.size) raf = requestAnimationFrame(image);
+    if (creatures.size) raf = prochaine(image);
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) demarrer(); });
   addEventListener("nexus:repos", ev => { if (!ev.detail) demarrer(); });
