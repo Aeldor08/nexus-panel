@@ -240,16 +240,23 @@
   // tete et yeux suivent la tête (hochements) ; cou est autour du cou ; dos (cape) se pose sur le dos, sous les pattes de devant.
   // Chaque pièce est placée d'après les repères de la tête : dessus du crâne y ≈ 26,4 vers x = 99, œil (101,4 ; 30,6),
   // tympan (89,8 ; 31,6), nuque x ≈ 85-89, gorge et haut du fanon x ≈ 96-103, y ≈ 40.
-  // le tour de cou passe de la nuque sous le fanon (il en fait le tour) et remonte sous le menton ; les pendentifs
-  // pendent au point le plus bas (97,3 ; 50)
-  const COLLIER = [[85, 32.8], [84.2, 38], [85.6, 44.2], [90, 47.6], [94, 50.6], [100.4, 50.6], [104.6, 47.6]];
-  const surCollier = n => {             // n points répartis le long du tour de cou (deux courbes de Bézier)
-    const A = [COLLIER[0], COLLIER[1], COLLIER[2], COLLIER[3]], B = [COLLIER[3], COLLIER[4], COLLIER[5], COLLIER[6]], P = [];
-    for (let i = 0; i < n; i++) { const t = i / (n - 1) * 2; P.push(t <= 1 ? bz(A, t) : bz(B, t - 1)); }
-    return P;
+  // le tour de cou fait une vraie boucle autour du cou et du fanon : le brin avant part de la nuque, passe SUR le fanon
+  // (pendentif à son point le plus bas), contourne le bord avant du fanon, et le brin arrière repasse DERRIÈRE lui :
+  // on ne le voit plus qu'à peine, plus sombre, juste sous le bord du fanon. Une boucle par taille de fanon.
+  const TOUR = {
+    adulte: { av: [[86.4, 29.6], [85.4, 34], [86.4, 41.4], [90.4, 45.6], [93.4, 48.6], [98.6, 47.6], [101.7, 43.8]],
+      ar: [[101.7, 43.8], [102.8, 46.8], [100.2, 51.8], [95, 51.7], [90.8, 51.7], [87.8, 49], [87.2, 45.2]], bas: [1.5, 1] },
+    bebe: { av: [[86.4, 29.6], [85.6, 33.4], [86.8, 38.6], [89.8, 41.8], [92.2, 44.2], [97.2, 44.2], [100.2, 42.5]],
+      ar: [[100.2, 42.5], [101.2, 44.8], [99, 47.6], [95, 47.6], [91.4, 47.6], [89.2, 46.2], [88.6, 43.6]], bas: [1, -2.7] },
+    sage: { av: [[86.4, 29.6], [85.4, 34.4], [86.2, 42], [90.2, 46.2], [93.4, 49.4], [98.8, 48.8], [101.9, 44.1]],   // (avant le décalage dyCou)
+      ar: [[101.9, 44.1], [103.2, 47.4], [100.6, 53], [95, 53], [90.6, 53], [87.4, 50.2], [86.8, 46]], bas: [1.5, 1.8] },
   };
-  const tourCou = `M85 32.8 C84.2 38 85.6 44.2 90 47.6 C94 50.6 100.4 50.6 104.6 47.6 C106.4 46.2 107.6 44.2 108 42.4`;
-  const BAS = "translate(4.7 3.4)";    // des anciens pendentifs (92,6 ; 46,6) au point le plus bas du nouveau tour
+  const chemin = P => `M${P[0]} C${P[1]} ${P[2]} ${P[3]} C${P[4]} ${P[5]} ${P[6]}`;
+  const surBrin = (P, n) => {           // n points répartis le long d'un brin (deux courbes de Bézier)
+    const A = P.slice(0, 4), B = P.slice(3, 7), R = [];
+    for (let i = 0; i < n; i++) { const t = i / (n - 1) * 2; R.push(t <= 1 ? bz(A, t) : bz(B, t - 1)); }
+    return R;
+  };
   const etincelle = (x, y, k = 1) => `<path d="M${x} ${y - 1.2 * k} L${x + .3 * k} ${y - .3 * k} L${x + 1.2 * k} ${y} L${x + .3 * k} ${y + .3 * k} L${x} ${y + 1.2 * k} L${x - .3 * k} ${y + .3 * k} L${x - 1.2 * k} ${y} L${x - .3 * k} ${y - .3 * k} Z" fill="#fff" opacity=".9"/>`;
   function accessoires(portes, u, stade, T = null) {
     // matière (texture générée) posée en incrustation sur une forme de l'accessoire
@@ -257,6 +264,8 @@
     const p = portes || {};
     let tete = "", yeux = "", cou = "", dos = "";
     const dyCou = stade === "sage" ? 1.2 : 0;        // grosses bajoues du vieux sage : le tour de cou est un peu plus bas
+    const TC = TOUR[stade] || TOUR.adulte, tourCou = chemin(TC.av), surCollier = n => surBrin(TC.av, n);
+    const BAS = `translate(${TC.bas[0]} ${TC.bas[1]})`;   // des anciens pendentifs (92,6 ; 46,6) au point le plus bas du brin avant
     const or = k => `<linearGradient id="${u}-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".35" stop-color="#f1c84a"/><stop offset=".7" stop-color="#c8901f"/><stop offset="1" stop-color="#8a5a12"/></linearGradient>`;
     // ----- tête -----
     if (p.tete === "chapeau") tete = `<g class="phb-acc">
@@ -421,26 +430,44 @@
     if (p.cou === "cape") {
       // la cape royale : nouée au cou (col d'hermine, agrafe d'or), elle passe sur les épaules puis flotte derrière lui,
       // soulevée par le vent (le bas ondule, l'envers plus sombre se voit sous le pan qui se relève)
-      const capeD = "M89 30.4 C84 27.4 77 24.6 69 23.6 C62 22.8 55 23.6 49.6 25.8 C51.6 27.2 52.6 28.8 52.4 30.4 C55.4 29.2 57.6 31.6 60.6 30.8 C63.6 30 65.4 32.6 68.6 32 C71.8 31.4 73.6 34.2 77 33.8 C80.4 33.4 82.6 36.4 85.6 37.4 C87 37.8 88.4 38.4 89.4 39 Z";
+      const capeD = "M89 30.4 C84 27.2 77 25 70 24.6 C64 24.2 59 25 55.6 26.8 C56.6 29 57 31.6 56.8 34.4 C59.4 33.6 61.4 36.4 64.2 35.8 C67 35.2 68.8 38.4 72 37.8 C75.2 37.2 77.2 40.4 80.6 39.8 C83.4 39.4 85.8 41.4 88 41.2 C88.8 40.8 89.4 40.2 89.6 39.6 Z";
+      // col d'hermine bien gonflé (le « froufrou ») : une collerette ronde faite de petites boules de fourrure
+      const col = "M84 27.2 C89.8 25.6 93.4 29.4 92.6 34.6 C92 39 90.4 42.4 87.8 44.6 C85 42.6 83.4 38 83.2 33 C83.1 30.4 83.4 28.4 84 27.2 Z";
+      const touffes = [[84.4, 27.4], [86.6, 26.4], [89.2, 26.6], [91.4, 28.2], [92.6, 30.8], [92.8, 33.8], [92.2, 36.8], [91.2, 39.6], [89.8, 42], [88, 44.2], [85.8, 42.8], [84.4, 40.2], [83.6, 37.2], [83.2, 34], [83.2, 30.8]];
       dos = `<g class="phb-acc phb-cape">
-        <defs><linearGradient id="${u}-ve" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8343f"/><stop offset=".55" stop-color="#a8101e"/><stop offset="1" stop-color="#6a0612"/></linearGradient>${or("ga")}</defs>
+        <defs><linearGradient id="${u}-ve" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8343f"/><stop offset=".55" stop-color="#a8101e"/><stop offset="1" stop-color="#6a0612"/></linearGradient>${or("ga")}
+          <radialGradient id="${u}-he" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f4efe4"/><stop offset="1" stop-color="#d6cdbb"/></radialGradient></defs>
         <g class="phb-cape-vent">
-          <path d="M49.6 25.8 C51.6 27.2 52.6 28.8 52.4 30.4 C55.4 29.2 57.6 31.6 60.6 30.8 C63.6 30 65.4 32.6 68.6 32 C68 33.8 64 34 60.8 33 C57.4 32.6 54.4 32.2 52.2 31.6 C51.4 29.8 50.6 27.6 49.6 25.8 Z" fill="#4a0410" opacity=".85"/>
+          <path d="M55.6 26.8 C56.6 29 57 31.6 56.8 34.4 C59.4 33.6 61.4 36.4 64.2 35.8 C63 37.4 59.6 37.4 57.6 36.6 C56.4 34 56.2 30 55.6 26.8 Z" fill="#4a0410" opacity=".85"/>
           <path d="${capeD}" fill="url(#${u}-ve)" stroke="#5e0610" stroke-width=".4" stroke-linejoin="round"/>${mt(capeD, "velours", .55)}
-          <path d="M80 27 C74 25.6 64 25 56 26.4 M82 31.4 C75 29.4 66 28.8 58 29.4" stroke="#5e0610" stroke-width="1" fill="none" opacity=".3" stroke-linecap="round"/>
-          <path d="M86 28.8 C78 25.6 66 24.2 54 25.4" stroke="#ff8a90" stroke-width=".6" fill="none" opacity=".45"/>
-          <path d="M52.4 30.4 C55.4 29.2 57.6 31.6 60.6 30.8 C63.6 30 65.4 32.6 68.6 32 C71.8 31.4 73.6 34.2 77 33.8 C80.4 33.4 82.6 36.4 85.6 37.4" stroke="url(#${u}-ga)" stroke-width=".8" fill="none" stroke-linecap="round"/></g>
-        <path d="M85.6 29 C89 28.2 91 30.6 90.6 34 C90.2 37 89.4 39.4 88 41 C86.4 39.6 85.4 36.4 85.2 33 C85.1 31.2 85.2 29.8 85.6 29 Z" fill="#fbf8f2" stroke="#d9d2c4" stroke-width=".35"/>
-        ${[[86.6, 31], [88.6, 33.2], [86.6, 35.6], [88.4, 37.6]].map(([x, y]) => `<path d="M${x} ${y} l.35 1.1 l-.35 -.25 l-.35 .25 Z" fill="#1a1a1a"/>`).join("")}
-        <circle cx="89" cy="40" r=".95" fill="url(#${u}-ga)" stroke="#7a4e10" stroke-width=".2"/></g>`;
+          <path d="M80 28 C74 26.6 66 26.4 60 27.8 M82 33 C76 31 68 30.6 61 31.4 M84 37 C79 35.4 72 34.8 66 35.4" stroke="#5e0610" stroke-width="1" fill="none" opacity=".3" stroke-linecap="round"/>
+          <path d="M86 29 C78 26.2 68 25.4 58 26.6" stroke="#ff8a90" stroke-width=".6" fill="none" opacity=".45"/>
+          <path d="M56.8 34.4 C59.4 33.6 61.4 36.4 64.2 35.8 C67 35.2 68.8 38.4 72 37.8 C75.2 37.2 77.2 40.4 80.6 39.8 C83.4 39.4 85.8 41.4 88 41.2" stroke="url(#${u}-ga)" stroke-width=".8" fill="none" stroke-linecap="round"/></g>
+        <path d="${col}" fill="url(#${u}-he)" stroke="#d9d2c4" stroke-width=".3"/>
+        ${touffes.map(([x, y], k) => `<circle cx="${x}" cy="${y}" r="${(1.15 + (k % 3) * .2).toFixed(2)}" fill="url(#${u}-he)" stroke="#e2dccf" stroke-width=".2"/>`).join("")}
+        ${[[86.4, 30], [89.2, 31.6], [86.6, 34.6], [89.4, 36.2], [87, 39.4], [89.6, 39.8]].map(([x, y]) => `<path d="M${x} ${y} l.4 1.2 l-.4 -.28 l-.4 .28 Z" fill="#1a1a1a"/>`).join("")}
+        <circle cx="88.6" cy="42.6" r="1.05" fill="url(#${u}-ga)" stroke="#7a4e10" stroke-width=".2"/></g>`;
     }
+    // brin arrière (dessiné derrière le fanon) : même matière que le brin avant, un peu plus fine et dans l'ombre
+    const dA = chemin(TC.ar), OMB = `fill="#0c1a0a" fill-opacity=".34"`;
+    const grains = (n, r, f) => surBrin(TC.ar, n).map(([x, y]) => `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r}" fill="${f}"/><circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r}" ${OMB}/>`).join("");
+    const fil = (w, st, extra = "") => `<path d="${dA}" stroke="${st}" stroke-width="${w}" fill="none"${extra}/><path d="${dA}" stroke="#0c1a0a" stroke-opacity=".34" stroke-width="${w}" fill="none"${extra}/>`;
+    const brin = {
+      collier: fil(.3, "#6b5435") + grains(6, .8, `url(#${u}-pe)`),
+      jade: fil(.28, "#3a5a40") + grains(8, .75, `url(#${u}-ja)`),
+      perles: grains(10, .85, `url(#${u}-pl)`),
+      dent_requin: fil(.5, "#6b4a2a"),
+      medaille: fil(.5, `url(#${u}-me)`, ` stroke-dasharray=".8 .3"`),
+    }[p.cou];
+    let couDos = brin ? `<g class="phb-acc">${brin}</g>` : "";
+    if (dyCou && couDos) couDos = `<g transform="translate(0 ${dyCou})">${couDos}</g>`;
     if (dyCou && cou) cou = `<g transform="translate(0 ${dyCou})">${cou}</g>`;
     // chapeaux, couronnes, diadème : posés sur le crâne, derrière les yeux (jamais sur l'œil), un peu inclinés comme le front
     // les couronnes et le diadème reposent sur le crâne (sans espace dessous), juste derrière l'œil
     const posee = { couronne_or: [-3.8, 1.1], couronne_corail: [-3, .9], diademe: [-2, .9] }[p.tete];
     if (tete && posee) tete = `<g transform="translate(${posee[0]} ${posee[1]})">${tete}</g>`;
     if (tete) tete = `<g transform="translate(-4.2 -.5) rotate(-4 97 26)">${tete}</g>`;
-    return { tete, yeux, cou, dos };
+    return { tete, yeux, cou, dos, couDos };
   }
 
   // ---- l'œuf : coquille souple et un peu cabossée d'œuf de reptile, à moitié enfoui dans son nid de sable ----
@@ -696,7 +723,7 @@
         ${patte("phb-p-ar", [51, 43.4], [56.4, 48.6], [52.4, 54.8], { ...PA, w: [5.8, 3.4, 2.3], fill: `url(#${u}-m)`, doigt: teinte(c.membre, -.08), arriere: true, lum: true, tex: m.texPeau, texMel: m.texMel, a: J.ar, g: J.gar })}
         ${patte("phb-p-av", [80, 43], [76.6, 48.4], [80.6, 54.8], { ...PA, w: [4.4, 3, 2.1], fill: `url(#${u}-m)`, doigt: teinte(c.membre, -.08), lum: true, tex: m.texPeau, texMel: m.texMel, a: J.av, g: J.gav })}
         <g class="phb-tete"><g transform="${m.teteEch}">
-          ${m.fanon}
+          ${m.acc.couDos}${m.fanon}
           ${m.tete}
         </g></g>
         <g transform="${m.teteEch}">${m.acc.cou}</g>

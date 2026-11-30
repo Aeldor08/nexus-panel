@@ -410,6 +410,9 @@ dessin_js = (BASE / "static" / "js" / "philibert-dessin.js").read_text(encoding=
 ile_js = (BASE / "static" / "js" / "philibert-ile.js").read_text(encoding="utf-8")
 acc = {k: o["emplacement"] for k, o in P.OBJETS.items() if o["type"] == "accessoire"}
 ok(all(f'p.{e} === "{k}"' in dessin_js for k, e in acc.items()), "chaque accessoire est dessiné sur Philibert")
+_squel = (BASE / "static" / "js" / "philibert-squelette.js").read_text(encoding="utf-8")
+ok("TOUR = {" in dessin_js and "couDos" in dessin_js and "${m.acc.couDos}${m.fanon}" in dessin_js and "${m.acc.couDos}${m.fanon}" in _squel,
+   "les colliers font une boucle : brin avant sur le fanon, brin arrière dessiné derrière lui (dessin fixe et squelette)")
 ok(all(f"      {k}: () =>" in ile_js for k in acc), "chaque accessoire a son icône dans la boutique")
 ok(
     all(k in acc for k in ("melon", "haut_de_forme", "frangipanier", "couronne_corail", "lunettes_rondes", "lunettes_or", "dent_requin", "jade")),

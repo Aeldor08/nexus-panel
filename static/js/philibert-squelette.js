@@ -289,7 +289,7 @@
         </g>
         ${P("ar")}${P("av")}
         <g class="phb-r-tronc" transform="${g.troncFixe}"><g class="phb-r-tete" transform="${g.tete}"><g transform="${m.teteEch}">
-          ${m.fanon}
+          ${m.acc.couDos}${m.fanon}
           ${m.teteBas}${bouche}${yeux}
         </g></g></g>
         <g class="phb-r-tronc" transform="${g.troncFixe}"><g class="phb-r-cou" transform="${g.cou}"><g transform="${m.teteEch}">${m.acc.cou}</g></g></g>

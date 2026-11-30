@@ -54,8 +54,9 @@ au clair de lune.
 - Décocher « Animations naturelles » remet aussi tout le décor à l'ancienne animation tout de suite
 - La nuit, les crabes ne brillent plus sur le sable sombre ; au coucher et à l'aube, crabes et goélands prennent la même
   lumière que Philibert
-- **Accessoires mieux portés** : la cape royale flotte au vent derrière Philibert, les colliers (fleurs, jade, perles,
-  dent de requin, médaille) font le tour du fanon, et les couronnes et le diadème reposent sur le crâne, derrière l'œil
+- **Accessoires mieux portés** : la cape royale, plus courte avec un col d'hermine bien fourni, flotte au vent derrière
+  Philibert ; les colliers (fleurs, jade, perles, dent de requin, médaille) font une vraie boucle, devant le fanon puis
+  derrière lui ; les couronnes et le diadème reposent sur le crâne, derrière l'œil
   (ils flottaient au-dessus de sa tête) ; le diadème de nacre retrouve son éclat
 - **Importer mes données** retrouve les dossiers `data` et `actions` déplacés seuls, sans le reste de NEXUS à côté
 
