@@ -8,6 +8,9 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Corrigé
+- Les lunettes de soleil de Philibert retrouvent leurs verres teintés
+
 ## [1.15.0] - 2026-11-30 - Un vent frais pour Philibert & Co
 
 Une grosse mise à jour visuelle : Philibert, ses crabes et toute son île prennent vie, du lever du jour aux nuits
