@@ -1420,6 +1420,16 @@ ok(
     and all(f"{k}," in css[css.index("prefers-reduced-motion") :] for k in (".phb-s-vent", ".phb-s-fleur", ".phb-s-laisse")),
     "décor de saison : hibiscus trois couleurs, grande et petite étoile, sable criblé de gouttes et coco qui germe, bois flotté",
 )
+# D5 : décor des saisons de l'île (choisis en quatre tours)
+ok(
+    "const DecorIle = (() => {" in ile_js
+    and "DecorIle.dessin(P.sp, n, P.tx)" in ile_js
+    and all(k in ile_js for k in ("function fleursIle()", "const sargasseF = ", "const nappeD = ", "function tracesC(", "const nidF = "))
+    and "$u" not in ile_js[ile_js.index("const DecorIle") : ile_js.index("function solSaison(P)")]
+    and all(k in css for k in (".phb-i-petale {", ".phb-i-ecume {", ".phb-i-brume {"))
+    and all(f"{k}," in css[css.index("prefers-reduced-motion") :] for k in (".phb-i-petale", ".phb-i-ecume", ".phb-i-brume")),
+    "saisons de l'île : pétales éparpillés, laisse de tempête et coquillages, nappes de brume, traces creusées et nid de tortue",
+)
 ok(
     "function lumiereScene(P, S)" in ile_js
     and "${lumiereScene(P, S)}" in ile_js

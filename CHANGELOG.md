@@ -84,6 +84,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 - Plus de **guirlande de décembre** sur l'île
 - Nouveaux **décors de saison** : un buisson d'hibiscus de trois couleurs au printemps, deux étoiles de mer en relief en
   été, une noix de coco qui germe et une flaque de pluie à la saison des pluies, du bois flotté blanchi à la saison fraîche
+- Les **saisons de l'île** ont de nouveaux décors : pétales et fleurs tombés pendant la grande floraison, laisse
+  d'algues et coquillages après les tempêtes, nappes de brume au ras du sable, traces et nid de la ponte des tortues
 - La **lampe chauffante** devient une vraie lampe de terrarium : réflecteur gris, ampoule en céramique qui rougeoie
   au fond, ondes de chaleur vers Philibert, câble enroulé autour du pied, batterie et petit panneau solaire
 - La **lanterne** est un peu plus bas, à gauche du poteau du hamac (elle ne le touche plus)

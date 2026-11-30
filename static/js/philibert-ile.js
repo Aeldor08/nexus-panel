@@ -712,6 +712,69 @@
     return { dessin, defs: () => DEFS_SAISON };
   })();
 
+  // ---- décor des saisons de l'île (D5, choisis en quatre tours de propositions) ----
+  // grande floraison : pétales (rose, rouge, blanc) et fleurs de frangipanier tombés, éparpillés sur toute la plage,
+  // quelques pétales qui arrivent avec le vent ; saison des tempêtes : laisse de sargasses à flotteurs dorés, noix de
+  // coco, coquillages rejetés, paquets d'écume ; saison des brumes : nappes de brume douces au ras du sable ; ponte des
+  // tortues : traces creusées (effacées près de l'eau), nid de sable retourné fondu dans la plage, sable projeté, et la
+  // nuit la tortue qui pond. Dessins des planches (repère 160 × 100) placés par translate + scale, ou tracés directement
+  // en unités de l'île ; la nuit, assombris (phb-s-nuit).
+  const DecorIle = (() => {
+    const INC = 'style="mix-blend-mode:overlay"';
+    let tx = () => "";
+    const coqI = {
+      st: (x, y, s = 1, k = "#f4b8a0", c = "#c97f68") => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 0 C-10 -12 10 -12 9 0 Z" fill="${k}"/>${[-8, -4, 0, 4, 8].map(a => `<path d="M0 0 L${a * .9} ${-10 + Math.abs(a) * .3}" stroke="${c}" stroke-width=".9"/>`).join("")}<path d="M-3 0 h6 l-1 2.4 h-4 Z" fill="${c}"/><path d="M-6 -6 q3 -3 6 -3.4" stroke="#fff" stroke-width=".8" opacity=".5" fill="none"/></g>`,
+      rose: (x, y, s = 1, k = "#ffd6e0") => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-7 0 C-7 -9 7 -9 7 0 Z" fill="${k}" stroke="#d8a0b0" stroke-width=".6"/><path d="M-4 0 v-5 M0 0 v-6.4 M4 0 v-5" stroke="#e8b0c0" stroke-width=".7"/></g>`,
+      bulot: (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-8 0 C-10 -8 0 -13 8 -7 C6 -2 2 1 -8 0 Z" fill="#f2dcc0" stroke="#b9987a" stroke-width=".6"/><path d="M-2 -3 q4 -6 8 -4 M-5 -2 q5 -7 11 -5" stroke="#c9a888" fill="none" stroke-width=".8"/></g>`,
+      galet: (x, y, s = 1, k = "#eae4da") => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="-2.4" rx="5" ry="3" fill="${k}"/><ellipse cx="-1.4" cy="-3.6" rx="2.2" ry=".9" fill="#fff" opacity=".6"/><ellipse cx="0" cy="-1" rx="4.6" ry="1.4" fill="#000" opacity=".08"/></g>`,
+    };
+    const DEFS_ILE = `<radialGradient id="phbi-co" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#9a6a3a"/><stop offset=".7" stop-color="#6a4020"/><stop offset="1" stop-color="#4a2a12"/></radialGradient>
+      <radialGradient id="phbi-br" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
+    const alea = (g) => { let r = g; return () => ((r = (r * 16807) % 2147483647) / 2147483647); };
+    const frangi = (x, y, s, r) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(0)}) scale(${s.toFixed(2)})">${[0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a})" d="M0 0 C-1 -4 1 -9 5 -9 C6 -6 4 -2 0 0 Z" fill="#fbf8ee" stroke="#e8dcc0" stroke-width=".3"/>`).join("")}<circle r="2.4" fill="#f4c83a"/><circle r="1.2" fill="#f8a830"/></g>`;
+    const petaleSol = (x, y, r, k) => `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(0)})" d="M0 0 C-3 -1 -4 -5 -1.6 -6.4 C.8 -7 2.4 -4.6 0 0 Z" fill="${k}" opacity=".9"/>`;
+    const hibTombe = (x, y, s, r) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(0)}) scale(${s.toFixed(2)})"><ellipse cx=".6" cy="1" rx="7" ry="3" fill="#3b2a12" opacity=".12"/>${[0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a}) scale(1 .6)" d="M0 0 C-4 -1.6 -5 -7 -2 -8.4 C0 -9 2.4 -7 0 0 Z" fill="#e2364f"/>`).join("")}<circle r="1.4" fill="#8d1028"/></g>`;
+    const sargasse = (x0, y0, L, g) => { const r = alea(g); let o = ""; for (let i = 0; i < L / 3; i++) { const x = x0 + i * 3 + (r() - .5) * 2, y = y0 + Math.sin(i * .7) * 2 + (r() - .5) * 2;
+      o += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} c${(r() * 3).toFixed(1)} -2 ${(r() * 5).toFixed(1)} -1 ${(4 + r() * 3).toFixed(1)} ${(r() * 2 - 1).toFixed(1)}" stroke="${r() < .5 ? "#8a6a2a" : "#6a5220"}" stroke-width="${(1.6 + r() * 1.4).toFixed(1)}" fill="none" stroke-linecap="round"/>`; if (r() < .35) o += `<circle cx="${(x + 2).toFixed(1)}" cy="${(y - 1).toFixed(1)}" r=".9" fill="#c8a040"/>`; }
+      return o; };
+    const sargasseF = (x0, y0, L, g) => `<path d="M${x0} ${y0 + 2} q${L / 2} 3 ${L} 0" stroke="#3b2a12" stroke-width="6" opacity=".1" fill="none" stroke-linecap="round"/>` + sargasse(x0, y0, L, g) + sargasse(x0 + 2, y0 + 2, L - 6, g + 5) + (() => { const r = alea(g + 9); let o = ""; for (let i = 0; i < L / 4; i++) o += `<circle cx="${(x0 + r() * L).toFixed(1)}" cy="${(y0 - 1 + r() * 4).toFixed(1)}" r="${(.7 + r() * .6).toFixed(1)}" fill="#d8b04a"/>`; return o; })();
+    const ecumeTas = (x, y, s) => `<g class="phb-i-ecume">${[[0, 0, 4], [5, 1, 3], [-4, 1.4, 2.6], [2, -2, 2.4], [8, -1, 2]].map(([u, v, rr]) => `<circle cx="${x + u * s}" cy="${y + v * s}" r="${rr * s}" fill="#fff" opacity=".85"/><circle cx="${x + u * s - .6}" cy="${y + v * s - .6}" r="${rr * s * .4}" fill="#fff"/>`).join("")}</g>`;
+    const coco = (x, y, r, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})"><ellipse cx="1" cy="${r * .85}" rx="${r * 1.1}" ry="${r * .3}" fill="#3b2a12" opacity=".2"/><ellipse rx="${r * 1.1}" ry="${r}" fill="url(#phbi-co)"/><path d="M${-r * .5} ${-r * .6} q${r * .4} ${-r * .2} ${r * .8} 0" stroke="#fff" stroke-opacity=".25" stroke-width="1" fill="none"/></g>`;
+    const nappeD = (y, w, d, op = .7, cls = "phb-i-brume") => `<g class="${cls}" style="animation-delay:-${d}s">${[[0, 0, 1, 7], [-.5, 2, .6, 5], [.55, -1, .5, 5], [.2, 3, .8, 6]].map(([u, v, k, h]) => `<ellipse cx="${80 + u * w}" cy="${y + v}" rx="${w * k}" ry="${h}" fill="url(#phbi-br)" opacity="${(op * (k > .7 ? 1 : .8)).toFixed(2)}"/>`).join("")}</g>`;
+    function tracesC(x0, y0, x1, y1, n = 14, efface = false) {
+      const pt = (t) => [x0 + (x1 - x0) * t + 16 * t * (1 - t), y0 + (y1 - y0) * t];
+      let sillon = ""; for (let i = 0; i <= 20; i++) { const [x, y] = pt(i / 20); sillon += `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)} `; }
+      let o = `<path d="${sillon}" stroke="#a88a52" stroke-width="5" fill="none" opacity=".22" stroke-linecap="round"/><path d="${sillon}" stroke="#fff4d8" stroke-width="1" fill="none" opacity=".35" transform="translate(-2.6 .6)"/>`;
+      for (let i = 0; i < n; i++) { const t = i / (n - 1), [x, y] = pt(t), op = efface ? Math.min(1, t * 1.6) : 1;
+        for (const sg of [-1, 1]) { const cx = x + sg * 7, cy = y - 1;
+          o += `<g opacity="${op.toFixed(2)}"><path d="M${(cx - 2.4).toFixed(1)} ${(cy - 1).toFixed(1)} q2.4 2.6 4.8 0" stroke="#8a6a3a" stroke-width="1.5" fill="none" opacity=".5" stroke-linecap="round"/><path d="M${(cx - 2.4).toFixed(1)} ${(cy + .6).toFixed(1)} q2.4 2.6 4.8 0" stroke="#fff4d8" stroke-width=".9" fill="none" opacity=".55" stroke-linecap="round"/></g>`; } }
+      return o;
+    }
+    const nidF = (x, y, o = {}) => `<defs><radialGradient id="phbi-nid" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#f4e2b8"/><stop offset=".7" stop-color="#e2c690"/><stop offset="1" stop-color="#e2c690" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="${x + 2}" cy="${y + 3}" rx="22" ry="5" fill="#8a6a3a" opacity=".14"/><ellipse cx="${x}" cy="${y}" rx="22" ry="8" fill="url(#phbi-nid)"/>${tx("sable") ? `<ellipse cx="${x}" cy="${y}" rx="18" ry="6" fill="url(#${tx("sable")})" ${INC} opacity=".7"/>` : ""}
+      <path d="M${x - 12} ${y - 2} q12 -5 24 0" stroke="#fff8e8" stroke-width="1" fill="none" opacity=".5"/>${(() => { const r = alea(5); let p = ""; for (let i = 0; i < (o.projete ? 26 : 10); i++) { const a = r() * Math.PI * 2, d = 14 + r() * (o.projete ? 16 : 6); p += `<circle cx="${(x + Math.cos(a) * d * 1.3).toFixed(1)}" cy="${(y + Math.sin(a) * d * .45).toFixed(1)}" r="${(.4 + r() * .7).toFixed(1)}" fill="${r() < .5 ? "#c8a870" : "#f4e2b8"}"/>`; } return p; })()}`;
+    // fleurs tombées éparpillées sur la plage (grille lâche, hors de la flaque), en unités de l'île
+    function fleursIle() {
+      const r = alea(21); let o = ""; const cols = 12, rows = 4;
+      for (let i = 0; i < cols * rows; i++) {
+        const c = i % cols, l = Math.floor(i / cols), y = 392 + (l + .15 + r() * .7) * 22, x0 = y < 420 ? 230 : 170, x1 = y < 420 ? 790 : 840, x = x0 + (c + .15 + r() * .7) * ((x1 - x0) / cols), t = r();
+        if (r() < .15 || (x > 326 && x < 514 && y > 414 && y < 466)) continue;
+        o += t < .24 ? frangi(x, y, 1.15 + r() * .5, r() * 360) : t < .4 ? hibTombe(x, y, 1.8 + r() * .5, r() * 360) : `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(2.1)">${petaleSol(0, 0, r() * 360, r() < .5 ? "#e2364f" : r() < .5 ? "#f27aa8" : "#fbf8ee")}</g>`;
+      }
+      return o + [0, 1, 2].map(i => `<g class="phb-i-petale" style="animation-delay:-${(i * 3).toFixed(1)}s"><path transform="translate(${260 + i * 170} ${404 + i * 18}) scale(2.1)" d="M0 0 C-3 -1 -4 -5 -1.6 -6.4 C.8 -7 2.4 -4.6 0 0 Z" fill="${["#f27aa8", "#fbf8ee", "#e2364f"][i]}"/></g>`).join("");
+    }
+    function dessin(sp, nuit, txf) {
+      tx = txf || (() => "");
+      const g = (c) => `<g${nuit ? ' class="phb-s-nuit"' : ""}><defs>${DEFS_ILE}</defs>${c}</g>`;
+      if (sp === "floraison") return g(fleursIle());
+      if (sp === "tempetes") return g(`<g transform="translate(708.8 418) scale(.8)">${sargasseF(4, 40, 150, 3)}${sargasseF(20, 46, 110, 8)}${coco(104, 56, 6, 20)}${ecumeTas(18, 38, 1)}${ecumeTas(136, 42, 1)}${coqI.st(124, 78, .8)}${coqI.rose(40, 74, .7)}${coqI.bulot(92, 84, .7)}${coqI.galet(66, 70, .8)}</g>`);
+      if (sp === "brumes") return `<g opacity="${nuit ? .45 : 1}"><defs>${DEFS_ILE}</defs><g transform="translate(100 330) scale(5 1.8)">${nappeD(40, 74, 0)}${nappeD(62, 64, 5)}${nappeD(84, 78, 9, .6)}</g></g>`;
+      if (sp === "tortues") return g(`${tracesC(874, 494, 812, 458, 9, true)}${nidF(800, 452, { projete: true })}`);
+      return "";
+    }
+    return { dessin };
+  })();
+
   // décor au sol : celui de la saison du calendrier, plus celui de la saison de l'île s'il y en a une
   function solSaison(P) { return solCalendrier(P) + solIle(P); }
 
@@ -723,31 +786,12 @@
 
   function solIle(P) {
     const n = P.nuit;
-    if (P.sp === "floraison") {
-      // grande floraison : un tapis de fleurs d'hibiscus et de liserons sur toute la plage
-      const r = N.alea(77);
-      let f = "";
-      for (let i = 0; i < 26; i++) {
-        const x = 150 + r() * 700, y = 392 + r() * 84, rose = r() < .5, k = .55 + r() * .5;
-        if (x > 330 && x < 510 && y > 418 && y < 462) continue;             // pas dans la flaque
-        f += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${k.toFixed(2)})">${[0, 72, 144, 216, 288].map(a => `<path d="M0 0 C-4 -2 -4 -8 0 -9 C4 -8 4 -2 0 0 Z" transform="rotate(${a})" fill="${n ? "#5a3a4a" : rose ? "#f27aa8" : "#e2364f"}"/>`).join("")}<circle r="1.8" fill="${n ? "#4a3a20" : "#ffd54a"}"/></g>`;
-      }
-      return `<g>${f}</g>`;
-    }
-    if (P.sp === "tempetes") return `<g><path d="M480 468 c12 -6 22 -1 30 -6 c10 -5 20 1 32 -3 c10 -3 18 3 28 0 M620 478 c10 -5 18 0 26 -4 c8 -3 16 2 24 -1" stroke="${n ? "#3a3a22" : "#6a5a2a"}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".75"/>
-      <path d="M700 462 l40 -4" stroke="${n ? "#4a4642" : "#a89c8c"}" stroke-width="6" stroke-linecap="round"/></g>`;
-    if (P.sp === "brumes") return `<g><path d="M650 482 c18 -4 40 -10 66 -9" stroke="${n ? "#4a4642" : "#a89c8c"}" stroke-width="6" fill="none" stroke-linecap="round"/></g>`;
-    if (P.sp === "tortues") {
-      // traces de nageoires de la mer jusqu'au nid, et le monticule de sable du nid
-      let tr = "";
-      for (let i = 0; i < 14; i++) { const t = i / 13, x = 860 - t * 150, y = 478 - t * 58 + Math.sin(t * 6) * 3; tr += `M${(x - 9).toFixed(0)} ${(y - 3).toFixed(0)} l-5 4 M${(x + 9).toFixed(0)} ${(y + 3).toFixed(0)} l-5 4 `; }
-      return `<g><path d="${tr}" stroke="${n ? "#3a3428" : "#a88a5a"}" stroke-width="3" stroke-linecap="round" opacity=".6"/>
-        <ellipse cx="702" cy="418" rx="26" ry="8" fill="${n ? "#5a5242" : "#dcc396"}"/><ellipse cx="702" cy="415" rx="16" ry="4" fill="#fff" opacity="${n ? .05 : .25}"/>
-        ${n ? `<g transform="translate(790 452)"><ellipse rx="22" ry="13" fill="#3a4a2a"/><path d="M-14 -6 l8 -4 l12 0 l8 5 M-6 -10 l2 18 M6 -10 l-2 18" stroke="#2a3420" stroke-width="1.4" fill="none"/>
-          <ellipse cx="24" cy="-2" rx="7" ry="5" fill="#4a5a36"/><path d="M-10 10 l-10 6 M10 10 l12 6 M-14 -8 l-12 -6 M14 -8 l12 -6" stroke="#3a4a2a" stroke-width="4" stroke-linecap="round"/></g>` : ""}</g>`;
-    }
-    return "";
+    if (!["floraison", "tempetes", "brumes", "tortues"].includes(P.sp)) return "";
+    // la nuit de la ponte, la tortue est sur son nid
+    return DecorIle.dessin(P.sp, n, P.tx) + (P.sp === "tortues" ? `${n ? `<g transform="translate(806 446)"><ellipse rx="22" ry="13" fill="#3a4a2a"/><path d="M-14 -6 l8 -4 l12 0 l8 5 M-6 -10 l2 18 M6 -10 l-2 18" stroke="#2a3420" stroke-width="1.4" fill="none"/>
+          <ellipse cx="24" cy="-2" rx="7" ry="5" fill="#4a5a36"/><path d="M-10 10 l-10 6 M10 10 l12 6 M-14 -8 l-12 -6 M14 -8 l12 -6" stroke="#3a4a2a" stroke-width="4" stroke-linecap="round"/></g>` : ""}` : "");
   }
+
 
   function solCalendrierSuite(P) {
     const n = P.nuit;

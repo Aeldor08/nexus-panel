@@ -290,6 +290,13 @@
 .phb-s-laisse { animation: phb-s-laisse 6.5s ease-in-out infinite; }
 @keyframes phb-s-laisse { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.6px); } }
 .phb-s-nuit { filter: brightness(.5) saturate(.7); }
+/* saisons de l'île : pétales qui arrivent avec le vent, écume qui respire, nappes de brume qui glissent */
+.phb-i-petale { animation: phb-i-petale 9s linear infinite; }
+@keyframes phb-i-petale { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(90px, 18px) rotate(300deg); opacity: 0; } }
+.phb-i-ecume { animation: phb-i-ecume 6.5s ease-in-out infinite; }
+@keyframes phb-i-ecume { 0%, 100% { opacity: .85; } 50% { opacity: .45; } }
+.phb-i-brume { animation: phb-i-brume 14s ease-in-out infinite alternate; }
+@keyframes phb-i-brume { from { transform: translateX(-14px); opacity: .55; } to { transform: translateX(14px); opacity: .85; } }
 /* lampe chauffante : la céramique braise, des ondes de chaleur montent vers Philibert dans la cime */
 .phb-braise { animation: phb-braise 3.4s ease-in-out infinite; }
 @keyframes phb-braise { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
@@ -786,7 +793,7 @@ button.phb-carte:hover:not(:disabled) { transform: translateY(-2px); box-shadow:
   .phb-zz i { opacity: .85; } .phb-zz i:nth-child(2) { transform: translate(1cqw, -2cqw); } .phb-zz i:nth-child(3) { transform: translate(2cqw, -4cqw); }
   .phb-reflets i { opacity: .5; }
   .phb-fl-flotte, .phb-fl-reflet, .phb-vaguelette, .phb-to-av, .phb-to-ar, .phb-to-avance, .phb-to-sillage, .phb-to-moustache,
-  .phb-drapeau, .phb-douves, .phb-rides, .phb-eclat, .phb-miette, .phb-lueur, .phb-coin-carte, .phb-etoile-bras, .phb-hamac-b, .phb-franges, .phb-pn, .phb-pn-ailes, .phb-rais, .phb-flamme, .phb-deco-rond, .phb-clapot, .phb-faisceau, .phb-anneau, .phb-lechee, .phb-braise, .phb-onde, .phb-s-vent, .phb-s-fleur, .phb-s-bras, .phb-s-brille, .phb-s-rond, .phb-s-pousse, .phb-s-laisse, .phb-bn-reflet, .phb-seg, .phb-pq-queue, .phb-pq-corps, .phb-pq1, .phb-pq2, .phb-lame, .phb-sable-mouille, .phb-herbe, .phb-impacts i, .phb-impacts i::before, .phb-flaque.pluie, .phb-mer-tex { animation: none; }
+  .phb-drapeau, .phb-douves, .phb-rides, .phb-eclat, .phb-miette, .phb-lueur, .phb-coin-carte, .phb-etoile-bras, .phb-hamac-b, .phb-franges, .phb-pn, .phb-pn-ailes, .phb-rais, .phb-flamme, .phb-deco-rond, .phb-clapot, .phb-faisceau, .phb-anneau, .phb-lechee, .phb-braise, .phb-onde, .phb-s-vent, .phb-s-fleur, .phb-s-bras, .phb-s-brille, .phb-s-rond, .phb-s-pousse, .phb-s-laisse, .phb-i-petale, .phb-i-ecume, .phb-i-brume, .phb-bn-reflet, .phb-seg, .phb-pq-queue, .phb-pq-corps, .phb-pq1, .phb-pq2, .phb-lame, .phb-sable-mouille, .phb-herbe, .phb-impacts i, .phb-impacts i::before, .phb-flaque.pluie, .phb-mer-tex { animation: none; }
   .phb-traces { display: none; }
   .phb-fx { display: none; }
 }

@@ -909,3 +909,11 @@ sur la copie de test), avec les retouches demandées à chaque tour.
   irrégulier. Saison des pluies : noix de coco qui germe au pied du palmier, laisse de mer, flaque de pluie (ronds
   seulement quand il pleut) et sable criblé de petits creux. Saison fraîche : branche de bois flotté blanchie aux
   veines adoucies, avec son ombre et deux coquillages, en bas à gauche.
+- **Décor des saisons de l'île** (choisis en quatre tours, `DecorIle`) : grande floraison, des pétales (rose, rouge,
+  blanc), des fleurs d'hibiscus et de frangipanier tombés, éparpillés sur toute la plage (grille lâche, hors de la
+  flaque), quelques pétales qui arrivent avec le vent (`.phb-i-petale`) ; saison des tempêtes, une laisse de sargasses
+  à petits flotteurs dorés avec son ombre, une noix de coco, des coquillages rejetés et des paquets d'écume qui
+  respirent (`.phb-i-ecume`), en bas à droite ; saison des brumes, des nappes de brume douces faites de voiles qui se
+  recouvrent, au ras du sable (`.phb-i-brume`) — elle a enfin son propre décor ; ponte des tortues, des traces creusées
+  (chaque marque de nageoire a son bord ombré et son bourrelet clair, sillon du plastron), effacées près de l'eau, et
+  un nid de sable retourné fondu dans la plage avec du sable projeté ; la nuit, la tortue pond sur le nid.
