@@ -8,6 +8,9 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+Une grosse mise à jour visuelle : Philibert, ses crabes et toute son île prennent vie, du lever du jour aux nuits
+au clair de lune.
+
 ### Ajouté
 - **Philibert prend vie** : il est animé par un squelette (pieds qui se posent sans glisser, genoux et coudes qui
   plient, queue qui ondule, passages en douceur d'une pose à l'autre), avec de vrais gestes d'iguane (coups de langue,
