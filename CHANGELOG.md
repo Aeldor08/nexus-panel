@@ -9,115 +9,50 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 ## [Non publié]
 
 ### Ajouté
-- Philibert a maintenant un **squelette** : le même dessin, animé par des os au lieu de morceaux figés. Ses **pieds
-  se posent vraiment** et ne glissent plus quand il marche (ni quand il grimpe au palmier), ses genoux et ses coudes
-  plient comme ceux d'un vrai lézard, sa queue ondule avec un léger retard, sa tête reste stable quand il avance, il
-  cligne vraiment des yeux, et il passe **en douceur** d'une pose à l'autre (debout, à plat au soleil, à la nage).
-  Réglages de l'île : « Animations naturelles » (décoche pour revenir à l'ancienne animation)
-- Philibert a de **vrais gestes d'iguane** : petits coups de langue, bouche qui s'ouvre et croque au repas, bouche
-  grande ouverte quand il a trop chaud (pour se rafraîchir), clignements par la paupière du bas, regard qui suit la
-  souris et les crabes, goélands et papillons de l'île, fanon qui ballotte, parade (fanon et avant du corps relevés),
-  bain de soleil pattes arrière étirées, et de petits gestes spontanés au repos. Les mini-jeux restent inchangés
-- Philibert a un **rendu plus réaliste** : lumière qui vient du soleil ou de la lune de l'île (chaude le jour,
-  orangée au coucher, bleutée la nuit), reflet de l'œil du côté de la lumière, gros tubercules sur la nuque, écaille
-  nacrée sous l'oreille, grosses écailles du dos, bandes sombres naturelles, mue en lambeaux qui se soulèvent, ombres
-  sous ses pieds et peau qui brille en sortant du bain avant de sécher
-- L'**île de Philibert est vivante** : un seul vent fait plier ensemble les palmes, les herbes, la pluie et les
-  nuages ; les vagues montent sur le sable et se retirent en laissant de l'écume et du sable mouillé ; Philibert et
-  les crabes laissent des traces de pas qui s'effacent, il projette un peu de sable en marchant et fait des ronds en
-  entrant dans l'eau ; sous la pluie, les gouttes rebondissent et la flaque se remplit ; par grand soleil, l'air
-  tremble au-dessus du sable
-- **Partout le même Philibert** : dans la course, il court avec 8 vraies images de marche et un saut pattes repliées ;
-  dans la pluie de feuilles, il marche et se tourne du côté où il va. Le squelette lit moins souvent sa position à
-  l'écran quand il est au repos (moins de travail pour le navigateur)
-- Philibert a une **vraie peau d'iguane** : des écailles en relief générées par le code (fines et granuleuses sur les
-  flancs et les pattes, plus grosses le long du dos, plaques sous le ventre et sur la tête, anneaux sur la queue),
-  qui gardent ses couleurs, ses mutations et ses marques
-- L'**île a de vraies matières** : sable granuleux aux rides douces, fond du lagon visible sous l'eau, rocher de basalte
-  poreux, écorce fibreuse du cocotier, et des vaguelettes qui glissent sur la mer dans le sens du vent
-- Le **ciel de l'île** gagne en profondeur : nuages en volume (sommets éclairés, creux ombrés), brume légère à
-  l'horizon, et la nuit une poussière d'étoiles fines et un grain discret
-- Les **crabes de l'île sont vivants** : ils marchent vraiment de côté sur leurs 8 pattes (qui ne glissent plus),
-  trottinent, sprintent, guettent les yeux dressés ; le crabe fantôme s'enfouit dans le sable en ne laissant dépasser
-  que ses yeux, le violoniste fait signe avec sa grosse pince, et ils fuient quand Philibert approche
-- Les **goélands de l'île sont redessinés et vivants** : plumage gris et blanc, bout des ailes noir à miroirs blancs,
-  bec jaune à tache rouge ; en vol ils battent des ailes (repliées au poignet en remontant) ou planent, plutôt face au
-  vent ; sur la plage, l'un d'eux se pose pattes en avant, marche en hochant la tête, picore, pousse son cri tête
-  rejetée en arrière, et s'envole en courant quand Philibert approche, puis revient plus tard
-- Les **palmes du cocotier bougent vraiment** : chacune ploie sous le vent, se balance et se rattrape, les rafales
-  traversent la couronne dans le sens du vent, les folioles frémissent et les noix se balancent ; les palmes sur
-  lesquelles Philibert dort bougent à peine
-- La **mer a de la houle** : des crêtes arrivent de l'horizon en perspective, s'effacent dans le lagon et
-  **déferlent autour de l'île** juste avant que la lame monte sur le sable (frange d'écume, embruns poussés par le vent)
-- Le **pied du cocotier** est planté dans une petite butte de sable, avec une touffe de racines qui y plongent et le
-  bas du tronc assombri, au lieu de racines posées sur la plage
-- La **boucle des vagues est fluide** : plus de saut toutes les 6,5 s quand le ressac recommence, la vague qui
-  déferle est animée à 60 images/s, et l'écume autour de l'île respire au même rythme que le ressac
-- Les **décorations de l'île** sont mieux intégrées : sur la plage, la lanterne, le piquet du hamac, le parasol, le
-  tiki et le château sont plantés dans le sable, le coffre est vraiment à moitié enfoui, les coquillages ont leur
-  ombre ; dans l'eau, le phare se dresse sur un vrai rocher avec son reflet, son clapot d'écume et, la nuit, un
-  faisceau qui balaie la mer, la bouée flotte (elle monte, descend, se balance, à moitié immergée) et le bénitier
-  a ses ronds dans l'eau, au rythme du ressac
-- **Lumière de l'île** retravaillée : la lumière vient vraiment du soleil (ou de la lune) — côté éclairé plus chaud,
-  côté opposé plus froid —, lumière dorée rasante et rais de soleil à l'aube et au coucher, ombres portées à
-  l'opposé du soleil (plus sombres au pied) ; la nuit, la flamme de la lanterne vacille, sa flaque de lumière est
-  plus large, et Philibert n'est éclairé que s'il est près d'elle (sinon il reste dans la pénombre)
-- Les **rochers** (sur l'île, sous le phare, dans la course au rocher chaud) ne sont plus poreux : roche patinée par
-  l'eau et le vent, avec de grandes ondulations, un grain fin et quelques fissures
-- **Hamac, parasol, lanterne et tiki** retravaillés : bois veiné, toile tissée, attaches du hamac fines et logiques
-  (corde nouée au tronc et au piquet, éventail de cordelettes), ombres du hamac plus justes ; le hamac se balance au
-  vent et les franges du parasol flottent, la nuit deux papillons de nuit tournent autour de la lanterne allumée,
-  le tiki est sculpté plus profond avec un peu de mousse à son pied
-- Nouveau **château de sable** : moulé au seau (trois tours cerclées, créneaux, meurtrières, porte au coquillage,
-  douves en eau), drapeau au vent ; ses ombres suivent le soleil ou la lune (côté à l'ombre bleuté, ombre au sol qui
-  s'allonge au coucher)
-- Les **coquillages décoratifs** deviennent un cœur traversé d'une flèche, tracé dans le sable avec un bâton laissé à
-  côté, des coquillages le long du trait et une étoile de mer au milieu
-- Nouveau **coffre au trésor** : une caisse rectangulaire cerclée de métal, couvercle rabattu, pleine de pièces (un
-  vrai tas posé dedans, quelques pièces sur le bord, une pierre rouge) avec une lueur dorée ; le bas dépasse un peu du
-  sable, la pelle est plantée dans le tas de sable creusé et une petite carte au trésor se soulève au vent
-- La **bouée** devient un flamant rose gonflable qui flotte vraiment sur l'eau (anneau gonflé posé à plat, cou et tête du
-  même plastique, reflet, vaguelettes tout autour)
-- Quand Philibert est chez le vétérinaire, la **tortue vétérinaire** nage vers l'île (vraie nage des tortues de mer,
-  trousse à croix rouge sur la carapace, écume sous le menton, sillage) au lieu du radeau
-- Autour du **phare**, des anneaux d'écume partent du pied du rocher et s'élargissent vers le large, sans monter dessus
-- Plus de **guirlande de décembre** sur l'île
-- Nouveaux **décors de saison** : un buisson d'hibiscus de trois couleurs au printemps, deux étoiles de mer en relief en
-  été, une noix de coco qui germe et une flaque de pluie à la saison des pluies, du bois flotté blanchi à la saison fraîche
-- Les **crabes** de l'île sont refaits : pattes et pinces lisses et articulées comme les vrais, démarche de côté plus
-  naturelle ; le crabe violoniste fait signe en douceur, ouvre et referme sa grande pince, et ne fait jamais deux fois
-  la même vague
-- Toutes les animations de l'île de Philibert sont limitées à **60 images/s**, même sur un écran 144 ou 165 Hz (la boucle
-  du moteur de l'île passe maintenant par le même limiteur que le reste de NEXUS)
-- **Nuits réalistes** sur l'île : la mer scintille de petites rides, la lune trace son chemin d'éclats sur l'eau, le phare
-  balaie la nuit de deux faisceaux qui tournent (éclair quand ils nous font face) et se reflète en une longue traînée dorée
-- Les **saisons de l'île** ont de nouveaux décors : pétales et fleurs tombés pendant la grande floraison, laisse
-  d'algues et coquillages après les tempêtes, nappes de brume au ras du sable, traces et nid de la ponte des tortues
-- La **lampe chauffante** devient une vraie lampe de terrarium : réflecteur gris, ampoule en céramique qui rougeoie
-  au fond, ondes de chaleur vers Philibert, câble enroulé autour du pied, batterie et petit panneau solaire
-- La **lanterne** est un peu plus bas, à gauche du poteau du hamac (elle ne le touche plus)
-- Le **bénitier** est redessiné d'après les vrais bénitiers géants (fente en zigzag, plis, manteau vert et doré à
-  taches bleues), avec des algues vertes et rouges qui ondulent et deux petits poissons qui nagent
-- Les **accessoires de Philibert** ont leurs matières : paille tressée, toile, feutre, or brossé, nacre, velours, jade
-  et corail ; le diadème de nacre retrouve son éclat (il prenait par erreur le dégradé translucide de la joue)
+- **Philibert prend vie** : il est animé par un squelette (pieds qui se posent sans glisser, genoux et coudes qui
+  plient, queue qui ondule, passages en douceur d'une pose à l'autre), avec de vrais gestes d'iguane (coups de langue,
+  bouche qui s'ouvre, regard qui suit ce qui bouge, fanon, parade, bain de soleil). Réglage « Animations naturelles »
+  pour revenir à l'ancienne animation
+- **Rendu plus réaliste** pour Philibert : vraie peau d'iguane en relief (écailles, plaques, anneaux de la queue), lumière
+  qui vient du soleil ou de la lune, reflet de l'œil, mue en lambeaux, peau qui brille en sortant du bain ; ses
+  accessoires ont leurs matières (paille, toile, feutre, or, nacre, velours, jade, corail)
+- **Une île vivante** : un seul vent pour les palmes, les herbes, la pluie et les nuages ; houle qui arrive de l'horizon
+  et déferle autour de l'île ; vagues, écume et sable mouillé ; traces de pas qui s'effacent ; palmes du cocotier qui
+  ploient et se rattrapent ; goélands redessinés qui volent, se posent, picorent et s'envolent
+- **Nouvelles matières et lumières** : sable, lagon, roches patinées, écorce, nuages en volume, brume à l'horizon ;
+  lumière dorée et rais de soleil à l'aube et au coucher, ombres à l'opposé du soleil
+- **Nuits réalistes** : la mer scintille de petites rides, la lune trace son chemin d'éclats sur l'eau, le phare balaie
+  la nuit de deux faisceaux qui tournent et se reflète en une longue traînée dorée, la lanterne vacille et n'éclaire
+  Philibert que s'il est près d'elle
+- **Crabes refaits** : pattes et pinces lisses et articulées, démarche de côté naturelle ; le crabe fantôme guette, sprinte
+  et s'enfouit ; le violoniste fait signe en douceur, ouvre et referme sa grande pince, jamais deux fois la même vague
+- **Décorations redessinées** (choisies une à une) : château de sable moulé au seau, cœur et flèche tracés dans le sable,
+  coffre au trésor plein de pièces, hamac, parasol, lanterne et tiki retravaillés, bouée flamant rose qui flotte, phare
+  sur son rocher avec ses anneaux d'écume, bénitier géant avec ses algues et ses poissons, vraie lampe de terrarium
+  (céramique qui rougeoie, batterie et panneau solaire) ; quand Philibert est chez le vétérinaire, la tortue
+  vétérinaire nage vers l'île
+- **Décors de saison** : hibiscus au printemps, étoiles de mer en été, coco qui germe et flaque de pluie à la saison des
+  pluies, bois flotté à la saison fraîche ; et pour les saisons de l'île : pétales tombés, laisse d'algues après les
+  tempêtes, nappes de brume, traces et nid de la ponte des tortues
+
+### Modifié
+- Toutes les animations de l'île sont limitées à **60 images/s**, même sur un écran 144 ou 165 Hz
+- En **mode repos** de NEXUS, les animations de Philibert et de son île s'arrêtent, et reprennent au retour ; pendant un
+  mini-jeu, la faune cachée derrière le jeu se met en pause
+
+### Retiré
+- La guirlande de décembre sur l'île
 
 ### Corrigé
-- Les **flèches du clavier** marchent dans tous les mini-jeux de Philibert, même après avoir cliqué ailleurs (sur le
-  volume, par exemple) ; dans la course au rocher chaud, → fait aussi sauter
-
-- La **barre foncée en bas de l'île** a disparu : le sable mouillé et le ressac suivent la plage seulement
-- Le **coffre** est un peu plus gros et posé à gauche du rocher (le chemin de Philibert vers le palmier reste libre), le
-  **parasol** est plus au fond et le **cœur de coquillages** un peu plus haut
-- Le **parasol** n'est plus planté au milieu de la flaque : il est sur le sable, juste à côté
-- En **mode repos** de NEXUS (fenêtre plus au premier plan), les animations de Philibert et de son île (squelette,
-  crabes, goélands, palmes, houle) s'arrêtent désormais aussi, comme les animations CSS, et reprennent au retour
-- Pendant un **mini-jeu**, la faune de l'île cachée derrière le jeu se met en pause (le jeu reste plus fluide)
-- Décocher **« Animations naturelles »** remet aussi tout le décor (crabes, goélands, palmes, mer) à l'ancienne
-  animation tout de suite, et pas seulement Philibert
-- La nuit, les **crabes** ne brillent plus sur le sable sombre ; au coucher et à l'aube, crabes et goélands prennent
-  la même lumière que Philibert
-- **Importer mes données** retrouve maintenant les dossiers `data` et `actions` déplacés seuls, sans le reste
-  de NEXUS à côté.
+- Les **flèches du clavier** marchent dans tous les mini-jeux, même après avoir cliqué ailleurs (sur le volume, par
+  exemple) ; dans la course au rocher chaud, → fait aussi sauter
+- Plus de barre foncée en bas de l'île ; le parasol n'est plus planté dans la flaque ; la lanterne ne touche plus le
+  poteau du hamac
+- Décocher « Animations naturelles » remet aussi tout le décor à l'ancienne animation tout de suite
+- La nuit, les crabes ne brillent plus sur le sable sombre ; au coucher et à l'aube, crabes et goélands prennent la même
+  lumière que Philibert
+- Le diadème de nacre retrouve son éclat
+- **Importer mes données** retrouve les dossiers `data` et `actions` déplacés seuls, sans le reste de NEXUS à côté
 
 ## [1.14.3] - 2026-11-28 - Du nouveau pour Philibert
 
