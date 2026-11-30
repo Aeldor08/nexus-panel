@@ -1257,11 +1257,26 @@ ok(all(i > 0 for i in ordre_c) and ordre_c == sorted(ordre_c), "crabes chargés 
 ok(
     all(
         k in crabes_js
-        for k in ("fantome: {", "violoniste: {", "Mo.ik2(", "Mo.ecran(", "Mo.versEcran(", "new Cerveau(", 'Mo.repere("philibert")', "Mo.ajouter(c)")
-    ),
-    "crabes : 8 pattes à pieds posés, cerveau, fuite devant Philibert, animés par le moteur commun",
+        for k in (
+            "fantome: {",
+            "violoniste: {",
+            "function membre(",
+            "function ik(",
+            "function pince(",
+            "this.ph += this.vit * dt",
+            "new Cerveau(",
+            'Mo.repere("philibert")',
+            "Mo.ajouter(c)",
+        )
+    )
+    and "<circle" not in crabes_js[crabes_js.index("function membre(") : crabes_js.index("function fantome(")]
+    and "grains +=" not in crabes_js,
+    "crabes : 8 pattes lisses à cinématique inverse (démarche qui suit l'avancée), vraies pinces, cerveau, fuite devant Philibert, moteur commun",
 )
-ok(all(k in crabes_js for k in ("creuse:", "enfoui:", "signe:", "guette:", "sprint:")), "crabes : trottine, sprinte, guette, s'enfouit, fait signe de la pince")
+ok(
+    all(k in crabes_js for k in ("creuse:", "enfoui:", "signe:", "guette:", "sprint:", "mange:", "this.vg = { per")),
+    "crabes : trottine, sprinte, guette, s'enfouit, fait signe de la pince (vagues variées), mange",
+)
 ok(
     'data-crabe="fantome"' in ile_js
     and "PhilibertCrabes.animer(dec)" in ile_js

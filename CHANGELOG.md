@@ -84,6 +84,9 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 - Plus de **guirlande de décembre** sur l'île
 - Nouveaux **décors de saison** : un buisson d'hibiscus de trois couleurs au printemps, deux étoiles de mer en relief en
   été, une noix de coco qui germe et une flaque de pluie à la saison des pluies, du bois flotté blanchi à la saison fraîche
+- Les **crabes** de l'île sont refaits : pattes et pinces lisses et articulées comme les vrais, démarche de côté plus
+  naturelle ; le crabe violoniste fait signe en douceur, ouvre et referme sa grande pince, et ne fait jamais deux fois
+  la même vague
 - Toutes les animations de l'île de Philibert sont limitées à **60 images/s**, même sur un écran 144 ou 165 Hz (la boucle
   du moteur de l'île passe maintenant par le même limiteur que le reste de NEXUS)
 - **Nuits réalistes** sur l'île : la mer scintille de petites rides, la lune trace son chemin d'éclats sur l'eau, le phare

@@ -1,37 +1,34 @@
 "use strict";
 /* Les crabes de l'île, animés par le moteur commun (js/philibert-moteur.js) comme Philibert.
 
-   Deux espèces, vues de face (viewBox 48 × 32, le sable à y = 29,6) :
-   - crabe fantôme (Ocypode) : carapace presque carrée couleur sable, granuleuse, sillon en H ; très longs pédoncules
-     dont le bout est presque entièrement occupé par l'œil sombre ; pinces blanches inégales ; longues pattes fines et
-     poilues, les plus rapides de la plage. Il trottine, sprinte, s'arrête net, guette les yeux dressés, creuse et
-     s'enfouit (seuls les yeux dépassent), puis ressort ;
-   - crabe violoniste (Uca) : petite carapace bleu-vert tachetée, pédoncules fins, et une pince énorme (orange, doigts
-     blancs) qu'il lève et rabaisse pour faire signe.
-   Squelette : 8 pattes en trois articles ; du corps à la « cheville » par cinématique inverse à deux os (genou vers
-   le haut), le dernier article (dactyle) jusqu'au bout posé au sol. Le bout d'une patte posée reste à sa place à
-   l'écran pendant que le corps avance (position retenue avec getScreenCTM) : il ne glisse pas. Marche de côté par
-   groupes de quatre pattes (en diagonale), le corps se balance et penche vers où il va.
-   Cerveau : états à durées enchaînés au hasard ; il fuit quand Philibert approche (position publiée par son squelette).
+   Deux espèces, vues de face (viewBox 48 × 32, le sable à y = 29,6), choisies en quatre tours de propositions,
+   dessinées d'après l'anatomie des vrais crabes :
+   - crabe fantôme (Ocypode), « lisse » : carapace dorée, très longs pédoncules surmontés de gros yeux noirs (avec la
+     petite corne), pinces blanches inégales tenues repliées devant la bouche. Il trottine, sprinte (penché vers où il
+     va, yeux couchés dans leur rainure), s'arrête net, guette les yeux dressés et les pinces levées en se pinçant les
+     doigts, creuse et s'enfouit (seuls les yeux dépassent), puis ressort ;
+   - crabe violoniste (Uca) mâle : carapace bleu-vert tachetée, une très grande pince orange aux doigts blancs. Il fait
+     signe en douceur : la pince se déplie d'un seul geste (épaule, coude, poignet qui tourne la pince vers le haut),
+     s'ouvre et se referme une à trois fois en haut, redescend et se replie ; chaque vague est différente (durée,
+     hauteur, pause, parfois deux d'affilée) ; il mange avec la petite pince ; petits pas de côté.
+   Membres d'un seul tenant (contour lisse qui s'affine jusqu'à la griffe pointue, reflet fin), sans ronds aux
+   articulations ; chaque patte a sa cinématique inverse à deux os (genou vers le haut) ; marche de côté en deux
+   groupes de quatre pattes (pied levé en arc, puis planté pendant que le corps passe) ; les pattes passent derrière
+   le corps. Cerveau : états à durées enchaînés au hasard ; il fuit quand Philibert approche (position publiée par
+   son squelette).
    Sur l'île : <div class="phb-crabe js" data-crabe="fantome"> (ou phb-violon) ; PhilibertCrabes.animer(décor) les
    anime. PhilibertCrabes.svg(espèce, id) donne aussi le dessin au repos (images de la course). */
 (() => {
   const Mo = window.PhilibertMoteur;
   if (!Mo) return;
-  const { RAD, lerp, lerp2, lisse, borne, rot, approche, cles, Cerveau } = Mo;
-  const r1 = n => Math.round(n * 10) / 10;
-  const pt = p => `${r1(p[0])} ${r1(p[1])}`;
-  const SOL = 29.6;
+  const { lerp, lisse, borne, approche, cles, Cerveau } = Mo;
+  const SOL = 29.6, ECH = { fantome: .72, violoniste: .78 };   // dessiné autour de (0, 0) = sol ; posé en (24, SOL) à cette échelle
+  const P = (x, y) => `${x.toFixed(2)} ${y.toFixed(2)}`;
 
-  // ---------------- les deux espèces ----------------
+  // ---------------- les deux espèces (comportements) ----------------
   const ESPECES = {
     fantome: {
-      // côté droit (le gauche est en miroir : x → 48 − x) : attache, genou, cheville, bout
-      pattes: [[[33.6, 13.2], [38.6, 8.2], [41.6, 17.6], [40.2, 29.4]], [[34.2, 15.4], [42.6, 10.4], [46.2, 19.6], [45, 29.4]],
-        [[34, 17.8], [45, 14.6], [48.6, 24], [49.4, 29.5]], [[32.8, 20], [41.4, 19.8], [43.4, 26.4], [42.6, 29.5]]],
-      coul: { trait: "#9f8560", patte: "#e2d1ac", poils: "#b49c74", sable: "#dcc79c" }, epaisseur: 2,
-      yeux: [[18.4, 11], [29.6, 11]], pinceG: [14, 16.6], pinceD: [33, 16],
-      foulee: 14, vitesse: { trotte: 1, sprint: 3.6 },
+      foulee: 3.8, vitesse: { trotte: 1, sprint: 3.6 },
       cerveau: {
         repos: { duree: [1.5, 4], suite: { trotte: .45, sprint: .15, guette: .25, creuse: .1, repos: .05 } },
         trotte: { duree: [.5, 1.4], suite: { repos: .65, sprint: .15, trotte: .2 } },
@@ -43,144 +40,142 @@
       },
     },
     violoniste: {
-      pattes: [[[31.4, 14.8], [35.4, 11.6], [37.6, 19.4], [36.4, 29.4]], [[31.8, 16.6], [38.6, 13], [41.4, 21.2], [40.6, 29.4]],
-        [[31.4, 18.4], [40.6, 16.4], [43.4, 25], [44.2, 29.5]], [[30.4, 20], [37.4, 20.2], [39.2, 26.8], [38.6, 29.5]]],
-      coul: { trait: "#6e4434", patte: "#c48a6c", poils: "#8a5a44", sable: "#cdb38a" }, epaisseur: 1.6,
-      yeux: [[20.4, 13], [27.6, 13]], pinceG: [17, 18.4], pinceD: [31.6, 16.8],
-      foulee: 11, vitesse: { trotte: .9, sprint: 3 },
+      foulee: 2.8, vitesse: { trotte: .9, sprint: 3 },
       cerveau: {
-        repos: { duree: [1.5, 3.5], suite: { signe: .45, trotte: .35, guette: .1, repos: .1 } },
-        signe: { duree: [2, 3.6], suite: { repos: .7, trotte: .3 } },
-        trotte: { duree: [.4, 1.2], suite: { repos: .7, signe: .3 } },
+        repos: { duree: [1.5, 3.5], suite: { signe: .45, mange: .25, trotte: .2, repos: .1 } },
+        signe: { duree: [5, 9], suite: { repos: .5, mange: .3, trotte: .2 } },
+        mange: { duree: [2.5, 5], suite: { repos: .5, signe: .5 } },
+        trotte: { duree: [.4, 1.2], suite: { repos: .6, signe: .4 } },
         sprint: { duree: [.3, .6], suite: { repos: 1 } },
         guette: { duree: [1, 2], suite: { repos: 1 } },
       },
     },
   };
-  // pattes des deux côtés, longueurs des articles et côté du genou (vers le haut)
-  for (const E of Object.values(ESPECES)) {
-    E.P = [];
-    for (const cote of [1, -1]) E.pattes.forEach((p, i) => {
-      const X = q => [cote === 1 ? q[0] : 48 - q[0], q[1]];
-      const [b, g, c, t] = p.map(X);
-      const dx = c[0] - b[0], dy = c[1] - b[1];
-      E.P.push({ id: (cote === 1 ? "d" : "g") + i, cote, i, b, g, c, t,
-        l1: Math.hypot(g[0] - b[0], g[1] - b[1]), l2: Math.hypot(c[0] - g[0], c[1] - g[1]),
-        dact: [c[0] - t[0], c[1] - t[1]],                                  // de la pointe à la cheville
-        coteNeg: dx * (g[1] - b[1]) - dy * (g[0] - b[0]) < 0,
-        groupe: (i % 2 === 0) === (cote === 1) ? 0 : .5 });              // deux groupes de quatre, en diagonale
-    });
-  }
 
   // ---------------- le dessin ----------------
-  function alea(graine) { let s = graine >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
-  function svg(espece, id, o = {}) {
-    const E = ESPECES[espece], C = E.coul, tex = !o.image && window.PhilibertTextures && window.PhilibertTextures.pour(false);
-    const g = geometrie(E, poseRepos(E)), G = id2 => g.pattes[id2];
-    const pattes = E.P.map(L => `<g class="cr-p" data-p="${L.id}"><path data-k="t" d="${G(L.id).d}" stroke="${C.trait}" stroke-width="${E.epaisseur}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        <path data-k="c" d="${G(L.id).d}" stroke="${C.patte}" stroke-width="${r1(E.epaisseur - .75)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        <path data-k="poils" d="${G(L.id).poils}" stroke="${C.poils}" stroke-width=".3" fill="none" stroke-linecap="round" opacity=".8"/>
-        <path data-k="j" d="${G(L.id).j}" fill="${C.trait}"/></g>`).join("");
-    let corps;
-    if (espece === "fantome") {
-      const r = alea(7);
-      let grains = "";
-      for (let i = 0; i < 26; i++) grains += `<circle cx="${r1(15.5 + r() * 17)}" cy="${r1(11.4 + r() * 9.6)}" r="${r1(.2 + r() * .3)}" fill="${r() < .5 ? "#c4ad84" : "#fff8ea"}" opacity=".8"/>`;
-      const carapace = "M14.5 10.6 L33.5 10.6 C34.8 10.6 35.4 11.7 35 13 L33.6 19 C33 21 31 22 28.5 22 L19.5 22 C17 22 15 21 14.4 19 L13 13 C12.6 11.7 13.2 10.6 14.5 10.6 Z";
-      corps = `<defs><radialGradient id="${id}-c" cx=".45" cy=".3" r=".8"><stop offset="0" stop-color="#f8efda"/><stop offset=".6" stop-color="#e2cfa6"/><stop offset="1" stop-color="#bba27a"/></radialGradient>
-          <radialGradient id="${id}-p" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3d8c2"/></radialGradient>
-          <radialGradient id="${id}-y" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#4a4438"/><stop offset="1" stop-color="#14120e"/></radialGradient>
-          ${tex ? `<pattern id="${id}-tx" href="#${tex.id("flanc")}" patternTransform="scale(.32)"/>` : ""}</defs>
-        <g class="cr-oeil" data-o="0"><path d="M18.4 11 L16.4 4.8" stroke="#cfb98f" stroke-width="1.7" stroke-linecap="round"/><path d="M18.2 10 L16.8 5.6" stroke="#f0e2c2" stroke-width=".5" stroke-linecap="round"/>
-          <ellipse cx="16.1" cy="4.2" rx="1.9" ry="2.9" fill="url(#${id}-y)" transform="rotate(-16 16.1 4.2)"/><circle cx="15.5" cy="3.1" r=".55" fill="#fff"/></g>
-        <g class="cr-oeil" data-o="1"><path d="M29.6 11 L31.6 4.8" stroke="#cfb98f" stroke-width="1.7" stroke-linecap="round"/><path d="M29.8 10 L31.2 5.6" stroke="#f0e2c2" stroke-width=".5" stroke-linecap="round"/>
-          <ellipse cx="31.9" cy="4.2" rx="1.9" ry="2.9" fill="url(#${id}-y)" transform="rotate(16 31.9 4.2)"/><circle cx="31.3" cy="3.1" r=".55" fill="#fff"/></g>
-        <path d="${carapace}" fill="url(#${id}-c)" stroke="#a48b63" stroke-width=".5"/>
-        ${tex ? `<path d="${carapace}" fill="url(#${id}-tx)" style="mix-blend-mode:overlay" opacity=".7"/>` : ""}${grains}
-        <path d="M20.6 12.6 C21.6 15 21.6 17 20.8 19 M27.4 12.6 C26.4 15 26.4 17 27.2 19 M21.2 15.8 L26.8 15.8" stroke="#b49c74" stroke-width=".5" fill="none" opacity=".75"/>
-        <path d="M15.6 11.6 L32.4 11.6" stroke="#fff" stroke-width=".6" opacity=".5"/><path d="M15 20.6 C19 22.4 29 22.4 33 20.6" stroke="#8f7652" stroke-width=".5" fill="none" opacity=".5"/>
-        <g class="cr-pinceG"><path d="M14.6 15.4 C12.6 15.2 11 16 10.4 17.4 C10 18.8 11.2 19.8 12.8 19.4 C14 19 14.8 18 15.2 17.2 Z" fill="url(#${id}-p)" stroke="#bba27a" stroke-width=".5"/>
-          <path d="M10.6 17.2 l-1.6 1.6" stroke="#e8dfcd" stroke-width="1.1" stroke-linecap="round"/></g>
-        <g class="cr-pinceD"><path d="M33.2 15.2 C36.4 13.6 39.8 13.4 41.8 15 C43.6 16.6 43 19.6 40.6 20.2 C38.2 20.8 35.4 19.4 33.4 18.4 Z" fill="url(#${id}-p)" stroke="#bba27a" stroke-width=".5"/>
-          <g class="cr-doigt"><path d="M41.6 15.2 l2.6 -1.4" stroke="#f4eee2" stroke-width="1.5" stroke-linecap="round"/><path d="M41.6 15.2 l2.6 -1.4" stroke="#bba27a" stroke-width=".4" stroke-linecap="round"/></g>
-          <path d="M41.4 19.6 l2.8 .2" stroke="#f4eee2" stroke-width="1.5" stroke-linecap="round"/><path d="M41.4 19.6 l2.8 .2" stroke="#bba27a" stroke-width=".4" stroke-linecap="round"/>
-          <path d="M35.4 15.4 C37 14.8 38.6 14.8 40 15.4" stroke="#fff" stroke-width=".6" fill="none" opacity=".8"/></g>`;
-    } else {
-      const r = alea(23);
-      let taches = "";
-      for (let i = 0; i < 16; i++) taches += `<circle cx="${r1(18.5 + r() * 11)}" cy="${r1(13.6 + r() * 6.8)}" r="${r1(.3 + r() * .45)}" fill="#a8e0e4" opacity=".75"/>`;
-      const carapace = "M17 12.6 L31 12.6 C32.4 12.6 32.8 13.7 32.3 14.9 L30.4 19.6 C29.8 21 28.4 21.6 26.8 21.6 L21.2 21.6 C19.6 21.6 18.2 21 17.6 19.6 L15.7 14.9 C15.2 13.7 15.6 12.6 17 12.6 Z";
-      corps = `<defs><linearGradient id="${id}-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d9bb4"/><stop offset="1" stop-color="#2c5a70"/></linearGradient>
-          <linearGradient id="${id}-p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7b56c"/><stop offset=".6" stop-color="#ec7a33"/><stop offset="1" stop-color="#c85a22"/></linearGradient>
-          ${tex ? `<pattern id="${id}-tx" href="#${tex.id("flanc")}" patternTransform="scale(.25)"/>` : ""}</defs>
-        <g class="cr-oeil" data-o="0"><path d="M20.4 13 L19.2 4" stroke="#3e6f84" stroke-width=".9" stroke-linecap="round"/><ellipse cx="19.1" cy="3.6" rx="1" ry="1.6" fill="#1c2226"/><circle cx="18.8" cy="3" r=".35" fill="#fff"/></g>
-        <g class="cr-oeil" data-o="1"><path d="M27.6 13 L28.8 4" stroke="#3e6f84" stroke-width=".9" stroke-linecap="round"/><ellipse cx="28.9" cy="3.6" rx="1" ry="1.6" fill="#1c2226"/><circle cx="28.6" cy="3" r=".35" fill="#fff"/></g>
-        <path d="${carapace}" fill="url(#${id}-c)" stroke="#23485a" stroke-width=".5"/>
-        ${tex ? `<path d="${carapace}" fill="url(#${id}-tx)" style="mix-blend-mode:overlay" opacity=".6"/>` : ""}${taches}<path d="M17.6 13.6 L30.4 13.6" stroke="#cfeef0" stroke-width=".5" opacity=".6"/>
-        <g class="cr-pinceG"><path d="M17 17.4 C15.6 17.2 14.6 17.8 14.4 18.8 C14.4 19.8 15.4 20.2 16.4 19.8 L17.6 19 Z" fill="#e9d6c4" stroke="#9a7a62" stroke-width=".4"/></g>
-        <g class="cr-pinceD">
-          <path d="M31.2 15.6 C32.8 14.6 34.4 13.6 35.8 12.4 L37.6 14.6 C36 15.8 34 17.2 31.8 18.2 Z" fill="#d9773a" stroke="#9c4e20" stroke-width=".4"/>
-          <path d="M35.2 11.8 C35.4 8.6 38.6 6.8 42 7.2 C45.4 7.6 47 9.8 46.4 12.6 C45.8 15.2 43.4 16.4 40.6 16.4 C37.6 16.4 35.2 14.6 35.2 11.8 Z" fill="url(#${id}-p)" stroke="#9c4e20" stroke-width=".5"/>
-          <g class="cr-doigt"><path d="M44.6 13.6 C46.4 16.4 47 20.2 46.2 24 C45.9 25.2 45.2 25.4 45 24.4 C45 21 44.2 18 42.6 15.8 Z" fill="#fbf4ea" stroke="#b49a80" stroke-width=".4"/>
-            <path d="M45.4 18 l-.8 .2 M45.6 20.4 l-.8 .2" stroke="#c9b49c" stroke-width=".35"/></g>
-          <path d="M41.2 16.4 C42 19.4 42.2 22.4 41.6 25.4 C41.4 26.4 40.6 26.4 40.6 25.4 C40.6 22.4 40 19.8 38.8 17.4 Z" fill="#f2e8da" stroke="#b49a80" stroke-width=".4"/>
-          <path d="M41.6 19.6 l.7 .1 M41.8 22 l.7 .1" stroke="#c9b49c" stroke-width=".35"/>
-          <path d="M37.6 9.6 C39 8 41.6 7.8 43.4 8.4" stroke="#fde2bf" stroke-width=".8" fill="none" opacity=".85"/>
-          <circle cx="39.4" cy="11.6" r=".55" fill="#c85a22" opacity=".55"/><circle cx="42" cy="12.8" r=".5" fill="#c85a22" opacity=".55"/><circle cx="40.4" cy="14.2" r=".45" fill="#c85a22" opacity=".55"/></g>`;
+  let LISSE = { trait: .4, reflet: .3 };
+  // un membre d'un seul tenant : contour lisse autour de la ligne des articles (épaisseur w à chaque point, 0 = pointe),
+  // courbes douces aux articulations ; un reflet fin le long du bord du haut
+  function membre(pts, ws, fill, trait) {
+    const n = pts.length, G = [], D = [];
+    for (let i = 0; i < n; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+      const nx = -dy / L, ny = dx / L, w = ws[i] / 2;
+      G.push([pts[i][0] + nx * w, pts[i][1] + ny * w]); D.push([pts[i][0] - nx * w, pts[i][1] - ny * w]);
     }
+    const lis = (A) => { let d = `${P(...A[0])}`; for (let i = 1; i < A.length - 1; i++) { const m = [(A[i][0] + A[i + 1][0]) / 2, (A[i][1] + A[i + 1][1]) / 2]; d += ` Q${P(...A[i])} ${P(...m)}`; } return d + ` L${P(...A[A.length - 1])}`; };
+    const Dr = D.slice().reverse(), r0 = (ws[0] / 2).toFixed(2);
+    const reflet = G.slice(0, -1).map((g, i) => [lerp(g[0], pts[i][0], .45), lerp(g[1], pts[i][1], .45)]);
+    return `<path d="M${lis(G)} L${lis(Dr)} A${r0} ${r0} 0 0 1 ${P(...G[0])} Z" fill="${fill}" stroke="${trait}" stroke-width="${LISSE.trait}" stroke-linejoin="round"/>${reflet.length > 1 ? `<path d="M${lis(reflet)}" stroke="#fff" stroke-width="${(ws[1] * .2).toFixed(2)}" fill="none" stroke-linecap="round" opacity="${LISSE.reflet}"/>` : ""}`;
+  }
+  // cinématique inverse à deux os : de la hanche à la cheville, genou vers le haut (et vers l'extérieur)
+  function ik(hx, hy, cx, cy, L1, L2, side) {
+    const dx = cx - hx, dy = cy - hy, d = Math.min(L1 + L2 - .01, Math.hypot(dx, dy)) || .01, a = Math.atan2(dy, dx);
+    const b = Math.acos(borne((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1));
+    const ang = a - side * b;
+    return [hx + Math.cos(ang) * L1, hy + Math.sin(ang) * L1];
+  }
+  // une patte : hanche → genou → deux articles → cheville → griffe pointue jusqu'au pied posé
+  function patte(o, hx, hy, fx, fy, side, i) {
+    const k = 1 - i * .06, cx = fx - side * o.griffe * .35, cy = fy - o.griffe;
+    const [kx, ky] = ik(hx, hy, cx, cy, o.cuisse * k, o.jambe * k, side);
+    const mx = lerp(kx, cx, .5) + side * .3, my = lerp(ky, cy, .5), w = o.ep * k;
+    return membre([[hx, hy], [kx, ky], [mx, my], [cx, cy], [fx, fy]], [w * 1.3, w * 1.05, w * .85, w * .6, 0], o.coul.patte, o.coul.trait);
+  }
+  // huit pattes, deux groupes alternés : le pied posé recule pendant que le corps avance, puis se lève en arc
+  function pattes(o, ph, vit, dir, enf) {
+    let s = "";
+    for (const side of [-1, 1]) for (let i = 3; i >= 0; i--) {
+      const grp = (i + (side > 0 ? 0 : 1)) % 2, p = ph + grp * Math.PI;
+      const pas = Math.min(1, vit) * o.pas * (side === dir ? 1 : .8), lev = Math.max(0, Math.sin(p)) * pas * .55;
+      s += patte(o, side * (o.hx - i * o.hdx), o.hy - i * .55 + enf, side * (o.fx + i * o.fdx) + Math.cos(p) * pas, -lev, side, i);
+    }
+    return s;
+  }
+  // une pince : bras (épaule → coude → poignet), paume, doigt fixe et doigt mobile (ouverture « ouv » en degrés) ;
+  // la main est tournée d'un angle continu (rot), en miroir pour pointer vers le milieu au repos
+  function pince(o, sx, sy, ex, ey, wx, wy, side, taille, ouv, coulP, coulD, rot = 0) {
+    const t = o.coul.trait, wp = o.ep * 1.3 * taille, L = 5.2 * taille, H = 3.4 * taille;
+    return membre([[sx, sy], [ex, ey], [wx, wy]], [wp, wp * .85, wp], o.coul.bras, t)
+      + `<g transform="translate(${wx.toFixed(2)} ${wy.toFixed(2)}) rotate(${(rot * side).toFixed(1)}) scale(${-side} 1)">
+      <path d="M0 ${-H / 2} C${L * .4} ${-H * .75} ${L} ${-H * .6} ${L} ${-H * .1} L${L} ${H * .2} C${L * .7} ${H * .62} ${L * .3} ${H * .62} 0 ${H / 2} Z" fill="${coulP}" stroke="${t}" stroke-width=".35"/>
+      <path d="M${L} ${H * .2} C${L * 1.35} ${H * .3} ${L * 1.7} ${H * .1} ${L * 1.9} ${-H * .05} C${L * 1.6} ${-H * .02} ${L * 1.3} ${-H * .02} ${L} ${-H * .05} Z" fill="${coulD}" stroke="${t}" stroke-width=".3"/>
+      <g transform="translate(${L} ${-H * .15}) rotate(${(-ouv).toFixed(1)})"><path d="M0 0 C${L * .35} ${-H * .35} ${L * .7} ${-H * .3} ${L * .95} ${H * .08} C${L * .65} ${-H * .02} ${L * .3} ${H * .05} 0 ${H * .22} Z" fill="${coulD}" stroke="${t}" stroke-width=".3"/></g>
+      <path d="M${L * .15} ${-H * .3} C${L * .45} ${-H * .5} ${L * .75} ${-H * .45} ${L * .9} ${-H * .25}" stroke="#fff" stroke-width=".4" opacity=".55" fill="none"/></g>`;
+  }
+  const FANTOME = { cuisse: 9.6, jambe: 10.6, griffe: 2.4, ep: 1.9, hx: 9, hdx: .9, hy: -7.2, fx: 17.5, fdx: 3.6, pas: 3.8,
+    coul: { patte: "#ecdcb6", trait: "#6a5032", bras: "#ecdcb6" }, lisse: { trait: .4, reflet: .3 } };
+  const VIOLON = { cuisse: 7, jambe: 7.8, griffe: 1.8, ep: 1.25, hx: 6.8, hdx: .7, hy: -5.4, fx: 12.6, fdx: 2.8, pas: 2.8,
+    coul: { patte: "#c89a72", trait: "#4a3a3a", bras: "#d8502a" }, lisse: { trait: .35, reflet: .35 } };
+  const TACHES = [[-5, -1, .7], [-2, -3, .6], [2.6, -1.6, .7], [5.4, -2.6, .6], [0, 1.4, .6], [-6.6, 1.6, .5], [6, 1.2, .5]];
+
+  // c = { ph, vit, dir, enf (0 … 7,6), yeux (0 couchés … 1 dressés), alerte (0 … 1), pinceG, pinceD (degrés), t }
+  function fantome(u, c) {
+    const o = FANTOME, by = -9 + c.enf;
+    LISSE = o.lisse;
+    const carap = `<path d="M-11.6 ${by + 4.6} L-12.8 ${by - 3.6} C-10 ${by - 7.2} 10 ${by - 7.2} 12.8 ${by - 3.6} L11.6 ${by + 4.6} C6 ${by + 6.6} -6 ${by + 6.6} -11.6 ${by + 4.6} Z" fill="url(#${u}-car)" stroke="${o.coul.trait}" stroke-width=".55"/>
+      <path d="M-6.2 ${by - 3.4} q6.2 3 12.4 0 M0 ${by - 1.6} v3.6" stroke="#a88e66" stroke-width=".45" fill="none" opacity=".7"/>
+      <path d="M-10.4 ${by - 4.4} C-6 ${by - 6.6} 6 ${by - 6.6} 10.4 ${by - 4.4}" stroke="#fff6e0" stroke-width=".8" fill="none" opacity=".75"/>
+      <path d="M-7 ${by + 2.6} C-3 ${by + 4.4} 3 ${by + 4.4} 7 ${by + 2.6} L6 ${by + 5.4} C2 ${by + 6.4} -2 ${by + 6.4} -6 ${by + 5.4} Z" fill="#d6c094" opacity=".85"/>
+      ${[-1.6, 0, 1.6].map((x, i) => `<path d="M${x} ${by + 3.6} v${(1.4 + Math.sin(c.t * 9 + i) * .4).toFixed(2)}" stroke="#9a8060" stroke-width=".6" stroke-linecap="round"/>`).join("")}`;
+    // yeux : pédoncules qui se dressent pour guetter et se couchent dans leur rainure pour courir
+    const oeil = (s) => { const bx = s * 4.4, ang = (1 - c.yeux) * 70 * s, L = 6.4, ex = bx + Math.sin(ang * Math.PI / 180) * L, ey = by - 4.6 - Math.cos(ang * Math.PI / 180) * L;
+      return `<path d="M${P(bx, by - 4.4)} L${P(ex, ey)}" stroke="#dcc8a0" stroke-width="1.5" stroke-linecap="round"/>
+        <g transform="translate(${ex.toFixed(2)} ${ey.toFixed(2)}) rotate(${ang.toFixed(1)})"><ellipse cx="0" cy="-1.4" rx="1.45" ry="2.5" fill="#241e14"/><ellipse cx="-.4" cy="-2.3" rx=".4" ry=".7" fill="#fff" opacity=".75"/><path d="M0 -3.8 L.2 -6" stroke="#241e14" stroke-width=".6" stroke-linecap="round"/></g>`; };
+    // pinces repliées devant la bouche (la droite plus grosse) ; elles se lèvent quand il guette, se pincent parfois
+    const lev = c.alerte * 3.4;
+    return pattes(o, c.ph, c.vit, c.dir, c.enf) + carap + oeil(-1) + oeil(1)
+      + pince(o, -7.6, by + 1.6, -10.4, by + 4.8 - lev, -6.8, by + 5.4 - lev, -1, .82, c.pinceG, "#fffaf0", "#fbf6ec")
+      + pince(o, 7.6, by + 1.6, 10.8, by + 4.4 - lev, 7, by + 5.2 - lev, 1, 1.05, c.pinceD, "#fffaf0", "#fbf6ec");
+  }
+  // c = { ph, vit, dir, plonge, vague (0 repliée … 1 en haut), doigt (degrés), mange (0 … 1), t }
+  function violon(u, c) {
+    const o = VIOLON, by = -7 - c.plonge, m = c.mange, w = c.vague, rad = Math.PI / 180;
+    LISSE = o.lisse;
+    const carap = `<path d="M-9.4 ${by + 3.8} L-10.4 ${by - 3.2} C-8 ${by - 6} 8 ${by - 6} 10.4 ${by - 3.2} L9.4 ${by + 3.8} C5 ${by + 5.4} -5 ${by + 5.4} -9.4 ${by + 3.8} Z" fill="url(#${u}-vi)" stroke="#1e3a48" stroke-width=".5"/>
+      ${TACHES.map(([x, y, r]) => `<circle cx="${x}" cy="${by + y}" r="${r}" fill="#e8f4f0" opacity=".75"/>`).join("")}
+      <path d="M-8.4 ${by - 3.6} C-4 ${by - 5.6} 4 ${by - 5.6} 8.4 ${by - 3.6}" stroke="#d8f4f8" stroke-width=".7" fill="none" opacity=".7"/>
+      ${[-1.2, 0, 1.2].map((x, i) => `<path d="M${x} ${by + 3} v${(1.1 + Math.sin(c.t * 9 + i) * .3).toFixed(2)}" stroke="#3a3a3a" stroke-width=".5" stroke-linecap="round"/>`).join("")}`;
+    const oeil = (s) => `<path d="M${P(s * 2.8, by - 3.8)} L${P(s * 3.3, by - 10.4)}" stroke="#9aa8a8" stroke-width=".9" stroke-linecap="round"/><ellipse cx="${s * 3.3}" cy="${by - 11.4}" rx=".95" ry="1.5" fill="#1a1a1a"/><circle cx="${s * 3.1}" cy="${by - 12}" r=".3" fill="#fff"/>`;
+    // la petite pince porte le sable à la bouche ; la grande se déplie d'un seul geste (épaule, coude, poignet)
+    const pG = pince(o, -6.4, by + 2.4, -8.2, by + 5 - m * 3.6, -5.2, by + 5.2 - m * 4.6, -1, .38, m * 25, o.coul.patte, "#e8d0b0");
+    const sx = 8.2, sy = by + 1.6, a1 = lerp(40, -72, w) * rad, ex = sx + Math.cos(a1) * 6.4, ey = sy + Math.sin(a1) * 6.4;
+    const a2 = lerp(152, -38, w) * rad, wx = ex + Math.cos(a2) * 4.6, wy = ey + Math.sin(a2) * 4.6;
+    return pattes(o, c.ph, c.vit, c.dir, c.plonge) + carap + oeil(-1) + oeil(1) + pG + pince(o, sx, sy, ex, ey, wx, wy, 1, 2.1, c.doigt, `url(#${u}-pi)`, "#fff8ee", w * 125);
+  }
+  const REPOS = { ph: 0, vit: 0, dir: 1, enf: 0, yeux: 1, alerte: 0, pinceG: 0, pinceD: 0, t: 0, plonge: 0, vague: 0, doigt: 0, mange: 0 };
+  const dessin = (espece, u, c) => `<g transform="translate(24 ${SOL}) scale(${ECH[espece]})">${espece === "fantome" ? fantome(u, c) : violon(u, c)}</g>`;
+
+  function svg(espece, id) {
+    const sable = espece === "fantome" ? "#dcc79c" : "#cdb38a";
     return `<svg viewBox="0 0 48 32" aria-hidden="true" class="cr-svg" data-espece="${espece}"><defs>
         <radialGradient id="${id}-o"><stop offset="0" stop-color="#3b2a12" stop-opacity=".32"/><stop offset="1" stop-color="#3b2a12" stop-opacity="0"/></radialGradient>
+        <linearGradient id="${id}-car" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e4b4"/><stop offset="1" stop-color="#c8a874"/></linearGradient>
+        <linearGradient id="${id}-vi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ab0b8"/><stop offset="1" stop-color="#2a6a80"/></linearGradient>
+        <linearGradient id="${id}-pi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa060"/><stop offset="1" stop-color="#d8401a"/></linearGradient>
         <clipPath id="${id}-s"><rect x="-30" y="-30" width="110" height="${SOL + 30}"/></clipPath></defs>
       <ellipse class="cr-ombre" cx="24" cy="${SOL + .2}" rx="18" ry="2.2" fill="url(#${id}-o)"/>
-      <g class="cr-trou" opacity="0"><ellipse cx="24" cy="${SOL}" rx="7.5" ry="1.6" fill="#6e5a3a"/><path d="M14 29.8 C16 27.4 19 26.8 21 28.2 M34 29.8 C32 27.4 29 26.8 27 28.2" stroke="${C.sable}" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
-      <g class="cr-grains" opacity="0">${[[13, 27, .9], [35, 26, .8], [10, 24.6, .6], [38, 24.4, .7], [16, 23, .5], [32, 22.6, .55]].map(([x, y, rr]) => `<circle cx="${x}" cy="${y}" r="${rr}" fill="${C.sable}"/>`).join("")}</g>
-      <g clip-path="url(#${id}-s)"><g class="cr-tout">${pattes}<g class="cr-corps">${corps}</g></g></g></svg>`;
-  }
-  // ---------------- la pose ----------------
-  // e = { corps: { y, r }, pieds: { id: [x, y] }, yeux: 0 (couchés) … 1 (dressés) … 1.25 (guet), pince: deg, doigt: deg, fond: 0..19 (enfoui) }
-  function poseRepos(E) {
-    const pieds = {};
-    for (const L of E.P) pieds[L.id] = L.t.slice();
-    return { corps: { y: 0, r: 0 }, pieds, yeux: 1, pince: 0, pinceG: 0, doigt: 0, fond: 0, trou: 0, grains: 0 };
-  }
-  function geometrie(E, e) {
-    const cy = e.corps.y + e.fond, cr = e.corps.r;
-    const autour = p => { const v = rot([p[0] - 24, p[1] - 16], cr * RAD); return [24 + v[0], 16 + v[1] + cy]; };   // le corps tourne autour de son milieu
-    const pattes = {};
-    for (const L of E.P) {
-      const B = autour(L.b), T = e.pieds[L.id];
-      // le dactyle penche selon l'écart du bout à sa place de repos
-      const pench = borne((T[0] - L.t[0]) * 3.2, -35, 35) * RAD, dv = rot(L.dact, pench);
-      const C = [T[0] + dv[0], T[1] + dv[1]], { G } = Mo.ik2(B, C, L.l1, L.l2, L.coteNeg);
-      const d = `M${pt(B)} L${pt(G)} L${pt(C)} L${pt(T)}`;
-      // poils (soies) sur la jambe et le dactyle, petites articulations
-      const poil = (a, b, n) => { let s = ""; for (let k = 1; k <= n; k++) { const q = lerp2(a, b, k / (n + 1)), u = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(u[0], u[1]) || 1, nn = [-u[1] / l * L.cote, u[0] / l * L.cote]; s += `M${pt(q)} l${r1(nn[0] * 1 + u[0] / l * .5)} ${r1(nn[1] * 1 + u[1] / l * .5)} `; } return s; };
-      pattes[L.id] = { d, poils: poil(G, C, 3) + poil(C, T, 2), j: `M${r1(G[0] - .75)} ${r1(G[1])} a.75 .75 0 1 0 1.5 0 a.75 .75 0 1 0 -1.5 0 Z M${r1(C[0] - .6)} ${r1(C[1])} a.6 .6 0 1 0 1.2 0 a.6 .6 0 1 0 -1.2 0 Z` };
-    }
-    return { pattes, corps: `translate(0 ${r1(cy)}) rotate(${r1(cr)} 24 16)` };
+      <g class="cr-trou" opacity="0"><ellipse cx="24" cy="${SOL}" rx="7.5" ry="1.6" fill="#6e5a3a"/><path d="M14 29.8 C16 27.4 19 26.8 21 28.2 M34 29.8 C32 27.4 29 26.8 27 28.2" stroke="${sable}" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+      <g class="cr-grains" opacity="0">${[[13, 27, .9], [35, 26, .8], [10, 24.6, .6], [38, 24.4, .7], [16, 23, .5], [32, 22.6, .55]].map(([x, y, rr]) => `<circle cx="${x}" cy="${y}" r="${rr}" fill="${sable}"/>`).join("")}</g>
+      <g clip-path="url(#${id}-s)"><g class="cr-tout" data-u="${id}">${dessin(espece, id, REPOS)}</g></g></svg>`;
   }
 
   // ---------------- un crabe vivant ----------------
   class Crabe {
     constructor(el, espece) {
       this.el = el; this.E = ESPECES[espece]; this.espece = espece;
-      this.svg = el.querySelector("svg"); this.tout = this.svg.querySelector(".cr-tout");
-      this.corpsEl = this.svg.querySelector(".cr-corps");
-      this.yeuxEl = [...this.svg.querySelectorAll(".cr-oeil")];
-      this.pinceD = this.svg.querySelector(".cr-pinceD"); this.pinceG = this.svg.querySelector(".cr-pinceG"); this.doigtEl = this.svg.querySelector(".cr-doigt");
+      this.svg = el.querySelector("svg"); this.tout = this.svg.querySelector(".cr-tout"); this.u = this.tout.dataset.u;
       this.trouEl = this.svg.querySelector(".cr-trou"); this.grainsEl = this.svg.querySelector(".cr-grains"); this.ombreEl = this.svg.querySelector(".cr-ombre");
-      this.pEl = {};
-      for (const g of this.svg.querySelectorAll(".cr-p")) { const o = {}; for (const p of g.querySelectorAll("[data-k]")) o[p.dataset.k] = p; this.pEl[g.dataset.p] = o; }
-      this.e = poseRepos(this.E);
-      this.x = 0; this.sens = Math.random() < .5 ? -1 : 1; this.vit = 0; this.phase = 0;
+      this.c = { ...REPOS };
+      this.x = 0; this.sens = Math.random() < .5 ? -1 : 1; this.vit = 0; this.ph = 0;
+      this.yeux = 1; this.fond = 0; this.trou = 0; this.grains = 0;
       this.min = parseFloat(el.dataset.min || -3); this.max = parseFloat(el.dataset.max || 3);   // en largeurs de crabe
-      this.pieds = {}; for (const L of this.E.P) this.pieds[L.id] = { plante: null, leve: null, appui: false };
       this.cerveau = new Cerveau(this.E.cerveau, "repos");
-      this.t = 0; this.cm = null; this.fuiteFin = 0; this.sale = true;
+      this.t = 0; this.fuiteFin = 0; this.vg = null; this.tv = 0; this.sale = true;
     }
     vivant() { return this.el.isConnected; }
     visible() { return Mo.visible(this.el); }
-    cadence() { return this.vit > 2 ? 60 : this.vit > .05 || ["creuse", "sort", "signe"].includes(this.cerveau.etat) ? 30 : 12; }
+    cadence() { return this.vit > 2 ? 60 : this.vit > .05 || ["creuse", "sort", "signe", "mange", "guette"].includes(this.cerveau.etat) ? 30 : 12; }
     fin() {}
     // fuite : Philibert (sur l'île) s'approche à moins de 8 largeurs de crabe
     menace() {
@@ -191,9 +186,8 @@
     }
     pas(dt, fige) {
       this.t += dt;
-      const e = this.e, E = this.E, C = this.cerveau;
-      if (fige) { this.vit = 0; e.fond = C.etat === "enfoui" ? 19 : 0; this.poser(1, true); return; }
-      // --- cerveau : états, et la fuite quand Philibert approche (sauf enfoui) ---
+      const E = this.E, C = this.cerveau, c = this.c;
+      if (fige) { this.vit = 0; this.fond = C.etat === "enfoui" ? 19 : 0; return; }
       if (this.t > this.fuiteFin && C.etat !== "enfoui" && C.etat !== "creuse") {
         const m = this.menace();
         if (m) { this.sens = m; C.aller("sprint"); C.fin = .8; this.fuiteFin = this.t + 4; this.fuite = true; }
@@ -202,78 +196,50 @@
       if (C.nouveau) {
         if (etat === "trotte" || (etat === "sprint" && !this.fuite)) this.sens = Math.random() < .5 ? -1 : 1;
         if (etat === "sort" || etat === "repos") this.fuite = false;
+        if (etat === "signe") this.vg = null;
       }
       // reste sur son bout de plage
       if (this.x <= this.min) this.sens = 1; else if (this.x >= this.max) this.sens = -1;
       const cible = etat === "trotte" ? E.vitesse.trotte : etat === "sprint" ? E.vitesse.sprint : 0;
-      this.vit = approche(this.vit, cible, etat === "sprint" ? .06 : .12, dt);           // il démarre vite et s'arrête net
+      this.vit = approche(this.vit, cible, etat === "sprint" ? .06 : .12, dt);          // il démarre vite et s'arrête net
       if (this.vit < .02 && !cible) this.vit = 0;
       this.x = borne(this.x + this.sens * this.vit * dt, this.min, this.max);
-
-      // --- corps, yeux, pinces, enfouissement ---
-      const dresse = { guette: 1.25, enfoui: 1.2, sort: 1.1, creuse: .2 }[etat] ?? (this.vit > 2 ? .55 : 1);
-      e.yeux = approche(e.yeux, dresse, .15, dt);
-      e.fond = approche(e.fond, etat === "creuse" ? 19 * lisse(C.avance) : etat === "enfoui" ? 19 : etat === "sort" ? 19 * (1 - lisse(C.avance)) : 0, .08, dt);
-      e.trou = approche(e.trou, ["creuse", "enfoui", "sort"].includes(etat) ? 1 : 0, .4, dt);
-      e.grains = etat === "creuse" || etat === "sort" ? .5 + .5 * Math.sin(this.t * 22) : approche(e.grains, 0, .1, dt);
-      const signe = etat === "signe" ? cles([[0, 0], [.35, 1], [.55, 1], [1, 0]], (this.t % 1.1) / 1.1) : 0;   // la grosse pince se lève et retombe
-      e.pince = approche(e.pince, -40 * signe, .05, dt);
-      e.doigt = etat === "guette" ? 8 * Math.max(0, Math.sin(this.t * 3)) : approche(e.doigt, 0, .1, dt);
-      e.pinceG = 4 * Math.sin(this.t * 1.7) * (this.vit ? 0 : 1);
-      const ph = this.phase * Math.PI * 2;
-      e.corps = { y: -.5 * Math.abs(Math.sin(ph * 2)) * Math.min(1, this.vit) + (etat === "guette" ? -1.2 : 0), r: this.sens * Math.min(4, this.vit * 1.5) };
-      this.poser(dt, false);
-    }
-    // pieds : posés (retenus à l'écran) ou levés en arc, en deux groupes de quatre
-    poser(dt, fige) {
-      const e = this.e, E = this.E;
-      let M = null, Mi = null, avance = 0;
-      if (!fige && this.vit > 0) {
-        const r = Mo.ecran(this.svg);
-        if (r && r.M) {
-          M = r.M; Mi = r.Mi;
-          if (this.cm) { const w = Mo.versEcran(this.cm, [24, 20]), l = Mo.versLocal(Mi, w); avance = Math.abs(l[0] - 24); if (avance > E.foulee) avance = 0; }
-        }
-      }
-      this.cm = M;
-      if (M) this.phase += avance / E.foulee;
-      for (const L of E.P) {
-        const pi = this.pieds[L.id], repos = L.t;
-        if (M) {
-          const u = ((this.phase + L.groupe) % 1 + 1) % 1, APPUI = .5;
-          if (u < APPUI) {
-            if (!pi.appui) { pi.plante = Mo.versEcran(M, e.pieds[L.id]); pi.appui = true; }
-            e.pieds[L.id] = Mo.versLocal(Mi, pi.plante);
-          } else {
-            if (pi.appui) { pi.leve = e.pieds[L.id].slice(); pi.appui = false; pi.plante = null; }
-            const v = (u - APPUI) / (1 - APPUI), cible = [repos[0] + this.sens * E.foulee * .25, repos[1]];
-            const p = lerp2(pi.leve || repos, cible, lisse(v));
-            e.pieds[L.id] = [p[0], p[1] - 2.6 * Math.sin(Math.PI * v)];
-          }
-        } else {
-          if (pi.appui || pi.leve) Object.assign(pi, { plante: null, leve: null, appui: false });
-          const p = e.pieds[L.id], k = fige ? 1 : 1 - Math.exp(-dt / .1);
-          e.pieds[L.id] = [lerp(p[0], repos[0], k), lerp(p[1], repos[1], k)];
-        }
+      // la démarche suit l'avancée : un tour de pas (2π) pour une foulée parcourue (en unités du dessin)
+      this.ph += this.vit * dt * (48 / ECH[this.espece]) / (2 * E.foulee / Math.PI);
+      // enfouissement, trou, sable projeté
+      this.fond = approche(this.fond, etat === "creuse" ? 19 * lisse(C.avance) : etat === "enfoui" ? 19 : etat === "sort" ? 19 * (1 - lisse(C.avance)) : 0, .08, dt);
+      this.trou = approche(this.trou, ["creuse", "enfoui", "sort"].includes(etat) ? 1 : 0, .4, dt);
+      this.grains = etat === "creuse" || etat === "sort" ? .5 + .5 * Math.sin(this.t * 22) : approche(this.grains, 0, .1, dt);
+      Object.assign(c, { ph: this.ph, vit: Math.min(1.6, this.vit * .9), dir: this.sens, t: this.t });
+      if (this.espece === "fantome") {
+        const dresse = { guette: 1, enfoui: 1, sort: 1, creuse: .3 }[etat] ?? (this.vit > 2 ? 0 : this.vit > .3 ? .5 : 1);
+        this.yeux = approche(this.yeux, dresse, .12, dt);
+        c.yeux = this.yeux; c.enf = this.fond / 19 * 7.6;
+        c.alerte = approche(c.alerte, etat === "guette" ? 1 : 0, .15, dt);
+        c.pinceD = etat === "guette" ? 30 * Math.max(0, Math.sin(this.t * 7)) : approche(c.pinceD, 0, .1, dt);
+        c.pinceG = etat === "guette" ? 22 * Math.max(0, Math.sin(this.t * 7 + 1.4)) : approche(c.pinceG, 0, .1, dt);
+        if (etat === "creuse") { c.vit = .6; c.dir = this.t % 1 < .5 ? 1 : -1; this.ph += dt * 22; }
+      } else {
+        if (etat === "signe") {
+          // chaque vague tire sa durée, sa hauteur, son nombre d'ouvertures de pince et la pause qui suit
+          if (!this.vg || this.tv >= this.vg.tot) { const per = 2.2 + Math.random() * 1.4; this.vg = { per, h: .72 + Math.random() * .28, n: 1 + Math.floor(Math.random() * 3), tot: per + (Math.random() < .3 ? 0 : .3 + Math.random() * 1.4), haut: .14 + Math.random() * .1 }; this.tv = 0; }
+          this.tv += dt;
+          const g = this.vg, q = Math.min(1, this.tv / g.per), monte = .38, fin = monte + g.haut, desc = .34;
+          const doux = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+          c.vague = g.h * (q < monte ? doux(q / monte) : q < fin ? 1 : q < fin + desc ? 1 - doux((q - fin) / desc) : 0);
+          const ouv = q < monte ? doux(q / monte) : q < fin ? .55 + .45 * Math.cos(((q - monte) / g.haut) * Math.PI * 2 * g.n) : q < fin + desc ? 1 - doux((q - fin) / desc) : 0;
+          c.doigt = Math.max(0, ouv) * 22;
+          c.plonge = q >= fin && q < fin + desc ? .22 * Math.sin((q - fin) / desc * Math.PI) : 0;
+        } else { c.vague = approche(c.vague, 0, .15, dt); c.doigt = approche(c.doigt, 0, .15, dt); c.plonge = 0; }
+        c.mange = etat === "mange" ? Math.sin(((this.t / .85) % 1) * Math.PI) : approche(c.mange, 0, .1, dt);
       }
     }
     dessiner() {
-      const e = this.e, g = geometrie(this.E, e);
       this.el.style.transform = `translate3d(${(this.x * 100).toFixed(1)}%, 0, 0)`;
-      this.corpsEl.setAttribute("transform", g.corps);
-      for (const [id, p] of Object.entries(g.pattes)) { const o = this.pEl[id]; o.t.setAttribute("d", p.d); o.c.setAttribute("d", p.d); o.poils.setAttribute("d", p.poils); o.j.setAttribute("d", p.j); }
-      // pédoncules : dressés (0°), couchés dans leur rainure (± 62°), ou tendus en guet
-      this.yeuxEl.forEach((y, k) => {
-        const [bx, by] = this.E.yeux[k], a = (1 - Math.min(1, e.yeux)) * 62 * (k ? 1 : -1), s = e.yeux > 1 ? 1 + (e.yeux - 1) * .6 : 1;
-        y.setAttribute("transform", `rotate(${r1(a)} ${bx} ${by}) translate(${bx} ${by}) scale(1 ${r1(s * 100) / 100}) translate(${-bx} ${-by})`);
-      });
-      const [px, py] = this.E.pinceD, [qx, qy] = this.E.pinceG;
-      this.pinceD.setAttribute("transform", `rotate(${r1(e.pince)} ${px} ${py})`);
-      this.pinceG.setAttribute("transform", `rotate(${r1(e.pinceG)} ${qx} ${qy})`);
-      if (this.doigtEl) this.doigtEl.setAttribute("transform", `rotate(${r1(-e.doigt)} ${this.espece === "fantome" ? "41.6 15.2" : "44 14"})`);
-      this.trouEl.setAttribute("opacity", r1(e.trou * 10) / 10);
-      this.grainsEl.setAttribute("opacity", r1(e.grains * 10) / 10);
-      this.ombreEl.setAttribute("opacity", r1((1 - e.fond / 19 * .8) * 10) / 10);
+      this.tout.innerHTML = dessin(this.espece, this.u, this.c);
+      this.trouEl.setAttribute("opacity", Math.round(this.trou * 10) / 10);
+      this.grainsEl.setAttribute("opacity", Math.round(this.grains * 10) / 10);
+      this.ombreEl.setAttribute("opacity", Math.round((1 - this.fond / 19 * .8) * 10) / 10);
     }
   }
 

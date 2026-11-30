@@ -941,6 +941,24 @@ visible grâce à l'humidité de l'air, lumière qui baisse vite autour d'une la
   bridé à 60) au lieu de `requestAnimationFrame` ; les animations CSS en boucle de l'île sont déjà avancées à 60 images/s
   par `js/fps60.js`.
 
+### Version 6 : les crabes refaits (choisis en quatre tours, 30/11/2026)
+
+D'après l'anatomie et le comportement des vrais crabes (crabe fantôme Ocypode, crabe violoniste Uca) :
+
+- **Dessin** (`js/philibert-crabes.js`) : membres d'un seul tenant (`membre`) — contour lisse autour de la ligne des
+  articles, qui s'affine jusqu'à la griffe pointue, avec un reflet fin ; plus de ronds aux articulations, ni granules
+  ni poils. Chaque patte a sa cinématique inverse à deux os (genou vers le haut) ; les pattes passent derrière le
+  corps. Vraies pinces articulées (`pince`) : bras épaule → coude → poignet, paume, doigt fixe, doigt mobile qui
+  s'ouvre ; main tournée d'un angle continu (jamais retournée d'un coup).
+- **Démarche** : marche de côté en deux groupes de quatre pattes alternés (pied levé en arc, puis planté) ; la phase
+  du pas suit l'avancée réelle du crabe (un tour de pas pour une foulée).
+- **Crabe fantôme** (« lisse ») : carapace dorée, pinces blanches repliées devant la bouche, pédoncules couchés pour
+  courir et dressés pour guetter (pinces levées, il se pince les doigts) ; creuse et s'enfouit, puis ressort.
+- **Crabe violoniste** : la grande pince se déplie d'un seul geste, en douceur ; chaque vague tire sa durée
+  (2,2 à 3,6 s), sa hauteur, le nombre d'ouvertures de la pince en haut (1 à 3) et la pause qui suit ; nouvel état
+  « mange » (la petite pince porte le sable à la bouche).
+- Le dessin est recalculé à chaque image du crabe (cadence 12 à 60 images/s selon ce qu'il fait).
+
 ### Version 6, D6 : vérification d'ensemble (30/11/2026)
 
 - Les 80 ambiances (4 moments de la journée × 4 saisons de l'année × 5 états de saison de l'île, météo tournante :
