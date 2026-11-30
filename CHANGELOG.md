@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.15.1] - 2026-11-30 - Des lunettes bien teintées
+
 ### Corrigé
 - Les lunettes de soleil de Philibert retrouvent leurs verres teintés
 
