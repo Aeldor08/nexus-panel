@@ -8,7 +8,7 @@
    2. Gauche ou droite ? (5 manches, 3 vies, aucun indice) : viser la partie parfaite.
    3. En rythme : répéter ses suites de hochements de tête ET de fanon déployé ; une nouvelle suite à chaque
       manche, plus longue (3 à 14 gestes), et tous les gestes de plus en plus rapides.
-   4. Course au rocher chaud (10 étapes, 3 vies) : sauter (Espace, ↑, clic ou doigt) par-dessus les crabes et les
+   4. Course au rocher chaud (10 étapes, 3 vies) : sauter (Espace, ↑ ou →, clic ou doigt) par-dessus les crabes et les
       noix de coco ; à chaque étape il court plus vite et les obstacles sont plus serrés ; rayons de soleil et ombres
       des nuages. Canevas + nxImage (60 i/s max), tout s'arrête onglet caché. */
 (() => {
@@ -73,10 +73,11 @@
     box.querySelector("[data-abandon]").addEventListener("click", () => abandonner(box));
     const v = box.querySelector(".phb-vol-jeu input");
     // volume des sons du jeu : effet immédiat (un petit son d'essai), enregistré dans les réglages quand on le lâche ;
-    // les flèches du clavier ne doivent pas déplacer le curseur pendant la partie
+    // les flèches du clavier ne doivent pas déplacer le curseur pendant la partie : elles vont au jeu (le curseur
+    // lâche le focus et la touche continue jusqu'au jeu, qui écoute tout le document)
     v.addEventListener("input", () => { const e = window.PhilibertIle && window.PhilibertIle.etat && window.PhilibertIle.etat(); if (e) e.reglages.volume_jeux = +v.value; v.setAttribute("aria-valuetext", v.value + " %"); });
     v.addEventListener("change", () => { son("pop"); if (window.PhilibertIle) window.PhilibertIle.reglerSilencieux({ volume_jeux: +v.value }); v.blur(); });
-    v.addEventListener("keydown", ev => { if (ev.key.startsWith("Arrow")) { ev.stopPropagation(); } });
+    v.addEventListener("keydown", ev => { if (ev.key.startsWith("Arrow")) { ev.preventDefault(); v.blur(); } });
     return box.querySelector(".phb-jeu");
   }
   function finir(r, ctx, zone) {
@@ -165,9 +166,11 @@
     document.addEventListener("pointerlockerror", refus);
     const deverrouiller = () => { document.removeEventListener("pointerlockchange", libre); document.removeEventListener("pointerlockerror", refus); if (verrouille()) document.exitPointerLock(); };
     verrouiller();
+    // flèches ← → : écoutées sur tout le document pendant la partie (qu'on ait cliqué ailleurs ou non)
     const kd = ev => { if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") { touches[ev.key] = true; ev.preventDefault(); } };
     const ku = ev => { delete touches[ev.key]; };
-    cv.addEventListener("keydown", kd); cv.addEventListener("keyup", ku);
+    document.addEventListener("keydown", kd); document.addEventListener("keyup", ku);
+    addEventListener("blur", () => { delete touches.ArrowLeft; delete touches.ArrowRight; });
     addEventListener("resize", taille);
     cv.focus();
 
@@ -257,7 +260,7 @@
       try { r = await api2("fin", { jeton: partie.jeton, score, insectes, palier }); } catch (x) { r = { message: x.message }; }
       finir(r, ctx, zone);
     }
-    actif = { arreter() { fini = true; deverrouiller(); removeEventListener("resize", taille); } };
+    actif = { arreter() { fini = true; deverrouiller(); removeEventListener("resize", taille); document.removeEventListener("keydown", kd); document.removeEventListener("keyup", ku); } };
     nxImage(image);
   }
 
@@ -394,7 +397,7 @@
   // ---------------------------------------------------------------- 4. Course au rocher chaud
   async function course(box, ctx) {
     const e = ctx.etat();
-    const zone = entete(box, "Course au rocher chaud", "Philibert court jusqu'au rocher chaud, en 10 étapes. Saute par-dessus les crabes et les noix de coco (Espace, ↑, clic ou doigt) : chaque choc coûte une vie (3 en tout). À chaque étape, il court plus vite et les obstacles sont plus serrés. Les rayons de soleil le réchauffent : plus il a chaud, plus il court vite. L'ombre des nuages le refroidit.");
+    const zone = entete(box, "Course au rocher chaud", "Philibert court jusqu'au rocher chaud, en 10 étapes. Saute par-dessus les crabes et les noix de coco (Espace, ↑ ou →, clic ou doigt) : chaque choc coûte une vie (3 en tout). À chaque étape, il court plus vite et les obstacles sont plus serrés. Les rayons de soleil le réchauffent : plus il a chaud, plus il court vite. L'ombre des nuages le refroidit.");
     let partie;
     try { partie = await api2("debut", { jeu: "course" }); } catch (x) { zone.innerHTML = `<p class="phb-dit">${esc(x.message)}</p>`; return; }
     ouverte(partie, ctx, box);
@@ -438,8 +441,9 @@
     let y = 0, vy = 0, trebuche = 0, pas = 0, msgT = 0;
     const msg = t => { const m = zone.querySelector("[data-msg]"); m.textContent = t; clearTimeout(msgT); msgT = setTimeout(() => { m.textContent = ""; }, 1300); };
     const sauter = () => { if (compte <= 0 && !fini && y === 0) { vy = -560; son("saut"); } };
-    const kd = ev => { if (ev.key === " " || ev.key === "ArrowUp" || ev.key === "Spacebar") { ev.preventDefault(); sauter(); } };
-    cv.addEventListener("keydown", kd);
+    // saut : Espace, ↑ ou → ; écouté sur tout le document pendant la partie (qu'on ait cliqué ailleurs ou non)
+    const kd = ev => { if (ev.key === " " || ev.key === "ArrowUp" || ev.key === "ArrowRight" || ev.key === "Spacebar") { if (ev.key === " " && ev.target.closest && ev.target.closest("button")) return; ev.preventDefault(); sauter(); } };
+    document.addEventListener("keydown", kd);
     cv.addEventListener("pointerdown", ev => { ev.preventDefault(); cv.focus(); sauter(); });
     addEventListener("resize", taille);
     cv.focus();
@@ -548,7 +552,7 @@
       try { r = await api2("fin", { jeton: partie.jeton, score, arrivee: arrive, palier: etape, distance: Math.round(Math.min(dist, BUT)) }); } catch (x) { r = { message: x.message }; }
       finir(r, ctx, zone);
     }
-    actif = { arreter() { fini = true; removeEventListener("resize", taille); } };
+    actif = { arreter() { fini = true; removeEventListener("resize", taille); document.removeEventListener("keydown", kd); } };
     nxImage(tour);
   }
 

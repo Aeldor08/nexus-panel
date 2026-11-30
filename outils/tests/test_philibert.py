@@ -1444,6 +1444,17 @@ ok(
     and all(f"{k}," in css[css.index("prefers-reduced-motion") :] for k in (".phb-s-vent", ".phb-s-fleur", ".phb-s-laisse")),
     "décor de saison : hibiscus trois couleurs, grande et petite étoile, sable criblé de gouttes et coco qui germe, bois flotté",
 )
+# les flèches marchent dans tous les jeux, même quand le cadre du jeu n'a pas le focus (écoute sur le document) ;
+# le curseur de volume ne les retient plus
+_jx = (BASE / "static" / "js" / "philibert-jeux.js").read_text(encoding="utf-8")
+ok(
+    'cv.addEventListener("keydown"' not in _jx
+    and _jx.count('document.addEventListener("keydown", kd)') == 4
+    and _jx.count('document.removeEventListener("keydown", kd)') == 4
+    and 'if (ev.key.startsWith("Arrow")) { ev.preventDefault(); v.blur(); }' in _jx
+    and "ev.stopPropagation(); } });" not in _jx,
+    "jeux : flèches écoutées sur tout le document dans les quatre jeux (pas seulement quand le cadre a le focus)",
+)
 # nuit réaliste (choisie en quatre tours) : rides, chemin de lune et traînée du phare dans le calque de houle ;
 # faisceaux flous qui tournent avec éclair ; auréole de la lune ; vignette ; ombre du poteau sous la lune
 _vg = (BASE / "static" / "js" / "philibert-vagues.js").read_text(encoding="utf-8")

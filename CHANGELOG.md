@@ -102,6 +102,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   et corail ; le diadème de nacre retrouve son éclat (il prenait par erreur le dégradé translucide de la joue)
 
 ### Corrigé
+- Les **flèches du clavier** marchent dans tous les mini-jeux de Philibert, même après avoir cliqué ailleurs (sur le
+  volume, par exemple) ; dans la course au rocher chaud, → fait aussi sauter
 
 - La **barre foncée en bas de l'île** a disparu : le sable mouillé et le ressac suivent la plage seulement
 - Le **coffre** est un peu plus gros et posé à gauche du rocher (le chemin de Philibert vers le palmier reste libre), le
