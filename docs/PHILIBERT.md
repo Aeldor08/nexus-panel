@@ -917,3 +917,12 @@ sur la copie de test), avec les retouches demandées à chaque tour.
   recouvrent, au ras du sable (`.phb-i-brume`) — elle a enfin son propre décor ; ponte des tortues, des traces creusées
   (chaque marque de nageoire a son bord ombré et son bourrelet clair, sillon du plastron), effacées près de l'eau, et
   un nid de sable retourné fondu dans la plage avec du sable projeté ; la nuit, la tortue pond sur le nid.
+
+### Version 6, D6 : vérification d'ensemble (30/11/2026)
+
+- Les 80 ambiances (4 moments de la journée × 4 saisons de l'année × 5 états de saison de l'île, météo tournante :
+  soleil, nuages, pluie, arc-en-ciel) se dessinent sans erreur ni coordonnée invalide, toutes décorations posées.
+- Fluidité avec tout le décor (environ 3 200 éléments, lampe allumée) : 160 images/s de jour et la nuit sous la pluie,
+  140 au coucher avec la brume ; aucune image longue.
+- Mode jeu, mode repos et « réduire les animations » arrêtent toutes les nouvelles animations (règles globales sur
+  `.phb-dlg *`, `body.gamemode *` et `html.nx-repos *`).
