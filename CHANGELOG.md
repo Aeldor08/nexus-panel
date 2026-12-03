@@ -8,6 +8,16 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Ajouté
+- **Garder l'île animée pendant le mode jeu** : nouveau réglage de Philibert. Coché, son île et sa promenade en haut
+  de page restent animées quand tu joues ; décoché (par défaut), elles se figent comme avant
+
+### Corrigé
+- **Fenêtre de NEXUS lancée avec Windows** : elle reprend le clavier et repasse devant les autres fenêtres quand on
+  clique dessus (les flèches partaient dans l'application d'avant, par exemple Discord)
+- **Mini-jeux de Philibert plus fluides** : ils suivent la fréquence de l'écran (144/165 Hz compris) et le reste de la
+  page se met en pause pendant la partie
+
 ## [1.15.1] - 2026-11-30 - Des lunettes bien teintées
 
 ### Corrigé

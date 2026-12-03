@@ -441,6 +441,10 @@ p.action("reglages", {"theme": "sombre", "ambiance": False})
 ok(p.s["reglages"]["theme"] == "sombre" and p.s["reglages"]["ambiance"] is False, "réglages : couleurs sombres, bruits de l'île coupés")
 p.action("reglages", {"theme": "violet"})
 ok(p.s["reglages"]["theme"] == "sombre", "réglage de couleurs inconnu : ignoré")
+ok(p.s["reglages"].get("anim_mode_jeu", False) is False, "mode jeu de NEXUS : par défaut, l'île se fige")
+p.action("reglages", {"anim_mode_jeu": True})
+ok(p.s["reglages"]["anim_mode_jeu"] is True, "réglage « Garder l'île animée pendant le mode jeu » enregistré")
+p.action("reglages", {"anim_mode_jeu": False})
 ok("raretes" in p.catalogue() and p.catalogue()["objets"]["diademe"]["rarete"] == "legendaire", "le catalogue donne la rareté")
 
 
@@ -1638,6 +1642,23 @@ ok(r.status_code == 404, "étape de jeu inconnue : 404")
 import activite
 
 ok("philibert" in activite.CATEGORIES, "catégorie « Philibert » dans le journal d'activité")
+
+
+# fluidité des mini-jeux, mode jeu, fenêtre native
+_jx2 = (BASE / "static" / "js" / "philibert-jeux.js").read_text(encoding="utf-8")
+_fps = (BASE / "static" / "js" / "fps60.js").read_text(encoding="utf-8")
+_ile2 = (BASE / "static" / "js" / "philibert-ile.js").read_text(encoding="utf-8")
+_mot2 = (BASE / "static" / "js" / "philibert-moteur.js").read_text(encoding="utf-8")
+_th = (BASE / "static" / "theme.css").read_text(encoding="utf-8")
+_lan = (BASE / "nexus_launcher.py").read_text(encoding="utf-8")
+ok("nxImage(" not in _jx2 and "imageSuivante(image)" in _jx2 and "imageSuivante(tour)" in _jx2,
+   "mini-jeux à la cadence de l'écran (plus bridés à 60 i/s : défilement régulier sur un écran 144/165 Hz)")
+ok('classList.toggle("nx-jeu", feuille === "jeu")' in _ile2 and "enJeu()" in _fps and 'closest(".phb-feuille")' in _fps,
+   "pendant un mini-jeu, seules les animations du panneau de jeu avancent")
+ok('data-phb-r="${k}"' in _ile2 and 'chk("anim_mode_jeu"' in _ile2 and "phb-anim-jeu" in _mot2 and "html.phb-anim-jeu body.gamemode" in _th,
+   "réglage de Philibert : garder l'île animée pendant le mode jeu de NEXUS")
+ok("focus=True" in _lan and "focus=not" not in _lan and "WS_EX_NOACTIVATE" in _lan,
+   "fenêtre native toujours activable (lancée réduite au démarrage de Windows, elle prend le clavier et repasse devant)")
 
 print(f"\n{passed} tests réussis, {failed} échec(s)")
 sys.exit(1 if failed else 0)

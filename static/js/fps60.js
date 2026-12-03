@@ -8,6 +8,7 @@
    - Les animations qui ont une fin (intros, apparitions, transitions) restent gérées par le navigateur : courtes,
      elles ne coûtent rien, et leurs évènements de fin doivent partir normalement.
    - Mode repos (html.nx-repos), onglet caché (html.nx-pause) ou « réduire les animations » : elles n'avancent pas.
+   - Mini-jeu de Philibert en cours (html.nx-jeu) : seules celles du panneau de jeu avancent.
    - Réglable dans ⚙ Réglages → Économie (localStorage « nexus-fps60 », sur CET appareil). */
 (() => {
   if (!document.getAnimations || !window.nxImage) return;
@@ -19,6 +20,9 @@
 
   const actif = () => { try { return localStorage.getItem(KEY) !== "0"; } catch (e) { return true; } };
   const fige = () => root.classList.contains("nx-repos") || root.classList.contains("nx-pause") || reduit.matches;
+  // mini-jeu de Philibert en cours (html.nx-jeu) : seules les animations du panneau de jeu avancent, le reste attend
+  const enJeu = () => root.classList.contains("nx-jeu");
+  const duJeu = a => { const t = a.effect && a.effect.target; return !!(t && t.closest && t.closest(".phb-feuille")); };
 
   function enBoucle(a) {
     if (typeof CSSTransition !== "undefined" && a instanceof CSSTransition) return false;
@@ -44,8 +48,10 @@
     if (!boucle) return;
     const dt = dernier ? Math.min(now - dernier, 100) : 0;     // (retour d'une longue pause : pas de bond)
     dernier = now;
+    if (fige()) { nxImage(tic); return; }                     // figé : rien à relire ni à avancer (pas de recalcul de style)
     if (aScanner || now - scanT > 250) scanner(now);
-    if (!fige() && dt) for (const a of gerees) if (a.currentTime != null) a.currentTime += dt * (a.playbackRate || 1);
+    const jeu = enJeu();
+    if (dt) for (const a of gerees) if (a.currentTime != null && (!jeu || duJeu(a))) a.currentTime += dt * (a.playbackRate || 1);
     nxImage(tic);
   }
 

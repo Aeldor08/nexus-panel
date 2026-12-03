@@ -10,7 +10,7 @@
       manche, plus longue (3 à 14 gestes), et tous les gestes de plus en plus rapides.
    4. Course au rocher chaud (10 étapes, 3 vies) : sauter (Espace, ↑ ou →, clic ou doigt) par-dessus les crabes et les
       noix de coco ; à chaque étape il court plus vite et les obstacles sont plus serrés ; rayons de soleil et ombres
-      des nuages. Canevas + nxImage (60 i/s max), tout s'arrête onglet caché. */
+      des nuages. Canevas à la cadence de l'écran (requestAnimationFrame), le reste de la page figé pendant la partie ; tout s'arrête onglet caché. */
 (() => {
   const D = window.PhilibertDessin;
   let actif = null;          // { arreter() }
@@ -45,7 +45,13 @@
 
   const ico = n => (window.PhilibertIcones ? window.PhilibertIcones.ico(n) : "");
   const ICONES = { "Pluie de feuilles": "nourrir", "Gauche ou droite ?": "loupe", "En rythme": "coeur", "Course au rocher chaud": "drapeau" };
-  const calme = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const RM = matchMedia("(prefers-reduced-motion: reduce)"), calme = () => RM.matches;
+  // Les parties tournent à la cadence de l'écran (requestAnimationFrame), pas au 60 i/s du reste de la page (nxImage) :
+  // sur un écran 144/165 Hz, une image sur 2 ou 3 donnait un défilement saccadé. Le reste de la page est figé pendant
+  // la partie (html.nx-jeu), et le mouvement dépend du temps écoulé (dt), pas du nombre d'images.
+  const imageSuivante = cb => requestAnimationFrame(cb);
+  // un texte de la barre d'infos n'est réécrit que s'il change (pas 165 fois par seconde)
+  const ecrire = (el, t) => { t = String(t); if (el && el.textContent !== t) el.textContent = t; };
   const vies = (n, max) => `<span class="phb-vies" aria-label="${n} vie${n > 1 ? "s" : ""} sur ${max}">${"♥".repeat(Math.max(0, n))}<i>${"♥".repeat(Math.max(0, max - n))}</i></span>`;
   const mmss = t => { t = Math.max(0, Math.ceil(t)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
   // bandeau « Palier 3 ! » dessiné sur le canevas (il s'efface en 1,4 s ; sans fondu si les animations sont réduites)
@@ -131,6 +137,7 @@
     zone.innerHTML = `<div class="phb-jeu-infos"><span>Palier <b data-palier>1</b> / ${R.palier_max}</span><span>Score : <b data-score>0</b></span><span data-vies>${vies(R.vies, R.vies)}</span><span>Ratées : <b data-ratees>0</b> / ${R.ratees_par_vie}</span><span>Temps : <b data-temps>${mmss(MAXT)}</b></span><span data-msg aria-live="polite"></span></div>
       <canvas class="phb-canevas" tabindex="0" aria-label="Zone de jeu : déplace Philibert avec les flèches gauche et droite"></canvas>`;
     const cv = zone.querySelector("canvas"), g = cv.getContext("2d");
+    const zScore = zone.querySelector("[data-score]"), zTemps = zone.querySelector("[data-temps]");
     const img = imgSvg(dessin(e, { leger: true }));
     const SQ = window.PhilibertSquelette;
     const MARCHE = SQ && SQ.actif() ? SQ.images({ stade: e.stade, variante: e.variante, mutation: e.mutation, marques: e.marques, humeur: "joyeux", portes: e.portes, label: "", uid: "jf", leger: true }, 8).marche.map(imgSvg) : null;
@@ -193,7 +200,7 @@
     }
     function image(now) {
       if (fini || !zone.isConnected) return;
-      if (document.hidden) { dernier = 0; nxImage(image); return; }            // onglet caché : la partie attend
+      if (document.hidden) { dernier = 0; imageSuivante(image); return; }            // onglet caché : la partie attend
       const dt = dernier ? Math.min(.1, (now - dernier) / 1000) : 0;
       dernier = now;
       if (compte > 0) { compte -= dt; }
@@ -240,15 +247,15 @@
       objets.forEach(dessinerObjet);
       if (pret(IM.cime)) { const hc = Math.min(120, W * .2); for (let x = 0; x < W; x += hc * 600 / 130) g.drawImage(IM.cime, x, 0, hc * 600 / 130, hc); }
       if (palier > 1) bandeau(g, W, `Palier ${palier}`, palierT);
-      zone.querySelector("[data-score]").textContent = score;
-      zone.querySelector("[data-temps]").textContent = compte > 0 ? "…" : mmss(MAXT - joue);
+      ecrire(zScore, score);
+      ecrire(zTemps, compte > 0 ? "…" : mmss(MAXT - joue));
       if (compte > 0) {
         g.fillStyle = "rgba(20, 40, 50, .75)"; g.font = "bold 46px Trebuchet MS, sans-serif"; g.textAlign = "center";
         g.fillText(String(Math.ceil(compte)), W / 2, Hh / 2);
       }
       if (joue >= MAXT && !raison) raison = "Fin du temps : bravo, il est rassasié !";
       if (raison) { fin(); return; }
-      nxImage(image);
+      imageSuivante(image);
     }
     async function fin() {
       fini = true;
@@ -261,7 +268,7 @@
       finir(r, ctx, zone);
     }
     actif = { arreter() { fini = true; deverrouiller(); removeEventListener("resize", taille); document.removeEventListener("keydown", kd); document.removeEventListener("keyup", ku); } };
-    nxImage(image);
+    imageSuivante(image);
   }
 
   // ---------------------------------------------------------------- 2. Gauche ou droite ?
@@ -407,6 +414,7 @@
     zone.innerHTML = `<div class="phb-jeu-infos"><span>Étape <b data-etape>1</b> / ${R.etapes}</span><span>Rayons : <b data-score>0</b></span><span data-vies>${vies(R.vies, R.vies)}</span><span>Temps : <b data-temps>${mmss(LIMITE)}</b></span><span data-msg aria-live="polite"></span></div>
       <canvas class="phb-canevas course" tabindex="0" aria-label="Course : appuie sur Espace ou flèche haut pour sauter"></canvas>`;
     const cv = zone.querySelector("canvas"), g = cv.getContext("2d");
+    const zScore = zone.querySelector("[data-score]"), zTemps = zone.querySelector("[data-temps]");
     // tirage reproductible à partir de la graine du serveur (mulberry32)
     let graine = partie.graine >>> 0;
     const alea = () => { graine = (graine + 0x6D2B79F5) >>> 0; let t = graine; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -510,7 +518,7 @@
 
     function tour(now) {
       if (fini || !zone.isConnected) return;
-      if (document.hidden) { dernier = 0; nxImage(tour); return; }              // onglet caché : la course attend
+      if (document.hidden) { dernier = 0; imageSuivante(tour); return; }              // onglet caché : la course attend
       const dt = dernier ? Math.min(.05, (now - dernier) / 1000) : 0;
       dernier = now;
       if (compte > 0) compte -= dt;
@@ -538,9 +546,9 @@
         if (raison) { finPartie(); return; }
       }
       dessiner();
-      zone.querySelector("[data-score]").textContent = score;
-      zone.querySelector("[data-temps]").textContent = compte > 0 ? "…" : mmss(LIMITE - temps);
-      nxImage(tour);
+      ecrire(zScore, score);
+      ecrire(zTemps, compte > 0 ? "…" : mmss(LIMITE - temps));
+      imageSuivante(tour);
     }
     async function finPartie() {
       fini = true;
@@ -553,7 +561,7 @@
       finir(r, ctx, zone);
     }
     actif = { arreter() { fini = true; removeEventListener("resize", taille); document.removeEventListener("keydown", kd); } };
-    nxImage(tour);
+    imageSuivante(tour);
   }
 
 

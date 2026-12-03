@@ -1044,6 +1044,7 @@ class Philibert:
                 "discord": False,
                 "volume_ambiance": VOLUME_DEFAUT,
                 "volume_jeux": VOLUME_DEFAUT,
+                "anim_mode_jeu": False,
                 **(reglages or {}),
             },
             "jeu": None,
@@ -2279,7 +2280,7 @@ class Philibert:
 
     def _a_reglages(self, now: float, p: dict) -> dict:
         r = self.s["reglages"]
-        for k in ("visible", "sons", "ambiance", "notif_windows", "discord"):
+        for k in ("visible", "sons", "ambiance", "notif_windows", "discord", "anim_mode_jeu"):
             if k in p:
                 r[k] = bool(p[k])
         if p.get("vitesse") in ("normale", "lente"):

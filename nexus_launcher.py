@@ -753,6 +753,22 @@ def _find_window_handle(require_title: bool = False) -> int | None:
     return max(found)[2] if found else None
 
 
+WS_EX_NOACTIVATE = 0x08000000
+
+
+def _rendre_activable(hwnd: int | None) -> None:
+    """Retire WS_EX_NOACTIVATE (fenêtre qu'un clic ne met pas au premier plan et qui ne reçoit pas le clavier)."""
+    if not hwnd or sys.platform != "win32":
+        return
+    try:
+        user32 = ctypes.windll.user32
+        ex = user32.GetWindowLongW(hwnd, -20)  # GWL_EXSTYLE
+        if ex & WS_EX_NOACTIVATE:
+            user32.SetWindowLongW(hwnd, -20, ex & ~WS_EX_NOACTIVATE)
+    except Exception:
+        pass
+
+
 def _watch_window() -> None:
     """Appelé par pywebview après le démarrage de la boucle graphique."""
     global _WINDOW_HANDLE
@@ -763,6 +779,7 @@ def _watch_window() -> None:
         time.sleep(0.1)
     if _WINDOW_HANDLE is None:  # titre pas encore posé : repli
         _WINDOW_HANDLE = _find_window_handle()
+    _rendre_activable(_WINDOW_HANDLE)
     if _ARGS is not None and _ARGS.minimized and _WINDOW_HANDLE and sys.platform == "win32":
         ctypes.windll.user32.ShowWindow(_WINDOW_HANDLE, 0)  # SW_HIDE : démarrage dans le tray
 
@@ -774,6 +791,7 @@ def _show_window(*_args) -> None:
             _WINDOW_HANDLE = None
         _WINDOW_HANDLE = _WINDOW_HANDLE or _find_window_handle(require_title=True) or _find_window_handle()
         if _WINDOW_HANDLE:
+            _rendre_activable(_WINDOW_HANDLE)
             ctypes.windll.user32.ShowWindow(_WINDOW_HANDLE, 5)  # SW_SHOW
             ctypes.windll.user32.ShowWindow(_WINDOW_HANDLE, 9)  # SW_RESTORE
             ctypes.windll.user32.SetForegroundWindow(_WINDOW_HANDLE)
@@ -1117,7 +1135,10 @@ def main() -> int:
         height=860,
         min_size=(1024, 700),
         minimized=demarre_reduit,
-        focus=not demarre_reduit,
+        # toujours activable : avec focus=False, pywebview pose WS_EX_NOACTIVATE sur la fenêtre (à la création et à
+        # chaque activation), et NEXUS lancé réduit au démarrage de Windows ne pouvait plus jamais prendre le clavier
+        # ni repasser devant les autres fenêtres (les flèches partaient dans l'application d'avant)
+        focus=True,
         background_color="#06060a",
         text_select=True,
     )

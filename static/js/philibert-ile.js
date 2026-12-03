@@ -100,7 +100,7 @@
     }
     const niveau = () => .9 * volume("volume_ambiance");
     const voulu = () => !!(e && e.reglages.sons && e.reglages.ambiance !== false && volume("volume_ambiance") > 0 && dlg.open && !document.hidden
-      && !document.body.classList.contains("gamemode") && !absent() && !reduit());
+      && !document.body.classList.contains("gamemode") && !document.documentElement.classList.contains("phb-anim-jeu") && !absent() && !reduit());
     function bruit() {
       if (bruitBuf) return bruitBuf;
       const c = C(), n = c.sampleRate * 2, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
@@ -1499,7 +1499,7 @@
 
   // ---- petits effets (cœurs, gouttes, miettes, étoiles, coquillages) qui partent de sa tête ----
   function effet(type, n = 6) {
-    if (reduit() || document.body.classList.contains("gamemode") || !e || absent()) return;
+    if (reduit() || document.body.classList.contains("gamemode") && !document.documentElement.classList.contains("phb-anim-jeu") || !e || absent()) return;
     const box = dlg.querySelector(".phb-effets");
     if (!box) return;
     const p = place(e, reaction), g = dlg.querySelector(".phb-perso").classList.contains("gauche");
@@ -1591,7 +1591,7 @@
     clearTimeout(flanerT);
     if (!dlg.open) return;
     flanerT = setTimeout(flaner, 4000 + Math.random() * 5000);
-    if (!e || document.hidden || document.body.classList.contains("gamemode") || reduit()) return;
+    if (!e || document.hidden || document.body.classList.contains("gamemode") && !document.documentElement.classList.contains("phb-anim-jeu") || reduit()) return;
     if (e.position !== "plage" || e.dort || e.stade === "oeuf" || reaction || trajet || feuille === "jeu" || absent()) return;
     const perso = dlg.querySelector(".phb-perso");
     const r = Math.random();
@@ -1873,6 +1873,7 @@
         <option value="clair"${r.theme === "clair" ? " selected" : ""}>Clair</option><option value="sombre"${r.theme === "sombre" ? " selected" : ""}>Sombre</option></select></label>
       ${chk("notif_windows", "Notification Windows s'il tombe malade ou part chez le vétérinaire (jamais en mode jeu)")}
       ${chk("discord", "Me prévenir aussi sur Discord (si le bot de NEXUS est configuré)")}
+      ${chk("anim_mode_jeu", "Garder l'île animée pendant le mode jeu (sinon, quand tu joues, Philibert et son île se figent pour laisser toute la place au jeu)")}
       <label class="phb-chk"><span>Vitesse du temps</span> <select data-phb-r="vitesse"><option value="normale"${r.vitesse === "normale" ? " selected" : ""}>Normale</option>
         <option value="lente"${r.vitesse === "lente" ? " selected" : ""}>Lente (deux fois moins vite)</option></select></label>
       ${window.PhilibertSquelette ? `<label class="phb-chk"><input type="checkbox" data-phb-sq ${window.PhilibertSquelette.actif() ? "checked" : ""}> <span>Animations naturelles : ses pieds se posent vraiment, sa queue et sa tête suivent ses mouvements (décoche pour revenir à l'ancienne animation)</span></label>` : ""}
@@ -1889,6 +1890,9 @@
     // pendant un mini-jeu, la faune de la scène (cachée derrière le jeu) se met en pause (js/philibert-moteur.js)
     const sc = dlg.querySelector(".phb-scene");
     if (sc) sc.toggleAttribute("data-phb-pause", feuille === "jeu");
+    // … et toute la page le sait (html.nx-jeu) : les animations en boucle du tableau de bord et de l'île s'arrêtent
+    // (js/fps60.js), pour laisser toute la place au jeu
+    document.documentElement.classList.toggle("nx-jeu", feuille === "jeu");
     if (!f) return;
     if (!feuille || !cat) { f.hidden = true; f.innerHTML = ""; return; }
     if (feuille === "jeu") return;                        // géré par js/philibert-jeux.js
@@ -1931,6 +1935,7 @@
 
   function diffuser(nv) {
     e = nv;
+    document.documentElement.classList.toggle("phb-anim-jeu", !!(nv && nv.reglages && nv.reglages.anim_mode_jeu));
     dispatchEvent(new CustomEvent("philibert:etat", { detail: nv }));
   }
   function appliquer(nv) { diffuser(nv); if (dlg.open) rendre(); }
@@ -1980,7 +1985,7 @@
   // ---- trajets animés : aller se baigner, grimper dans le palmier ou en redescendre ----
   // Pendant un trajet, rendreScene ne replace pas Philibert ; tout s'arrête proprement si la fenêtre se ferme.
   let trajet = null, posPrec = null, finTrajet = Promise.resolve(), secherT = 0;
-  const peutAnimer = () => dlg.open && !document.hidden && !reduit() && !document.body.classList.contains("gamemode");
+  const peutAnimer = () => dlg.open && !document.hidden && !reduit() && !document.body.classList.contains("gamemode") && !document.documentElement.classList.contains("phb-anim-jeu");
   const attendre = ms => new Promise(ok => setTimeout(ok, ms));
   const posActuelle = perso => [parseFloat(perso.style.getPropertyValue("--x")) || flaneX, parseFloat(perso.style.getPropertyValue("--y")) || 87];
   function aller(perso, x, y, rot, s) {

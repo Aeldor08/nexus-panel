@@ -96,7 +96,9 @@
 
   // ---------------- une seule boucle pour toutes les créatures ----------------
   const reduit = matchMedia("(prefers-reduced-motion: reduce)");
-  const gm = () => document.body.classList.contains("gamemode");
+  // mode jeu de NEXUS : l'île se fige, sauf si « Garder l'île animée pendant le mode jeu » est coché dans ses réglages
+  // (html.phb-anim-jeu, posé par js/philibert.js et js/philibert-ile.js d'après e.reglages.anim_mode_jeu)
+  const gm = () => document.body.classList.contains("gamemode") && !document.documentElement.classList.contains("phb-anim-jeu");
   const fige = () => reduit.matches || gm();
   // mode repos de NEXUS (js/repos.js : fenêtre plus au premier plan) : la boucle s'arrête tout à fait, comme les
   // animations CSS, et repart au retour (évènement « nexus:repos ») ; onglet caché : pareil (visibilitychange)
@@ -104,7 +106,9 @@
   const creatures = new Set();
   // une créature est visible si son élément est affiché et n'est pas dans une zone en pause (la scène de l'île
   // pendant un mini-jeu : attribut data-phb-pause)
-  const visible = el => el.getClientRects().length > 0 && !el.closest("[data-phb-pause]");
+  // ; pendant un mini-jeu (html.nx-jeu), le Philibert qui se promène en haut de la page attend aussi
+  const visible = el => el.getClientRects().length > 0 && !el.closest("[data-phb-pause]")
+    && !(document.documentElement.classList.contains("nx-jeu") && el.closest(".phb-lane"));
   // 60 images/s au plus : la boucle passe par nxImage (index.html, bridé à 60) quand il existe, sinon par
   // requestAnimationFrame (pages de test) ; sur un écran 144/165 Hz, inutile de réveiller la boucle plus souvent
   const prochaine = window.nxImage ? cb => (window.nxImage(cb), 1) : cb => requestAnimationFrame(cb);
@@ -138,6 +142,6 @@
   window.PhilibertMoteur = {
     RAD, dist, lerp, lerp2, lisse, borne, rot, mul, app, tr, rotM, echM, txt, cles, approche, ressort, ik2,
     ecran, versEcran, versLocal, pointeur, publier, repere, Cerveau,
-    ajouter, retirer, sur, fige, creatures, visible,
+    ajouter, retirer, sur, fige, gm, creatures, visible,
   };
 })();

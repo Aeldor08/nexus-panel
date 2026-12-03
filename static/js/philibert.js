@@ -41,7 +41,8 @@
   const appelVrai = () => !!(e && e.appel && (e.appel.type !== "caprice" || e.jauges.bonheur <= 30));
   const besoinsVrais = () => (e && e.besoins || []).filter(b => b.id !== "ventre");
   const visible = () => !!(e && e.reglages && e.reglages.visible);
-  const gm = () => document.body.classList.contains("gamemode");
+  const gm = () => document.body.classList.contains("gamemode") && !document.documentElement.classList.contains("phb-anim-jeu");   // mode jeu : il se fige (sauf réglage « garder l'île animée »)
+  const enJeu = () => document.body.classList.contains("gamemode");
   const largeur = () => Math.max(LARG(), lane.clientWidth - LARG());
   const nuitHeure = () => { const h = e && e.ciel ? e.ciel.heure : 12; return h >= 21 || h < 7; };
 
@@ -155,6 +156,7 @@
   function appliquer(nv) {
     const avant = e;
     e = nv;
+    document.documentElement.classList.toggle("phb-anim-jeu", !!(e && e.reglages && e.reglages.anim_mode_jeu));
     dispatchEvent(new CustomEvent("philibert:maj", { detail: e }));     // (lu par la tuile du sommaire, même s'il est masqué en haut)
     const montre = visible();
     lane.hidden = !montre;
@@ -185,7 +187,7 @@
 
   // Notification Windows (via le navigateur) : quand il tombe malade ou part chez le vétérinaire, une fois
   function notifier() {
-    if (window.NEXUS_NATIVE || !e.reglages.notif_windows || gm() || !("Notification" in window) || Notification.permission !== "granted") return;
+    if (window.NEXUS_NATIVE || !e.reglages.notif_windows || enJeu() || !("Notification" in window) || Notification.permission !== "granted") return;
     const cle = e.veto ? "v" + e.veto.depart : e.malade ? "m" + e.malade.depuis : null;
     if (!cle) return;
     let vu = null;
