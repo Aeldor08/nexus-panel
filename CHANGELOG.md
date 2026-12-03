@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.15.2] - 2026-12-03 - Fluide et au premier plan
+
 ### Ajouté
 - **Garder l'île animée pendant le mode jeu** : nouveau réglage de Philibert. Coché, son île et sa promenade en haut
   de page restent animées quand tu joues ; décoché (par défaut), elles se figent comme avant
