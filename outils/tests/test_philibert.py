@@ -34,7 +34,6 @@ H, J = 3600, 86400
 horloge = [datetime(2026, 6, 1, 10, 0).timestamp()]  # un lundi, 10 h (heure locale)
 P.maintenant = lambda: horloge[0]
 P.SAISON_FORCEE = "printemps"  # saison neutre (chaleur +0) sauf dans les tests des saisons
-P.SAISON_ILE_FORCEE = "aucune"  # pas de saison spéciale de l'île sauf dans leurs tests
 notes, discord = [], []
 
 
@@ -748,11 +747,11 @@ ok(
 )
 P.METEO_FORCEE = None
 P.SAISON_FORCEE = "ete"
-ete = sum(P._ciel_brut("graine-test", b) == "pluie" for b in range(1000, 1360))
+ete = sum(P._ciel_brut("graine-test", b) in P.MOUILLE for b in range(1000, 1360))
 P.SAISON_FORCEE = "automne"
-pluies = sum(P._ciel_brut("graine-test", b) == "pluie" for b in range(1000, 1360))
+pluies = sum(P._ciel_brut("graine-test", b) in P.MOUILLE for b in range(1000, 1360))
 P.SAISON_FORCEE = None
-ok(pluies > ete * 2, f"saison des pluies : bien plus d'averses qu'en été ({pluies} contre {ete} sur 360 tranches de 2 h)")
+ok(pluies > ete * 2, f"saison des pluies : bien plus d'averses et d'orages qu'en été ({pluies} contre {ete} sur 360 tranches de 2 h)")
 temps = {}
 for sa in ("ete", "hiver"):
     P.SAISON_FORCEE = sa
@@ -780,105 +779,78 @@ p.etat()
 ok("saisons" in p.s["succes"], "succès « Les quatre saisons »")
 P.SAISON_FORCEE = "printemps"
 
-# ---- saisons spéciales de l'île (en plus du calendrier) -------------------------------------------
-P.SAISON_ILE_FORCEE = None
-t, periodes = P.ROTATION_DEBUT + 1, []
-while t < P.ROTATION_DEBUT + 400 * P.JOUR:
-    sp, deb, fin = P.periode_saison_ile(t, "graine-test")
-    periodes.append((sp, deb, fin))
-    t = fin + 1
-durees = [(f - d) / P.JOUR for _, d, f in periodes]
-ok(all(2 <= x <= 7 for x in durees) and max(durees) - min(durees) > 3, f"saisons de l'île de 2 à 7 jours, au hasard ({min(durees):.1f} à {max(durees):.1f} j)")
-ok(all(a[0] != b[0] for a, b in zip(periodes, periodes[1:])), "jamais deux fois la même saison de l'île de suite")
-ok(
-    {x[0] for x in periodes} == {*P.SAISONS_ILE, None} and len(P.SAISONS_ILE) == 4,
-    "les 4 saisons de l'île reviennent toutes, avec des périodes de temps ordinaire",
-)
-ok(all(a[2] == b[1] for a, b in zip(periodes, periodes[1:])), "les périodes s'enchaînent sans trou")
-mois = {datetime.fromtimestamp(d).month for sp, d, _ in periodes if sp == "tempetes"}
-ok(len(mois) >= 4, "la saison des tempêtes tombe à n'importe quel mois (pas liée au calendrier)")
-ok(
-    P.periode_saison_ile(P.ROTATION_DEBUT + 50 * P.JOUR, "graine-test") == P.periode_saison_ile(P.ROTATION_DEBUT + 50 * P.JOUR, "graine-test"),
-    "roulement reproductible",
-)
-ok(
-    any(P.saison_ile(P.ROTATION_DEBUT + k * P.JOUR, "autre-ile") != P.saison_ile(P.ROTATION_DEBUT + k * P.JOUR, "graine-test") for k in range(0, 60, 3)),
-    "chaque île a son propre roulement",
-)
-ok(all(P.saison(d) == P.saison(d, "autre-ile") for _, d, _ in periodes[:20]), "la saison du calendrier reste la même pour toutes les îles")
+# ---- une saison à la fois, plusieurs météos par jour qui alternent ---------------------------------------
+ok(not hasattr(P, "SAISONS_ILE") and not hasattr(P, "saison_ile"), "une seule saison à la fois (plus de saison de l'île par-dessus)")
+P.METEO_FORCEE = None
+P.SAISON_FORCEE = None
+T0 = 1_780_000_000
+journee = {}
+for k in range(0, 24 * 30, 2):
+    t = T0 + k * H
+    journee.setdefault(int(t // P.JOUR), set()).add(P.meteo(t, "graine-test"))
+ok(sum(len(v) >= 2 for v in journee.values()) >= len(journee) * 0.9, "presque chaque jour, plusieurs météos se relaient (tranches de 2 h)")
+vus, mouilles, brume_ap = set(), 0, 0
+for k in range(3000):
+    t = T0 + k * 2 * H
+    m, m2 = P.meteo(t, "graine-test"), P.meteo(t + 2 * H, "graine-test")
+    vus.add(m)
+    mouilles += m in P.MOUILLE and m2 in P.MOUILLE
+    brume_ap += m == "brume" and 11 <= P._heure(t) < 19
+ok(vus == set(P.METEOS) and len(P.METEOS) == 7, f"les sept météos arrivent toutes ({sorted(vus)})")
+ok(mouilles == 0, "jamais deux tranches mouillées (pluie, orage) de suite")
+ok(brume_ap == 0, "la brume ne se lève que la nuit et le matin")
+recettes = {}
+for sa in P.ANNEE:
+    P.SAISON_FORCEE = sa
+    recettes[sa] = [P.meteo(T0 + k * 2 * H, "graine-test") for k in range(1500)]
+P.SAISON_FORCEE = None
+compte = {sa: {m: L.count(m) for m in P.METEOS} for sa, L in recettes.items()}
+ok(compte["ete"]["brume"] == 0 and compte["hiver"]["brume"] > compte["printemps"]["brume"] > compte["automne"]["brume"],
+   f"brume : surtout en saison fraîche, jamais l'été ({compte['hiver']['brume']} / {compte['printemps']['brume']} / {compte['automne']['brume']} / 0)")
+ok(compte["ete"]["soleil"] > compte["hiver"]["soleil"] > compte["automne"]["soleil"], "grand soleil surtout l'été, rare en saison des pluies")
+ok(compte["automne"]["orage"] + compte["automne"]["pluie"] > 1.6 * (compte["printemps"]["orage"] + compte["printemps"]["pluie"]), "saison des pluies : bien plus d'averses et d'orages qu'au printemps")
+ok(all(compte[sa]["vent"] > 0 for sa in P.ANNEE), "du grand vent dans toutes les saisons")
 P.SAISON_FORCEE = "ete"
-P.SAISON_ILE_FORCEE = "aucune"
-ete = sum(P._ciel_brut("graine-test", b) == "pluie" for b in range(1000, 1360))
-P.SAISON_ILE_FORCEE = "tempetes"
-tempete = sum(P._ciel_brut("graine-test", b) == "pluie" for b in range(1000, 1360))
-ok(tempete > ete * 2, f"saison des tempêtes : bien plus d'averses (l'été devient orageux : {tempete} contre {ete} sur 360 tranches de 2 h)")
-P.SAISON_FORCEE = "automne"
-P.SAISON_ILE_FORCEE = "brumes"
-brume = sum(P._ciel_brut("graine-test", b) != "soleil" for b in range(1000, 1360))
-P.SAISON_ILE_FORCEE = "aucune"
-sans = sum(P._ciel_brut("graine-test", b) != "soleil" for b in range(1000, 1360))
-ok(brume > sans, f"saison des brumes : plus de ciel couvert ({brume} contre {sans})")
+pv = P.prevision(T0, "graine-test", 12)
+ok(pv and all(set(x) == {"h", "meteo"} and 0 <= x["h"] < 24 and x["meteo"] in P.METEOS for x in pv), "prévision : les prochains changements de météo (heure locale)")
+ok(all(a["meteo"] != b["meteo"] for a, b in zip(pv, pv[1:])), "prévision : seulement quand la météo change")
+P.SAISON_FORCEE = None
+# la chaleur suit la météo du moment
 temps = {}
-for sp in ("tortues", "tempetes"):
-    P.SAISON_FORCEE, P.SAISON_ILE_FORCEE = "printemps", sp
-    p = nouveau()
-    a_heure(23)
-    p.s["j"]["chaleur"] = 60
+for m in ("soleil", "orage"):
+    P.SAISON_FORCEE = "printemps"
+    p = nouveau(meteo=m)
+    a_heure(13)
+    p.s["j"]["chaleur"] = 50
+    p.s["position"] = "plage"
     p.etat()
-    horloge[0] += 5 * H
-    temps[sp] = p.etat()["jauges"]["chaleur"]
-ok(temps["tortues"] - temps["tempetes"] >= 4, f"la saison de l'île s'ajoute à la chaleur du calendrier ({temps['tortues']} / {temps['tempetes']})")
+    horloge[0] += 2 * H
+    temps[m] = p.etat()["jauges"]["chaleur"]
+ok(temps["soleil"] - temps["orage"] >= 10, f"sous l'orage il fait bien plus frais qu'au soleil ({temps['soleil']} / {temps['orage']})")
+P.METEO_FORCEE = "brume"
 e = p.etat()
 ok(
-    e["ciel"]["saison"] == "printemps"
-    and e["ciel"]["saison_ile"]["id"] == "tempetes"
-    and e["ciel"]["saison_ile"]["nom"] == "Saison des tempêtes"
-    and e["promo"] == "fleur_pissenlit"
-    and e["promo_ile"] == "feuilles_murier",
-    "les deux saisons sont exposées à la page (calendrier + île)",
+    e["ciel"]["meteo"] == "brume" and e["ciel"]["saison"] == "printemps" and "saison_ile" not in e["ciel"] and isinstance(e["ciel"]["prevision"], list)
+    and e["promo"] == "fleur_pissenlit" and e["promo2"] == "hibiscus" and not any(k for k in e["ciel"] if "reste" in k or "fin" in k),
+    "la page reçoit la saison, la météo, la prévision et les deux produits de saison (jamais la fin de la saison)",
 )
 p.s["coquillages"] = 10
-p.action("acheter", {"article": "feuilles_murier"})
+p.action("acheter", {"article": "hibiscus"})
 p.action("acheter", {"article": "fleur_pissenlit"})
 ok(
-    p.s["coquillages"] == 10 - (P.ALIMENTS["feuilles_murier"]["prix"] - 1) - (P.ALIMENTS["fleur_pissenlit"]["prix"] - 1),
-    "deux produits de saison à la fois (calendrier + île)",
+    p.s["coquillages"] == 10 - (P.ALIMENTS["hibiscus"]["prix"] - 1) - (P.ALIMENTS["fleur_pissenlit"]["prix"] - 1),
+    "deux produits de saison à la fois",
 )
-P.SAISON_ILE_FORCEE = "aucune"
-ok(p.etat()["ciel"]["saison_ile"] is None and p.etat()["promo_ile"] is None, "temps ordinaire : pas de saison de l'île")
-P.SAISON_ILE_FORCEE = None
-P.SAISON_FORCEE = None
+ok(all(len(v["promos"]) == 2 and all(a in P.ALIMENTS for a in v["promos"]) for v in P.SAISONS.values()), "chaque saison a deux produits de saison")
 p = nouveau()
-e = p.etat()
-si = e["ciel"]["saison_ile"]
-ok(
-    e["ciel"]["saison"] == P.saison(horloge[0], p.s["graine"]) and (si or {}).get("id") == P.saison_ile(horloge[0], p.s["graine"]),
-    "la page sait quelle saison de l'île il fait",
-)
-P.SAISON_ILE_FORCEE = "brumes"
-e = nouveau().etat()
-ok(
-    set(e["ciel"]["saison_ile"]) == {"id", "nom", "texte"} and not any(k for k in e["ciel"] if "reste" in k or "fin" in k),
-    "aucune durée ni compte à rebours de saison n'est envoyé à la page",
-)
-P.SAISON_ILE_FORCEE = None
-p = nouveau()
-P.SAISON_FORCEE = "printemps"
-p.s["saisons_vues"] = ["printemps"]
-p.s["saisons_ile_vues"] = ["floraison", "brumes", "tortues"]
-P.SAISON_ILE_FORCEE = "tempetes"
+p.s["meteos_vues"] = ["soleil", "nuages", "pluie", "orage", "brume", "vent"]
+P.METEO_FORCEE = "arc"
 horloge[0] += H
 p.etat()
-ok(
-    "tour_saisons" in p.s["succes"] and "saisons" not in p.s["succes"],
-    "succès « Saisons de l'île » (les 4 spéciales), distinct des quatre saisons du calendrier",
-)
+ok("tour_saisons" in p.s["succes"] and P.SUCCES["tour_saisons"][0] == "Toutes les météos", "succès « Toutes les météos » (les sept)")
 cat = p.catalogue()
-ok(
-    sorted(cat["saisons"]) == ["automne", "ete", "hiver", "printemps"] and sorted(cat["saisons_ile"]) == sorted(P.SAISONS_ILE),
-    "catalogue : 4 saisons du calendrier + 4 saisons de l'île",
-)
-P.SAISON_ILE_FORCEE = "aucune"
+ok(sorted(cat["saisons"]) == ["automne", "ete", "hiver", "printemps"] and sorted(cat["meteos"]) == sorted(P.METEOS), "catalogue : 4 saisons + 7 météos")
+ok("meteos_vues" in p.carnet(), "carnet : météos vécues")
 P.SAISON_FORCEE = "printemps"
 P.METEO_FORCEE = "soleil"
 
@@ -1497,12 +1469,12 @@ ok(
 # D5 : décor des saisons de l'île (choisis en quatre tours)
 ok(
     "const DecorIle = (() => {" in ile_js
-    and "DecorIle.dessin(P.sp, n, P.tx)" in ile_js
+    and "DecorIle.dessin(P.decor, n, P.tx)" in ile_js and 'DecorIle.dessin("brumes", n, P.tx)' in ile_js
     and all(k in ile_js for k in ("function fleursIle()", "const sargasseF = ", "const nappeD = ", "function tracesC(", "const nidF = "))
     and "$u" not in ile_js[ile_js.index("const DecorIle") : ile_js.index("function solSaison(P)")]
     and all(k in css for k in (".phb-i-petale {", ".phb-i-ecume {", ".phb-i-brume {"))
     and all(f"{k}," in css[css.index("prefers-reduced-motion") :] for k in (".phb-i-petale", ".phb-i-ecume", ".phb-i-brume")),
-    "saisons de l'île : pétales éparpillés, laisse de tempête et coquillages, nappes de brume, traces creusées et nid de tortue",
+    "décor de la plage : pétales au printemps, laisse de mer en saison des pluies, nappes par temps de brume, nid de tortue l'été",
 )
 ok(
     "function lumiereScene(P, S)" in ile_js
@@ -1697,6 +1669,11 @@ ok("Mo.ajouter(" in _met and "Mo.visible(" in _met and "setTimeout" not in _met 
 ok(len(set(re.findall(r'id="(phbm-[a-z]+)"', _met))) == len(re.findall(r'id="(phbm-[a-z]+)"', _met)), "effets de météo : identifiants SVG uniques")
 _css = (BASE / "static" / "philibert.css").read_text(encoding="utf-8")
 ok(".phb-meteo { pointer-events: none; }" in _css and "@keyframes phb-m-brume" in _css, "effets de météo : styles (clics qui traversent, brume qui glisse)")
+_pj = (BASE / "static" / "js" / "philibert.js").read_text(encoding="utf-8")
+ok('const BASE = { orage: "pluie", brume: "nuages", vent: "soleil" }' in _met and "if (!c || c.temps) return e;" in _met
+   and "PhilibertMeteo.ciel(nv)" in _pj and "e = ciel(nv);" in _ile3 and "saison_ile" not in _ile3 + _met + _pj,
+   "l'île dessine les sept météos avec ses trois ciels de base (vraie météo gardée dans e.ciel.temps)")
+ok("Ensuite : " in _ile3 and "e.ciel.prevision" in _ile3 and "e.promo2" in _ile3, "en-tête : météo, saison et prochains changements de météo")
 # réglage « garder l'île animée » : il ne doit jamais couper le son ni les trajets hors du mode jeu
 ok('!document.body.classList.contains("gamemode") && !document.documentElement.classList.contains("phb-anim-jeu")' not in _ile3
    and "const gm = () =>" in _ile3 and "&& !gm() && !absent()" in _ile3 and "!reduit() && !gm();" in _ile3,

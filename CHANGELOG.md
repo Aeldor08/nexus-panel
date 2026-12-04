@@ -8,6 +8,14 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Modifié
+- **Une seule saison à la fois sur l'île de Philibert, et plusieurs météos par jour** : printemps, été, saison des
+  pluies et saison fraîche se suivent comme avant, mais il n'y a plus de « saison de l'île » par-dessus. Dans chaque
+  saison, la météo alterne toutes les 2 h entre soleil, nuages, pluie, orage, brume, grand vent et arc-en-ciel, selon
+  la saison. L'en-tête annonce les prochains changements (« Ensuite : nuages vers 16 h »)
+- Les fleurs et papillons de la grande floraison arrivent au printemps, la ponte des tortues l'été ; chaque saison a
+  deux produits de saison. Le succès « Saisons de l'île » devient « Toutes les météos »
+
 ### Ajouté
 - **Nouvelle météo sur l'île de Philibert** : étoiles filantes les nuits claires (bien plus pendant la ponte des
   tortues), éclairs de chaleur au large, coups de vent qui font filer sable et feuilles, air qui tremble au-dessus de

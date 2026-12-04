@@ -30,8 +30,13 @@
   ];
   const ICO_BESOIN = { malade: "soin", froid: "thermo", faim: "nourrir", fatigue: "lune", proprete: "bulles", ennui: "coeur", mue: "etoile",
     soleil: "soleil", ventre: "nourrir", lumiere: "ampoule" };
-  const ICO_METEO = { soleil: "soleil", nuages: "nuage", pluie: "pluie", arc: "arc" };
-  const ICO_SAISON = { printemps: "fleur", ete: "soleil", automne: "goutte", hiver: "vent", floraison: "fleur", tempetes: "eclair", brumes: "nuage", tortues: "coquillage" };
+  const ICO_METEO = { soleil: "soleil", nuages: "nuage", pluie: "pluie", arc: "arc", orage: "eclair", brume: "nuage", vent: "vent" };
+  // noms des météos (puce du ciel et prévision) : le jour, et la nuit quand ils changent
+  const NOM_METEO = { soleil: "soleil", nuages: "nuageux", pluie: "pluie", orage: "orage", brume: "brume", vent: "grand vent", arc: "arc-en-ciel" };
+  const NOM_METEO_NUIT = { soleil: "étoilée", nuages: "nuageuse", arc: "arc-en-ciel de lune" };
+  // la météo du serveur → le ciel à dessiner (js/philibert-meteo.js : e.ciel.temps, meteo, teinte, decor)
+  const ciel = nv => (window.PhilibertMeteo ? window.PhilibertMeteo.ciel(nv) : nv);
+  const ICO_SAISON = { printemps: "fleur", ete: "soleil", automne: "goutte", hiver: "vent" };
   const fmtH = s => { const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return h ? `${h} h ${String(m).padStart(2, "0")}` : `${m} min`; };
   const age = j => j < 1 ? `${Math.max(0, Math.round(j * 24))} h` : `${j.toFixed(j < 10 ? 1 : 0).replace(".", ",")} jour${j >= 2 ? "s" : ""}`;
   const poids = g => g >= 1000 ? `${(g / 1000).toFixed(2).replace(".", ",")} kg` : `${g} g`;
@@ -127,7 +132,7 @@
     function demarrer() {
       const c = C();
       if (c.state === "suspended") c.resume().catch(() => {});
-      const ph = e.ciel.phase, met = e.ciel.meteo, sa = e.ciel.saison, nuit = ph === "nuit", sp = e.ciel.saison_ile ? e.ciel.saison_ile.id : null;
+      const ph = e.ciel.phase, met = e.ciel.meteo, sa = e.ciel.saison, nuit = ph === "nuit", orage = e.ciel.temps === "orage";
       maitre = c.createGain(); maitre.gain.value = .0001; maitre.connect(c.destination);
       maitre.gain.exponentialRampToValueAtTime(niveau(), c.currentTime + 2);
       const m0 = maitre;
@@ -143,22 +148,22 @@
           s.connect(g).connect(maitre);
           g.gain.exponentialRampToValueAtTime(nuit ? 1.4 : 1.6, c.currentTime + 3);   // enregistrement doux : on le remonte
         });
-        // orage (saison des pluies, saison des tempêtes) : un vrai coup de tonnerre enregistré, qui roule et s'éteint ;
-        // hauteur et force un peu différentes à chaque fois
-        if (sa === "automne" || sp === "tempetes") plus_tard(() => {
+        // orage (et parfois sous les averses de la saison des pluies) : un vrai coup de tonnerre enregistré, qui roule
+        // et s'éteint ; hauteur et force un peu différentes à chaque fois
+        if (orage || sa === "automne") plus_tard(() => {
           charge("orage").then(buf => {
             if (!buf || maitre !== m0) return;
             const t = c.currentTime, s = c.createBufferSource(), g = c.createGain(), dur = Math.min(22, buf.duration - 20);
             s.buffer = buf; s.playbackRate.value = .86 + Math.random() * .2;
-            const v = (.18 + Math.random() * .16) * (sp === "tempetes" ? 1.25 : 1);
+            const v = (.18 + Math.random() * .16) * (orage ? 1.25 : 1);
             g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .08);
             g.gain.setValueAtTime(v, t + dur * .55); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
             s.connect(g).connect(maitre); s.start(t, 20.2, dur); s.stop(t + dur + .1); noeuds.push(s, g);
           });
-        }, sp === "tempetes" ? 16 : 26, sp === "tempetes" ? 38 : 60);
+        }, orage ? 16 : 26, orage ? 38 : 60);
       }
-      if (met === "nuages" || met === "pluie" || sa === "hiver") {         // vent : souffle filtré qui va et vient
-        const f = filtre("bandpass", 480, 1.1), g = gain(met === "pluie" ? .012 : .018);
+      if (met === "nuages" || met === "pluie" || sa === "hiver" || e.ciel.temps === "vent") {    // vent : souffle filtré qui va et vient
+        const f = filtre("bandpass", 480, 1.1), g = gain(met === "pluie" ? .012 : e.ciel.temps === "vent" ? .03 : .018);
         chaine(source(), f, g, maitre); lfo(.05, 260, f.frequency); lfo(.08, .008, g.gain);
       }
       if (!nuit && (met === "soleil" || met === "arc")) plus_tard(() => {  // goéland au loin : « kéé-ow » deux ou trois fois
@@ -454,8 +459,8 @@
   // ---- couleurs : phase du jour, météo et saison (teintes relevées sur des photos de lagons et de plages tropicales) ----
   function palette(e) {
     const ph = e.ciel.phase, met = e.ciel.meteo, sa = e.ciel.saison || "printemps", nuit = ph === "nuit";
-    const sp = e.ciel.saison_ile ? e.ciel.saison_ile.id : null;
-    const choix = (tab, def) => (sp && tab[sp]) || tab[sa] || def;     // la saison de l'île colore par-dessus celle du calendrier
+    const sp = e.ciel.teinte || null, decor = e.ciel.decor || null, temps = e.ciel.temps || met;
+    const choix = (tab, def) => (sp && tab[sp]) || tab[sa] || def;     // l'orage, la brume (ou la saison) colorent l'île
     // ciel : [zénith, milieu, horizon] — l'horizon reste clair et un peu voilé (diffusion de la lumière)
     const CIELS = { aube: ["#38508e", "#c98aa0", "#fbd3a0"], jour: ["#2a6fc0", "#5aa3dd", "#cde6f2"], coucher: ["#252f66", "#b4577a", "#ff9a52"], nuit: ["#040a1c", "#0b1a3e", "#1a2f5a"] };
     let c = CIELS[ph];
@@ -480,7 +485,7 @@
     const stipe = nuit ? ["#262426", "#3d3a3a", "#57514c"] : met === "pluie" ? ["#4e443a", "#6f6253", "#93826c"] : ["#5e4f40", "#8c7862", "#bca684"];
     const herbe = nuit ? ["#3b4a35", "#2c3a2a"] : ph === "coucher" ? ["#a09048", "#76703a"] : met === "pluie" ? ["#76884a", "#55683a"] : sa === "hiver" ? ["#a3a25a", "#7f8442"] : ["#8fa44c", "#64803a"];
     const rocher = nuit ? ["#6a6662", "#55514e", "#3f3c3a", "#2c2a29"] : met === "pluie" ? ["#9c948c", "#7a7068", "#5a524c", "#3e3833"] : ["#c9beb2", "#9b8e81", "#6e635a", "#4b423b"];
-    return { c, mer, lagon, sable, palmes, stipe, herbe, rocher, nuit, ph, met, sa, sp, sec: nuit ? ["#5a5040", "#433a2e"] : ["#b89c5c", "#8a6f3e"],
+    return { c, mer, lagon, sable, palmes, stipe, herbe, rocher, nuit, ph, met, sa, sp, decor, temps, sec: nuit ? ["#5a5040", "#433a2e"] : ["#b89c5c", "#8a6f3e"],
       noix: nuit ? ["#4a3a2a", "#2a2018", "#3e4a2c", "#28321c"] : ["#9a7344", "#5e4022", "#93a648", "#56702a"] };
   }
   const melange = D.melange;
@@ -499,9 +504,8 @@
   // (plus fort sous la pluie et pendant la saison des tempêtes, plus calme la nuit) ; il tourne d'une heure à l'autre.
   // Palmes, herbes des dunes, pluie et nuages le suivent tous (variables CSS --vd et --vf sur .phb-decor).
   function vent(e) {
-    const sp = e.ciel.saison_ile && e.ciel.saison_ile.id;
     let f = { soleil: .3, arc: .35, nuages: .5, pluie: .8 }[e.ciel.meteo] || .35;
-    if (sp === "tempetes") f += .45;
+    if (e.ciel.temps === "orage" || e.ciel.temps === "vent") f += .45;              // orage et grand vent : ça souffle fort
     if (e.ciel.phase === "nuit") f -= .1;
     const d = N.alea(Math.floor(Date.now() / 3.6e6) % 100000)() < .5 ? -1 : 1;
     return { d, f: Math.round(Math.max(.1, Math.min(1, f)) * 20) / 20 };
@@ -777,7 +781,7 @@
     return { dessin };
   })();
 
-  // décor au sol : celui de la saison du calendrier, plus celui de la saison de l'île s'il y en a une
+  // décor au sol : celui de la saison (fleurs, laisses de mer, ponte des tortues…), et des nappes de brume par temps de brume
   function solSaison(P) { return solCalendrier(P) + solIle(P); }
 
   function solCalendrier(P) {
@@ -788,9 +792,10 @@
 
   function solIle(P) {
     const n = P.nuit;
-    if (!["floraison", "tempetes", "brumes", "tortues"].includes(P.sp)) return "";
+    const brume = P.temps === "brume" ? DecorIle.dessin("brumes", n, P.tx) : "";
+    if (!["floraison", "tempetes", "tortues"].includes(P.decor)) return brume;
     // la nuit de la ponte, la tortue est sur son nid
-    return DecorIle.dessin(P.sp, n, P.tx) + (P.sp === "tortues" ? `${n ? `<g transform="translate(806 446)"><ellipse rx="22" ry="13" fill="#3a4a2a"/><path d="M-14 -6 l8 -4 l12 0 l8 5 M-6 -10 l2 18 M6 -10 l-2 18" stroke="#2a3420" stroke-width="1.4" fill="none"/>
+    return brume + DecorIle.dessin(P.decor, n, P.tx) + (P.decor === "tortues" ? `${n ? `<g transform="translate(806 446)"><ellipse rx="22" ry="13" fill="#3a4a2a"/><path d="M-14 -6 l8 -4 l12 0 l8 5 M-6 -10 l2 18 M6 -10 l-2 18" stroke="#2a3420" stroke-width="1.4" fill="none"/>
           <ellipse cx="24" cy="-2" rx="7" ry="5" fill="#4a5a36"/><path d="M-10 10 l-10 6 M10 10 l12 6 M-14 -8 l-12 -6 M14 -8 l12 -6" stroke="#3a4a2a" stroke-width="4" stroke-linecap="round"/></g>` : ""}` : "");
   }
 
@@ -863,7 +868,7 @@
     const nbNuages = met === "pluie" ? 7 : met === "nuages" ? 6 : 3;
     const V = vent(e);
     // effets de météo (étoiles filantes, orage, coups de vent, brume du matin… : js/philibert-meteo.js)
-    const MT = window.PhilibertMeteo ? window.PhilibertMeteo.calques({ ph, met, nuit, sa: P.sa, sp: P.sp, heure: e.ciel.heure, S, vf: V.f, vd: V.d }) : null;
+    const MT = window.PhilibertMeteo ? window.PhilibertMeteo.calques({ ph, met, temps: P.temps, nuit, sa: P.sa, heure: e.ciel.heure, S, vf: V.f, vd: V.d }) : null;
     const mc = k => MT ? MT[k] : "";
     const cn = met === "pluie" ? COUL_NUAGE.pluie : nuit ? COUL_NUAGE.nuit : ph === "jour" ? (met === "nuages" ? COUL_NUAGE.nuages : COUL_NUAGE.jour) : COUL_NUAGE.rose;
     const nuages = Array.from({ length: nbNuages }, (_, i) => {
@@ -1418,7 +1423,7 @@
         ${jourSec ? (OI
           ? `<div class="phb-goeland-sol js" data-oiseau="sol" data-x="60" data-y="77"><div class="gs-sol">${OI.svgSol("phbd-gp")}</div><div class="gs-vol">${OI.svgVol("phbd-gv")}</div></div>`
           : `<div class="phb-goeland-sol" style="left:60%;top:77%;--d:48s;--r:-6s"><div class="gs-sol">${N.goelandPose("phbd-gp")}</div><div class="gs-vol">${N.goeland("phbd-gv")}</div></div>`) : ""}</div>
-      ${jourSec && (["printemps", "ete"].includes(P.sa) || P.sp === "floraison") ? `<div class="phb-l phb-papillons" aria-hidden="true">${[0, 1].map(i => `<div class="phb-papillon" style="left:${30 + i * 30}%;top:${58 - i * 8}%;--d:${11 + i * 4}s;--r:-${i * 3}s">${N.papillon(i === 1)}</div>`).join("")}</div>` : ""}
+      ${jourSec && ["printemps", "ete"].includes(P.sa) ? `<div class="phb-l phb-papillons" aria-hidden="true">${[0, 1].map(i => `<div class="phb-papillon" style="left:${30 + i * 30}%;top:${58 - i * 8}%;--d:${11 + i * 4}s;--r:-${i * 3}s">${N.papillon(i === 1)}</div>`).join("")}</div>` : ""}
       ${nuit && met !== "pluie" && P.sa !== "hiver" ? `<div class="phb-l phb-lucioles" aria-hidden="true">${Array.from({ length: 7 }, (_, i) =>
         `<i style="left:${18 + (i * 37) % 60}%;top:${55 + (i * 13) % 28}%;--d:${5 + i % 3 * 2}s;animation-delay:-${i * 1.1}s"></i>`).join("")}</div>` : ""}
       ${met === "pluie" ? `<div class="phb-l phb-impacts" aria-hidden="true">${Array.from({ length: 30 }, (_, i) => {
@@ -1426,7 +1431,7 @@
         return `<i style="left:${x}%;top:${y}%;animation-delay:-${((i * .37) % 1.4).toFixed(2)}s;animation-duration:${(1 + (i % 4) * .2).toFixed(1)}s"></i>`;
       }).join("")}</div>
       <div class="phb-l phb-brume" aria-hidden="true"></div><div class="phb-l phb-pluie" aria-hidden="true"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none">${gouttes()}</svg></div>` : ""}
-      ${P.sp === "brumes" && met !== "pluie" ? `<div class="phb-l phb-brume phb-brume-saison" aria-hidden="true"></div>` : ""}
+      ${P.temps === "brume" ? `<div class="phb-l phb-brume phb-brume-saison" aria-hidden="true"></div>` : ""}
       ${nuit && TX ? `<div class="phb-l phb-grain" style="background-image:url(${window.PhilibertTextures.image("grain", 128)})" aria-hidden="true"></div>` : ""}
       ${mc("dessus")}${lumiereScene(P, S)}
       <div class="phb-l phb-nuit" style="--o-on:${nuit ? .2 : ph === "coucher" ? .1 : ph === "aube" ? .08 : 0};--o-off:${nuit ? .34 : ph === "coucher" ? .1 : ph === "aube" ? .08 : 0}" aria-hidden="true"></div>
@@ -1449,7 +1454,7 @@
     if (!sc || !e) return;
     dlg.toggleAttribute("data-lumiere", !!e.lumiere);
     dlg.toggleAttribute("data-lampe", !!(e.lampe.possede && e.lampe.allumee));
-    const cle = [e.ciel.phase, e.ciel.meteo, e.ciel.saison, e.ciel.saison_ile ? e.ciel.saison_ile.id : "", e.lampe.possede, (e.deco || []).join(), e.niveau, Math.round(e.ciel.heure * 2),
+    const cle = [e.ciel.phase, e.ciel.meteo, e.ciel.saison, e.ciel.temps, e.lampe.possede, (e.deco || []).join(), e.niveau, Math.round(e.ciel.heure * 2),
       e.veto ? Math.round(e.veto.reste_s / 600) : ""].join("|");
     if (cle !== cleScene) {
       const dec = sc.querySelector(".phb-decor"), V = vent(e);
@@ -1632,15 +1637,23 @@
       : D.svg({ stade: e.stade, variante: e.variante, mutation: e.mutation, marques: e.marques, humeur: e.dort ? "dort" : "joyeux", portes: e.portes, malade: !!e.malade, label: "", uid: "m", leger: true })}</span>`;
   }
   function tete() {
-    const met = e.ciel.phase === "nuit" ? (e.ciel.meteo === "pluie" ? "pluie" : e.ciel.meteo === "nuages" ? "nuage" : "lune") : ICO_METEO[e.ciel.meteo];
+    const t = e.ciel.temps || e.ciel.meteo, nuitC = e.ciel.phase === "nuit";
+    const met = nuitC && ["soleil", "arc", "nuages", "pluie"].includes(t) ? (t === "pluie" ? "pluie" : t === "nuages" ? "nuage" : "lune") : ICO_METEO[t] || "soleil";
+    const nomM = m => (nuitC && NOM_METEO_NUIT[m]) || NOM_METEO[m] || m;
+    // prévision : les prochains changements de météo (heure locale), sans dire combien de temps dure la saison
+    const NOM_PREV = { ...NOM_METEO, nuages: "nuages", soleil: (h => h >= 21 || h < 6 ? "ciel dégagé" : "soleil") };
+    const prev = (e.ciel.prevision || []).slice(0, 3).map(p => {
+      const n = NOM_PREV[p.meteo];
+      return `${typeof n === "function" ? n(p.h) : n || p.meteo} vers ${p.h} h`;
+    }).join(", puis ");
     const metTxt = { aube: "Aube", jour: "Jour", coucher: "Coucher de soleil", nuit: "Nuit" }[e.ciel.phase] + " · " +
-      (e.ciel.phase === "nuit" ? { soleil: "étoilée", nuages: "nuageuse", pluie: "pluie", arc: "arc-en-ciel de lune" } : { soleil: "soleil", nuages: "nuageux", pluie: "pluie", arc: "arc-en-ciel" })[e.ciel.meteo];
+      nomM(t);
     return `${medaillon(e)}
       <div class="phb-titres"><h2 id="phb-titre">${esc(e.titre)}</h2>
         <div class="phb-puces">${e.stade === "oeuf" ? `<span>Œuf</span>` : `<span>${esc(e.stade_nom)}</span><span>${age(e.age_jours)}</span><span>${poids(e.poids_g)}${e.ventre_rond ? " · ventre rond" : ""}</span>`}</div></div>
-      <div class="phb-ciel-info"><span class="phb-puce" title="Météo de l'île">${ico(met)}${metTxt}</span>
+      <div class="phb-ciel-info"><span class="phb-puce" title="${esc(prev ? `Météo de l'île. Ensuite : ${prev}` : "Météo de l'île")}">${ico(met)}${metTxt}</span>
         <span class="phb-puce" title="${esc(e.ciel.saison_texte || "")}">${ico(ICO_SAISON[e.ciel.saison] || "fleur")}${esc(e.ciel.saison_nom || "")}</span>
-        ${e.ciel.saison_ile ? `<span class="phb-puce phb-puce-ile" title="${esc(e.ciel.saison_ile.texte || "")}">${ico(ICO_SAISON[e.ciel.saison_ile.id] || "fleur")}${esc(e.ciel.saison_ile.nom)}</span>` : ""}</div>
+        ${prev ? `<span class="phb-puce phb-puce-prev" title="Les prochains changements de météo">${ico(ICO_METEO[e.ciel.prevision[0].meteo] || "nuage")}Ensuite : ${esc(prev)}</span>` : ""}</div>
       <button class="phb-b phb-fermer phb-amb phb-theme" data-phb="theme" aria-pressed="${interfaceSombre()}"
         aria-label="${interfaceSombre() ? "Passer l'interface en clair" : "Passer l'interface en sombre"}" title="Interface claire ou sombre (réglage complet dans Réglages)">${ico(interfaceSombre() ? "soleil" : "lune")}</button>
       <button class="phb-b phb-fermer phb-amb" data-phb="ambiance" aria-pressed="${!!(e.reglages.sons && e.reglages.ambiance !== false)}"
@@ -1758,7 +1771,7 @@
     const onglets = { nourriture: "Nourriture", soins: "Soins et équipement", accessoires: "Accessoires", deco: "Déco de l'île" };
     let items;
     if (boutiqueOnglet === "nourriture") items = Object.entries(A).filter(([, a]) => a.prix).map(([id, a]) => {
-      const promo = id === e.promo || id === e.promo_ile;
+      const promo = id === e.promo || id === e.promo2;
       return [id, a.nom, promo ? Math.max(1, a.prix - 1) : a.prix, a.texte, `en réserve : ${e.inventaire[id] || 0}`, false, promo];
     });
     else {
@@ -1818,7 +1831,7 @@
         const s = c.stats, L = [["Âge", age(c.age_jours)], ["Né le", new Date(c.ne * 1000).toLocaleDateString("fr-FR")], ["Repas", s.repas], ["dont verdure et légumes", s.verdure], ["Fleurs", s.fleurs],
           ["Friandises", s.friandises], ["Verdures goûtées", `${c.gouts.length} / 6`], ["Refus (aliments pas pour lui)", s.refus], ["Bains (dont mer)", `${s.bains} (${s.bains_mer})`], ["Séances au soleil", s.soleil],
           ["Parties jouées", s.jeux], ["Caresses", s.caresses], ["Mues", s.mues], ["Maladies (guéries à la maison)", `${s.maladies} (${s.gueris})`], ["Séjours chez le vétérinaire", s.sejours_veto],
-          ["Nuits dans le noir", s.nuits_eteintes], ["Saisons vécues", `${(c.saisons_vues || []).length} / ${Object.keys(cat.saisons || {}).length || 4}`], ["Saisons de l'île vécues", `${(c.saisons_ile_vues || []).length} / ${Object.keys(cat.saisons_ile || {}).length || 4}`], ["Coquillages gagnés", s.coquillages_gagnes],
+          ["Nuits dans le noir", s.nuits_eteintes], ["Saisons vécues", `${(c.saisons_vues || []).length} / ${Object.keys(cat.saisons || {}).length || 4}`], ["Météos vécues", `${(c.meteos_vues || []).length} / ${Object.keys(cat.meteos || {}).length || 7}`], ["Coquillages gagnés", s.coquillages_gagnes],
           ["Records : feuilles · course · devin · en rythme", `${s.meilleur_feuilles} (palier ${s.palier_feuilles || 0}) · ${s.meilleur_course || 0} (étape ${s.etape_course || 0}) · ${s.meilleur_devin} · ${s.meilleur_rythme} gestes`]];
         corps = `<table class="phb-tbl">${L.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>`;
       } else if (carnetOnglet === "succes") {
@@ -1940,7 +1953,7 @@
   }
 
   function diffuser(nv) {
-    e = nv;
+    e = ciel(nv);
     document.documentElement.classList.toggle("phb-anim-jeu", !!(nv && nv.reglages && nv.reglages.anim_mode_jeu));
     dispatchEvent(new CustomEvent("philibert:etat", { detail: nv }));
   }
@@ -2109,7 +2122,7 @@
     if (!dlg.open) dlg.showModal();
     if (!cat) { try { cat = await api("/api/philibert/catalogue"); } catch (x) { /* réessayé à la prochaine ouverture */ } }
     dire("");
-    e = (window.nxPhilibert && window.nxPhilibert.etat()) || e;
+    e = ciel((window.nxPhilibert && window.nxPhilibert.etat()) || e);
     if (e) rendre();
     await charger();
     clearInterval(pollT);

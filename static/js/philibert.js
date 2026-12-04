@@ -155,7 +155,7 @@
   // ---- état (lu sur le serveur) ----
   function appliquer(nv) {
     const avant = e;
-    e = nv;
+    e = window.PhilibertMeteo ? window.PhilibertMeteo.ciel(nv) : nv;     // météo du serveur → ciel à dessiner (js/philibert-meteo.js)
     document.documentElement.classList.toggle("phb-anim-jeu", !!(e && e.reglages && e.reglages.anim_mode_jeu));
     dispatchEvent(new CustomEvent("philibert:maj", { detail: e }));     // (lu par la tuile du sommaire, même s'il est masqué en haut)
     const montre = visible();

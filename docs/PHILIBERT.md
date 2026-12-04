@@ -50,21 +50,17 @@ Deux principes guident toutes les règles :
 - **Rythme ralenti la nuit** : pendant son sommeil, faim et bonheur baissent trois fois moins vite.
 - **Absence** : si personne ne s'est occupé de lui depuis plus de 8 h, tout baisse deux fois moins vite et les
   jauges ont des **planchers** (faim 20, bonheur 25, propreté 20, chaleur 20, énergie 20 ; santé jamais sous 5).
-- **Météo** de l'île : déterministe (même météo sur le PC et le téléphone), par tranches de 2 h : soleil, nuages,
-  pluie (jamais deux tranches de pluie de suite), arc-en-ciel la tranche qui suit une pluie, quand le soleil est
-  levé ; la nuit, seulement par pleine lune (lune éclairée à plus de 90 %) : un arc-en-ciel de lune, pâle. Les
-  proportions dépendent de la saison (ci-dessous).
-- **Saisons** : deux systèmes qui cohabitent (chiffres complets dans `docs/PHILIBERT-REGLES.md`).
-  - **L'année de l'île** : printemps, été, saison des pluies, saison fraîche, qui se suivent **dans l'ordre**, comme
-    une année en accéléré : **3 à 6 jours chacune** (au hasard, reproductible ; chaque île commence à une saison
-    différente). Elles ne suivent plus les mois réels (la saison des pluies durait trois mois, de septembre à
-    novembre). Elles fixent la météo de base (pluie, nuages, soleil, arc-en-ciel), la chaleur, le produit de saison
-    et le décor ; fiches « Le savais-tu ? » de saison, succès « Les quatre saisons ».
-  - **Saisons de l'île**, sans lien avec le calendrier : chaque île a son roulement, une période de 2 à 7 jours (au
-    hasard, reproductible), jamais la même deux fois de suite, parfois du temps ordinaire. Grande floraison, saison
-    des tempêtes, saison des brumes, ponte des tortues : elles **s'ajoutent** à la saison de l'année (un peu plus
-    ou moins de pluie et de nuages, de chaleur), donnent un 2ᵉ produit de saison et leur décor ; succès « Saisons de
-    l'île ». L'en-tête montre les deux puces.
+- **Une saison à la fois, plusieurs météos par jour** (chiffres complets dans `docs/PHILIBERT-REGLES.md`) :
+  - **Les saisons** : printemps, été, saison des pluies, saison fraîche, qui se suivent **dans l'ordre**, comme une
+    année en accéléré : **3 à 6 jours chacune** (au hasard, reproductible ; chaque île commence à une saison
+    différente). Chacune a sa recette de météo, sa chaleur, ses deux produits de saison et son décor (fleurs et
+    papillons au printemps, ponte des tortues l'été, laisse de sargasses en saison des pluies) ; fiches « Le
+    savais-tu ? » de saison, succès « Les quatre saisons ».
+  - **La météo** : déterministe (même météo sur le PC et le téléphone), tirée par tranches de 2 h selon la saison,
+    elle alterne dans la journée : soleil, nuages, pluie, orage, brume, grand vent, arc-en-ciel. Jamais deux tranches
+    mouillées de suite ; brume seulement la nuit et le matin ; arc-en-ciel la tranche qui suit une pluie, quand le
+    soleil est levé (la nuit, seulement par pleine lune : un arc-en-ciel de lune, pâle). L'en-tête montre la météo,
+    la saison et les prochains changements (« Ensuite : … vers 16 h ») ; succès « Toutes les météos ».
 - **Sieste sur le rocher** : fatigué en plein soleil, il fait sa sieste à plat ventre sur le rocher chaud et s'y
   réchauffe ; des « z z Z » montent au-dessus de sa tête dès qu'il dort (sable, rocher ou palmier).
 - **Mutations de couleur** : à chaque mue, sa peau peut changer selon sa vie (alimentation, soleil, bains, jeux,
@@ -315,9 +311,9 @@ son île.
 - **Bruits de l'île** (réglage *ambiance*, et bouton dans l'en-tête de l'île) : houle et écume toujours, vent par
   ciel couvert ou en saison fraîche, goélands le jour au soleil, grillons et petites grenouilles la nuit (synthétisés,
   Web Audio) ; **pluie et orage : de vrais enregistrements libres de droit** (`static/sons/`, voir « Crédits des
-  sons ») : une averse enregistrée dehors au bord de l'océan, en boucle sans couture, qui monte doucement, et en saison des pluies ou des tempêtes un vrai
+  sons ») : une averse enregistrée dehors au bord de l'océan, en boucle sans couture, qui monte doucement, et pendant les orages (parfois sous les averses de la saison des pluies) un vrai
   coup de tonnerre qui roule et s'éteint, de hauteur et de force un peu différentes à chaque fois (plus fréquent
-  pendant la saison des tempêtes). Les fichiers ne sont chargés qu'à la première averse. Seulement quand l'île est
+  et plus fort pendant un orage). Les fichiers ne sont chargés qu'à la première averse. Seulement quand l'île est
   ouverte, l'onglet visible, hors mode jeu et avec les petits sons activés ; coupés avec « réduire les animations ».
 - **Volumes** (réglages `volume_ambiance` et `volume_jeux`, de 0 à 100, 60 par défaut = le volume d'origine) : un
   curseur pour les bruits de l'île et un pour les petits sons et les mini-jeux, dans les Réglages ; le volume des
@@ -528,7 +524,7 @@ D'après le comportement des iguanes verts (principes seulement) :
 ### Version 4, phase 4 : une île vivante et cohérente
 
 - **Un seul vent** (`vent(e)`) : un sens et une force selon la météo (soleil 0,3, nuages 0,5, pluie 0,8 ; +0,45 pendant
-  la saison des tempêtes ; plus calme la nuit), qui tourne d'une heure à l'autre. Variables CSS `--vd` (sens) et `--vf`
+  un orage ou par grand vent ; plus calme la nuit), qui tourne d'une heure à l'autre. Variables CSS `--vd` (sens) et `--vf`
   (force) sur `.phb-decor` : les palmes s'inclinent et ondulent plus vite quand il souffle fort, les herbes des dunes
   plient du même côté, la pluie tombe en biais dans le même sens, les nuages filent dans ce sens et plus vite.
 - **Ressac** : une lame d'eau translucide monte sur le sable, y laisse une ligne d'écume et se retire (cycle de 6,5 s) ;
@@ -911,12 +907,12 @@ sur la copie de test), avec les retouches demandées à chaque tour.
   irrégulier. Saison des pluies : noix de coco qui germe au pied du palmier, laisse de mer, flaque de pluie (ronds
   seulement quand il pleut) et sable criblé de petits creux. Saison fraîche : branche de bois flotté blanchie aux
   veines adoucies, avec son ombre et deux coquillages, en bas à gauche.
-- **Décor des saisons de l'île** (choisis en quatre tours, `DecorIle`) : grande floraison, des pétales (rose, rouge,
+- **Décor de la plage selon la saison et la météo** (choisis en quatre tours, `DecorIle`) : au printemps, des pétales (rose, rouge,
   blanc), des fleurs d'hibiscus et de frangipanier tombés, éparpillés sur toute la plage (grille lâche, hors de la
-  flaque), quelques pétales qui arrivent avec le vent (`.phb-i-petale`) ; saison des tempêtes, une laisse de sargasses
+  flaque), quelques pétales qui arrivent avec le vent (`.phb-i-petale`) ; en saison des pluies, une laisse de sargasses
   à petits flotteurs dorés avec son ombre, une noix de coco, des coquillages rejetés et des paquets d'écume qui
-  respirent (`.phb-i-ecume`), en bas à droite ; saison des brumes, des nappes de brume douces faites de voiles qui se
-  recouvrent, au ras du sable (`.phb-i-brume`) — elle a enfin son propre décor ; ponte des tortues, des traces creusées
+  respirent (`.phb-i-ecume`), en bas à droite ; par temps de brume, des nappes de brume douces faites de voiles qui se
+  recouvrent, au ras du sable (`.phb-i-brume`) ; l'été (ponte des tortues), des traces creusées
   (chaque marque de nageoire a son bord ombré et son bourrelet clair, sillon du plastron), effacées près de l'eau, et
   un nid de sable retourné fondu dans la plage avec du sable projeté ; la nuit, la tortue pond sur le nid.
 

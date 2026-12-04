@@ -742,7 +742,7 @@ button.phb-carte:hover:not(:disabled) { transform: translateY(-2px); box-shadow:
 .phb-sous-titre { margin: 18px 0 4px; font-size: 16px; }
 .phb-cat-marque { margin: 12px 0 6px; font-weight: 700; color: var(--t2); }
 .phb-couleur { position: relative; }
-.phb-puce-ile { background: rgba(255, 214, 120, .22); border-color: rgba(255, 214, 120, .42); }
+.phb-puce-prev { background: rgba(255, 255, 255, .1); border-style: dashed; }
 .phb-suite { display: flex; justify-content: center; gap: 8px; min-height: 22px; margin: 8px 0; }
 .phb-chip { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: color-mix(in srgb, var(--bord) 60%, var(--carte)); border: 2px solid var(--bord); }
 .phb-chip.grand { width: 22px; height: 22px; }

@@ -154,86 +154,53 @@ def _duree_suite(suite: list[str], tempo: float) -> float:
 SEUIL_ATTENTION = 30
 METEO_FORCEE: str | None = None  # tests : "soleil", "nuages", "pluie"
 SAISON_FORCEE: str | None = None  # tests : "printemps", "ete", "automne", "hiver"
-# Saisons : DEUX systèmes qui cohabitent.
-# 1. Les quatre saisons de l'année de l'île : printemps, été, saison des pluies, saison fraîche. Elles se suivent dans
-#    l'ordre, comme une année en accéléré (3 à 6 jours chacune, au hasard, propre à chaque île) : elles ne suivent plus
-#    les mois réels (la saison des pluies durait trois mois). Probabilités de pluie et de nuages, chaleur en plus ou en
-#    moins, produit de saison (1 coquillage de moins).
-# 2. Les saisons de l'île (SAISONS_ILE), qui n'ont rien à voir avec le calendrier : chaque île a son roulement (tiré de
-#    sa graine), une période de 2 à 7 jours, puis une autre (jamais la même deux fois de suite) ; parfois aucune
-#    (« temps ordinaire »). Elles s'AJOUTENT à la saison de l'année : un peu plus ou moins de pluie et de nuages,
-#    de chaleur, un second produit de saison, leur décor.
+# UNE saison à la fois : les quatre saisons de l'année de l'île (printemps, été, saison des pluies, saison fraîche) se
+# suivent dans l'ordre, comme une année en accéléré (3 à 6 jours chacune, au hasard, propre à chaque île). Chacune a sa
+# recette de météo (poids de chaque temps, tiré par tranches de 2 h : plusieurs météos par jour qui alternent), sa
+# chaleur en plus ou en moins, ses deux produits de saison (1 coquillage de moins) et son décor (fleurs et papillons au
+# printemps, ponte des tortues l'été…).
 SAISONS = {
     "printemps": {
         "nom": "Printemps",
-        "pluie": 0.15,
-        "nuages": 0.45,
+        "meteos": {"soleil": 40, "nuages": 28, "pluie": 12, "brume": 10, "vent": 8, "orage": 2},
         "chaleur": 0,
-        "promo": "fleur_pissenlit",
-        "texte": "Les fleurs de pissenlit et d'hibiscus éclosent partout sur l'île.",
+        "promos": ("fleur_pissenlit", "hibiscus"),
+        "texte": "Toute l'île est en fleurs : pissenlits, hibiscus et liserons. Les papillons sont partout.",
     },
     "ete": {
         "nom": "Été",
-        "pluie": 0.08,
-        "nuages": 0.3,
+        "meteos": {"soleil": 58, "nuages": 16, "pluie": 6, "orage": 10, "vent": 10},
         "chaleur": 5,
-        "promo": "mangue",
-        "texte": "Saison sèche et chaude : le soleil tape sur le rocher, c'est la saison des mangues.",
+        "promos": ("mangue", "courge"),
+        "texte": "Saison sèche et chaude : le soleil tape sur le rocher, et les tortues marines viennent pondre la nuit.",
     },
     "automne": {
         "nom": "Saison des pluies",
-        "pluie": 0.26,
-        "nuages": 0.58,
+        "meteos": {"soleil": 18, "nuages": 30, "pluie": 28, "orage": 14, "vent": 8, "brume": 2},
         "chaleur": -2,
-        "promo": "figue",
-        "texte": "Les averses sont fréquentes : pense à la lampe chauffante. Les figues sont mûres.",
+        "promos": ("figue", "feuilles_murier"),
+        "texte": "Averses et orages se relaient : pense à la lampe chauffante. Les figues sont mûres.",
     },
     "hiver": {
         "nom": "Saison fraîche",
-        "pluie": 0.14,
-        "nuages": 0.55,
+        "meteos": {"soleil": 28, "nuages": 28, "pluie": 10, "brume": 20, "vent": 12, "orage": 2},
         "chaleur": -6,
-        "promo": "chou_vert",
-        "texte": "Les nuits sont plus fraîches : Philibert a besoin de plus de chaleur. Le chou vert est de saison.",
+        "promos": ("chou_vert", "haricots"),
+        "texte": "Brume au petit matin et vent frais : Philibert a besoin de plus de chaleur. Le chou vert est de saison.",
     },
 }
-SAISONS_ILE = {
-    "floraison": {
-        "nom": "Grande floraison",
-        "pluie": -0.04,
-        "nuages": -0.08,
-        "chaleur": 2,
-        "promo": "hibiscus",
-        "texte": "Toute l'île est en fleurs : hibiscus, liserons et pissenlits. Les papillons sont partout.",
-    },
-    "tempetes": {
-        "nom": "Saison des tempêtes",
-        "pluie": 0.14,
-        "nuages": 0.18,
-        "chaleur": -4,
-        "promo": "feuilles_murier",
-        "texte": "Le vent souffle fort et la mer est agitée : garde-le au chaud, la lampe chauffante est précieuse.",
-    },
-    "brumes": {
-        "nom": "Saison des brumes",
-        "pluie": 0,
-        "nuages": 0.22,
-        "chaleur": -3,
-        "promo": "haricots",
-        "texte": "Une brume douce enveloppe l'île : le soleil perce par moments, le rocher chauffe moins.",
-    },
-    "tortues": {
-        "nom": "Ponte des tortues",
-        "pluie": -0.04,
-        "nuages": -0.06,
-        "chaleur": 3,
-        "promo": "courge",
-        "texte": "Les tortues marines viennent pondre la nuit : on voit leurs traces dans le sable au matin.",
-    },
+# les météos de l'île (une par tranche de 2 h) ; « arc » : l'arc-en-ciel qui suit une pluie
+METEOS = {
+    "soleil": "Soleil",
+    "nuages": "Nuages",
+    "pluie": "Pluie",
+    "orage": "Orage",
+    "brume": "Brume",
+    "vent": "Grand vent",
+    "arc": "Arc-en-ciel",
 }
-SAISON_DUREE = (2, 7)  # jours, au hasard entre les deux pour chaque saison de l'île
+MOUILLE = ("pluie", "orage")
 ROTATION_DEBUT = 1767225600.0  # 1ᵉʳ janvier 2026 : point de départ du roulement (le même pour tous)
-SAISON_ILE_FORCEE: str | None = None  # tests : "aucune" ou une clé de SAISONS_ILE
 
 
 def maintenant() -> float:
@@ -259,36 +226,6 @@ def phase_du_ciel(t: float) -> str:
 def heure_de_dormir(t: float) -> bool:
     h = _heure(t)
     return h >= 21 or h < 7
-
-
-_ROULEMENTS: dict[str, list[tuple[float, float, str]]] = {}
-
-
-def periode_saison_ile(t: float, graine: str = "") -> tuple[str | None, float, float]:
-    """(saison de l'île ou None, début, fin) au temps t pour l'île de cette graine : roulement de périodes de 2 à 7
-    jours, tirées au hasard (reproductible), jamais deux fois la même de suite ; None = temps ordinaire."""
-    L = _ROULEMENTS.setdefault(graine, [])
-    noms: list = [*SAISONS_ILE, None]
-
-    def suivante(i: int, debut: float, avant: str | None) -> tuple[float, float, str]:
-        d = (SAISON_DUREE[0] + (SAISON_DUREE[1] - SAISON_DUREE[0]) * _alea(graine, "saison-duree", i)) * JOUR
-        choix = [n for n in noms if n != avant]
-        return (debut, debut + d, choix[int(_alea(graine, "saison", i) * len(choix)) % len(choix)])
-
-    if not L:
-        L.append(suivante(0, ROTATION_DEBUT, None))
-    if t < L[0][0]:
-        return L[0][2], L[0][0], L[0][1]
-    while L[-1][1] <= t:
-        L.append(suivante(len(L), L[-1][1], L[-1][2]))
-    lo, hi = 0, len(L) - 1
-    while lo < hi:  # recherche dichotomique de la période qui contient t
-        mid = (lo + hi) // 2
-        if L[mid][1] <= t:
-            lo = mid + 1
-        else:
-            hi = mid
-    return L[lo][2], L[lo][0], L[lo][1]
 
 
 ANNEE = ("printemps", "ete", "automne", "hiver")  # l'année de l'île, dans l'ordre
@@ -330,41 +267,53 @@ def saison(t: float, graine: str = "") -> str:
     return periode_saison(t, graine)[0]
 
 
-def saison_ile(t: float, graine: str = "") -> str | None:
-    """Saison de l'île en cours (roulement de 2 à 7 jours), ou None (temps ordinaire)."""
-    if SAISON_ILE_FORCEE:
-        return None if SAISON_ILE_FORCEE == "aucune" else SAISON_ILE_FORCEE
-    return periode_saison_ile(t, graine)[0]
-
-
 def _ciel_brut(graine: str, bloc: int) -> str:
+    """La météo tirée pour une tranche de 2 h, selon la recette de la saison (avant les règles de meteo())."""
     r = _alea(graine, "meteo", bloc)
     t = bloc * 2 * H
-    sa, sp = SAISONS[saison(t, graine)], SAISONS_ILE.get(saison_ile(t, graine) or "", {})
-    pluie = min(0.6, max(0, sa["pluie"] + sp.get("pluie", 0)))
-    nuages = min(0.9, max(pluie, sa["nuages"] + sp.get("pluie", 0) + sp.get("nuages", 0)))
-    return "pluie" if r < pluie else "nuages" if r < nuages else "soleil"
+    poids = SAISONS[saison(t, graine)]["meteos"]
+    tot, cumul = sum(poids.values()), 0.0
+    for nom, w in poids.items():
+        cumul += w / tot
+        if r < cumul:
+            return nom
+    return "soleil"
 
 
 def meteo(t: float, graine: str) -> str:
-    """soleil, nuages, pluie ou arc (arc-en-ciel : la tranche de 2 h qui suit une pluie, quand le soleil est levé ;
-    la nuit, seulement par pleine lune : un arc-en-ciel de lune, pâle et presque blanc ; sinon ciel dégagé).
-    Jamais deux pluies de suite."""
+    """La météo de la tranche de 2 h en cours : soleil, nuages, pluie, orage, brume, vent ou arc (arc-en-ciel).
+    Règles : jamais deux tranches mouillées (pluie, orage) de suite ; la brume ne se lève que la nuit et le matin
+    (sinon, des nuages) ; l'arc-en-ciel suit une pluie, quand le soleil est levé ; la nuit, seulement par pleine lune
+    (un arc-en-ciel de lune, pâle et presque blanc)."""
     if METEO_FORCEE:
         return METEO_FORCEE
     b = int(t // (2 * H))
 
-    def pluie(x):
-        return _ciel_brut(graine, x) == "pluie" and _ciel_brut(graine, x - 1) != "pluie"
+    def mouille(x):
+        return _ciel_brut(graine, x) in MOUILLE and _ciel_brut(graine, x - 1) not in MOUILLE
 
-    if pluie(b):
-        return "pluie"
+    if mouille(b):
+        return _ciel_brut(graine, b)
     c = _ciel_brut(graine, b)
-    if c == "pluie":
+    if c in MOUILLE:
         c = "nuages"
-    if c == "soleil" and pluie(b - 1) and (phase_du_ciel(t) != "nuit" or pleine_lune(t)):  # il lui faut le soleil (ou la pleine lune)
+    if c == "brume" and 11 <= _heure(b * 2 * H) < 19:
+        c = "nuages"
+    if c == "soleil" and mouille(b - 1) and (phase_du_ciel(t) != "nuit" or pleine_lune(t)):  # il lui faut le soleil (ou la pleine lune)
         return "arc"
     return c
+
+
+def prevision(t: float, graine: str, tranches: int = 4) -> list[dict]:
+    """Les prochains changements de météo (sur les tranches de 2 h à venir) : [{"h": heure locale, "meteo": …}]."""
+    b, out, avant = int(t // (2 * H)), [], meteo(t, graine)
+    for k in range(1, tranches + 1):
+        tk = (b + k) * 2 * H
+        m = meteo(tk, graine)
+        if m != avant:
+            out.append({"h": datetime.fromtimestamp(tk).hour, "meteo": m})
+        avant = m
+    return out
 
 
 def pleine_lune(t: float) -> bool:
@@ -902,7 +851,7 @@ SUCCES = {
     "tresor": ("Trésor de l'île", "Avoir 100 coquillages en poche", 0),
     "coureur": ("Coureur du soleil", "Arriver au rocher chaud (étape 10) avec 60 rayons de soleil ou plus", 10),
     "saisons": ("Les quatre saisons", "Vivre les quatre saisons de l'île", 15),
-    "tour_saisons": ("Saisons de l'île", "Vivre les quatre saisons spéciales de l'île (floraison, tempêtes, brumes, ponte des tortues)", 20),
+    "tour_saisons": ("Toutes les météos", "Vivre les sept météos de l'île (soleil, nuages, pluie, orage, brume, grand vent, arc-en-ciel)", 20),
     "mutation": ("Couleurs uniques", "Voir Philibert changer de couleur ou gagner une marque à une mue", 10),
     "marques": ("Un iguane unique", "Avoir une marque sur chaque partie du corps (fanon, crête, queue, yeux, motif)", 20),
     "collection": ("Pièce de collection", "Acheter un objet légendaire", 0),
@@ -1064,7 +1013,7 @@ class Philibert:
             "album": list(album or []),
             "etapes": [],
             "saisons_vues": [],
-            "saisons_ile_vues": [],
+            "meteos_vues": [],
             "cd": {},
             "bain_sante_jour": "",
             "dernier_froid": False,
@@ -1172,16 +1121,16 @@ class Philibert:
         if ph == "nuit":
             c = 30 if pos == "rocher" else 28 if pos == "palmier" else 25
         elif pos == "rocher":
-            c = {"soleil": 95, "arc": 95, "nuages": 70, "pluie": 45}[ciel]
+            c = {"soleil": 95, "arc": 95, "vent": 80, "nuages": 70, "brume": 62, "pluie": 45, "orage": 40}[ciel]
             if ph != "jour" and ciel in ("soleil", "arc"):
                 c = 65
         elif pos == "eau":
             c = 40
         else:
-            c = {"soleil": 62, "arc": 62, "nuages": 52, "pluie": 38}[ciel]
+            c = {"soleil": 62, "arc": 62, "vent": 54, "nuages": 52, "brume": 49, "pluie": 38, "orage": 35}[ciel]
             if ph != "jour":
                 c -= 6
-        c += SAISONS[saison(t, s["graine"])]["chaleur"] + SAISONS_ILE.get(saison_ile(t, s["graine"]) or "", {}).get("chaleur", 0)
+        c += SAISONS[saison(t, s["graine"])]["chaleur"]
         if s["lampe"]["possede"] and s["lampe"]["allumee"]:
             c = max(c, 72 if ph == "nuit" else 76)
         return c
@@ -1205,13 +1154,11 @@ class Philibert:
                 self._fait("fraicheur")
             if len(s["saisons_vues"]) >= 4:
                 self._succes("saisons", t)
-        sp = saison_ile(t, s["graine"])
-        vues_ile = s.setdefault("saisons_ile_vues", [])
-        if sp and sp not in vues_ile:
-            vues_ile.append(sp)
-            if sp == "tortues":
-                self._fait("ponte")
-            if len(vues_ile) >= len(SAISONS_ILE):
+        m = meteo(t, s["graine"])
+        vues_m = s.setdefault("meteos_vues", [])
+        if m not in vues_m:
+            vues_m.append(m)
+            if len(vues_m) >= len(METEOS):
                 self._succes("tour_saisons", t)
         nuit = heure_de_dormir(t)
         eveille = s["eveil_nuit"] > t
@@ -1237,7 +1184,7 @@ class Philibert:
         j["chaleur"] += (cible - j["chaleur"]) * (1 - math.exp(-k * hh))
         # soleil (UV)
         if s["position"] == "rocher" and ph != "nuit":
-            gain = {"soleil": 25, "arc": 25, "nuages": 10, "pluie": 0}[ciel] * (1 if ph == "jour" else 0.5)
+            gain = {"soleil": 25, "arc": 25, "vent": 18, "nuages": 10, "brume": 6, "pluie": 0, "orage": 0}[ciel] * (1 if ph == "jour" else 0.5)
             s["uv"] += gain * hh
             if gain:
                 self._fait("uv")
@@ -1732,7 +1679,6 @@ class Philibert:
             humeur = "calme"
         jeux = s["jeux_jour"]
         sa_now = saison(now, s["graine"])
-        sp_now = saison_ile(now, s["graine"])  # quelle saison il fait, sans jamais dire combien de temps elle dure
         a = s["appel"]
         if a and a["type"] == "caprice" and j["bonheur"] > SEUIL_ATTENTION:
             s["appel"] = a = None
@@ -1767,10 +1713,10 @@ class Philibert:
                 "saison": sa_now,
                 "saison_nom": SAISONS[sa_now]["nom"],
                 "saison_texte": SAISONS[sa_now]["texte"],
-                "saison_ile": ({"id": sp_now, "nom": SAISONS_ILE[sp_now]["nom"], "texte": SAISONS_ILE[sp_now]["texte"]} if sp_now else None),
+                "prevision": prevision(now, s["graine"]),  # les prochains changements de météo (pas la fin de la saison)
             },
-            "promo": SAISONS[sa_now]["promo"],
-            "promo_ile": SAISONS_ILE[sp_now]["promo"] if sp_now else None,
+            "promo": SAISONS[sa_now]["promos"][0],
+            "promo2": SAISONS[sa_now]["promos"][1],
             "mutation": self._mutation_vue(),
             "marques": self._marques_ids(),
             "marques_detail": self._marques_vue(),
@@ -1828,8 +1774,8 @@ class Philibert:
             "mutations": {k: {"nom": v["nom"], "texte": v["texte"], "condition": v["condition"]} for k, v in MUTATIONS.items()},
             "marques": {k: dict(v) for k, v in MARQUES.items()},
             "categories_marques": CATEGORIES_MARQUES,
-            "saisons": {k: {"nom": v["nom"], "texte": v["texte"], "promo": v["promo"]} for k, v in SAISONS.items()},
-            "saisons_ile": {k: {"nom": v["nom"], "texte": v["texte"], "promo": v["promo"]} for k, v in SAISONS_ILE.items()},
+            "saisons": {k: {"nom": v["nom"], "texte": v["texte"], "promos": list(v["promos"])} for k, v in SAISONS.items()},
+            "meteos": dict(METEOS),
             "stades": STADES,
             "jeux": JEUX,
         }
@@ -1856,7 +1802,7 @@ class Philibert:
                 "etapes": list(s["etapes"]),
                 "album": list(reversed(s["album"])),
                 "saisons_vues": list(s["saisons_vues"]),
-                "saisons_ile_vues": list(s.get("saisons_ile_vues") or []),
+                "meteos_vues": list(s.get("meteos_vues") or []),
                 "mutations_vues": list(s.get("mutations_vues") or []),
                 "mutation": self._mutation_vue(),
                 "marques": self._marques_ids(),
@@ -2024,7 +1970,10 @@ class Philibert:
             "soleil": "Il s'installe à plat ventre sur le rocher chaud et se dore au soleil.",
             "arc": "Il se dore au soleil sous l'arc-en-ciel.",
             "nuages": "Il s'installe sur le rocher. Avec les nuages, ça chauffe moins vite.",
+            "vent": "Il se plaque sur le rocher pour se dorer à l'abri du vent.",
+            "brume": "Il s'installe sur le rocher, mais la brume voile le soleil : ça chauffe doucement.",
             "pluie": "Il pleut : le rocher ne chauffe presque pas. La lampe chauffante serait mieux aujourd'hui.",
+            "orage": "L'orage gronde : le rocher reste froid. La lampe chauffante serait bien mieux.",
         }[ciel]
         return {"message": pre + msg, "reaction": "rocher"}
 
@@ -2185,8 +2134,7 @@ class Philibert:
             qte = 1
         if art in ALIMENTS:
             prix, nom = ALIMENTS[art]["prix"], ALIMENTS[art]["nom"]
-            sp = saison_ile(now, s["graine"])
-            if prix and (art == SAISONS[saison(now, s["graine"])]["promo"] or (sp and art == SAISONS_ILE[sp]["promo"])):
+            if prix and art in SAISONS[saison(now, s["graine"])]["promos"]:
                 prix = max(1, prix - 1)  # de saison : un coquillage de moins
             if not prix:
                 raise PhilibertErreur("Le trèfle pousse sur l'île : il est gratuit.")

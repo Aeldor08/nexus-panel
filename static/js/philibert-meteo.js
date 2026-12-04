@@ -1,18 +1,20 @@
 "use strict";
-/* Effets de météo de l'île, en plus du ciel de js/philibert-ile.js (qui les pose dans le décor) :
+/* Effets de météo de l'île, en plus du ciel de js/philibert-ile.js (qui les pose dans le décor). Une saison à la fois
+   (philibert.py), et dans la saison une météo par tranche de 2 h, qui alterne : soleil, nuages, pluie, orage, brume,
+   grand vent, arc-en-ciel.
 
-   - étoiles filantes : nuits claires ; bien plus nombreuses pendant la ponte des tortues ;
-   - éclairs de chaleur au loin : nuits nuageuses de la saison des tempêtes et de l'été ; l'orage reste au large
+   - étoiles filantes : nuits claires ; bien plus nombreuses l'été (la ponte des tortues) ;
+   - éclairs de chaleur au loin : nuits nuageuses de l'été et de la saison des pluies ; l'orage reste au large
      (lueurs derrière des bancs de nuages bas, reflet sur la mer), sans pluie sur l'île ;
-   - coups de vent : jours secs de la saison des tempêtes (et jours gris d'automne, plus calmes) ; traînées de vent,
-     sable qui file au ras de la plage, feuilles qui tournoient, dans le sens du vent de l'île ;
-   - air qui tremble de chaleur : grand soleil en début d'après-midi (pas l'hiver) ; l'île voisine ondule ;
-   - rayons de soleil à travers les nuages : jours nuageux (pas pendant les tempêtes), toujours en saison des brumes ;
-     un nuage devant le soleil, des rayons qui en sortent et une tache de lumière sur la mer ;
-   - brume du matin sur la mer : à l'aube (sauf l'été, ou en saison des brumes) ;
+   - coups de vent : par grand vent (et plus calmes les jours gris de la saison des pluies et de la saison fraîche) ;
+     traînées de vent, sable qui file au ras de la plage, feuilles qui tournoient, dans le sens du vent de l'île ;
+   - air qui tremble de chaleur : grand soleil en début d'après-midi (pas en saison fraîche) ; l'île voisine ondule ;
+   - rayons de soleil à travers les nuages : jours nuageux (une heure sur deux) ; un nuage devant le soleil, des
+     rayons qui en sortent et une tache de lumière sur la mer ;
+   - brume sur la mer : par temps de brume, et à l'aube (sauf l'été) ;
    - arc-en-ciel de lune : la nuit qui suit une pluie, par pleine lune (philibert.py renvoie alors « arc » la nuit) ;
      un arc pâle, presque blanc ;
-   - orage : pluie de la saison des tempêtes et de l'été ; éclairs fourchus au large et la scène qui s'illumine.
+   - orage : éclairs fourchus au large et la scène qui s'illumine.
 
    calques(c) → le HTML des calques, rangé par place dans le décor (ciel : derrière l'île voisine ; nuages : juste
    derrière la mer ; mer : sur l'eau ; dessus : par-dessus tout, sous la lumière de la scène).
@@ -26,18 +28,36 @@
   const al = (a, b) => a + Math.random() * (b - a);
   const f0 = n => n.toFixed(0), f1 = n => n.toFixed(1);
 
-  // quels effets, d'après le ciel : c = { ph, met, nuit, sa, sp, heure, S (astre : x, y), vf, vd (vent) }
+  // Le serveur envoie la météo de la tranche de 2 h (soleil, nuages, pluie, orage, brume, vent, arc). Le dessin de l'île
+  // (js/philibert-ile.js) ne connaît que trois ciels de base : ciel(e) garde la vraie météo dans e.ciel.temps et met
+  // dans e.ciel.meteo le ciel à dessiner (orage → pluie, brume → nuages, vent → soleil), dans e.ciel.teinte les
+  // couleurs (tempête, brume, ou celles de la saison) et dans e.ciel.decor le décor de la plage (fleurs au printemps,
+  // ponte des tortues l'été, laisses de mer de la saison des pluies). Sans effet si c'est déjà fait.
+  const BASE = { orage: "pluie", brume: "nuages", vent: "soleil" };
+  const DECOR = { printemps: "floraison", ete: "tortues", automne: "tempetes" }, TEINTE = { printemps: "floraison", ete: "tortues" };
+  function ciel(e) {
+    const c = e && e.ciel;
+    if (!c || c.temps) return e;
+    const t = c.meteo || "soleil";
+    c.temps = t;
+    c.meteo = BASE[t] || t;
+    c.teinte = t === "orage" ? "tempetes" : t === "brume" ? "brumes" : TEINTE[c.saison] || null;
+    c.decor = DECOR[c.saison] || null;
+    return e;
+  }
+
+  // quels effets, d'après le ciel : c = { ph, met (ciel de base), temps (vraie météo), nuit, sa, heure, S (astre), vf, vd }
   function etat(c) {
-    const { ph, met, nuit, sa, sp } = c, h = c.heure;
+    const { ph, met, nuit, sa } = c, t = c.temps || met, h = c.heure;
     return {
-      filantes: nuit && (met === "soleil" || met === "arc") ? (sp === "tortues" ? 2 : 1) : 0,
-      eclairsLoin: nuit && met === "nuages" && (sp === "tempetes" || sa === "ete"),
-      vent: !nuit && met !== "pluie" ? (c.vf >= .75 ? 2 : sa === "automne" && met === "nuages" ? 1 : 0) : 0,
-      mirage: ph === "jour" && met === "soleil" && h >= 12 && h < 16 && sa !== "hiver",
-      percee: ph === "jour" && met === "nuages" && sp !== "tempetes" && (sp === "brumes" || Math.floor(h) % 2 === 0),
-      brume: ph === "aube" && met !== "pluie" && (sa !== "ete" || sp === "brumes"),
-      arcLune: nuit && met === "arc",
-      orage: met === "pluie" && (sp === "tempetes" || sa === "ete"),
+      filantes: nuit && (t === "soleil" || t === "arc" || t === "vent") ? (sa === "ete" ? 2 : 1) : 0,
+      eclairsLoin: nuit && t === "nuages" && (sa === "ete" || sa === "automne"),
+      vent: nuit ? 0 : t === "vent" ? 2 : t === "nuages" && (sa === "automne" || sa === "hiver") ? 1 : 0,
+      mirage: ph === "jour" && t === "soleil" && h >= 12 && h < 16 && sa !== "hiver",
+      percee: ph === "jour" && t === "nuages" && Math.floor(h) % 2 === 0,
+      brume: t === "brume" || (ph === "aube" && met !== "pluie" && sa !== "ete"),
+      arcLune: nuit && t === "arc",
+      orage: t === "orage",
     };
   }
 
@@ -244,5 +264,5 @@
     Mo.ajouter(m);
   }
 
-  window.PhilibertMeteo = { etat, calques, animer };
+  window.PhilibertMeteo = { ciel, etat, calques, animer };
 })();

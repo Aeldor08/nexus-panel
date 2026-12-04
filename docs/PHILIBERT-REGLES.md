@@ -80,18 +80,16 @@ réchauffe vite et se refroidit lentement :
 
 ### 3.1 Température de l'endroit (« cible »)
 
-| Où | Soleil / arc-en-ciel | Nuages | Pluie |
-|---|---|---|---|
-| **Sur le rocher**, le jour (8 h–18 h) | **95** | 70 | 45 |
-| Sur le rocher, à l'aube ou au coucher | 65 | 70 | 45 |
-| **Sur la plage**, le jour | 62 | 52 | 38 |
-| Sur la plage, à l'aube ou au coucher | 56 | 46 | 32 |
-| Dans l'eau (bain) | 40 | 40 | 40 |
-| **La nuit** (21 h–6 h) | plage 25 · palmier 28 · rocher 30 | idem | idem |
+| Où | Soleil / arc-en-ciel | Grand vent | Nuages | Brume | Pluie | Orage |
+|---|---|---|---|---|---|---|
+| **Sur le rocher**, le jour (8 h–18 h) | **95** | 80 | 70 | 62 | 45 | 40 |
+| Sur le rocher, à l'aube ou au coucher | 65 | 80 | 70 | 62 | 45 | 40 |
+| **Sur la plage**, le jour | 62 | 54 | 52 | 49 | 38 | 35 |
+| Sur la plage, à l'aube ou au coucher | 56 | 48 | 46 | 43 | 32 | 29 |
+| Dans l'eau (bain) | 40 | 40 | 40 | 40 | 40 | 40 |
+| **La nuit** (21 h–6 h) | plage 25 · palmier 28 · rocher 30 | idem | idem | idem | idem | idem |
 
-Puis on ajoute la **saison de l'année de l'île** : printemps 0 · été **+5** · saison des pluies **−2** · saison fraîche
-**−6** ; et, s'il y en a une, la **saison de l'île** : grande floraison +2 · tempêtes −4 · brumes −3 · ponte des
-tortues +3 (les deux s'additionnent : une saison des tempêtes en saison fraîche, c'est −10).
+Puis on ajoute la **saison** : printemps 0 · été **+5** · saison des pluies **−2** · saison fraîche **−6**.
 
 ### 3.2 Soleil ou lampe : qui chauffe ?
 
@@ -103,7 +101,7 @@ tortues +3 (les deux s'additionnent : une saison des tempêtes en saison fraîch
   cible = au moins **76 le jour, 72 la nuit**, où qu'il soit. Elle chauffe sans éclairer (il dort aussi bien).
   C'est la solution pour la nuit, les jours de pluie et la saison fraîche.
 - **Le soleil donne aussi des UV** (la lampe, non) : sur le rocher, **+25 UV /h** au soleil ou sous l'arc-en-ciel,
-  **+10 /h** sous les nuages, **0** sous la pluie, moitié moins à l'aube et au coucher. Les UV baissent toujours de
+  **+18 /h** par grand vent, **+10 /h** sous les nuages, **+6 /h** dans la brume, **0** sous la pluie et l'orage, moitié moins à l'aube et au coucher. Les UV baissent toujours de
   **−1,2 /h**. Sous 25 UV : « il manque de soleil » et la santé baisse (−0,6 /h).
 - **Bain de mer** : chaleur **−15** tout de suite (l'eau rafraîchit). **Course au rocher chaud** réussie : **+10**.
 
@@ -118,39 +116,29 @@ tortues +3 (les deux s'additionnent : une saison des tempêtes en saison fraîch
 
 ## 4. La météo et les saisons
 
-La météo est tirée **par tranches de 2 heures** (la même sur le PC et le téléphone). Jamais deux pluies de suite ;
-la tranche qui suit une pluie, s'il fait beau, c'est l'**arc-en-ciel**.
+**Une saison à la fois** : les quatre saisons de l'île se suivent **dans l'ordre** (printemps → été → saison des
+pluies → saison fraîche → printemps…), **3 à 6 jours chacune** (au hasard, reproductible, propre à chaque île, qui
+commence son année à une saison tirée de sa graine). Elles ne suivent pas les mois réels.
 
-Deux systèmes de saisons **cohabitent** :
+**Plusieurs météos par jour** : la météo est tirée **par tranches de 2 heures** (la même sur le PC et le téléphone),
+selon la recette de la saison, et alterne au fil de la journée. Sept météos : soleil, nuages, pluie, orage, brume,
+grand vent, arc-en-ciel. Règles :
 
-**1. L'année de l'île** — la base de la météo. Les quatre saisons se suivent **dans l'ordre** (printemps → été →
-saison des pluies → saison fraîche → printemps…), **3 à 6 jours chacune** (au hasard, reproductible, propre à chaque
-île, qui commence son année à une saison tirée de sa graine). Elles ne suivent plus les mois réels.
+- jamais deux tranches mouillées (pluie, orage) de suite : la seconde devient des nuages ;
+- la brume ne se lève que la nuit et le matin (tranches commençant avant 11 h ou à partir de 19 h) ; sinon, nuages ;
+- la tranche qui suit une pluie ou un orage, s'il fait beau, c'est l'**arc-en-ciel** ; la nuit, seulement par pleine
+  lune (lune éclairée à plus de 90 %) : un **arc-en-ciel de lune**, pâle et presque blanc.
 
-| Saison | Pluie | Nuages | Soleil | Chaleur | Produit de saison (−1 coquillage) | Décor |
-|---|---|---|---|---|---|---|
-| Printemps | 15 % | 30 % | 55 % | 0 | fleur de pissenlit | buisson d'hibiscus, fleurs, papillons |
-| Été | 8 % | 22 % | 70 % | **+5** | mangue | étoiles de mer, mer plus vive, papillons |
-| Saison des pluies | 26 % | 32 % | 42 % | −2 | figue | noix de coco tombées, flaque plus grande, tonnerre lointain |
-| Saison fraîche | 14 % | 41 % | 45 % | **−6** | chou vert | bois flotté, ciel plus pâle, pas de lucioles |
+| Saison | Soleil | Nuages | Pluie | Orage | Brume | Grand vent | Chaleur | Produits de saison (−1 coquillage) | Décor |
+|---|---|---|---|---|---|---|---|---|---|
+| Printemps | 40 | 28 | 12 | 2 | 10 | 8 | 0 | fleur de pissenlit, fleur d'hibiscus | buisson d'hibiscus, tapis de fleurs, papillons |
+| Été | 58 | 16 | 6 | 10 | — | 10 | **+5** | mangue, courge | étoiles de mer, mer plus vive, ponte des tortues (traces, nid, une tortue la nuit), plus d'étoiles filantes |
+| Saison des pluies | 18 | 30 | 28 | 14 | 2 | 8 | −2 | figue, feuilles de mûrier | noix de coco tombées, flaque plus grande, laisse de sargasses |
+| Saison fraîche | 28 | 28 | 10 | 2 | 20 | 12 | **−6** | chou vert, haricots verts | bois flotté, ciel plus pâle, pas de lucioles |
 
-**2. Les saisons de l'île**, qui n'ont rien à voir avec le calendrier. Chaque île a son propre **roulement** (tiré
-de sa graine, depuis le 1ᵉʳ janvier 2026) : une période dure **entre 2 et 7 jours** (au hasard), puis une autre lui
-succède, jamais la même deux fois de suite ; une période peut aussi être du **temps ordinaire** (aucune saison de
-l'île). Elles **s'ajoutent** à la saison de l'année (points de pourcentage en plus ou en moins) ; l'en-tête de
-l'île montre les deux puces : quelle saison il fait, **sans durée ni compte à rebours** (la fin d'une saison de l'île
-reste une surprise).
-
-| Saison de l'île | Pluie | Nuages | Soleil | Chaleur | 2ᵉ produit de saison (−1) | Décor |
-|---|---|---|---|---|---|---|
-| Grande floraison | −4 | −8 | +12 | +2 | fleur d'hibiscus | tapis de fleurs sur toute la plage, papillons |
-| Saison des tempêtes | **+14** | +18 | −32 | −4 | feuilles de mûrier | ciel et mer sombres, palmes secouées par le vent, algues, tonnerre |
-| Saison des brumes | 0 | **+22** | −22 | −3 | haricots verts | brume douce sur l'île |
-| Ponte des tortues | −4 | −6 | +10 | +3 | courge | traces de tortue et nid dans le sable, une tortue la nuit |
-
-Exemple : saison des tempêtes en été → pluie 22 %, nuages 40 %, soleil 38 %. (Les pourcentages sont ceux du
-tirage ; « jamais deux pluies de suite » en retire un peu au profit des nuages.) Succès « Les quatre saisons » (les
-4 de l'année) et « Saisons de l'île » (les 4 de l'île).
+(Poids du tirage ; les règles ci-dessus en déplacent un peu vers les nuages.) L'en-tête de l'île montre la météo, la
+saison (sans durée ni compte à rebours) et les **prochains changements de météo** (« Ensuite : nuages vers 16 h,
+puis orage vers 18 h »). Succès « Les quatre saisons » et « Toutes les météos » (les sept).
 
 ## 5. Les soins (effet immédiat)
 
