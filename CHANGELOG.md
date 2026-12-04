@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.16.0] - 2026-12-04 - Une île au fil de la météo
+
 ### Modifié
 - **Une seule saison à la fois sur l'île de Philibert, et plusieurs météos par jour** : printemps, été, saison des
   pluies et saison fraîche se suivent comme avant, mais il n'y a plus de « saison de l'île » par-dessus. Dans chaque
