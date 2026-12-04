@@ -8,6 +8,10 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Ajouté
+- **Agenda : mode d'emploi pour relier Google Agenda**, dans une fenêtre de NEXUS : les étapes à suivre, ce qui est
+  déjà fait, les problèmes courants et un bouton vers les réglages. Il s'ouvre sous le calendrier et dans ⚙ Réglages
+
 ### Modifié
 - **Boutique de l'île : chaque objet est montré tel qu'il est en jeu** : les accessoires apparaissent portés par ton
   Philibert (son stade, ses couleurs), cadrés sur la tête, les yeux, le cou ou le dos ; la lampe chauffante et les objets

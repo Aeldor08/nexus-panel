@@ -117,7 +117,8 @@
     if (!g.configure || gClient) {
       box.innerHTML = head + `
         <small class="muted rg-note">Relie l'Agenda de NEXUS à Google Agenda, dans les deux sens. À faire une fois (10 minutes environ) :
-          crée ton identifiant client sur Google Cloud en suivant docs\\GOOGLE_AGENDA.md, puis colle-le ici.</small>
+          crée ton identifiant client sur Google Cloud, puis colle-le ici.</small>
+        <div class="form-row"><button class="btn" data-g-act="guide">Mode d'emploi pas à pas</button></div>
         <label class="rg-row rg-sel"><span>Identifiant client</span>
           <input class="in" data-g-champ="client_id" value="${esc(g.client_id)}" placeholder="….apps.googleusercontent.com" spellcheck="false" autocomplete="off" aria-label="Identifiant client OAuth de Google"></label>
         <label class="rg-row rg-sel"><span>Code secret du client</span>
@@ -134,7 +135,8 @@
         ${cx && cx.etat === "attente" && cx.url ? `<small class="rg-note"><a href="${esc(cx.url)}" target="_blank" rel="noopener">Ouvrir la page de Google</a></small>` : ""}
         <small class="muted rg-note">Google ouvre une page dans ton navigateur : choisis ton compte et accepte l'accès à ton agenda. Si Google
           affiche « Google n'a pas validé cette application », clique sur « Continuer » : c'est ton propre projet.</small>
-        <div class="form-row"><button class="btn" data-g-act="client-changer">Changer d'identifiant client</button>
+        <div class="form-row"><button class="btn" data-g-act="guide">Mode d'emploi</button>
+          <button class="btn" data-g-act="client-changer">Changer d'identifiant client</button>
           <button class="btn danger" data-g-act="client-effacer">Effacer</button></div>`;
       if (cx && cx.etat === "attente") { gAttente = true; gTimer = setTimeout(renderGoogle, 2000); }
       return;
@@ -189,6 +191,7 @@
     const b = e.target.closest("[data-g-act]");
     if (!b) return;
     const act = b.dataset.gAct;
+    if (act === "guide") { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); if (window.nxGuideGoogle) window.nxGuideGoogle.ouvrir(); return; }
     if (act === "client-changer") { gClient = true; renderGoogle(); return; }
     if (act === "client-annuler") { gClient = false; renderGoogle(); return; }
     b.disabled = true;
@@ -299,11 +302,21 @@
     if (a.dataset.act === "test-sound" && window.reminderSound) window.reminderSound.play();
     if (a.dataset.act === "philibert" && window.nxPhilibert) { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); window.nxPhilibert.ouvrir(); }
   });
+  function ouvrirMenu() { render(); menu.hidden = false; renderDemarrage(); renderMaj(); renderGoogle(); btn.setAttribute("aria-expanded", "true"); }
   btn.addEventListener("click", e => {
     e.stopPropagation();
-    if (menu.hidden) { render(); menu.hidden = false; renderDemarrage(); renderMaj(); renderGoogle(); btn.setAttribute("aria-expanded", "true"); }
+    if (menu.hidden) ouvrirMenu();
     else { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); }
   });
+  // Ouvre le menu sur une section (ex. « rg-google » depuis le mode d'emploi Google Agenda)
+  window.nxReglages = {
+    async ouvrir(id) {
+      if (menu.hidden) ouvrirMenu();
+      if (id === "rg-google") await renderGoogle();
+      const s = id && document.getElementById(id);
+      if (s) { s.scrollIntoView({ block: "start" }); const c = s.querySelector("input, select") || s.querySelector("button"); if (c) c.focus({ preventScroll: true }); }
+    },
+  };
   document.addEventListener("click", e => { if (!menu.hidden && !wrap.contains(e.target)) { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); } });
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && !menu.hidden) { e.stopImmediatePropagation(); menu.hidden = true; btn.focus(); }

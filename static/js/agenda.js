@@ -209,14 +209,19 @@
   // ---- Google Agenda : état de la liaison sous le calendrier ----
   function renderSync() {
     const box = $("a-gsync");
-    box.hidden = !google.connecte;
-    if (!google.connecte) return;
+    box.hidden = false;
+    if (!google.connecte) {   // pas (encore) relié : une petite ligne vers le mode d'emploi
+      box.innerHTML = `<span class="ag-gdot">G</span>
+        <button class="btn" data-gguide title="Afficher aussi tes évènements Google Agenda ici : les étapes à suivre">Relier Google Agenda : comment faire ?</button>`;
+      return;
+    }
     const quand = google.derniere_synchro ? `relu ${fmtAgo(google.derniere_synchro)}` : "pas encore relu";
     box.innerHTML = `<span class="ag-gdot">G</span><span class="x"><b>${esc(google.agenda_nom || "Google Agenda")}</b>
       ${google.erreur ? `<span class="ag-gerr">⚠ ${esc(google.erreur)}</span>` : `<small class="muted">· ${esc(quand)}${google.lecture_seule ? " · lecture seule" : ""}</small>`}
       ${!google.erreur && google.envoi && google.envoi.envoyes && Date.now() / 1000 - google.envoi.t < 3600
         ? `<small class="muted">· ${esc(google.envoi.message)}${google.envoi.restants ? ` (${google.envoi.restants} encore dans NEXUS)` : ""}</small>` : ""}</span>
-      <button class="btn" data-gsync title="Relire Google Agenda maintenant">⟳ Relire</button>`;
+      <button class="btn" data-gsync title="Relire Google Agenda maintenant">⟳ Relire</button>
+      <button class="btn" data-gguide title="Mode d'emploi : relier Google Agenda" aria-label="Mode d'emploi : relier Google Agenda">?</button>`;
   }
 
   function renderDay() {
@@ -528,6 +533,7 @@
     const del = ev.target.closest("[data-del]");
     if (del) { removeOcc(del.dataset.del); return; }
     if (ev.target.closest("[data-cancel]")) { editing = null; renderForm(); renderDay(); return; }
+    if (ev.target.closest("[data-gguide]")) { if (window.nxGuideGoogle) window.nxGuideGoogle.ouvrir(); return; }
     const gs = ev.target.closest("[data-gsync]");
     if (gs) {
       gs.disabled = true; gs.textContent = "⟳ Lecture…";

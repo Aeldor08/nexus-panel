@@ -202,6 +202,34 @@
 .ag-gsync .x { flex: 1; min-width: 0; }
 .ag-gsync .ag-gerr { color: var(--hot); }
 .ag-gsync[hidden] { display: none; }
+/* Mode d'emploi « Relier Google Agenda » (js/google-guide.js) : fenêtre des notes de version, étapes numérotées */
+.gg-dlg { width: min(720px, calc(100vw - 32px)); }
+.gg-dlg .ver-head h2 { display: flex; align-items: center; gap: 12px; font-size: 22px; letter-spacing: 3px; }
+.gg-dlg .ver-head .ag-gdot { width: 26px; height: 26px; font-size: 15px; flex: none; }
+.gg-body { font-size: 15px; line-height: 1.55; }
+.gg-etat { margin: 10px 0 4px; padding: 8px 12px; border-left: 3px solid var(--cyan); background: rgba(255, 255, 255, .03); }
+.gg-etat.ok { border-color: var(--green); }
+.gg-etapes { list-style: none; margin: 8px 0 0; padding: 0; }
+.gg-etape { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px dashed var(--track); }
+.gg-num { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--cyan); color: var(--cyan);
+  font-weight: 700; font-family: var(--mono, monospace); }
+.gg-etape.fait .gg-num { border-color: var(--green); color: var(--green); }
+.gg-txt { min-width: 0; overflow-wrap: break-word; }
+.gg-txt h3 { margin: 3px 0 6px; font-size: 17px; letter-spacing: 1px; }
+.gg-txt h3 small { font-size: 12px; font-weight: 400; color: var(--green); margin-left: 6px; text-transform: uppercase; letter-spacing: 1px; }
+.gg-etape.fait .gg-txt { opacity: .8; }
+.gg-txt ol { margin: 0; padding-left: 20px; }
+.gg-txt li { margin: 3px 0; }
+.gg-body code { font-family: var(--mono, monospace); color: var(--yellow); padding: 0 3px; background: rgba(255, 255, 255, .05);
+  overflow-wrap: anywhere; }
+.gg-body a { color: var(--cyan); }
+.gg-note { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
+.gg-pb { margin-top: 14px; }
+.gg-pb summary { cursor: pointer; font-weight: 700; }
+.gg-pb dl { margin: 8px 0 0; }
+.gg-pb dt { margin-top: 8px; font-weight: 700; overflow-wrap: break-word; }
+.gg-pb dd { margin: 2px 0 0 14px; color: var(--muted); }
+.gg-actions { margin-top: 16px; flex-wrap: wrap; }
 .ag-ev.g { box-shadow: inset 2px 0 0 #4c8bf5; padding-left: 6px; }
 .ag-gtag { color: #8fb4ff; white-space: nowrap; }
 .ag-ev a.del { text-decoration: none; }
