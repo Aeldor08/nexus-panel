@@ -31,6 +31,7 @@ Deux principes guident toutes les règles :
 | `static/js/philibert-oiseaux.js` | Les goélands de l'île : en vol (ailes à deux os) et posé sur la plage (pattes posées), cerveau (§ 16, version 6) |
 | `static/js/philibert-squelette.js` | Le squelette : le même dessin animé par des os (marche aux pieds posés, queue souple, tête, fanon, paupière), à la place des animations CSS (§ 16, version 4) |
 | `static/js/philibert-nature.js` | Les éléments de nature réalistes partagés par l'île et les mini-jeux (cocotier, nuages, goélands en vol et posés, frégate, crabe fantôme, crabe violoniste, papillons, rocher, noix de coco, feuilles, hibiscus, scarabée) |
+| `static/js/philibert-meteo.js` | Les effets de météo de l'île : étoiles filantes, éclairs de chaleur au large, coups de vent, air qui tremble, rayons sous les nuages, brume du matin, arc-en-ciel de lune, orage (conditions en tête du fichier ; animés par le moteur commun) |
 | `static/js/philibert-ile.js` | L'île (fenêtre), les soins, la boutique, la garde-robe, le carnet, les réglages |
 | `static/js/philibert-jeux.js` | Les quatre mini-jeux |
 | `static/js/philibert-icones.js` | Les icônes dessinées de l'île (actions, jauges, météo, saisons, son) |
@@ -50,8 +51,9 @@ Deux principes guident toutes les règles :
 - **Absence** : si personne ne s'est occupé de lui depuis plus de 8 h, tout baisse deux fois moins vite et les
   jauges ont des **planchers** (faim 20, bonheur 25, propreté 20, chaleur 20, énergie 20 ; santé jamais sous 5).
 - **Météo** de l'île : déterministe (même météo sur le PC et le téléphone), par tranches de 2 h : soleil, nuages,
-  pluie (jamais deux tranches de pluie de suite), arc-en-ciel la tranche qui suit une pluie. Les proportions
-  dépendent de la saison (ci-dessous).
+  pluie (jamais deux tranches de pluie de suite), arc-en-ciel la tranche qui suit une pluie, quand le soleil est
+  levé ; la nuit, seulement par pleine lune (lune éclairée à plus de 90 %) : un arc-en-ciel de lune, pâle. Les
+  proportions dépendent de la saison (ci-dessous).
 - **Saisons** : deux systèmes qui cohabitent (chiffres complets dans `docs/PHILIBERT-REGLES.md`).
   - **L'année de l'île** : printemps, été, saison des pluies, saison fraîche, qui se suivent **dans l'ordre**, comme
     une année en accéléré : **3 à 6 jours chacune** (au hasard, reproductible ; chaque île commence à une saison

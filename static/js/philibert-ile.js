@@ -21,6 +21,8 @@
   let e = null, cat = null, cleScene = "", feuille = null, message = "", messageT = 0, reaction = "", reactionT = 0, pollT = 0, flanerT = 0, flaneX = 50;
   let carnetOnglet = "historique", boutiqueOnglet = "nourriture", carnetDonnees = null, dernierAliment = "";
   const reduit = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // mode jeu de NEXUS : l'île se fige, sauf si le réglage « garder l'île animée pendant le mode jeu » est coché
+  const gm = () => document.body.classList.contains("gamemode") && !document.documentElement.classList.contains("phb-anim-jeu");
 
   const JAUGES = [
     ["faim", "Faim", "nourrir", "#3a9e4a"], ["bonheur", "Bonheur", "coeur", "#e0507a"], ["energie", "Énergie", "eclair", "#d69a0b"],
@@ -100,7 +102,7 @@
     }
     const niveau = () => .9 * volume("volume_ambiance");
     const voulu = () => !!(e && e.reglages.sons && e.reglages.ambiance !== false && volume("volume_ambiance") > 0 && dlg.open && !document.hidden
-      && !document.body.classList.contains("gamemode") && !document.documentElement.classList.contains("phb-anim-jeu") && !absent() && !reduit());
+      && !gm() && !absent() && !reduit());
     function bruit() {
       if (bruitBuf) return bruitBuf;
       const c = C(), n = c.sampleRate * 2, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
@@ -860,6 +862,9 @@
     // nuages : plus petits et plus plats vers l'horizon (perspective)
     const nbNuages = met === "pluie" ? 7 : met === "nuages" ? 6 : 3;
     const V = vent(e);
+    // effets de météo (étoiles filantes, orage, coups de vent, brume du matin… : js/philibert-meteo.js)
+    const MT = window.PhilibertMeteo ? window.PhilibertMeteo.calques({ ph, met, nuit, sa: P.sa, sp: P.sp, heure: e.ciel.heure, S, vf: V.f, vd: V.d }) : null;
+    const mc = k => MT ? MT[k] : "";
     const cn = met === "pluie" ? COUL_NUAGE.pluie : nuit ? COUL_NUAGE.nuit : ph === "jour" ? (met === "nuages" ? COUL_NUAGE.nuages : COUL_NUAGE.jour) : COUL_NUAGE.rose;
     const nuages = Array.from({ length: nbNuages }, (_, i) => {
       const top = 9 + (i * 37) % 27, larg = 13 + (36 - top) * .5 + (i * 7) % 6;
@@ -922,14 +927,14 @@
     const bois = `<linearGradient id="phbd-bois" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${nuit ? "#2e241c" : "#6b4a2a"}"/><stop offset=".45" stop-color="${nuit ? "#4a3a2c" : "#a87a4a"}"/><stop offset="1" stop-color="${nuit ? "#2a2018" : "#5a3d22"}"/></linearGradient>`;
     return `
       <div class="phb-l phb-l-ciel" style="background:linear-gradient(${P.c[0]}, ${P.c[1]} 29%, ${P.c[2]} 48.5%, ${P.c[2]} 51%)"></div>
-      ${nuit && met !== "pluie" ? etoiles() : ""}${forceLune ? `<div class="phb-l phb-aureole" style="--x:${(S.x / 10).toFixed(1)}%;--y:${(S.y / 5).toFixed(1)}%;--k:${forceLune}" aria-hidden="true"></div>` : ""}${met === "pluie" ? "" : astre(e, P, S)}
-      <svg class="phb-l" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+      ${nuit && met !== "pluie" ? etoiles() : ""}${forceLune ? `<div class="phb-l phb-aureole" style="--x:${(S.x / 10).toFixed(1)}%;--y:${(S.y / 5).toFixed(1)}%;--k:${forceLune}" aria-hidden="true"></div>` : ""}${met === "pluie" ? "" : astre(e, P, S)}${mc("ciel")}
+      <svg class="phb-l" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">${mc("mirage") ? `<defs>${mc("mirage")}</defs>` : ""}
         ${met === "arc" && !nuit ? `<defs><radialGradient id="phbd-arc" cx="500" cy="560" r="520" gradientUnits="userSpaceOnUse">
           <stop offset=".78" stop-color="#9b6bff" stop-opacity="0"/><stop offset=".8" stop-color="#8a5cff" stop-opacity=".35"/><stop offset=".83" stop-color="#4a8dff" stop-opacity=".4"/>
           <stop offset=".86" stop-color="#4fd06a" stop-opacity=".4"/><stop offset=".89" stop-color="#ffe45a" stop-opacity=".45"/><stop offset=".915" stop-color="#ff9a3a" stop-opacity=".42"/>
           <stop offset=".94" stop-color="#ff4a3a" stop-opacity=".38"/><stop offset=".97" stop-color="#ff4a3a" stop-opacity="0"/></radialGradient></defs>
           <rect x="0" y="0" width="1000" height="252" fill="url(#phbd-arc)"/>` : ""}
-        <g>
+        <g${mc("mirage") ? ' filter="url(#phbm-mi)"' : ""}>
           <path d="M758 253 C786 238 816 231 842 232 C868 233 892 242 910 253 Z" fill="${melange(nuit ? "#1f3a2e" : ph === "coucher" ? "#343a30" : "#5f8a4a", P.c[2], ph === "coucher" ? .25 : .45)}"/>
           <path d="M766 253 C800 249 868 249 904 253 Z" fill="${melange(P.sable[1], P.c[2], .45)}"/>
           <g opacity=".8">${N.cocotierLoin(784, 247, 22, [melange(nuit ? "#1f3a2e" : ph === "coucher" ? "#2e3428" : "#4f7a3c", P.c[2], .4), melange(nuit ? "#2a2420" : ph === "coucher" ? "#2a2420" : "#6f5a44", P.c[2], .4)], -.15)}
@@ -939,7 +944,7 @@
           ${nuit ? `<rect x="840" y="239.5" width="4" height="4" fill="#ffd27a"/><circle cx="842" cy="241.5" r="7" fill="#ffd27a" opacity=".2"/>` : `<rect x="840" y="239.5" width="4" height="4" fill="${melange("#4a3a2a", P.c[2], .35)}"/>`}
         </g>
       </svg>
-      <div class="phb-l phb-nuages" aria-hidden="true">${nuages}</div>
+      <div class="phb-l phb-nuages" aria-hidden="true">${nuages}</div>${mc("nuages")}
       ${jourSec ? `<div class="phb-l phb-mouettes" aria-hidden="true">${[0, 1].map(i => OI
         ? `<div class="phb-mouette js" data-oiseau="vol" data-x="${[24, 66][i]}" data-y="${[28, 35][i]}">${OI.svgVol("phbd-go" + i)}</div>`
         : `<div class="phb-mouette" style="top:${22 + i * 8}%;--d:${30 + i * 9}s;--r:-${i * 11}s">${N.goeland("phbd-go" + i)}</div>`).join("")}
@@ -966,7 +971,7 @@
       ${reflets}
       <svg class="phb-l phb-miroite" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path d="${crete2}" stroke="#fff" stroke-opacity="${nuit ? .1 : .26}" stroke-width="1" fill="none"/></svg>
       ${HO ? `<canvas class="phb-l phb-houle" data-houle data-crete="${nuit ? "#c8d7ff" : ph === "jour" ? "#ffffff" : "#ffe2c4"}" data-creux="${P.mer[1]}" data-ecume="${nuit ? "#dce6ff" : "#ffffff"}"${nuit ? ` data-nuit data-lune="${S.x.toFixed(0)},${S.y.toFixed(0)},${forceLune}"${deco.has("phare") ? ' data-phare="55,267,338"' : ""}` : ""} aria-hidden="true"></canvas>` : ""}
-      <svg class="phb-l phb-ecume${HO ? " sync" : ""}" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+      ${mc("mer")}<svg class="phb-l phb-ecume${HO ? " sync" : ""}" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
         <path d="${ILE}" ${autour(1.028, 1.085)} fill="#effcf8" opacity=".35"/>
         <path d="${ecume(1.026, 1.08, 1, 150)}" fill="#fff" opacity="${nuit ? .5 : .9}"/>
         <path d="${ecume(1.05, 1.16, .6, 90)}" fill="#fff" opacity="${nuit ? .25 : .5}"/>
@@ -1423,7 +1428,7 @@
       <div class="phb-l phb-brume" aria-hidden="true"></div><div class="phb-l phb-pluie" aria-hidden="true"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none">${gouttes()}</svg></div>` : ""}
       ${P.sp === "brumes" && met !== "pluie" ? `<div class="phb-l phb-brume phb-brume-saison" aria-hidden="true"></div>` : ""}
       ${nuit && TX ? `<div class="phb-l phb-grain" style="background-image:url(${window.PhilibertTextures.image("grain", 128)})" aria-hidden="true"></div>` : ""}
-      ${lumiereScene(P, S)}
+      ${mc("dessus")}${lumiereScene(P, S)}
       <div class="phb-l phb-nuit" style="--o-on:${nuit ? .2 : ph === "coucher" ? .1 : ph === "aube" ? .08 : 0};--o-off:${nuit ? .34 : ph === "coucher" ? .1 : ph === "aube" ? .08 : 0}" aria-hidden="true"></div>
       ${absent() ? `<div class="phb-l phb-pancarte" role="status"><div>${e.veto
         ? `<b>Philibert se repose chez le vétérinaire</b><span>retour dans ${fmtH(e.veto.reste_s)} · la tortue s'occupe bien de lui</span>`
@@ -1454,6 +1459,7 @@
       if (window.PhilibertOiseaux) window.PhilibertOiseaux.animer(dec);                 // goélands vivants (moteur commun)
       if (window.PhilibertCocotier) window.PhilibertCocotier.animer(dec);               // palmes vivantes (moteur commun)
       if (window.PhilibertVagues) window.PhilibertVagues.animer(dec);                   // houle et vague qui déferle (moteur commun)
+      if (window.PhilibertMeteo) window.PhilibertMeteo.animer(dec);                     // étoiles filantes, éclairs, rafales (moteur commun)
       cleScene = cle;
       const P = palette(e);           // bandes de part et d'autre de la scène (écran large) : même ciel et même mer
       sc.parentElement.style.background = `linear-gradient(${P.c[0]}, ${P.c[1]} 29%, ${P.c[2]} 48.5%, ${melange(P.mer[0], P.c[2], .35)} 50%, ${P.mer[0]} 54%, ${P.mer[1]})`;
@@ -1499,7 +1505,7 @@
 
   // ---- petits effets (cœurs, gouttes, miettes, étoiles, coquillages) qui partent de sa tête ----
   function effet(type, n = 6) {
-    if (reduit() || document.body.classList.contains("gamemode") && !document.documentElement.classList.contains("phb-anim-jeu") || !e || absent()) return;
+    if (reduit() || gm() || !e || absent()) return;
     const box = dlg.querySelector(".phb-effets");
     if (!box) return;
     const p = place(e, reaction), g = dlg.querySelector(".phb-perso").classList.contains("gauche");
@@ -1591,7 +1597,7 @@
     clearTimeout(flanerT);
     if (!dlg.open) return;
     flanerT = setTimeout(flaner, 4000 + Math.random() * 5000);
-    if (!e || document.hidden || document.body.classList.contains("gamemode") && !document.documentElement.classList.contains("phb-anim-jeu") || reduit()) return;
+    if (!e || document.hidden || gm() || reduit()) return;
     if (e.position !== "plage" || e.dort || e.stade === "oeuf" || reaction || trajet || feuille === "jeu" || absent()) return;
     const perso = dlg.querySelector(".phb-perso");
     const r = Math.random();
@@ -1628,7 +1634,7 @@
   function tete() {
     const met = e.ciel.phase === "nuit" ? (e.ciel.meteo === "pluie" ? "pluie" : e.ciel.meteo === "nuages" ? "nuage" : "lune") : ICO_METEO[e.ciel.meteo];
     const metTxt = { aube: "Aube", jour: "Jour", coucher: "Coucher de soleil", nuit: "Nuit" }[e.ciel.phase] + " · " +
-      (e.ciel.phase === "nuit" ? { soleil: "étoilée", nuages: "nuageuse", pluie: "pluie", arc: "étoilée" } : { soleil: "soleil", nuages: "nuageux", pluie: "pluie", arc: "arc-en-ciel" })[e.ciel.meteo];
+      (e.ciel.phase === "nuit" ? { soleil: "étoilée", nuages: "nuageuse", pluie: "pluie", arc: "arc-en-ciel de lune" } : { soleil: "soleil", nuages: "nuageux", pluie: "pluie", arc: "arc-en-ciel" })[e.ciel.meteo];
     return `${medaillon(e)}
       <div class="phb-titres"><h2 id="phb-titre">${esc(e.titre)}</h2>
         <div class="phb-puces">${e.stade === "oeuf" ? `<span>Œuf</span>` : `<span>${esc(e.stade_nom)}</span><span>${age(e.age_jours)}</span><span>${poids(e.poids_g)}${e.ventre_rond ? " · ventre rond" : ""}</span>`}</div></div>
@@ -1985,7 +1991,7 @@
   // ---- trajets animés : aller se baigner, grimper dans le palmier ou en redescendre ----
   // Pendant un trajet, rendreScene ne replace pas Philibert ; tout s'arrête proprement si la fenêtre se ferme.
   let trajet = null, posPrec = null, finTrajet = Promise.resolve(), secherT = 0;
-  const peutAnimer = () => dlg.open && !document.hidden && !reduit() && !document.body.classList.contains("gamemode") && !document.documentElement.classList.contains("phb-anim-jeu");
+  const peutAnimer = () => dlg.open && !document.hidden && !reduit() && !gm();
   const attendre = ms => new Promise(ok => setTimeout(ok, ms));
   const posActuelle = perso => [parseFloat(perso.style.getPropertyValue("--x")) || flaneX, parseFloat(perso.style.getPropertyValue("--y")) || 87];
   function aller(perso, x, y, rot, s) {

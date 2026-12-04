@@ -1661,21 +1661,46 @@ ok("focus=True" in _lan and "focus=not" not in _lan and "WS_EX_NOACTIVATE" in _l
    "fenêtre native toujours activable (lancée réduite au démarrage de Windows, elle prend le clavier et repasse devant)")
 
 
-# pas d'arc-en-ciel la nuit (il lui faut le soleil) ; le jour, il suit toujours une pluie
+# pas d'arc-en-ciel la nuit (il lui faut le soleil) : seulement un arc-en-ciel de lune, par pleine lune ; il suit
+# toujours une pluie
 _mf, P.METEO_FORCEE = P.METEO_FORCEE, None
-_arcs_nuit = _arcs_jour = 0
-for _g in ("a", "b", "c", "d"):
-    for _k in range(40 * 24):
+_arcs_nuit = _arcs_jour = _arcs_sans_lune = 0
+for _g in ("a", "b", "c", "d", "e", "f"):
+    for _k in range(120 * 24):
         _t = 1_700_000_000 + _k * 3600
         if P.meteo(_t, _g) == "arc":
             if P.phase_du_ciel(_t) == "nuit":
                 _arcs_nuit += 1
+                _arcs_sans_lune += not P.pleine_lune(_t)
             else:
                 _arcs_jour += 1
 P.METEO_FORCEE = _mf
-ok(_arcs_nuit == 0 and _arcs_jour > 0, f"arc-en-ciel seulement quand le soleil est levé ({_arcs_jour} heures de jour, 0 la nuit)")
+ok(_arcs_sans_lune == 0 and _arcs_jour > 0 and _arcs_jour > 5 * _arcs_nuit,
+   f"arc-en-ciel le jour ({_arcs_jour} heures) ; la nuit, seulement par pleine lune et rare ({_arcs_nuit} heures)")
+ok(P.pleine_lune(86400 * (10962.76 + 29.530589 * 600.5)) and not P.pleine_lune(86400 * (10962.76 + 29.530589 * 600)),
+   "pleine lune : même calcul de phase que l'île")
 _ile3 = (BASE / "static" / "js" / "philibert-ile.js").read_text(encoding="utf-8")
-ok('met === "arc" && !nuit' in _ile3, "l'île ne dessine jamais d'arc-en-ciel la nuit")
+ok('met === "arc" && !nuit' in _ile3 and 'arc: "arc-en-ciel de lune"' in _ile3, "la nuit, l'île dessine un arc-en-ciel de lune, jamais l'arc coloré")
+
+# effets de météo (js/philibert-meteo.js) : posés par l'île, animés par le moteur commun (donc figés en mode jeu,
+# en pause pendant un mini-jeu, onglet caché ou « réduire les animations »)
+_met = (BASE / "static" / "js" / "philibert-meteo.js").read_text(encoding="utf-8")
+_idx = (BASE / "static" / "index.html").read_text(encoding="utf-8")
+_ordre = [_idx.find(f"/static/js/{f}.js") for f in ("philibert-moteur", "philibert-meteo", "philibert-ile")]
+ok(-1 not in _ordre and _ordre == sorted(_ordre), "philibert-meteo.js chargé après le moteur et avant l'île")
+ok(all(k in _met for k in ("filantes:", "eclairsLoin:", "vent:", "mirage:", "percee:", "brume:", "arcLune:", "orage:")),
+   "huit effets de météo : étoiles filantes, éclairs au loin, coups de vent, air qui tremble, rayons, brume, arc de lune, orage")
+ok("PhilibertMeteo.calques(" in _ile3 and "PhilibertMeteo.animer(dec)" in _ile3 and all(f'mc("{k}")' in _ile3 for k in ("ciel", "nuages", "mer", "dessus", "mirage")),
+   "l'île pose les calques de météo à leur place dans le décor")
+ok("Mo.ajouter(" in _met and "Mo.visible(" in _met and "setTimeout" not in _met and "requestAnimationFrame" not in _met and ".animate(" not in _met,
+   "les effets au hasard passent tous par la boucle du moteur (rien qui tourne à part)")
+ok(len(set(re.findall(r'id="(phbm-[a-z]+)"', _met))) == len(re.findall(r'id="(phbm-[a-z]+)"', _met)), "effets de météo : identifiants SVG uniques")
+_css = (BASE / "static" / "philibert.css").read_text(encoding="utf-8")
+ok(".phb-meteo { pointer-events: none; }" in _css and "@keyframes phb-m-brume" in _css, "effets de météo : styles (clics qui traversent, brume qui glisse)")
+# réglage « garder l'île animée » : il ne doit jamais couper le son ni les trajets hors du mode jeu
+ok('!document.body.classList.contains("gamemode") && !document.documentElement.classList.contains("phb-anim-jeu")' not in _ile3
+   and "const gm = () =>" in _ile3 and "&& !gm() && !absent()" in _ile3 and "!reduit() && !gm();" in _ile3,
+   "garder l'île animée : son d'ambiance et trajets (bain, palmier) toujours actifs hors du mode jeu")
 
 print(f"\n{passed} tests réussis, {failed} échec(s)")
 sys.exit(1 if failed else 0)

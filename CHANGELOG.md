@@ -8,8 +8,16 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Ajouté
+- **Nouvelle météo sur l'île de Philibert** : étoiles filantes les nuits claires (bien plus pendant la ponte des
+  tortues), éclairs de chaleur au large, coups de vent qui font filer sable et feuilles, air qui tremble au-dessus de
+  l'eau en plein soleil, rayons de soleil sous les nuages, brume rose du matin sur la mer, orages avec éclairs, et
+  parfois un arc-en-ciel de lune après une pluie de pleine lune
+
 ### Corrigé
 - Plus d'arc-en-ciel la nuit sur l'île de Philibert : après une pluie nocturne, le ciel se dégage simplement
+- Avec « Garder l'île animée pendant le mode jeu » coché, l'ambiance sonore et les trajets de Philibert (baignade,
+  palmier) ne s'arrêtent plus hors du mode jeu
 
 ## [1.15.2] - 2026-12-03 - Fluide et au premier plan
 

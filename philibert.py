@@ -347,8 +347,9 @@ def _ciel_brut(graine: str, bloc: int) -> str:
 
 
 def meteo(t: float, graine: str) -> str:
-    """soleil, nuages, pluie ou arc (arc-en-ciel : la tranche de 2 h qui suit une pluie, seulement quand le soleil est
-    levé : la nuit, ciel dégagé). Jamais deux pluies de suite."""
+    """soleil, nuages, pluie ou arc (arc-en-ciel : la tranche de 2 h qui suit une pluie, quand le soleil est levé ;
+    la nuit, seulement par pleine lune : un arc-en-ciel de lune, pâle et presque blanc ; sinon ciel dégagé).
+    Jamais deux pluies de suite."""
     if METEO_FORCEE:
         return METEO_FORCEE
     b = int(t // (2 * H))
@@ -361,9 +362,15 @@ def meteo(t: float, graine: str) -> str:
     c = _ciel_brut(graine, b)
     if c == "pluie":
         c = "nuages"
-    if c == "soleil" and pluie(b - 1) and phase_du_ciel(t) != "nuit":  # un arc-en-ciel a besoin du soleil
+    if c == "soleil" and pluie(b - 1) and (phase_du_ciel(t) != "nuit" or pleine_lune(t)):  # il lui faut le soleil (ou la pleine lune)
         return "arc"
     return c
+
+
+def pleine_lune(t: float) -> bool:
+    """La lune presque pleine (plus de 90 % éclairée) : même calcul de phase que l'île (js/philibert-ile.js)."""
+    p = ((t / 86400 - 10962.76) / 29.530589) % 1
+    return (1 - math.cos(2 * math.pi * p)) / 2 > 0.9
 
 
 # --------------------------------------------------------------------------- #

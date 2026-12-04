@@ -844,3 +844,12 @@ button.phb-carte:hover:not(:disabled) { transform: translateY(-2px); box-shadow:
 .phb-perso.grimpe { --phb-cycle: .5s; }
 .phb-perso.grimpe .phb-ombre { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .phb-eau i { animation: none; opacity: .5; } }
+
+/* ---------- effets de météo (js/philibert-meteo.js) : rayons qui respirent, lumière sur l'eau, brume qui glisse ---------- */
+.phb-meteo { pointer-events: none; }
+.phbm-rayon { animation: phb-m-rayon 7s ease-in-out infinite alternate; }
+@keyframes phb-m-rayon { from { opacity: .25; } to { opacity: 1; } }
+.phb-meteo-tache ellipse { animation: phb-m-tache 7s ease-in-out infinite alternate; }
+@keyframes phb-m-tache { from { opacity: .5; } to { opacity: 1; } }
+.phb-meteo-brume ellipse { animation: phb-m-brume 26s ease-in-out infinite alternate; }
+@keyframes phb-m-brume { from { transform: translateX(-40px); opacity: .75; } to { transform: translateX(50px); opacity: 1; } }
