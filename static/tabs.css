@@ -144,8 +144,32 @@
 .tag { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; padding: 1px 5px; margin-left: 6px;
   border: 1px solid var(--track); color: var(--muted); font-weight: 400; }
 .tag.box { border-color: var(--yellow); color: var(--yellow); } .tag.me { border-color: var(--cyan); color: var(--cyan); }
+.tag { display: inline-block; white-space: nowrap; }
 .outage { font-size: 15px; padding: 6px 0; border-bottom: 1px dashed var(--track); display: flex; justify-content: space-between; gap: 10px; }
 .table-wrap { overflow-x: auto; }
+.tbl td.ap-mac { white-space: nowrap; }
+.tbl td.ap-resume { display: none; }
+/* Appareils connectés dans une case étroite (demi-écran, téléphone : moins de 620 px) : une ligne par appareil
+   avec le nom et ✎ ✕, puis IP, MAC, ping et « vu » en petit en dessous, chacun sans couper au milieu. */
+.c-appareils { container: appareils / inline-size; }
+@container appareils (max-width: 620px) {
+  .c-appareils h2 { flex-wrap: wrap; row-gap: 2px; }
+  .c-appareils h2 small { flex-basis: 100%; margin-left: 0; white-space: normal; }
+  .c-appareils .tbl thead { display: none; }
+  .c-appareils .tbl tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "dot name acts" ". info acts"; column-gap: 10px; align-items: center;
+    padding: 8px 4px; border-bottom: 1px dashed var(--track); }
+  .c-appareils .tbl td { display: block; padding: 0; border: 0; }
+  .c-appareils .tbl td.ap-dot { grid-area: dot; }
+  .c-appareils .tbl td.name { grid-area: name; min-width: 0; overflow-wrap: anywhere; }
+  .c-appareils .tbl td.ap-acts { grid-area: acts; }
+  .c-appareils .tbl td.ap-info { display: none; }
+  .c-appareils .tbl td.ap-resume { grid-area: info; display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 3px;
+    font-size: 13px; color: var(--muted); }
+  .c-appareils .tbl td.ap-resume span { white-space: nowrap; }
+  .c-appareils .tbl td.ap-resume i { font-style: normal; opacity: .75; }
+  .c-appareils .tbl td.empty { grid-column: 1 / -1; }
+}
 
 /* ---------- Agenda ---------- */
 .agenda { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }

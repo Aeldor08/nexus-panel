@@ -22,7 +22,7 @@
       </div>
     </div>
     <section class="row2">
-      <div class="card c-net">
+      <div class="card c-net c-appareils">
         <h2>Appareils connectés <small id="d-sub"></small></h2>
         <div class="form-row" style="margin-bottom:10px">
           <button class="btn big" id="d-scan">Scanner maintenant</button>
@@ -214,13 +214,14 @@
       const sub = x.label && x.hostname ? `<br><small>${esc(x.hostname)}</small>` : "";
       const tags = (x.is_gateway ? `<span class="tag box">box</span>` : "") + (x.is_self ? `<span class="tag me">ce PC</span>` : "")
         + (x.private_mac ? `<span class="tag">MAC privée</span>` : "");
+      const ip = esc(x.ip || "–"), mac = esc(x.mac.startsWith("ip:") ? "–" : x.mac.toUpperCase());
+      const ping = x.rtt != null ? ms(x.rtt) + "&nbsp;ms" : "–", vu = x.online ? "en ligne" : fmtAgo(x.last_seen);
       return `<tr class="${x.online ? "" : "off"}">
-        <td><span class="dot ${x.online ? "on" : ""}"></span></td>
+        <td class="ap-dot"><span class="dot ${x.online ? "on" : ""}"></span></td>
         <td class="name">${esc(name)}${tags}${sub}</td>
-        <td>${esc(x.ip || "–")}</td><td>${esc(x.mac.startsWith("ip:") ? "–" : x.mac.toUpperCase())}</td>
-        <td>${x.rtt != null ? ms(x.rtt) + " ms" : "–"}</td>
-        <td>${x.online ? "en ligne" : fmtAgo(x.last_seen)}</td>
-        <td style="white-space:nowrap"><button class="edit" data-mac="${esc(x.mac)}" title="Renommer">✎</button>
+        <td class="ap-info">${ip}</td><td class="ap-info ap-mac">${mac}</td><td class="ap-info">${ping}</td><td class="ap-info">${vu}</td>
+        <td class="ap-resume"><span><i>IP</i> ${ip}</span>${mac !== "–" ? `<span><i>MAC</i> ${mac}</span>` : ""}<span><i>Ping</i> ${ping}</span><span>${vu}</span></td>
+        <td class="ap-acts" style="white-space:nowrap"><button class="edit" data-mac="${esc(x.mac)}" title="Renommer">✎</button>
           ${x.online ? "" : `<button class="del" data-forget="${esc(x.mac)}" title="Oublier cet appareil">✕</button>`}</td></tr>`;
     }).join("") || `<tr><td colspan="7" class="empty">${lan.scanning ? "Premier scan en cours…" : "Aucun appareil"}</td></tr>`;
   }
