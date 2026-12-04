@@ -8,6 +8,9 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Corrigé
+- Plus d'arc-en-ciel la nuit sur l'île de Philibert : après une pluie nocturne, le ciel se dégage simplement
+
 ## [1.15.2] - 2026-12-03 - Fluide et au premier plan
 
 ### Ajouté

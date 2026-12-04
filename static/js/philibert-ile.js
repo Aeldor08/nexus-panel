@@ -924,7 +924,7 @@
       <div class="phb-l phb-l-ciel" style="background:linear-gradient(${P.c[0]}, ${P.c[1]} 29%, ${P.c[2]} 48.5%, ${P.c[2]} 51%)"></div>
       ${nuit && met !== "pluie" ? etoiles() : ""}${forceLune ? `<div class="phb-l phb-aureole" style="--x:${(S.x / 10).toFixed(1)}%;--y:${(S.y / 5).toFixed(1)}%;--k:${forceLune}" aria-hidden="true"></div>` : ""}${met === "pluie" ? "" : astre(e, P, S)}
       <svg class="phb-l" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
-        ${met === "arc" ? `<defs><radialGradient id="phbd-arc" cx="500" cy="560" r="520" gradientUnits="userSpaceOnUse">
+        ${met === "arc" && !nuit ? `<defs><radialGradient id="phbd-arc" cx="500" cy="560" r="520" gradientUnits="userSpaceOnUse">
           <stop offset=".78" stop-color="#9b6bff" stop-opacity="0"/><stop offset=".8" stop-color="#8a5cff" stop-opacity=".35"/><stop offset=".83" stop-color="#4a8dff" stop-opacity=".4"/>
           <stop offset=".86" stop-color="#4fd06a" stop-opacity=".4"/><stop offset=".89" stop-color="#ffe45a" stop-opacity=".45"/><stop offset=".915" stop-color="#ff9a3a" stop-opacity=".42"/>
           <stop offset=".94" stop-color="#ff4a3a" stop-opacity=".38"/><stop offset=".97" stop-color="#ff4a3a" stop-opacity="0"/></radialGradient></defs>

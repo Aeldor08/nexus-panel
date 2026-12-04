@@ -347,7 +347,8 @@ def _ciel_brut(graine: str, bloc: int) -> str:
 
 
 def meteo(t: float, graine: str) -> str:
-    """soleil, nuages, pluie ou arc (arc-en-ciel : la tranche de 2 h qui suit une pluie). Jamais deux pluies de suite."""
+    """soleil, nuages, pluie ou arc (arc-en-ciel : la tranche de 2 h qui suit une pluie, seulement quand le soleil est
+    levé : la nuit, ciel dégagé). Jamais deux pluies de suite."""
     if METEO_FORCEE:
         return METEO_FORCEE
     b = int(t // (2 * H))
@@ -360,7 +361,9 @@ def meteo(t: float, graine: str) -> str:
     c = _ciel_brut(graine, b)
     if c == "pluie":
         c = "nuages"
-    return "arc" if c == "soleil" and pluie(b - 1) else c
+    if c == "soleil" and pluie(b - 1) and phase_du_ciel(t) != "nuit":  # un arc-en-ciel a besoin du soleil
+        return "arc"
+    return c
 
 
 # --------------------------------------------------------------------------- #

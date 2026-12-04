@@ -1660,5 +1660,22 @@ ok('data-phb-r="${k}"' in _ile2 and 'chk("anim_mode_jeu"' in _ile2 and "phb-anim
 ok("focus=True" in _lan and "focus=not" not in _lan and "WS_EX_NOACTIVATE" in _lan,
    "fenêtre native toujours activable (lancée réduite au démarrage de Windows, elle prend le clavier et repasse devant)")
 
+
+# pas d'arc-en-ciel la nuit (il lui faut le soleil) ; le jour, il suit toujours une pluie
+_mf, P.METEO_FORCEE = P.METEO_FORCEE, None
+_arcs_nuit = _arcs_jour = 0
+for _g in ("a", "b", "c", "d"):
+    for _k in range(40 * 24):
+        _t = 1_700_000_000 + _k * 3600
+        if P.meteo(_t, _g) == "arc":
+            if P.phase_du_ciel(_t) == "nuit":
+                _arcs_nuit += 1
+            else:
+                _arcs_jour += 1
+P.METEO_FORCEE = _mf
+ok(_arcs_nuit == 0 and _arcs_jour > 0, f"arc-en-ciel seulement quand le soleil est levé ({_arcs_jour} heures de jour, 0 la nuit)")
+_ile3 = (BASE / "static" / "js" / "philibert-ile.js").read_text(encoding="utf-8")
+ok('met === "arc" && !nuit' in _ile3, "l'île ne dessine jamais d'arc-en-ciel la nuit")
+
 print(f"\n{passed} tests réussis, {failed} échec(s)")
 sys.exit(1 if failed else 0)
