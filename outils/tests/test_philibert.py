@@ -410,12 +410,21 @@ dessin_js = (BASE / "static" / "js" / "philibert-dessin.js").read_text(encoding=
 ile_js = (BASE / "static" / "js" / "philibert-ile.js").read_text(encoding="utf-8")
 acc = {k: o["emplacement"] for k, o in P.OBJETS.items() if o["type"] == "accessoire"}
 ok(all(f'p.{e} === "{k}"' in dessin_js for k, e in acc.items()), "chaque accessoire est dessiné sur Philibert")
-_ids = re.findall(r'id="\$\{u\}-([\w-]+)"', dessin_js) + re.findall(r'degradeLumiere\(`\$\{u\}-([\w-]+)`', dessin_js)
-ok("lu" in _ids and _ids.count("lu") == 1 and _ids.count("cp") == 1 and _ids.count("ls") == 1,
-   "les verres des lunettes de soleil et les perles de la couronne de corail ont leur propre dégradé (pas celui du corps)")
+_ids = re.findall(r'id="\$\{u\}-([\w-]+)"', dessin_js) + re.findall(r"degradeLumiere\(`\$\{u\}-([\w-]+)`", dessin_js)
+ok(
+    "lu" in _ids and _ids.count("lu") == 1 and _ids.count("cp") == 1 and _ids.count("ls") == 1,
+    "les verres des lunettes de soleil et les perles de la couronne de corail ont leur propre dégradé (pas celui du corps)",
+)
 _squel = (BASE / "static" / "js" / "philibert-squelette.js").read_text(encoding="utf-8")
-ok("TOUR = {" in dessin_js and "derriere: 32.6" in dessin_js and "couDos" in dessin_js and '${m.acc.couDos}</g>\n        <g class="phb-tete">' in dessin_js and "<g class=\"phb-r-cou\" transform=\"${g.cou}\"><g transform=\"${m.teteEch}\">${m.acc.couDos}" in _squel and "querySelectorAll(\".phb-r-cou\")" in _squel,
-   "les colliers sont attachés à la base du cou, pendentif derrière le fanon (dessin fixe et squelette)")
+ok(
+    "TOUR = {" in dessin_js
+    and "derriere: 32.6" in dessin_js
+    and "couDos" in dessin_js
+    and '${m.acc.couDos}</g>\n        <g class="phb-tete">' in dessin_js
+    and '<g class="phb-r-cou" transform="${g.cou}"><g transform="${m.teteEch}">${m.acc.couDos}' in _squel
+    and 'querySelectorAll(".phb-r-cou")' in _squel,
+    "les colliers sont attachés à la base du cou, pendentif derrière le fanon (dessin fixe et squelette)",
+)
 ok(all(f"      {k}: () =>" in ile_js for k in acc), "chaque accessoire a son icône dans la boutique")
 ok(
     all(k in acc for k in ("melon", "haut_de_forme", "frangipanier", "couronne_corail", "lunettes_rondes", "lunettes_or", "dent_requin", "jade")),
@@ -805,14 +814,22 @@ for sa in P.ANNEE:
     recettes[sa] = [P.meteo(T0 + k * 2 * H, "graine-test") for k in range(1500)]
 P.SAISON_FORCEE = None
 compte = {sa: {m: L.count(m) for m in P.METEOS} for sa, L in recettes.items()}
-ok(compte["ete"]["brume"] == 0 and compte["hiver"]["brume"] > compte["printemps"]["brume"] > compte["automne"]["brume"],
-   f"brume : surtout en saison fraîche, jamais l'été ({compte['hiver']['brume']} / {compte['printemps']['brume']} / {compte['automne']['brume']} / 0)")
+ok(
+    compte["ete"]["brume"] == 0 and compte["hiver"]["brume"] > compte["printemps"]["brume"] > compte["automne"]["brume"],
+    f"brume : surtout en saison fraîche, jamais l'été ({compte['hiver']['brume']} / {compte['printemps']['brume']} / {compte['automne']['brume']} / 0)",
+)
 ok(compte["ete"]["soleil"] > compte["hiver"]["soleil"] > compte["automne"]["soleil"], "grand soleil surtout l'été, rare en saison des pluies")
-ok(compte["automne"]["orage"] + compte["automne"]["pluie"] > 1.6 * (compte["printemps"]["orage"] + compte["printemps"]["pluie"]), "saison des pluies : bien plus d'averses et d'orages qu'au printemps")
+ok(
+    compte["automne"]["orage"] + compte["automne"]["pluie"] > 1.6 * (compte["printemps"]["orage"] + compte["printemps"]["pluie"]),
+    "saison des pluies : bien plus d'averses et d'orages qu'au printemps",
+)
 ok(all(compte[sa]["vent"] > 0 for sa in P.ANNEE), "du grand vent dans toutes les saisons")
 P.SAISON_FORCEE = "ete"
 pv = P.prevision(T0, "graine-test", 12)
-ok(pv and all(set(x) == {"h", "meteo"} and 0 <= x["h"] < 24 and x["meteo"] in P.METEOS for x in pv), "prévision : les prochains changements de météo (heure locale)")
+ok(
+    pv and all(set(x) == {"h", "meteo"} and 0 <= x["h"] < 24 and x["meteo"] in P.METEOS for x in pv),
+    "prévision : les prochains changements de météo (heure locale)",
+)
 ok(all(a["meteo"] != b["meteo"] for a, b in zip(pv, pv[1:])), "prévision : seulement quand la météo change")
 P.SAISON_FORCEE = None
 # la chaleur suit la météo du moment
@@ -830,8 +847,13 @@ ok(temps["soleil"] - temps["orage"] >= 10, f"sous l'orage il fait bien plus frai
 P.METEO_FORCEE = "brume"
 e = p.etat()
 ok(
-    e["ciel"]["meteo"] == "brume" and e["ciel"]["saison"] == "printemps" and "saison_ile" not in e["ciel"] and isinstance(e["ciel"]["prevision"], list)
-    and e["promo"] == "fleur_pissenlit" and e["promo2"] == "hibiscus" and not any(k for k in e["ciel"] if "reste" in k or "fin" in k),
+    e["ciel"]["meteo"] == "brume"
+    and e["ciel"]["saison"] == "printemps"
+    and "saison_ile" not in e["ciel"]
+    and isinstance(e["ciel"]["prevision"], list)
+    and e["promo"] == "fleur_pissenlit"
+    and e["promo2"] == "hibiscus"
+    and not any(k for k in e["ciel"] if "reste" in k or "fin" in k),
     "la page reçoit la saison, la météo, la prévision et les deux produits de saison (jamais la fin de la saison)",
 )
 p.s["coquillages"] = 10
@@ -1469,7 +1491,8 @@ ok(
 # D5 : décor des saisons de l'île (choisis en quatre tours)
 ok(
     "const DecorIle = (() => {" in ile_js
-    and "DecorIle.dessin(P.decor, n, P.tx)" in ile_js and 'DecorIle.dessin("brumes", n, P.tx)' in ile_js
+    and "DecorIle.dessin(P.decor, n, P.tx)" in ile_js
+    and 'DecorIle.dessin("brumes", n, P.tx)' in ile_js
     and all(k in ile_js for k in ("function fleursIle()", "const sargasseF = ", "const nappeD = ", "function tracesC(", "const nidF = "))
     and "$u" not in ile_js[ile_js.index("const DecorIle") : ile_js.index("function solSaison(P)")]
     and all(k in css for k in (".phb-i-petale {", ".phb-i-ecume {", ".phb-i-brume {"))
@@ -1623,14 +1646,22 @@ _ile2 = (BASE / "static" / "js" / "philibert-ile.js").read_text(encoding="utf-8"
 _mot2 = (BASE / "static" / "js" / "philibert-moteur.js").read_text(encoding="utf-8")
 _th = (BASE / "static" / "theme.css").read_text(encoding="utf-8")
 _lan = (BASE / "nexus_launcher.py").read_text(encoding="utf-8")
-ok("nxImage(" not in _jx2 and "imageSuivante(image)" in _jx2 and "imageSuivante(tour)" in _jx2,
-   "mini-jeux à la cadence de l'écran (plus bridés à 60 i/s : défilement régulier sur un écran 144/165 Hz)")
-ok('classList.toggle("nx-jeu", feuille === "jeu")' in _ile2 and "enJeu()" in _fps and 'closest(".phb-feuille")' in _fps,
-   "pendant un mini-jeu, seules les animations du panneau de jeu avancent")
-ok('data-phb-r="${k}"' in _ile2 and 'chk("anim_mode_jeu"' in _ile2 and "phb-anim-jeu" in _mot2 and "html.phb-anim-jeu body.gamemode" in _th,
-   "réglage de Philibert : garder l'île animée pendant le mode jeu de NEXUS")
-ok("focus=True" in _lan and "focus=not" not in _lan and "WS_EX_NOACTIVATE" in _lan,
-   "fenêtre native toujours activable (lancée réduite au démarrage de Windows, elle prend le clavier et repasse devant)")
+ok(
+    "nxImage(" not in _jx2 and "imageSuivante(image)" in _jx2 and "imageSuivante(tour)" in _jx2,
+    "mini-jeux à la cadence de l'écran (plus bridés à 60 i/s : défilement régulier sur un écran 144/165 Hz)",
+)
+ok(
+    'classList.toggle("nx-jeu", feuille === "jeu")' in _ile2 and "enJeu()" in _fps and 'closest(".phb-feuille")' in _fps,
+    "pendant un mini-jeu, seules les animations du panneau de jeu avancent",
+)
+ok(
+    'data-phb-r="${k}"' in _ile2 and 'chk("anim_mode_jeu"' in _ile2 and "phb-anim-jeu" in _mot2 and "html.phb-anim-jeu body.gamemode" in _th,
+    "réglage de Philibert : garder l'île animée pendant le mode jeu de NEXUS",
+)
+ok(
+    "focus=True" in _lan and "focus=not" not in _lan and "WS_EX_NOACTIVATE" in _lan,
+    "fenêtre native toujours activable (lancée réduite au démarrage de Windows, elle prend le clavier et repasse devant)",
+)
 
 
 # pas d'arc-en-ciel la nuit (il lui faut le soleil) : seulement un arc-en-ciel de lune, par pleine lune ; il suit
@@ -1647,10 +1678,14 @@ for _g in ("a", "b", "c", "d", "e", "f"):
             else:
                 _arcs_jour += 1
 P.METEO_FORCEE = _mf
-ok(_arcs_sans_lune == 0 and _arcs_jour > 0 and _arcs_jour > 5 * _arcs_nuit,
-   f"arc-en-ciel le jour ({_arcs_jour} heures) ; la nuit, seulement par pleine lune et rare ({_arcs_nuit} heures)")
-ok(P.pleine_lune(86400 * (10962.76 + 29.530589 * 600.5)) and not P.pleine_lune(86400 * (10962.76 + 29.530589 * 600)),
-   "pleine lune : même calcul de phase que l'île")
+ok(
+    _arcs_sans_lune == 0 and _arcs_jour > 0 and _arcs_jour > 5 * _arcs_nuit,
+    f"arc-en-ciel le jour ({_arcs_jour} heures) ; la nuit, seulement par pleine lune et rare ({_arcs_nuit} heures)",
+)
+ok(
+    P.pleine_lune(86400 * (10962.76 + 29.530589 * 600.5)) and not P.pleine_lune(86400 * (10962.76 + 29.530589 * 600)),
+    "pleine lune : même calcul de phase que l'île",
+)
 _ile3 = (BASE / "static" / "js" / "philibert-ile.js").read_text(encoding="utf-8")
 ok('met === "arc" && !nuit' in _ile3 and 'arc: "arc-en-ciel de lune"' in _ile3, "la nuit, l'île dessine un arc-en-ciel de lune, jamais l'arc coloré")
 
@@ -1660,31 +1695,52 @@ _met = (BASE / "static" / "js" / "philibert-meteo.js").read_text(encoding="utf-8
 _idx = (BASE / "static" / "index.html").read_text(encoding="utf-8")
 _ordre = [_idx.find(f"/static/js/{f}.js") for f in ("philibert-moteur", "philibert-meteo", "philibert-ile")]
 ok(-1 not in _ordre and _ordre == sorted(_ordre), "philibert-meteo.js chargé après le moteur et avant l'île")
-ok(all(k in _met for k in ("filantes:", "eclairsLoin:", "vent:", "mirage:", "percee:", "brume:", "arcLune:", "orage:")),
-   "huit effets de météo : étoiles filantes, éclairs au loin, coups de vent, air qui tremble, rayons, brume, arc de lune, orage")
-ok("PhilibertMeteo.calques(" in _ile3 and "PhilibertMeteo.animer(dec)" in _ile3 and all(f'mc("{k}")' in _ile3 for k in ("ciel", "nuages", "mer", "dessus", "mirage")),
-   "l'île pose les calques de météo à leur place dans le décor")
-ok("Mo.ajouter(" in _met and "Mo.visible(" in _met and "setTimeout" not in _met and "requestAnimationFrame" not in _met and ".animate(" not in _met,
-   "les effets au hasard passent tous par la boucle du moteur (rien qui tourne à part)")
+ok(
+    all(k in _met for k in ("filantes:", "eclairsLoin:", "vent:", "mirage:", "percee:", "brume:", "arcLune:", "orage:")),
+    "huit effets de météo : étoiles filantes, éclairs au loin, coups de vent, air qui tremble, rayons, brume, arc de lune, orage",
+)
+ok(
+    "PhilibertMeteo.calques(" in _ile3
+    and "PhilibertMeteo.animer(dec)" in _ile3
+    and all(f'mc("{k}")' in _ile3 for k in ("ciel", "nuages", "mer", "dessus", "mirage")),
+    "l'île pose les calques de météo à leur place dans le décor",
+)
+ok(
+    "Mo.ajouter(" in _met and "Mo.visible(" in _met and "setTimeout" not in _met and "requestAnimationFrame" not in _met and ".animate(" not in _met,
+    "les effets au hasard passent tous par la boucle du moteur (rien qui tourne à part)",
+)
 ok(len(set(re.findall(r'id="(phbm-[a-z]+)"', _met))) == len(re.findall(r'id="(phbm-[a-z]+)"', _met)), "effets de météo : identifiants SVG uniques")
 _css = (BASE / "static" / "philibert.css").read_text(encoding="utf-8")
 ok(".phb-meteo { pointer-events: none; }" in _css and "@keyframes phb-m-brume" in _css, "effets de météo : styles (clics qui traversent, brume qui glisse)")
 _pj = (BASE / "static" / "js" / "philibert.js").read_text(encoding="utf-8")
-ok('const BASE = { orage: "pluie", brume: "nuages", vent: "soleil" }' in _met and "if (!c || c.temps) return e;" in _met
-   and "PhilibertMeteo.ciel(nv)" in _pj and "e = ciel(nv);" in _ile3 and "saison_ile" not in _ile3 + _met + _pj,
-   "l'île dessine les sept météos avec ses trois ciels de base (vraie météo gardée dans e.ciel.temps)")
+ok(
+    'const BASE = { orage: "pluie", brume: "nuages", vent: "soleil" }' in _met
+    and "if (!c || c.temps) return e;" in _met
+    and "PhilibertMeteo.ciel(nv)" in _pj
+    and "e = ciel(nv);" in _ile3
+    and "saison_ile" not in _ile3 + _met + _pj,
+    "l'île dessine les sept météos avec ses trois ciels de base (vraie météo gardée dans e.ciel.temps)",
+)
 ok("Ensuite : " in _ile3 and "e.ciel.prevision" in _ile3 and "e.promo2" in _ile3, "en-tête : météo, saison et prochains changements de météo")
 # réglage « garder l'île animée » : il ne doit jamais couper le son ni les trajets hors du mode jeu
-ok('!document.body.classList.contains("gamemode") && !document.documentElement.classList.contains("phb-anim-jeu")' not in _ile3
-   and "const gm = () =>" in _ile3 and "&& !gm() && !absent()" in _ile3 and "!reduit() && !gm();" in _ile3,
-   "garder l'île animée : son d'ambiance et trajets (bain, palmier) toujours actifs hors du mode jeu")
+ok(
+    '!document.body.classList.contains("gamemode") && !document.documentElement.classList.contains("phb-anim-jeu")' not in _ile3
+    and "const gm = () =>" in _ile3
+    and "&& !gm() && !absent()" in _ile3
+    and "!reduit() && !gm();" in _ile3,
+    "garder l'île animée : son d'ambiance et trajets (bain, palmier) toujours actifs hors du mode jeu",
+)
 
 # boutique : chaque objet montré tel qu'il est en jeu (accessoire porté par Philibert, déco et lampe tirées du dessin de l'île)
 _dk = re.findall(r'\$\{dk\("([a-z_]+)"', _ile3)
-ok("lampe" in _dk and len(_dk) == len(set(_dk)) and {k for k, o in P.OBJETS.items() if o["type"] == "deco"} <= set(_dk),
-   "décor de l'île : la lampe et chaque objet de déco dans leur propre groupe repéré (data-deco)")
-ok("vignette(id)" in _ile3 and "portes: { [o.emplacement]: id }" in _ile3 and 'querySelectorAll("[data-deco]")' in _ile3,
-   "boutique : accessoires portés par Philibert, déco et lampe recadrées sur le dessin de l'île")
+ok(
+    "lampe" in _dk and len(_dk) == len(set(_dk)) and {k for k, o in P.OBJETS.items() if o["type"] == "deco"} <= set(_dk),
+    "décor de l'île : la lampe et chaque objet de déco dans leur propre groupe repéré (data-deco)",
+)
+ok(
+    "vignette(id)" in _ile3 and "portes: { [o.emplacement]: id }" in _ile3 and 'querySelectorAll("[data-deco]")' in _ile3,
+    "boutique : accessoires portés par Philibert, déco et lampe recadrées sur le dessin de l'île",
+)
 ok('"bq" + g.dataset.deco + "-" + i' in _ile3, "boutique : les dessins repris de l'île ont leurs propres identifiants SVG")
 ok(".phb-ic-vrai {" in _css, "boutique : vignettes plus grandes pour les vrais dessins")
 
