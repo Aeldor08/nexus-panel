@@ -929,6 +929,8 @@
     const motifL = (id, nom, tr) => tx(nom) ? `<pattern id="${id}" href="#${tx(nom)}" patternTransform="${tr}"/>` : "";
     const matiere = (d, id, op = .5, attrs = "") => tx("bois") ? `<path d="${d}" fill="url(#${id})" ${inc} opacity="${(nuit ? op * .6 : op).toFixed(2)}"${attrs}/>` : "";
     const ronds = (x, y, rx, ry, k = 1) => `<g class="phb-deco-ronds">${[0, 1].map(i => `<ellipse class="phb-deco-rond" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="#fff" stroke-opacity="${(nuit ? .25 : .5) * k}" stroke-width="1.2" style="animation-delay:-${(i * 3.25).toFixed(2)}s"/>`).join("")}</g>`;
+    // chaque objet de déco (et la lampe) dans son groupe repéré : la boutique reprend exactement ce dessin
+    const dk = (id, h) => h ? `<g data-deco="${id}">${h}</g>` : "";
     const bois = `<linearGradient id="phbd-bois" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${nuit ? "#2e241c" : "#6b4a2a"}"/><stop offset=".45" stop-color="${nuit ? "#4a3a2c" : "#a87a4a"}"/><stop offset="1" stop-color="${nuit ? "#2a2018" : "#5a3d22"}"/></linearGradient>`;
     return `
       <div class="phb-l phb-l-ciel" style="background:linear-gradient(${P.c[0]}, ${P.c[1]} 29%, ${P.c[2]} 48.5%, ${P.c[2]} 51%)"></div>
@@ -1039,7 +1041,7 @@
           <path d="M322 352 h16 M322 372 h16 M326 352 v20 M334 352 v20" stroke="#2e2a26" stroke-width="1.3"/><path d="M321 372 L339 372 L337 376 L323 376 Z" fill="#2e2a26"/>
           ${nuit ? `<g class="phb-si-lumiere">${[0, 1].map(i => `<g class="phb-pn" style="animation-delay:-${i * 1.9}s;animation-duration:${(3.4 + i * .9).toFixed(1)}s"><g transform="translate(${346 + i * 4} ${358 - i * 8})"><g class="phb-pn-ailes">
             <path d="M0 0 C-3 -3 -5 -1 -4 1 C-3 2 -1 1.4 0 0 Z M0 0 C3 -3 5 -1 4 1 C3 2 1 1.4 0 0 Z" fill="#f2e6c8" opacity=".85"/><path d="M0 -1 v2.4" stroke="#6a5a40" stroke-width=".7"/></g></g></g>`).join("")}</g>` : ""}</g></g>
-        ${lampe ? (() => {
+        ${dk("lampe", lampe ? (() => {
           // lampe chauffante (choisie en quatre tours de propositions) : une vraie lampe de terrarium. Pied en métal, câble
           // noir enroulé autour (un tour devant, un tour derrière), réflecteur gris uni avec sa rangée de trous d'aération
           // et sa douille en laiton ; l'émetteur en céramique est rentré dedans, seul son bout dépasse du bord. Elle vise
@@ -1091,8 +1093,8 @@
               ${panneau}
               ${tete}
               <g class="phb-si-lampe">${ondes}</g></g>`;
-        })() : ""}
-        ${deco.has("hamac") ? `<g>${(() => {
+        })() : "")}
+        ${dk("hamac", deco.has("hamac") ? `<g>${(() => {
           const dx = ombres ? versOmbre(296) * 14 : 0, y = 436;
           return `<path d="M${(262 + dx).toFixed(1)} ${y - 2} C${(278 + dx).toFixed(1)} ${y + 4} ${(314 + dx).toFixed(1)} ${y + 4} ${(330 + dx).toFixed(1)} ${y - 1.4} C${(318 + dx).toFixed(1)} ${y + 7} ${(274 + dx).toFixed(1)} ${y + 7} ${(262 + dx).toFixed(1)} ${y - 2} Z" fill="#3b2a12" opacity="${ombres ? .18 : .1}" filter="url(#phbd-flou)"/>`;
         })()}<rect x="339" y="298" width="6" height="134" rx="2" fill="url(#phbd-bois)"/>${matiere("M339 300 h6 v132 h-6 Z", "phbd-m-bois", .6)}
@@ -1117,8 +1119,8 @@
             ${matiere("M262 306 C276 344 316 346 330 308 C320 352 272 352 262 306 Z", "phbd-m-toile", .55)}
             <path d="M262 306 C276 344 316 346 330 308 C320 352 272 352 262 306 Z" fill="url(#phbd-hamac-o)"/>
             <path d="M262 306 C276 344 316 346 330 308" stroke="#000" stroke-opacity=".16" stroke-width="1.2" fill="none"/>
-            <path d="M265 312 C278 345 314 347 327 313" stroke="#fff" stroke-opacity="${nuit ? .06 : .2}" stroke-width="1" fill="none"/></g></g>` : ""}
-        ${deco.has("parasol") ? `<g transform="translate(-15 -40)">${ombres ? `<ellipse cx="${470 + versOmbre(455) * long * .5}" cy="444" rx="56" ry="9" fill="#3b2a12" opacity=".2" filter="url(#phbd-flou)"/>` : ombre(470, 440, 40, 5, .12)}
+            <path d="M265 312 C278 345 314 347 327 313" stroke="#fff" stroke-opacity="${nuit ? .06 : .2}" stroke-width="1" fill="none"/></g></g>` : "")}
+        ${dk("parasol", deco.has("parasol") ? `<g transform="translate(-15 -40)">${ombres ? `<ellipse cx="${470 + versOmbre(455) * long * .5}" cy="444" rx="56" ry="9" fill="#3b2a12" opacity=".2" filter="url(#phbd-flou)"/>` : ombre(470, 440, 40, 5, .12)}
           <path d="M470 440 V322" stroke="${nuit ? "#4a3e34" : "#b8916a"}" stroke-width="3.4"/>${matiere("M468.3 322 h3.4 v118 h-3.4 Z", "phbd-m-bois", .6)}
           <path d="M${lumD > 0 ? 471 : 469} 324 V438" stroke="#fff" stroke-opacity="${nuit ? .06 : .25}" stroke-width=".8"/><g transform="translate(15 40)">${butte(455, 399, 8, 2.6)}</g>
           <g class="phb-franges">${Array.from({ length: 8 }, (_, i) => { const x0 = 410 + i * 15, x1 = x0 + 15; return `<path d="M${x0 + 1} 353 q${3.25} 6 6.5 0 q3.25 6 6.5 0" fill="${i % 2 ? (nuit ? "#5a5654" : "#f6f1e6") : (nuit ? "#5a2a2a" : "#d9434a")}" opacity=".95"/>`; }).join("")}</g>
@@ -1126,8 +1128,8 @@
           ${matiere("M470 316 L410 352 Q417.5 358 425 352 Q432.5 358 440 352 Q447.5 358 455 352 Q462.5 358 470 352 Q477.5 358 485 352 Q492.5 358 500 352 Q507.5 358 515 352 Q522.5 358 530 352 Z", "phbd-m-toile", .5)}
           <path d="M410 352 C430 340 450 332 470 316 C490 332 510 340 530 352" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="2"/>
           <path d="M470 316 L410 352 Q440 358 470 354 Z" fill="#fff" opacity="${lumD < 0 ? .18 : 0}"/><path d="M470 316 L530 352 Q500 358 470 354 Z" fill="#000" opacity=".14"/>
-          <circle cx="470" cy="314" r="2.6" fill="#c9c2b6"/></g>` : ""}
-        ${deco.has("chateau") ? (() => {
+          <circle cx="470" cy="314" r="2.6" fill="#c9c2b6"/></g>` : "")}
+        ${dk("chateau", deco.has("chateau") ? (() => {
           // château de sable au seau (choisi en quatre tours de propositions) : trois tours moulées au seau, cerclages en
           // relief, meurtrières, créneaux, remparts, porte avec un coquillage, douves en eau ; sable humide plus foncé en bas,
           // texture de sable moulé limitée à la silhouette. Ombres douces qui suivent la lumière de l'île : chaque tour se teinte
@@ -1162,8 +1164,8 @@
               ${tx("sablemoule") ? `<path clip-path="url(#phbd-ch-cs)" d="M26 78 L28 30 H132 L134 78 Z" fill="url(#phbd-m-sm)" ${inc} opacity="${nuit ? .42 : .7}"/>` : ""}
               <path d="M80 38 V18" stroke="#6a4a2a" stroke-width="1.1"/><circle cx="80" cy="17.4" r=".9" fill="#e8c84a"/>
               <g class="phb-drapeau"><path d="M80 18 l15 3.6 l-15 4.6 Z" fill="${nuit ? "#6a2a2a" : "#d9434a"}"/><path d="M80 21.4 l13.4 .4 l-13.4 1.2 Z" fill="${nuit ? "#9a9590" : "#fff"}" opacity=".9"/></g></g></g>`;
-        })() : ""}
-        ${deco.has("coquillages_deco") ? (() => {
+        })() : "")}
+        ${dk("coquillages_deco", deco.has("coquillages_deco") ? (() => {
           const n = nuit, k = (j, a) => n ? a : j;
           const coq = {
             st: (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 0 C-10 -12 10 -12 9 0 Z" fill="${k("#f4b8a0", "#7a6a64")}"/>${[-8, -4, 0, 4, 8].map(a => `<path d="M0 0 L${a * .9} ${-10 + Math.abs(a) * .3}" stroke="#c97f68" stroke-width=".9"/>`).join("")}</g>`,
@@ -1196,8 +1198,8 @@
             <path d="M112 84 C124 79 138 72 152 66" stroke="${k("#b4a280", "#4a4234")}" stroke-width="3.4" stroke-linecap="round"/><path d="M114 83.4 C126 78.4 139 71.6 151 66.4" stroke="${k("#ddd0b0", "#5a5242")}" stroke-width="1.1" stroke-linecap="round"/>
             <path d="M128 76.6 l2 -2 M140 70.4 l2.4 -1.4" stroke="#8a7a5a" stroke-width=".7"/><path d="M112 84 l3 -1.4" stroke="${k("#d8b67c", "#5a5040")}" stroke-width="3.6" stroke-linecap="round"/>
             ${n ? "" : [[50, 42, 0], [94, 42, 1.4], [72, 72, 2.4]].map(([x, y, d]) => `<path class="phb-eclat" style="animation-delay:-${d}s" d="M${x} ${y - 2.6} l.7 2 l2 .6 l-2 .7 l-.7 2 l-.7 -2 l-2 -.7 l2 -.6 Z" fill="#fff"/>`).join("")}</g>`;
-        })() : ""}
-        ${deco.has("bouee") ? (() => {
+        })() : "")}
+        ${dk("bouee", deco.has("bouee") ? (() => {
           // la bouée : un flamant rose gonflable (choisi en quatre tours de propositions), vu au ras de l'eau ; l'anneau est un
           // boudin gonflé posé tout entier sur l'eau (dessus clair, flanc plus sombre, reflet blanc), l'eau se voit dans le
           // trou ; le cou part du milieu du boudin sur le bord droit, cou et tête dans le même plastique, bec jaune au bout
@@ -1221,8 +1223,8 @@
               <g class="phb-fl-reflet"><g transform="translate(0 ${2 * (cy + h + 1)}) scale(1 -1)" opacity=".5">${tube}${cou}</g></g><path d="M54 ${cy + h + 9} h52 M60 ${cy + h + 13} h40" stroke="${P.mer[0]}" stroke-width="1.4" opacity=".7"/>
               <ellipse cx="80" cy="${cy + h + .6}" rx="${rx + 1.6}" ry="${ry * .6}" fill="#0a3a5a" opacity=".3"/><ellipse cx="80" cy="${cy - .6}" rx="13.6" ry="${ry * .38}" fill="${P.mer[0]}"/>
               <g class="phb-fl-flotte">${tube}<path d="M52 ${cy + h} a${rx} ${ry + .6} 0 0 0 56 0" stroke="#fff" stroke-width="1.1" fill="none" opacity="${nuit ? .4 : .8}"/>${cou}</g></g></g>`;
-        })() : ""}
-        ${deco.has("tiki") ? `<g>${ombre(404, 392, 18, 3.4, .22)}${portee(404, 390, long * .5, 8, .18)}
+        })() : "")}
+        ${dk("tiki", deco.has("tiki") ? `<g>${ombre(404, 392, 18, 3.4, .22)}${portee(404, 390, long * .5, 8, .18)}
           <defs><linearGradient id="phbd-ti" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${nuit ? "#2a1e14" : "#5a3d22"}"/><stop offset=".5" stop-color="${nuit ? "#4a3624" : "#9a6a3a"}"/><stop offset="1" stop-color="${nuit ? "#20160e" : "#4a3018"}"/></linearGradient></defs>
           <path d="M393 392 V354 C393 347 397 344 404 344 C411 344 415 347 415 354 V392 Z" fill="url(#phbd-ti)" stroke="#2a1a0c" stroke-width="1"/>
           ${matiere("M393 392 V354 C393 347 397 344 404 344 C411 344 415 347 415 354 V392 Z", "phbd-m-bois", .65)}
@@ -1236,8 +1238,8 @@
           <path d="M${lumD > 0 ? "413.6 355 V390" : "394.4 355 V390"}" stroke="#fff" stroke-opacity="${nuit ? .04 : .14}" stroke-width="1.4"/>
           ${butte(404, 391, 17, 3)}
           <g fill="${nuit ? "#2c3a22" : "#6f8f3a"}"><path d="M393 391 q1 -5 2.6 -1 q.6 -4 2 -.4 q1.4 -3 2.4 .8 Z M411 391 q1 -4 2.2 -.6 q1 -3.6 2.4 0 Z M402 392 q.8 -3 1.8 -.4 q.8 -2.4 1.6 .2 Z"/></g>
-          <g fill="${nuit ? "#3a4a2a" : "#9ab858"}" opacity=".8"><circle cx="394.6" cy="386" r="1"/><circle cx="396.4" cy="383.4" r=".7"/><circle cx="413.6" cy="387.4" r=".8"/></g></g>` : ""}
-        ${deco.has("phare") ? (() => {
+          <g fill="${nuit ? "#3a4a2a" : "#9ab858"}" opacity=".8"><circle cx="394.6" cy="386" r="1"/><circle cx="396.4" cy="383.4" r=".7"/><circle cx="413.6" cy="387.4" r=".8"/></g></g>` : "")}
+        ${dk("phare", deco.has("phare") ? (() => {
           // le phare au large, sur son rocher (choisi en quatre tours de propositions) : reflet tremblé dans l'eau, rocher
           // mouillé à sa base ; des anneaux d'écume (trait continu) naissent au pied du rocher au rythme du ressac et
           // s'élargissent vers le large en s'effaçant : ils sont dessinés derrière la roche, la moitié du fond passe
@@ -1279,8 +1281,8 @@
                 <circle cx="55" cy="267" r="18" fill="url(#phbd-fx-hp)"/>
                 <g class="phb-fx-eclair"><circle cx="55" cy="267" r="46" fill="url(#phbd-fx-hp)"/><path d="M-10 267 H120 M55 214 V320" stroke="#fff6d8" stroke-width="1.4" opacity=".8" filter="url(#phbd-fx-flou2)"/></g>`;
             })() : ""}</g>`;
-        })() : ""}
-        ${deco.has("coffre") ? (() => {
+        })() : "")}
+        ${dk("coffre", deco.has("coffre") ? (() => {
           // coffre au trésor (choisi en quatre tours de propositions) : tout est rectangle, vu de face un peu d'en haut ;
           // caisse en planches cerclées de métal, coins renforcés, serrure dorée ; couvercle rabattu en arrière (sa face
           // intérieure, son épaisseur, ses charnières) ; elle est pleine : un tas de pièces aplati presque à ras bord, des
@@ -1335,8 +1337,8 @@
                 <path d="M2 5.4 q2.6 -4 5 -2 q2 1.4 4 -1.4" stroke="#8a6a3a" stroke-width=".45" stroke-dasharray="1 .8" fill="none"/><path d="M10 1.6 l2 2 M12 1.6 l-2 2" stroke="#d9434a" stroke-width=".8"/></g>
               ${piece(52, 84, 2.2)}
               ${nuit ? "" : [[76, 54, 0], [96, 53, 1.1], [104, 62, 1.8], [52, 80, 2.6]].map(([x, y, d]) => `<path class="phb-eclat" style="animation-delay:-${d}s" d="M${x} ${y - 2.6} l.7 2 l2 .6 l-2 .7 l-.7 2 l-.7 -2 l-2 -.7 l2 -.6 Z" fill="#fff"/>`).join("")}</g></g>`;
-        })() : ""}
-        ${deco.has("benitier") ? (() => {
+        })() : "")}
+        ${dk("benitier", deco.has("benitier") ? (() => {
           // bénitier géant (choisi en quatre tours de propositions), d'après les vrais Tridacna : vu de face et un peu
           // d'au-dessus, la fente entre les deux valves fait un grand zigzag ; chaque pli est éclairé d'un côté, ombré de
           // l'autre, avec de petites écailles ; le manteau vert et doré à taches bleu vif remplit la fente et déborde sur
@@ -1391,7 +1393,7 @@
             ${algues}${coquille}
             ${poissons}
             <g class="phb-clapot"><path d="M36 474.4 q8 -1.4 16 0 q9 -1.4 18 0 q9 -1.4 18 0 q8 -1.4 16 0" stroke="#fff" stroke-opacity="${nuit ? .3 : .6}" stroke-width="1.1" fill="none" stroke-linecap="round"/></g></g>`;
-        })() : ""}
+        })() : "")}
         ${e.veto ? (() => {
           // la tortue vétérinaire (choisie en quatre tours de propositions) nage vers l'île pendant que Philibert est soigné :
           // vue de côté, carapace qui affleure (le dessous plus pâle sous la surface), la tête dehors ; la grande nageoire avant
@@ -1766,6 +1768,76 @@
       <span class="phb-ic phb-ic-ico" style="--c:${c}">${ico(ic)}</span><span>${esc(cat.jeux[id] || id)}</span><small>${esc(t)}</small></button>`).join("")}</div>
       <p class="phb-astuce">${ico("coquillage")}<span>Encore ${e.jeux_restants} coquillages à gagner aujourd'hui aux jeux. Bien au chaud, il joue mieux !</span></p>`;
   }
+  // ---- boutique : chaque objet dessiné comme en jeu ----
+  // Accessoires : Philibert qui le porte (son stade, ses couleurs), cadré là où il se porte. Déco et lampe chauffante :
+  // le dessin même de l'île (groupe data-deco de decor()), au soleil de la saison, recadré sur l'objet. Calculés une
+  // fois (mesure dans un calque caché) puis gardés.
+  const vignettes = new Map();
+  function mesurer(html, f) {
+    const b = document.createElement("div");
+    b.style.cssText = "position:fixed;left:-12000px;top:0;width:1000px;height:500px;visibility:hidden;pointer-events:none";
+    b.setAttribute("aria-hidden", "true");
+    b.innerHTML = html;
+    dlg.appendChild(b);
+    try { return f(b); } finally { b.remove(); }
+  }
+  function vignetteAccessoire(id, o) {
+    const stade = e.stade === "oeuf" ? "bebe" : e.stade;
+    const dessin = D.svg({ stade, variante: e.variante, mutation: e.mutation, marques: e.marques, humeur: "joyeux", portes: { [o.emplacement]: id }, uid: "bq" + id, label: o.nom });
+    const k = "acc|" + id + "|" + stade + "|" + e.variante;
+    let vb = vignettes.get(k);
+    if (!vb) {
+      // cadre carré mesuré sur le vrai dessin
+      vb = mesurer(dessin, cal => {
+        const sv = cal.querySelector("svg"), R = sv.getBoundingClientRect(), u = 128 / R.width;
+        const boite = sel => {
+          const rs = [...sv.querySelectorAll(sel)].map(n => n.getBoundingClientRect()).filter(r => r.width);
+          if (!rs.length) return null;
+          const x0 = Math.min(...rs.map(r => r.left)), y0 = Math.min(...rs.map(r => r.top)), x1 = Math.max(...rs.map(r => r.right)), y1 = Math.max(...rs.map(r => r.bottom));
+          return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
+        };
+        const a = boite(".phb-acc"), t = boite(".phb-tete, .phb-r-tete");
+        if (!a) return "0 0 128 64";
+        // chapeau : la tête entière dessous ; lunettes, collier : centré sur l'objet, assez près pour bien le voir ; cape : tout le dos
+        const b = o.emplacement === "tete" && t ? { x0: Math.min(a.x0, t.x0), y0: Math.min(a.y0, t.y0), x1: Math.max(a.x1, t.x1), y1: Math.max(a.y1, t.y1) } : a;
+        const cote = o.emplacement === "tete" || id === "cape" ? Math.max(b.x1 - b.x0, b.y1 - b.y0) * 1.14 : Math.max(Math.max(a.w, a.h) * 1.5, t ? t.h * .8 : 0);
+        const c = cote * u, cx = ((b.x0 + b.x1) / 2 - R.left) * u, cy = ((b.y0 + b.y1) / 2 - R.top) * u;
+        return [cx - c / 2, cy - c / 2, c, c].map(v => v.toFixed(1)).join(" ");
+      });
+      vignettes.set(k, vb);
+    }
+    return dessin.replace(/viewBox="[^"]*"/, `viewBox="${vb}"`);
+  }
+  function vignettesDeco() {
+    const k = "deco|" + (e.ciel.saison || "");
+    if (vignettes.has(k)) return vignettes.get(k);
+    const ids = Object.keys(cat.objets).filter(i => cat.objets[i].type === "deco");
+    const f = { ...e, deco: ids, lampe: { ...e.lampe, possede: true },
+      ciel: { ...e.ciel, phase: "jour", heure: 11, meteo: "soleil", temps: "soleil", teinte: null, prevision: [] } };
+    const out = mesurer(`<div class="phb-decor">${decor(f)}</div>`, b => {
+      const r = {}, ile = [...b.firstChild.children].find(n => n.querySelector && n.querySelector("[data-deco]"));
+      if (!ile) return r;
+      const defs = [...ile.querySelectorAll(":scope > defs")].map(d => d.outerHTML).join("");
+      for (const g of ile.querySelectorAll("[data-deco]")) {
+        const bb = g.getBBox(), m = Math.max(bb.width, bb.height) * .08, w = bb.width + 2 * m, h = bb.height + 2 * m, c = Math.max(w, h);
+        // identifiants propres à la boutique (sinon ceux de l'île, déjà dans la page, prendraient le dessus)
+        const h0 = defs + g.outerHTML, ids = new Set([...h0.matchAll(/\bid="([^"]+)"/g)].map(x => x[1]));
+        const h1 = ids.size ? h0.replace(/(\bid="|#)([\w-]+)/g, (t, p, i) => ids.has(i) ? p + "bq" + g.dataset.deco + "-" + i : t) : h0;
+        r[g.dataset.deco] = `<svg viewBox="${(bb.x - m - (c - w) / 2).toFixed(1)} ${(bb.y - m - (c - h) / 2).toFixed(1)} ${c.toFixed(1)} ${c.toFixed(1)}" aria-hidden="true">${h1}</svg>`;
+      }
+      return r;
+    });
+    vignettes.set(k, out);
+    return out;
+  }
+  function vignette(id) {
+    const o = cat.objets[id];
+    try {
+      if (o && o.type === "accessoire") return vignetteAccessoire(id, o);
+      if (o && (o.type === "deco" || id === "lampe")) { const v = vignettesDeco()[id]; if (v) return v; }
+    } catch (x) { console.error("Boutique :", x); }
+    return icone(id);
+  }
   function feuilleBoutique() {
     const O = cat.objets, A = cat.aliments;
     const onglets = { nourriture: "Nourriture", soins: "Soins et équipement", accessoires: "Accessoires", deco: "Déco de l'île" };
@@ -1785,7 +1857,7 @@
       <div class="phb-onglets" role="tablist">${Object.entries(onglets).map(([k, t]) => `<button class="phb-b${k === boutiqueOnglet ? " phb-on" : ""}" role="tab" aria-selected="${k === boutiqueOnglet}" data-phb="boutique-onglet" data-o="${k}">${t}</button>`).join("")}</div>
       <div class="phb-grille">${items.map(([id, nom, prix, texte, info, possede, promo, rarete = "commun"]) => `<div class="phb-carte phb-article${promo ? " promo" : ""} r-${rarete}">
         ${promo ? `<span class="phb-ruban">de saison · −1</span>` : rarete !== "commun" ? `<span class="phb-ruban phb-rare">${ico("etoile")}${esc((cat.raretes || {})[rarete] || rarete)}</span>` : ""}
-        <span class="phb-ic">${icone(id)}</span><span>${esc(nom)}</span><small>${esc(texte)}</small>${info ? `<small class="phb-info">${esc(info)}</small>` : ""}
+        <span class="phb-ic${cat.objets[id] && id !== "remede" ? " phb-ic-vrai" : ""}">${cat.objets[id] ? vignette(id) : icone(id)}</span><span>${esc(nom)}</span><small>${esc(texte)}</small>${info ? `<small class="phb-info">${esc(info)}</small>` : ""}
         <button class="phb-b phb-prim" data-phb="acheter" data-article="${id}" ${possede ? "disabled" : ""} aria-label="Acheter ${esc(nom)} pour ${prix} coquillages">${possede ? "✔ À toi" : `<span class="phb-ic-mini">${icone("coquillage")}</span>${prix}`}</button></div>`).join("")}</div>
       ${["accessoires", "deco"].includes(boutiqueOnglet) ? `<p class="phb-astuce">${ico("etoile")}<span>Les pièces <b>rares</b>, <b>très rares</b> et <b>légendaires</b> sont faites à la main par les artisans de l'île voisine, en un seul exemplaire : elles coûtent cher, mais les soins (remède, nourriture) restent toujours bon marché.</span></p>` : ""}
       ${boutiqueOnglet === "nourriture" ? `<p class="phb-astuce">${ico("nourrir")}<span>Pas d'insectes, de viande ni de croquettes ici : Philibert est herbivore. Le trèfle de l'île est toujours gratuit.</span></p>` : ""}`;

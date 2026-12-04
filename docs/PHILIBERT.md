@@ -278,6 +278,12 @@ gagnés aux jeux.
   est gratuit et un séjour chez la vétérinaire ne demande jamais plus que ce qu'on a. Succès « Pièce de collection »
   pour un premier objet légendaire. Dans la boutique : ruban et bordure de couleur (bleu, violet, or ; reflet doré
   qui passe sur les pièces légendaires).
+  **Chaque objet y est montré tel qu'il est en jeu** (`vignette()` dans `philibert-ile.js`) : un accessoire est porté
+  par le Philibert du joueur (son stade, ses couleurs, ses marques ; un œuf est montré en bébé), cadré sur la tête
+  entière pour un chapeau, au plus près de l'objet pour les lunettes et les colliers, sur tout le dos pour la cape. La
+  lampe chauffante et les 9 objets de déco sont repris du dessin même de l'île (`decor()` les range chacun dans un
+  groupe `data-deco`), au soleil de 11 h de la saison en cours, puis recadrés sur l'objet. Les cadres sont mesurés une
+  fois dans un calque caché puis gardés. Les aliments et le remède gardent leur icône (la même qu'au repas).
 - **Garde-robe** : un accessoire par emplacement (tête, yeux, cou), visible sur l'île et en haut de la page. Placement
   vérifié sur chaque stade (bébé, juvénile, adulte, vieux sage) et chaque posture (debout, à plat au soleil,
   endormi) : chapeaux et couronnes posés sur le crâne, derrière les yeux ; colliers et foulard derrière l'écaille
@@ -607,6 +613,7 @@ Textures **générées par le code** (`philibert-textures.js`), sans aucune imag
 - Les images des mini-jeux emportent la peau et les matières des accessoires (en 48 à 64 px) : ≈ 120 Ko par image,
   générées en ≈ 30 ms pour la course.
 - Non fait : les icônes de la boutique (aliments, objets) gardent leur dessin, une texture s'y verrait à peine.
+  (Depuis, accessoires, lampe et déco y sont montrés avec leur vrai dessin, matières comprises : voir § 11.)
 
 ### Version 5, T6 : vérification d'ensemble (28/11/2026)
 

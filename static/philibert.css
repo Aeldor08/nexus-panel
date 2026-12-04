@@ -678,6 +678,7 @@ button.phb-carte:hover:not(:disabled) { transform: translateY(-2px); box-shadow:
 .phb-carte-jeu .phb-ic { grid-row: 1 / 3; }
 .phb-ic { width: 52px; height: 52px; display: grid; place-items: center; }
 .phb-ic svg { width: 100%; height: 100%; }
+.phb-ic-vrai { width: 76px; height: 76px; border-radius: 12px; background: rgba(120, 190, 210, .14); overflow: hidden; }   /* boutique : l'objet tel qu'en jeu */
 .phb-ic-ico { border-radius: 50%; background: var(--c); color: #fff; }
 .phb-ic-ico svg { width: 24px; height: 24px; }
 .phb-ic-mini { display: inline-block; width: 20px; height: 20px; vertical-align: -5px; }

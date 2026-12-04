@@ -8,6 +8,11 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Modifié
+- **Boutique de l'île : chaque objet est montré tel qu'il est en jeu** : les accessoires apparaissent portés par ton
+  Philibert (son stade, ses couleurs), cadrés sur la tête, les yeux, le cou ou le dos ; la lampe chauffante et les objets
+  de déco reprennent exactement leur dessin sur l'île
+
 ## [1.16.0] - 2026-12-04 - Une île au fil de la météo
 
 ### Modifié

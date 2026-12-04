@@ -1379,7 +1379,7 @@ ok(
     and all(k in css for k in (".phb-fl-flotte {", ".phb-vaguelette {", ".phb-to-av {", ".phb-to-sillage {", ".phb-to-moustache {")),
     "bouée flamant qui flotte (anneau entier sur l'eau, reflet, vaguelettes) ; tortue vétérinaire qui nage (nageoires, écume sous le menton, sillage)",
 )
-_ph = ile_js[ile_js.index('${deco.has("phare") ? (() => {') : ile_js.index('deco.has("coffre")')]
+_ph = ile_js[ile_js.index('${dk("phare", deco.has("phare") ? (() => {') : ile_js.index('deco.has("coffre")')]
 _bn = ile_js[ile_js.index('deco.has("benitier")') : ile_js.index("e.veto ?")]
 ok(
     'class="phb-anneau"' in _ph
@@ -1394,7 +1394,7 @@ ok(
     "phare : anneaux d'écume continus derrière le rocher qui s'arrêtent à son pied ; bénitier en zigzag, algues articulées, deux poissons",
 )
 # D5 : la lampe chauffante (choisie en quatre tours) et plus de guirlande de décembre
-_lp = ile_js[ile_js.index("${lampe ? (() => {") : ile_js.index('deco.has("hamac")')]
+_lp = ile_js[ile_js.index('${dk("lampe", lampe ? (() => {') : ile_js.index('deco.has("hamac")')]
 ok(
     "lampe chauffante (choisie en quatre tours de propositions)" in _lp
     and all(
@@ -1678,6 +1678,15 @@ ok("Ensuite : " in _ile3 and "e.ciel.prevision" in _ile3 and "e.promo2" in _ile3
 ok('!document.body.classList.contains("gamemode") && !document.documentElement.classList.contains("phb-anim-jeu")' not in _ile3
    and "const gm = () =>" in _ile3 and "&& !gm() && !absent()" in _ile3 and "!reduit() && !gm();" in _ile3,
    "garder l'île animée : son d'ambiance et trajets (bain, palmier) toujours actifs hors du mode jeu")
+
+# boutique : chaque objet montré tel qu'il est en jeu (accessoire porté par Philibert, déco et lampe tirées du dessin de l'île)
+_dk = re.findall(r'\$\{dk\("([a-z_]+)"', _ile3)
+ok("lampe" in _dk and len(_dk) == len(set(_dk)) and {k for k, o in P.OBJETS.items() if o["type"] == "deco"} <= set(_dk),
+   "décor de l'île : la lampe et chaque objet de déco dans leur propre groupe repéré (data-deco)")
+ok("vignette(id)" in _ile3 and "portes: { [o.emplacement]: id }" in _ile3 and 'querySelectorAll("[data-deco]")' in _ile3,
+   "boutique : accessoires portés par Philibert, déco et lampe recadrées sur le dessin de l'île")
+ok('"bq" + g.dataset.deco + "-" + i' in _ile3, "boutique : les dessins repris de l'île ont leurs propres identifiants SVG")
+ok(".phb-ic-vrai {" in _css, "boutique : vignettes plus grandes pour les vrais dessins")
 
 print(f"\n{passed} tests réussis, {failed} échec(s)")
 sys.exit(1 if failed else 0)
