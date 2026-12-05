@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.18.0] - 2026-12-05 - Des intros de cinéma et un panel plus léger
+
 ### Ajouté
 - **Nouvelles intros JARVIS et ULTRON** : JARVIS se calibre (un balayage dessine le plan du panel, chaque module
   répond avec sa vraie valeur, puis il te salue). ULTRON fait défiler les vraies infos de NEXUS, les réécrit de bas
