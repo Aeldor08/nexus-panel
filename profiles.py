@@ -35,6 +35,7 @@ PROFILES_DIR = paths.PROFILES_DIR
 FORMAT_VERSION = 1
 MODES = ("terminal", "sentinelle")
 OUVERTURES = ("fondu", "cercle", "tele")  # fin de transition : fondu, ouverture en rond, vieille télé qui s'allume
+EFFETS_STYLES = ("holo", "glitch")  # effets de NEXUS demandés par un profil : assistant holographique, IA qui glitch
 DEFAULT_ID = "defaut"
 MAX_TOTAL = 5 * 1024 * 1024  # 5 Mo pour tout le profil
 MAX_CSS = 256 * 1024  # 256 Ko pour style.css
@@ -274,6 +275,36 @@ def _check_meta(raw: bytes) -> tuple[dict | None, list[str], list[str]]:
                 warnings.append(f"champ(s) ignoré(s) dans animations : {', '.join(bad)}")
             meta["animations"] = out_a or None
 
+    # Effets animés par NEXUS (static/js/effets-ia.js) : un profil ne contient jamais de code, il les demande ici
+    eff = data.get("effets")
+    meta["effets"] = None
+    if eff is not None:
+        if not isinstance(eff, dict) or eff.get("style") not in EFFETS_STYLES:
+            errors.append(f'champ « effets » : un objet avec "style" parmi {", ".join(EFFETS_STYLES)}, ex. {{"style": "holo"}}')
+        else:
+            out_e = {"style": eff["style"]}
+            for key, max_len in (("salutation", 30), ("retour", 48)):
+                if key in eff:
+                    v = eff[key]
+                    if not isinstance(v, str) or len(v.strip()) > max_len or "<" in v or ">" in v:
+                        errors.append(f"effets.{key} : texte de {max_len} caractères au plus, sans < ni >")
+                    else:
+                        out_e[key] = " ".join(v.split())
+            if "messages" in eff:
+                msgs = eff["messages"]
+                if (
+                    not isinstance(msgs, list)
+                    or not 1 <= len(msgs) <= 40
+                    or not all(isinstance(m, str) and 0 < len(m.strip()) <= 48 and "<" not in m and ">" not in m for m in msgs)
+                ):
+                    errors.append("effets.messages : liste de 1 à 40 textes de 48 caractères au plus, sans < ni >")
+                else:
+                    out_e["messages"] = [" ".join(m.split()) for m in msgs]
+            bad = sorted(set(eff) - {"style", "salutation", "retour", "messages"})
+            if bad:
+                warnings.append(f"champ(s) ignoré(s) dans effets : {', '.join(bad)}")
+            meta["effets"] = out_e
+
     # Compatibilité : version minimale du panel (« panel_min_version » : "1.0.0") ; trop récent → profil refusé
     pmv = data.get("panel_min_version")
     meta["panel_min_version"] = None
@@ -287,7 +318,7 @@ def _check_meta(raw: bytes) -> tuple[dict | None, list[str], list[str]]:
             if tuple(int(x) for x in pmv.split(".")) > tuple(int(x) for x in (re.findall(r"\d+", cur) + ["0", "0", "0"])[:3]):
                 errors.append(f"ce profil demande NEXUS {pmv} ou plus récent (installé : {cur}) : mets le panel à jour")
             meta["panel_min_version"] = pmv.strip()
-    known = {"nom", "auteur", "version", "description", "modes", "apercu", "format", "animations", "panel_min_version"}
+    known = {"nom", "auteur", "version", "description", "modes", "apercu", "format", "animations", "panel_min_version", "effets"}
     extra = sorted(set(data) - known)
     if extra:
         warnings.append(f"champ(s) ignoré(s) dans profil.json : {', '.join(extra)}")
@@ -464,6 +495,7 @@ class ProfileLibrary:
                         "css": f"/profils/{folder.name}/style.css?v={sig}",
                         "avertissements": res["warnings"][:12],
                         "animations": m.get("animations"),
+                        "effets": m.get("effets"),
                     }
                 )
             for gone in set(self._cache) - names:

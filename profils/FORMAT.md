@@ -70,6 +70,7 @@ Aucun autre fichier ni dossier n'est accepté. Les dossiers dont le nom commence
 | `apercu.couleurs` | conseillé | 1 à 5 couleurs `#rgb` ou `#rrggbb`, affichées comme pastilles dans le menu |
 | `apercu.miniature` | non | image du dossier `assets/` (`.png`, `.jpg`, `.webp`, `.gif`, `.svg`, `.avif`), affichée à la place des pastilles (proportions 14:9 environ) |
 | `animations` | non | animations de la page de garde, voir § 4.6 : `{"intro_ms": 6000, "transition_ms": 2000, "remplace_transition": true}` |
+| `effets` | non | effets animés **joués par NEXUS** (le profil reste sans code), voir § 4.9 : `{"style": "holo"}` ou `{"style": "glitch", "messages": ["JE TE VOIS"]}` |
 | `panel_min_version` | non | version minimale de NEXUS demandée, en `"majeur.mineur.correctif"` (ex. `"1.0.0"`). Si NEXUS est plus ancien, le profil est refusé avec un message clair, au lieu de s'afficher de travers. |
 
 Encodage UTF-8, 16 Ko maximum. Les champs inconnus sont ignorés, avec un avertissement.
@@ -365,6 +366,42 @@ disques) sont reconstruites à chaque fois, ce qui relance une animation CSS pos
 remplissage animé continu, mets l'animation **à l'intérieur d'une image SVG** (`<style>` et `@keyframes`
 dans le fichier) utilisée en fond : son animation continue d'une mise à jour à l'autre. Exemple :
 `profils/des-du-destin/assets/trait-*.svg`.
+
+### 4.9 Effets « IA » joués par NEXUS : `effets` (exemples : `profils/jarvis`, `profils/ultron`)
+
+Certains effets demandent du JavaScript (texte tapé, glitch au hasard, sons) : un profil ne peut pas en
+contenir, il les **demande** dans `profil.json` et NEXUS les joue (`static/js/effets-ia.js`) :
+
+```json
+"effets": { "style": "holo", "salutation": "monsieur", "retour": "MENACE NEUTRALISÉE",
+            "messages": ["INTRUSION DÉTECTÉE", "JE TE VOIS"] }
+```
+
+| Clé | Règle |
+|---|---|
+| `style` | **obligatoire** : `"holo"` (assistant holographique : démarrage tapé, salutation tapée, onde au clic, intrusion en option) ou `"glitch"` (glitchs au hasard, plus fréquents avec la charge du PC, messages hostiles, démarrage piraté) |
+| `salutation` | texte de 30 caractères au plus : « Bonjour, <salutation> » / « Bonsoir, … » tapé sur le sommaire |
+| `retour` | texte de 48 caractères au plus : message de fin d'intrusion (`holo`) |
+| `messages` | 1 à 40 textes de 48 caractères au plus : messages hostiles (glitchs, intrusion) |
+
+Pour les deux styles : chiffres des jauges qui défilent, anneaux des jauges qui accélèrent avec la charge
+(toute animation CSS posée sur `.gauge`, `.temp` ou leurs `::before` / `::after` voit sa vitesse multipliée
+jusqu'à × 1,8), sons synthétiques en option. Réglages de l'utilisateur : ⚙ Réglages → « Effets des profils IA ».
+
+Ce que le profil habille en CSS (structure de base dans `static/effets-ia.css`) :
+
+| Sélecteur / variable | Rôle |
+|---|---|
+| `--ia-couleur`, `--ia-couleur-2`, `--ia-alerte`, `--ia-fond`, `--ia-texte`, `--ia-police`, `--ia-onde-taille` | couleurs et police des effets |
+| `html[data-ia="holo"]`, `html[data-ia="glitch"]` | un profil IA est actif |
+| `html[data-ia-glitch~="aberration"]` (aussi `tranches`, `texte`, `tremble`, `bruit`) | glitch en cours (≤ 600 ms) ; `.ia-decale` = bloc décalé, `.ia-bruit` = calque de bruit |
+| `html[data-ia-intrusion="1"]` puis `="retour"` | intrusion : prise de contrôle (≈ 2,7 s), puis reprise (≈ 2 s). Redéfinis tes couleurs ici (ex. tout en rouge) |
+| `.ia-boot`, `.ia-boot.pirate`, `.ia-boot.rouge` | démarrage (écran noir, ligne tapée, barres) et sa variante piratée |
+| `html.ia-deploie` | panneaux qui se déploient un par un (fin de la page de garde) |
+| `.ia-msg`, `.ia-alerte`, `.ia-onde`, `.ia-curseur` | message en coin, bandeau central, onde au clic, curseur de la machine à écrire |
+
+Les couleurs principales (`--cyan`, `--magenta`, `--green`, `--yellow`) doivent rester en `#rrggbb` : les
+courbes du panel leur ajoutent une transparence hexadécimale.
 
 ## 5. `assets/` (voir aussi § 4.6 pour les SVG animés)
 

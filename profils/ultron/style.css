@@ -1,0 +1,225 @@
+/* ==========================================================================
+   Profil « ULTRON » — IA hostile, modes Terminal et Sentinelle.
+   Style « inspiré de » : CSS pur, SVG originaux (assets/, générés) et polices libres (OFL, licences à la racine).
+   Les glitchs (aberration chromatique, tranches décalées, texte corrompu, tremblement, bruit), les messages
+   hostiles et le démarrage piraté sont joués par le panel (js/effets-ia.js) d'après profil.json → "effets" ;
+   leur fréquence suit la charge du PC. Liste des messages : profil.json → "effets" → "messages".
+   Couches du fond : html (noir rougeâtre) → html::before (dents de scie) → html::after (éclats qui dérivent)
+   → body::before (bande d'interférence lente) → contenu → body::after (lignes de balayage rouges).
+   ========================================================================== */
+
+@font-face { font-family: "NX Ultron Titre"; src: url("assets/orbitron.ttf") format("truetype"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "NX Ultron Texte"; src: url("assets/rajdhani-500.ttf") format("truetype"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "NX Ultron Texte"; src: url("assets/rajdhani-600.ttf") format("truetype"); font-weight: 600 700; font-display: swap; }
+
+/* ---------- 1. Couleurs : #080404, rouge #ff2a2a, rouge sombre #8a0f0f, orange métallique #ff7a1a ---------- */
+:root[data-profile] {
+  --u-rgb: 255, 42, 42;  --u2-rgb: 255, 122, 26;  --u3-rgb: 138, 15, 15;
+  --neon-rgb: var(--u-rgb);  --mag-rgb: var(--u2-rgb);  --yel-rgb: var(--u2-rgb);  --ok-rgb: 255, 143, 107;
+  --neon3-rgb: 255, 214, 200;  --glow2-rgb: var(--u3-rgb);
+  --cyan: #ff2a2a;  --neon-2: #ff5a4a;  --neon-3: #ffd6c8;
+  --magenta: #ff7a1a;  --green: #ff8f6b;  --yellow: #ff7a1a;
+  --ok: #ff8f6b;  --warn: #ffb020;  --hot: #ffe14d;
+  --text: #f2e8e4;  --text-2: #dcc8c2;  --muted: #b0918c;
+  --mono: "NX Ultron Texte", "Segoe UI", system-ui, sans-serif;
+  --display: "NX Ultron Titre", "NX Ultron Texte", "Segoe UI", sans-serif;
+  --note-titre: "NX Ultron Titre", sans-serif;
+  --aberr: -1px 0 rgba(255, 42, 42, .55), 1px 0 rgba(40, 220, 255, .25);
+  --chrome: linear-gradient(180deg, #fff3ee, #ffb199 50%, #ff5a3a);
+  --tab-grad: linear-gradient(180deg, rgba(var(--u-rgb), .4), rgba(var(--u3-rgb), .4));
+  --hex-img: none;
+  --biseau: 14px;
+  /* effets du panel (static/effets-ia.css) */
+  --ia-couleur: #ff2a2a;  --ia-couleur-2: #2ce6ff;  --ia-alerte: #ff2a2a;  --ia-fond: #050202;
+  --ia-texte: #fff1ec;  --ia-police: "NX Ultron Titre", sans-serif;  --ia-onde-taille: 90px;
+  font-variant-numeric: tabular-nums;
+  background: radial-gradient(1000px 600px at 50% 0%, rgba(var(--u3-rgb), .35), transparent 70%),
+    radial-gradient(800px 500px at 90% 100%, rgba(var(--u2-rgb), .07), transparent 70%), #080404;
+  background-attachment: fixed;
+}
+:root[data-profile][data-theme="terminal"] {
+  --bg: #080404;  --card: rgba(22, 6, 6, .72);  --deep-rgb: 16, 5, 5;  --splash-rgb: 8, 4, 4;
+  --track: #3a1010;  --edge: #5a1616;  --edge-2: #441212;  --deep-1: #1a0808;  --deep-2: #140606;  --deep-3: #0e0404;
+}
+:root[data-profile][data-theme="sentinelle"] {
+  --bg: #070303;  --card: rgba(20, 5, 5, .74);  --deep-rgb: 14, 4, 4;  --splash-rgb: 7, 3, 3;
+  --track: #351010;  --edge: #551515;  --edge-2: #401111;  --deep-1: #180707;  --deep-2: #120505;  --deep-3: #0c0303;
+}
+
+/* ---------- 2. Fond : dents de scie, éclats qui dérivent, bande d'interférence ---------- */
+:root[data-profile] body { background: transparent; }
+:root[data-profile]::before, :root[data-profile]::after { content: ""; position: fixed; inset: 0; pointer-events: none; }
+:root[data-profile]::before { z-index: -3; background: url("assets/dents.svg") 0 0 / 180px 120px repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, .3)); mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, .3)); }
+:root[data-profile]::after { z-index: -2; inset: -800px 0 0 -800px; background: url("assets/eclats.svg") 0 0 / 800px 800px repeat;
+  animation: ul-derive 240s linear infinite; }
+@keyframes ul-derive { to { transform: translate(800px, 800px); } }
+:root[data-profile] body::before {          /* bande d'interférence qui descend lentement, par à-coups */
+  left: 0; right: 0; top: 0; bottom: auto; height: 22vh; transform: none; -webkit-mask-image: none; mask-image: none;
+  background: linear-gradient(180deg, transparent, rgba(var(--u-rgb), .045) 45%, rgba(var(--u-rgb), .09) 50%, rgba(var(--u-rgb), .045) 55%, transparent);
+  animation: ul-bande 14s steps(70) infinite;
+}
+@keyframes ul-bande { from { translate: 0 -22vh; } to { translate: 0 100vh; } }
+:root[data-profile] body::after {
+  background: repeating-linear-gradient(to bottom, rgba(var(--u-rgb), .03) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, .65) 100%);
+}
+
+/* ---------- 3. Typographie ---------- */
+:root[data-profile] body { font-family: var(--mono); font-weight: 500; }
+:root[data-profile] h1, :root[data-profile] .card h2, :root[data-profile] .home-title, :root[data-profile] .home-hello,
+:root[data-profile] .section-title, :root[data-profile] .sp-title, :root[data-profile] .tabs a {
+  font-family: "NX Ultron Titre", sans-serif; font-weight: 700; text-transform: uppercase;
+}
+:root[data-profile] h1 .home-link span, :root[data-profile] .home-hello, :root[data-profile] .home-title {
+  background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff1ec; filter: none;
+  text-shadow: -1px 0 rgba(255, 42, 42, .8), 1px 0 rgba(40, 220, 255, .25), 0 0 14px rgba(var(--u-rgb), .5);
+}
+:root[data-profile] .home-hello { letter-spacing: .12em; }
+:root[data-profile] h1 em { color: var(--cyan); }
+:root[data-profile] .hdr-logo { filter: grayscale(1) sepia(1) saturate(6) hue-rotate(-50deg) drop-shadow(0 0 6px rgba(var(--u-rgb), .8)); }
+:root[data-profile] header::after { height: 6px; animation: none; box-shadow: none;
+  background: url("assets/scie.svg") 0 50% / 16px 6px repeat-x; opacity: .8; }
+:root[data-profile] .gauge .val, :root[data-profile] .temp .big, :root[data-profile] .rate .v, :root[data-profile] .home-time,
+:root[data-profile] .ping-big, :root[data-profile] #clock, :root[data-profile] .sv-clock {
+  font-family: "NX Ultron Titre", sans-serif; font-weight: 600; letter-spacing: .03em; color: #fff1ec;
+  text-shadow: -1px 0 rgba(255, 42, 42, .9), 1px 0 rgba(40, 220, 255, .3), 0 0 14px rgba(var(--u-rgb), .6);
+}
+:root[data-profile] .gauge .val { font-size: 30px; }
+:root[data-profile] .temp .big:not(.na) { font-size: 58px; }
+:root[data-profile] .card h2 small, :root[data-profile] .home-title small, :root[data-profile] h1 .sub {
+  font-family: var(--mono); text-transform: none; letter-spacing: .1em; color: var(--muted); text-shadow: none; font-weight: 500;
+}
+
+/* ---------- 4. Panneaux : coins biseautés, trait rouge, liseré en dents de scie sous le titre ---------- */
+:root[data-profile] .card {
+  isolation: isolate; border-radius: 0; background: var(--card); border: 1px solid rgba(var(--u-rgb), .28);
+  clip-path: polygon(var(--biseau) 0, 100% 0, 100% calc(100% - var(--biseau)), calc(100% - var(--biseau)) 100%, 0 100%, 0 var(--biseau));
+  box-shadow: inset 0 0 24px rgba(var(--u3-rgb), .25), inset 0 1px 0 rgba(var(--u2-rgb), .08);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: border-color .2s, box-shadow .2s;
+}
+/* biseaux soulignés (le trait du bord est coupé par la découpe : on le redessine en diagonale) */
+:root[data-profile] .card::before, :root[data-profile] .card::after {
+  content: ""; position: absolute; width: 22px; height: 22px; pointer-events: none; z-index: 1; border: 0; opacity: 1; filter: none;
+  box-shadow: none; border-radius: 0; animation: none; display: block; transform: none;
+}
+:root[data-profile] .card::before { top: -1px; left: -1px; right: auto; bottom: auto;
+  background: linear-gradient(135deg, transparent 9.2px, #ff2a2a 9.2px 10.8px, rgba(255, 42, 42, .25) 10.8px 13px, transparent 13px); }
+:root[data-profile] .card::after { bottom: -1px; right: -1px; top: auto; left: auto;
+  background: linear-gradient(315deg, transparent 9.2px, #ff7a1a 9.2px 10.8px, rgba(255, 122, 26, .25) 10.8px 13px, transparent 13px); }
+:root[data-profile] .card:hover { border-color: rgba(var(--u-rgb), .65);
+  box-shadow: inset 0 0 30px rgba(var(--u-rgb), .18), inset 0 1px 0 rgba(var(--u2-rgb), .15); }
+:root[data-profile] .card h2 { color: #ff4a3a; font-size: 15px; letter-spacing: .2em; padding-bottom: 8px;
+  background: url("assets/scie.svg") 0 100% / 16px 6px repeat-x; text-shadow: 0 0 10px rgba(var(--u-rgb), .5); }
+:root[data-profile] .card h2::before { content: "▲" counter(card, decimal-leading-zero); font-family: "NX Ultron Titre", sans-serif;
+  font-size: 11px; color: #ff7a1a; letter-spacing: .1em; }
+:root[data-profile] .temp, :root[data-profile] .rate, :root[data-profile] .home-live, :root[data-profile] .in, :root[data-profile] .day,
+:root[data-profile] .game, :root[data-profile] .app, :root[data-profile] .cover, :root[data-profile] .home-ico, :root[data-profile] .dk-btn,
+:root[data-profile] .mx-row { border-radius: 0; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+:root[data-profile] .temp, :root[data-profile] .rate, :root[data-profile] .home-live {
+  background: rgba(14, 4, 4, .7); border: 1px solid rgba(var(--u-rgb), .2);
+}
+:root[data-profile] .temp::before, :root[data-profile] .rate::before { display: none; }
+
+/* ---------- 5. Boutons et onglets : angulaires ---------- */
+:root[data-profile] .btn, :root[data-profile] .tabs a, :root[data-profile] .home-parts a {
+  border-radius: 0; transform: none; background: rgba(var(--u3-rgb), .18); border: 1px solid rgba(var(--u-rgb), .4); color: var(--text);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  transition: background-color .15s, border-color .15s;
+}
+:root[data-profile] .tabs a { font-size: 12px; letter-spacing: .14em; }
+:root[data-profile] .tabs a::before, :root[data-profile] .tabs a::after { content: none; }
+:root[data-profile] .btn:hover, :root[data-profile] .tabs a:hover, :root[data-profile] .home-parts a:hover, :root[data-profile] .btn:focus-visible {
+  background: rgba(var(--u-rgb), .22); border-color: #ff2a2a; color: #fff;
+}
+:root[data-profile] .tabs a[aria-selected="true"] { color: #fff; background: rgba(var(--u-rgb), .32); border-color: #ff2a2a;
+  text-shadow: -1px 0 rgba(40, 220, 255, .35), 1px 0 rgba(255, 42, 42, .9); }
+
+/* ---------- 6. Jauges : anneaux fragmentés qui tournent par à-coups (plus vite avec la charge) ----------
+   Arc de la jauge : centre à 85 px du bord gauche et 97 px du haut (canevas 170 × 104). */
+:root[data-profile] .gauge { isolation: isolate; clip-path: inset(-40px -40px 0 -40px); }
+:root[data-profile] .gauge::before, :root[data-profile] .gauge::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; background: center / contain no-repeat;
+}
+:root[data-profile] .gauge::before { left: -13px; top: -1px; width: 196px; height: 196px; background-image: url("assets/anneau-ext.svg");
+  opacity: .8; animation: ul-saccade 30s linear infinite; }
+:root[data-profile] .gauge::after { left: 27px; top: 39px; width: 116px; height: 116px; background-image: url("assets/anneau-int.svg");
+  opacity: .6; animation: ul-saccade 19s linear infinite reverse; }
+@keyframes ul-saccade {
+  0% { rotate: 0deg; } 14% { rotate: 48deg; } 22% { rotate: 48deg; } 38% { rotate: 131deg; } 44% { rotate: 119deg; }
+  62% { rotate: 214deg; } 70% { rotate: 214deg; } 86% { rotate: 322deg; } 100% { rotate: 360deg; }
+}
+:root[data-profile] .gauge canvas { filter: drop-shadow(0 0 6px rgba(var(--u-rgb), .5)); }
+:root[data-profile] .temp { overflow: hidden; isolation: isolate; }
+:root[data-profile] .temp::after {
+  content: ""; position: absolute; right: -26px; top: calc(50% - 58px); width: 116px; height: 116px; z-index: -1; pointer-events: none;
+  background: url("assets/anneau-int.svg") center / contain no-repeat; opacity: .35; animation: ul-saccade 26s linear infinite;
+}
+:root[data-profile] .bar { height: 7px; border-radius: 0; background: rgba(var(--u-rgb), .1); overflow: visible; }
+:root[data-profile] .bar i { border-radius: 0; -webkit-mask: none; mask: none;
+  background: repeating-linear-gradient(90deg, #ff2a2a 0 7px, #c41a1a 7px 9px); box-shadow: 0 0 8px rgba(var(--u-rgb), .55); }
+:root[data-profile] .bar i::after { display: none; }
+
+/* ---------- 7. Alertes : jaune brûlé sur rouge, pour trancher avec le reste ---------- */
+:root[data-profile] .alert { border-radius: 0; background: rgba(40, 8, 4, .85); border: 1px solid rgba(255, 176, 32, .6);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+:root[data-profile] .alert.crit { border-color: #ffe14d; }
+
+/* ==========================================================================
+   PAGE DE GARDE : le démarrage commence comme celui d'un assistant (ligne tapée, barres)… puis il est
+   piraté (.ia-boot.pirate / .rouge, joués par le panel) ; un clic le passe.
+   ========================================================================== */
+:root[data-profile] #splash { background: radial-gradient(900px 560px at 50% 42%, rgba(var(--u3-rgb), .4), transparent 70%), #060303; }
+:root[data-profile] #splash .sp-screen { background: transparent; }
+:root[data-profile] #splash .sp-grid { inset: 0; height: auto; transform: none; animation: none;
+  background: url("assets/dents.svg") 0 0 / 180px 120px repeat; -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 25%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 50% 45%, #000 25%, transparent 75%); }
+:root[data-profile] #splash .sp-glow { background: radial-gradient(circle, rgba(var(--u-rgb), .2), transparent 65%); }
+:root[data-profile] #splash .sp-center::before {
+  content: ""; position: absolute; left: 50%; top: 95px; width: 360px; height: 360px; margin: -180px 0 0 -180px; z-index: -1; pointer-events: none;
+  background: url("assets/anneau-ext.svg") center / contain no-repeat; opacity: .6; animation: ul-saccade 24s linear infinite;
+}
+:root[data-profile] #splash .sp-center::after {
+  content: ""; position: absolute; left: 50%; top: 95px; width: 230px; height: 230px; margin: -115px 0 0 -115px; z-index: -1; pointer-events: none;
+  background: url("assets/anneau-int.svg") center / contain no-repeat; opacity: .55; animation: ul-saccade 15s linear infinite reverse;
+}
+:root[data-profile] #splash .sp-logo { filter: drop-shadow(0 0 12px rgba(var(--u-rgb), .85)); }
+:root[data-profile] #splash .sp-logo stop:first-child { stop-color: #ffd6c8; }
+:root[data-profile] #splash .sp-logo stop:last-child { stop-color: #ff2a2a; }
+:root[data-profile] #splash .sp-traces { stroke: #ff2a2a; }
+:root[data-profile] #splash .sp-nodes { fill: #ff7a1a; }
+:root[data-profile] #splash .sp-title { background: none; color: #fff1ec; -webkit-background-clip: border-box; background-clip: border-box; filter: none;
+  letter-spacing: .3em; margin-right: -.3em; text-shadow: -2px 0 rgba(255, 42, 42, .9), 2px 0 rgba(40, 220, 255, .35), 0 0 20px rgba(var(--u-rgb), .7); }
+:root[data-profile] #splash .sp-tag { color: var(--text-2); font-family: var(--mono); letter-spacing: .2em; }
+:root[data-profile] #splash .sp-tag b, :root[data-profile] #splash .sp-prompt { color: #ff7a1a; }
+:root[data-profile] #splash .sp-granted { color: #fff1ec; font-family: "NX Ultron Titre", sans-serif; }
+:root[data-profile] #splash .sp-bar { height: 3px; background: rgba(var(--u-rgb), .14); }
+:root[data-profile] #splash .sp-bar i { background: #ff2a2a; box-shadow: 0 0 10px rgba(var(--u-rgb), .8); }
+:root[data-profile] #splash .sp-log { color: #b0918c; font-family: var(--mono); }
+:root[data-profile] #splash .sp-skip { border-radius: 0; border-color: rgba(var(--u-rgb), .55); color: #fff1ec; }
+:root[data-profile] #splash { --sp-anneau: rgba(255, 42, 42, .95); }
+/* démarrage : il commence en cyan (comme un assistant), puis vire au rouge une fois piraté */
+:root[data-profile] .ia-boot { --ia-c: #3ce7ff; background: #020406; transition: background-color .25s; }
+:root[data-profile] .ia-boot.rouge { --ia-c: #ff2a2a; background: radial-gradient(700px 400px at 50% 50%, rgba(var(--u3-rgb), .35), transparent 70%), #050202; }
+
+/* ---------- Téléphone et petites fenêtres ---------- */
+@media (max-width: 700px) {
+  :root[data-profile]::after { animation: none; }
+  :root[data-profile] body::before { display: none; }
+  :root[data-profile] .temp::after { display: none; }
+  :root[data-profile] .card { -webkit-backdrop-filter: none; backdrop-filter: none; --biseau: 10px; }
+  :root[data-profile] #splash .sp-center::before { width: 280px; height: 280px; margin: -140px 0 0 -140px; top: 65px; }
+  :root[data-profile] #splash .sp-center::after { width: 180px; height: 180px; margin: -90px 0 0 -90px; top: 65px; }
+}
+
+/* ---------- Mode jeu : plus de flou (économie) ---------- */
+:root[data-profile] body.gamemode .card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- Sans animation : tout est fixe ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-profile]::after, :root[data-profile] body::before, :root[data-profile] .gauge::before, :root[data-profile] .gauge::after,
+  :root[data-profile] .temp::after, :root[data-profile] #splash .sp-center::before, :root[data-profile] #splash .sp-center::after { animation: none; }
+  :root[data-profile] body::before { display: none; }
+  :root[data-profile] .card, :root[data-profile] .btn, :root[data-profile] .tabs a { transition: none; }
+}

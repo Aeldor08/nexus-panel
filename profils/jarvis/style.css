@@ -1,0 +1,233 @@
+/* ==========================================================================
+   Profil « JARVIS » — interface holographique d'assistant IA, modes Terminal et Sentinelle.
+   Style « inspiré de » : CSS pur, SVG originaux (assets/, générés) et polices libres (OFL, licences à la racine).
+   Les effets animés en JavaScript (démarrage, salutation tapée, onde au clic, chiffres qui défilent, anneaux qui
+   accélèrent avec la charge, intrusion) sont joués par le panel (js/effets-ia.js) d'après profil.json → "effets".
+   Couches du fond : html (noir bleuté) → html::before (alvéoles) → html::after (particules qui dérivent)
+   → body::before (halo bas) → contenu → body::after (lignes de balayage légères).
+   Toutes les couleurs passent par --j-rgb / --j2-rgb : l'intrusion les remplace par du rouge.
+   ========================================================================== */
+
+@font-face { font-family: "NX Jarvis Titre"; src: url("assets/orbitron.ttf") format("truetype"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "NX Jarvis Texte"; src: url("assets/rajdhani-500.ttf") format("truetype"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "NX Jarvis Texte"; src: url("assets/rajdhani-600.ttf") format("truetype"); font-weight: 600 700; font-display: swap; }
+
+/* ---------- 1. Couleurs et polices : #05080d, cyan #3ce7ff, bleu glacé #7fd8ff, blanc, orange (alertes) ---------- */
+:root[data-profile] {
+  --j-rgb: 60, 231, 255;  --j2-rgb: 127, 216, 255;  --j-alerte: #ff9a2e;
+  --neon-rgb: var(--j-rgb);  --mag-rgb: var(--j2-rgb);  --yel-rgb: 255, 154, 46;  --ok-rgb: var(--j2-rgb);
+  --neon3-rgb: 220, 248, 255;  --glow2-rgb: 20, 90, 130;
+  /* (couleurs principales en #rrggbb : les courbes du panel leur ajoutent une transparence hexadécimale) */
+  --cyan: #3ce7ff;  --neon-2: #7fd8ff;  --neon-3: #e6faff;
+  --magenta: #7fd8ff;  --green: #b9ecff;  --yellow: #ff9a2e;
+  --ok: #7fd8ff;  --warn: #ffb54d;  --hot: #ff8a1f;
+  --text: #e8f8ff;  --text-2: #bfe6f5;  --muted: #82aebf;
+  --mono: "NX Jarvis Texte", "Segoe UI", system-ui, sans-serif;
+  --display: "NX Jarvis Titre", "NX Jarvis Texte", "Segoe UI", sans-serif;
+  --note-titre: "NX Jarvis Titre", sans-serif;
+  --aberr: 0 0 10px rgba(var(--j-rgb), .45);
+  --chrome: linear-gradient(180deg, #ffffff, #dff8ff 50%, #9fe9ff);
+  --tab-grad: linear-gradient(180deg, rgba(var(--j-rgb), .35), rgba(var(--j-rgb), .12));
+  --hex-img: none;
+  /* effets du panel (static/effets-ia.css) */
+  --ia-couleur: rgb(var(--j-rgb));  --ia-couleur-2: rgb(var(--j2-rgb));  --ia-alerte: #ff2a2a;  --ia-fond: #020406;
+  --ia-texte: #ffffff;  --ia-police: "NX Jarvis Titre", sans-serif;  --ia-onde-taille: 110px;
+  font-variant-numeric: tabular-nums;
+  background: radial-gradient(1100px 620px at 50% 0%, rgba(var(--j-rgb), .10), transparent 70%),
+    radial-gradient(900px 600px at 50% 110%, rgba(var(--j-rgb), .08), transparent 70%), #05080d;
+  background-attachment: fixed;
+}
+:root[data-profile][data-theme="terminal"] {
+  --bg: #05080d;  --card: rgba(8, 20, 30, .58);  --deep-rgb: 6, 14, 22;  --splash-rgb: 5, 8, 13;
+  --track: #12303d;  --edge: #1d4a5c;  --edge-2: #163846;  --deep-1: #0a1822;  --deep-2: #08131b;  --deep-3: #060e15;
+}
+:root[data-profile][data-theme="sentinelle"] {
+  --bg: #04070c;  --card: rgba(7, 17, 28, .6);  --deep-rgb: 5, 12, 20;  --splash-rgb: 4, 7, 12;
+  --track: #10293a;  --edge: #1a4458;  --edge-2: #143545;  --deep-1: #09151f;  --deep-2: #071119;  --deep-3: #050c13;
+}
+
+/* ---------- 2. Fond : alvéoles, particules qui dérivent, lignes de balayage légères ---------- */
+:root[data-profile] body { background: transparent; }
+:root[data-profile]::before, :root[data-profile]::after { content: ""; position: fixed; inset: 0; pointer-events: none; }
+:root[data-profile]::before { z-index: -3; background: url("assets/hex.svg") 0 0 / 60px 34.64px repeat;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 30%, rgba(0, 0, 0, .35) 80%); mask-image: radial-gradient(ellipse at 50% 45%, #000 30%, rgba(0, 0, 0, .35) 80%); }
+:root[data-profile]::after { z-index: -2; bottom: -800px; background: url("assets/particules.svg") 0 0 / 800px 800px repeat;
+  animation: jv-derive 200s linear infinite; }
+@keyframes jv-derive { to { transform: translateY(-800px); } }
+:root[data-profile] body::before {          /* halo de « table holographique » en bas de l'écran (fixe) */
+  left: 0; right: 0; bottom: 0; height: 40vh; transform: none; -webkit-mask-image: none; mask-image: none;
+  background: radial-gradient(ellipse 60% 100% at 50% 100%, rgba(var(--j-rgb), .10), transparent 70%);
+}
+:root[data-profile] body::after {
+  background: repeating-linear-gradient(to bottom, rgba(var(--j-rgb), .025) 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, .55) 100%);
+}
+
+/* ---------- 3. Typographie : Orbitron (titres, chiffres) et Rajdhani (texte) ---------- */
+:root[data-profile] body { font-family: var(--mono); font-weight: 500; letter-spacing: .02em; }
+:root[data-profile] h1, :root[data-profile] .card h2, :root[data-profile] .home-title, :root[data-profile] .home-hello,
+:root[data-profile] .section-title, :root[data-profile] .sp-title, :root[data-profile] .tabs a {
+  font-family: "NX Jarvis Titre", sans-serif; font-weight: 500; text-transform: uppercase;
+}
+:root[data-profile] h1 .home-link span, :root[data-profile] .home-hello, :root[data-profile] .home-title {
+  background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; filter: none;
+  text-shadow: 0 0 10px rgba(var(--j-rgb), .55);
+}
+:root[data-profile] .home-hello { letter-spacing: .14em; font-weight: 400; }
+:root[data-profile] h1 em { color: var(--cyan); }
+:root[data-profile] h1.glitch .t::before, :root[data-profile] h1.glitch .t::after { display: none; }
+:root[data-profile] .hdr-logo { filter: grayscale(1) brightness(1.5) drop-shadow(0 0 6px rgba(var(--j-rgb), .8)); }
+:root[data-profile] header::after { height: 1px; animation: none; background: linear-gradient(90deg, transparent, rgba(var(--j-rgb), .8) 20%, rgba(var(--j-rgb), .8) 80%, transparent);
+  box-shadow: 0 0 10px rgba(var(--j-rgb), .6); }
+:root[data-profile] .gauge .val, :root[data-profile] .temp .big, :root[data-profile] .rate .v, :root[data-profile] .home-time,
+:root[data-profile] .ping-big, :root[data-profile] #clock, :root[data-profile] .sv-clock {
+  font-family: "NX Jarvis Titre", sans-serif; font-weight: 400; letter-spacing: .04em; color: #fff;
+  text-shadow: 0 0 12px rgba(var(--j-rgb), .7);
+}
+:root[data-profile] .gauge .val { font-size: 30px; }
+:root[data-profile] .temp .big:not(.na) { font-size: 58px; }
+:root[data-profile] .card h2 small, :root[data-profile] .home-title small, :root[data-profile] h1 .sub {
+  font-family: var(--mono); text-transform: none; letter-spacing: .12em; color: var(--muted); text-shadow: none;
+}
+
+/* ---------- 4. Panneaux : verre flouté, trait de 1 px lumineux, crochets HUD aux coins ---------- */
+:root[data-profile] .card {
+  isolation: isolate; clip-path: none; border-radius: 3px; background: var(--card);
+  border: 1px solid rgba(var(--j-rgb), .22);
+  box-shadow: 0 0 0 1px rgba(var(--j-rgb), .04), 0 0 18px rgba(var(--j-rgb), .07), 0 14px 34px rgba(0, 0, 0, .45);
+  -webkit-backdrop-filter: blur(9px) saturate(1.2); backdrop-filter: blur(9px) saturate(1.2);
+  transition: border-color .25s, box-shadow .25s;
+}
+:root[data-profile] .card::before, :root[data-profile] .card::after {
+  content: ""; position: absolute; width: 16px; height: 16px; pointer-events: none; z-index: 1; opacity: 1; filter: none;
+  background: none; border: 0 solid rgb(var(--j-rgb)); box-shadow: none; animation: none; display: block;
+  transition: scale .25s;
+}
+:root[data-profile] .card::before { top: -1px; left: -1px; right: auto; bottom: auto; border-width: 1px 0 0 1px; transform-origin: 0 0; }
+:root[data-profile] .card::after { bottom: -1px; right: -1px; top: auto; left: auto; border-width: 0 1px 1px 0; transform-origin: 100% 100%; }
+:root[data-profile] .card:hover { border-color: rgba(var(--j-rgb), .5);
+  box-shadow: 0 0 0 1px rgba(var(--j-rgb), .12), 0 0 28px rgba(var(--j-rgb), .2), 0 14px 34px rgba(0, 0, 0, .45); }
+:root[data-profile] .card:hover::before, :root[data-profile] .card:hover::after { scale: 1.6; }
+:root[data-profile] .card h2 { color: rgb(var(--j2-rgb)); font-size: 15px; letter-spacing: .22em; text-shadow: 0 0 8px rgba(var(--j-rgb), .45); }
+:root[data-profile] .card h2::before { content: counter(card, decimal-leading-zero); font-family: "NX Jarvis Titre", sans-serif;
+  font-size: 11px; color: rgb(var(--j-rgb)); opacity: .7; letter-spacing: .1em; }
+:root[data-profile] .temp, :root[data-profile] .rate, :root[data-profile] .home-live, :root[data-profile] .in, :root[data-profile] .day,
+:root[data-profile] .game, :root[data-profile] .app, :root[data-profile] .cover, :root[data-profile] .home-ico, :root[data-profile] .dk-btn,
+:root[data-profile] .mx-row { clip-path: none; border-radius: 2px; }
+:root[data-profile] .temp, :root[data-profile] .rate, :root[data-profile] .home-live {
+  background: rgba(4, 12, 20, .55); border: 1px solid rgba(var(--j-rgb), .16);
+}
+:root[data-profile] .temp::before, :root[data-profile] .rate::before { border-color: rgb(var(--j-rgb)); border-width: 1px 0 0 1px; }
+
+/* ---------- 5. Boutons et onglets : fins, lumineux au survol ---------- */
+:root[data-profile] .btn, :root[data-profile] .tabs a, :root[data-profile] .home-parts a {
+  clip-path: none; border-radius: 2px; transform: none; background: rgba(var(--j-rgb), .05);
+  border: 1px solid rgba(var(--j-rgb), .3); color: var(--text); transition: border-color .2s, box-shadow .2s, background-color .2s;
+}
+:root[data-profile] .tabs a { font-size: 12px; letter-spacing: .16em; }
+:root[data-profile] .tabs a::before, :root[data-profile] .tabs a::after { content: none; }
+:root[data-profile] .btn:hover, :root[data-profile] .tabs a:hover, :root[data-profile] .home-parts a:hover, :root[data-profile] .btn:focus-visible {
+  background: rgba(var(--j-rgb), .12); border-color: rgba(var(--j-rgb), .8); color: #fff;
+  box-shadow: 0 0 14px rgba(var(--j-rgb), .35), inset 0 0 10px rgba(var(--j-rgb), .12);
+}
+:root[data-profile] .tabs a[aria-selected="true"] { color: #fff; background: rgba(var(--j-rgb), .16); border-color: rgb(var(--j-rgb));
+  box-shadow: 0 0 16px rgba(var(--j-rgb), .4), inset 0 0 12px rgba(var(--j-rgb), .18); text-shadow: 0 0 8px rgba(var(--j-rgb), .8); }
+
+/* ---------- 6. Jauges : anneaux concentriques segmentés qui tournent (plus vite avec la charge) ----------
+   Arc de la jauge : centre à 85 px du bord gauche et 97 px du haut (canevas 170 × 104), rayon ≈ 72 px.
+   Le bas de la jauge coupe les anneaux : on n'en voit que la moitié haute, autour de l'arc. */
+:root[data-profile] .gauge { isolation: isolate; clip-path: inset(-40px -40px 0 -40px); }
+:root[data-profile] .gauge::before, :root[data-profile] .gauge::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; background: center / contain no-repeat;
+}
+:root[data-profile] .gauge::before { left: -13px; top: -1px; width: 196px; height: 196px; background-image: url("assets/anneau-ext.svg");
+  opacity: .8; animation: jv-tourne 60s linear infinite; }
+:root[data-profile] .gauge::after { left: 27px; top: 39px; width: 116px; height: 116px; background-image: url("assets/anneau-int.svg");
+  opacity: .6; animation: jv-tourne 34s linear infinite reverse; }
+@keyframes jv-tourne { to { rotate: 360deg; } }
+:root[data-profile] .gauge canvas { filter: drop-shadow(0 0 6px rgba(var(--j-rgb), .55)); }
+:root[data-profile] .gauge[data-niveau="critique"] canvas { filter: drop-shadow(0 0 7px rgba(255, 138, 31, .7)); }
+:root[data-profile] .temp { overflow: hidden; isolation: isolate; }
+:root[data-profile] .temp::after {
+  content: ""; position: absolute; right: -26px; top: calc(50% - 58px); width: 116px; height: 116px; z-index: -1; pointer-events: none;
+  background: url("assets/anneau-int.svg") center / contain no-repeat; opacity: .35; animation: jv-tourne 40s linear infinite;
+}
+:root[data-profile] .bar { height: 6px; border-radius: 0; background: rgba(var(--j-rgb), .08); overflow: visible; }
+:root[data-profile] .bar i { border-radius: 0; -webkit-mask: none; mask: none; background: linear-gradient(90deg, rgba(var(--j-rgb), .55), rgb(var(--j-rgb)));
+  box-shadow: 0 0 8px rgba(var(--j-rgb), .6); }
+:root[data-profile] .bar i::after { display: none; }
+
+/* ---------- 7. Alertes : orange, rare et sobre ---------- */
+:root[data-profile] .alert { clip-path: none; border-radius: 2px; background: rgba(28, 14, 2, .82); border: 1px solid rgba(255, 154, 46, .55);
+  box-shadow: 0 0 16px rgba(255, 154, 46, .2); }
+:root[data-profile] .alert.crit { border-color: #ff9a2e; box-shadow: 0 0 22px rgba(255, 154, 46, .35); }
+
+/* ==========================================================================
+   PAGE DE GARDE : le démarrage (écran noir, ligne tapée, barres) est joué par le panel par-dessus
+   (.ia-boot, ≈ 2,6 s, un clic le passe), puis le logo apparaît ; au clic sur NEXUS, les panneaux se
+   déploient un par un (html.ia-deploie).
+   ========================================================================== */
+:root[data-profile] #splash { background: radial-gradient(900px 560px at 50% 42%, rgba(var(--j-rgb), .14), transparent 70%), #04070c; }
+:root[data-profile] #splash .sp-screen { background: transparent; }
+:root[data-profile] #splash .sp-grid { inset: 0; height: auto; transform: none; animation: none; -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 25%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 50% 45%, #000 25%, transparent 75%); background: url("assets/hex.svg") 0 0 / 60px 34.64px repeat; }
+:root[data-profile] #splash .sp-glow { background: radial-gradient(circle, rgba(var(--j-rgb), .18), transparent 65%); }
+:root[data-profile] #splash .sp-center::before {
+  content: ""; position: absolute; left: 50%; top: 95px; width: 360px; height: 360px; margin: -180px 0 0 -180px; z-index: -1; pointer-events: none;
+  background: url("assets/anneau-ext.svg") center / contain no-repeat; opacity: .55; animation: jv-tourne 50s linear infinite;
+}
+:root[data-profile] #splash .sp-center::after {
+  content: ""; position: absolute; left: 50%; top: 95px; width: 230px; height: 230px; margin: -115px 0 0 -115px; z-index: -1; pointer-events: none;
+  background: url("assets/anneau-int.svg") center / contain no-repeat; opacity: .5; animation: jv-tourne 28s linear infinite reverse;
+}
+:root[data-profile] #splash .sp-logo { filter: drop-shadow(0 0 12px rgba(var(--j-rgb), .8)); }
+:root[data-profile] #splash .sp-logo stop:first-child { stop-color: #ffffff; }
+:root[data-profile] #splash .sp-logo stop:last-child { stop-color: #3ce7ff; }
+:root[data-profile] #splash .sp-traces { stroke: #3ce7ff; }
+:root[data-profile] #splash .sp-nodes { fill: #7fd8ff; }
+:root[data-profile] #splash .sp-title { background: none; color: #fff; -webkit-background-clip: border-box; background-clip: border-box; filter: none;
+  letter-spacing: .3em; margin-right: -.3em; font-weight: 500; text-shadow: 0 0 18px rgba(var(--j-rgb), .8); }
+:root[data-profile] #splash .sp-title::before, :root[data-profile] #splash .sp-title::after { display: none; }
+:root[data-profile] #splash .sp-tag { color: var(--text-2); font-family: var(--mono); letter-spacing: .2em; }
+:root[data-profile] #splash .sp-tag b, :root[data-profile] #splash .sp-prompt { color: #3ce7ff; }
+:root[data-profile] #splash .sp-granted { color: #fff; font-family: "NX Jarvis Titre", sans-serif; }
+:root[data-profile] #splash .sp-bar { height: 2px; background: rgba(var(--j-rgb), .12); }
+:root[data-profile] #splash .sp-bar i { background: #3ce7ff; box-shadow: 0 0 10px rgba(var(--j-rgb), .8); }
+:root[data-profile] #splash .sp-log { color: #7fa9b8; font-family: var(--mono); }
+:root[data-profile] #splash .sp-skip { border-radius: 2px; border-color: rgba(var(--j-rgb), .5); color: #e8f8ff; }
+:root[data-profile] #splash { --sp-anneau: rgba(60, 231, 255, .95); }
+/* démarrage du panel : la ligne et les barres reprennent la police d'affichage */
+:root[data-profile] .ia-boot { background: radial-gradient(700px 400px at 50% 50%, rgba(var(--j-rgb), .06), transparent 70%), #020406; }
+
+/* ==========================================================================
+   INTRUSION (option, ⚙ Réglages → Effets des profils IA) : un système hostile prend la main 2 à 3 s
+   (html[data-ia-intrusion="1"]) — tout passe au rouge — puis JARVIS reprend le contrôle ("retour").
+   ========================================================================== */
+:root[data-profile][data-ia-intrusion="1"] {
+  --j-rgb: 255, 42, 42;  --j2-rgb: 255, 122, 26;  --text: #ffe9e4;  --text-2: #f3c9c0;  --muted: #c08b82;
+  --cyan: #ff2a2a;  --neon-2: #ff7a1a;  --magenta: #ff7a1a;  --green: #ff8f6b;  --ok: #ff8f6b;  --ia-texte: #ffe9e4;
+}
+:root[data-profile][data-ia-intrusion="1"]::before, :root[data-profile][data-ia-intrusion="1"]::after { filter: hue-rotate(170deg) saturate(2.2); }
+:root[data-profile][data-ia-intrusion="1"] .card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-profile][data-ia-intrusion="1"] .gauge::before { animation-direction: reverse; }
+:root[data-profile][data-ia-intrusion="retour"] .card { border-color: rgba(var(--j-rgb), .55); }
+
+/* ---------- Téléphone et petites fenêtres : moins de couches ---------- */
+@media (max-width: 700px) {
+  :root[data-profile]::after { animation: none; opacity: .6; }
+  :root[data-profile] .temp::after { display: none; }
+  :root[data-profile] .card { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+  :root[data-profile] #splash .sp-center::before { width: 280px; height: 280px; margin: -140px 0 0 -140px; top: 65px; }
+  :root[data-profile] #splash .sp-center::after { width: 180px; height: 180px; margin: -90px 0 0 -90px; top: 65px; }
+}
+
+/* ---------- Mode jeu : plus de flou (économie) ---------- */
+:root[data-profile] body.gamemode .card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- Sans animation : tout est fixe ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-profile]::after, :root[data-profile] .gauge::before, :root[data-profile] .gauge::after, :root[data-profile] .temp::after,
+  :root[data-profile] #splash .sp-center::before, :root[data-profile] #splash .sp-center::after { animation: none; }
+  :root[data-profile] .card, :root[data-profile] .card::before, :root[data-profile] .card::after, :root[data-profile] .btn,
+  :root[data-profile] .tabs a { transition: none; }
+}

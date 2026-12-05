@@ -8,6 +8,12 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Ajouté
+- **Profils JARVIS et ULTRON** : un assistant holographique cyan (démarrage tapé, salutation, anneaux de jauges
+  qui accélèrent avec la charge, onde au clic) et une IA hostile rouge (glitchs plus fréquents quand le PC est
+  chargé, messages hostiles, démarrage piraté). Option « intrusion » d'ULTRON dans JARVIS, sons d'interface,
+  intensité des glitchs : ⚙ Réglages → Effets des profils IA. Touches de test : Ctrl+Alt+G, Ctrl+Alt+I, Ctrl+Alt+B
+
 ## [1.17.2] - 2026-12-05 - Des mises à jour plus solides
 
 ### Corrigé

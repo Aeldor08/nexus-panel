@@ -1,0 +1,116 @@
+/* ===== Effets des profils « IA » : structure de base (js/effets-ia.js) =====
+   Ne s'applique que si le profil actif déclare "effets" (html[data-ia]). Les couleurs et polices viennent du
+   profil par ces variables (valeurs par défaut entre parenthèses) :
+     --ia-couleur (var(--cyan))  --ia-couleur-2 (var(--magenta))  --ia-alerte (var(--hot))  --ia-fond (#000)
+     --ia-texte (var(--text))  --ia-police (var(--display))  --ia-onde-taille (120px)
+   Seuls transform et opacity sont animés (plus text-shadow pendant un glitch de quelques dixièmes de seconde). */
+
+html[data-ia] {
+  --ia-c: var(--ia-couleur, var(--cyan));
+  --ia-c2: var(--ia-couleur-2, var(--magenta));
+  --ia-a: var(--ia-alerte, var(--hot));
+  --ia-amp: 1;
+}
+
+/* ---------- Salutation en machine à écrire ---------- */
+html[data-ia] .ia-curseur {
+  display: inline-block; width: .5em; height: 1em; margin-left: .08em; vertical-align: -.12em;
+  background: var(--ia-c); box-shadow: 0 0 8px var(--ia-c); animation: ia-curseur 1s steps(1) infinite;
+}
+@keyframes ia-curseur { 50% { opacity: 0; } }
+
+/* ---------- Onde au clic ---------- */
+.ia-onde {
+  position: fixed; z-index: 2147483000; width: var(--ia-onde-taille, 120px); height: var(--ia-onde-taille, 120px);
+  margin: calc(var(--ia-onde-taille, 120px) / -2) 0 0 calc(var(--ia-onde-taille, 120px) / -2);
+  border: 1px solid var(--ia-c); border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 12px var(--ia-c), inset 0 0 12px var(--ia-c);
+  animation: ia-onde .65s cubic-bezier(.2, .7, .3, 1) forwards;
+}
+@keyframes ia-onde { from { transform: scale(.08); opacity: .9; } to { transform: scale(1); opacity: 0; } }
+
+/* ---------- Message en coin (messages hostiles) ---------- */
+.ia-msg {
+  position: fixed; left: 18px; bottom: 18px; z-index: 2147482000; pointer-events: none; max-width: min(80vw, 520px);
+  padding: 8px 14px; font: 600 15px/1.2 var(--ia-police, var(--display)); letter-spacing: .18em; text-transform: uppercase;
+  color: var(--ia-texte, var(--text)); background: rgba(0, 0, 0, .72); border-left: 3px solid var(--ia-a);
+  text-shadow: 0 0 10px var(--ia-a); animation: ia-apparait .18s ease-out;
+}
+.ia-msg.fin, .ia-alerte.fin { opacity: 0; transition: opacity .35s; }
+@keyframes ia-apparait { from { opacity: 0; transform: translateX(-10px); } }
+
+/* ---------- Bandeau central (intrusion) ---------- */
+.ia-alerte {
+  position: fixed; left: 50%; top: 42%; z-index: 2147482500; pointer-events: none; transform: translate(-50%, -50%);
+  padding: 16px 34px; max-width: 92vw; text-align: center; white-space: nowrap;
+  font: 700 clamp(18px, 3.4vw, 40px)/1.15 var(--ia-police, var(--display)); letter-spacing: .22em; text-transform: uppercase;
+  color: var(--ia-texte, var(--text)); background: rgba(0, 0, 0, .78); border: 1px solid var(--ia-a);
+  box-shadow: 0 0 24px rgba(0, 0, 0, .8), 0 0 18px var(--ia-a); text-shadow: 0 0 14px var(--ia-a);
+}
+.ia-alerte[data-ton="retour"] { border-color: var(--ia-c); box-shadow: 0 0 24px rgba(0, 0, 0, .8), 0 0 18px var(--ia-c); text-shadow: 0 0 14px var(--ia-c); }
+@media (max-width: 700px) { .ia-alerte { white-space: normal; letter-spacing: .12em; padding: 12px 18px; } }
+
+/* ---------- Démarrage : écran noir, ligne tapée, barres de chargement ---------- */
+.ia-boot {
+  position: fixed; inset: 0; z-index: 450; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+  background: var(--ia-fond, #000); color: var(--ia-c); cursor: pointer; font-family: var(--ia-police, var(--display));
+}
+.ia-boot.fin { opacity: 0; transition: opacity .42s ease-in; pointer-events: none; }
+.ia-boot-ligne { min-height: 1.4em; font-size: clamp(14px, 2.2vw, 24px); letter-spacing: .22em; text-shadow: 0 0 12px var(--ia-c); white-space: nowrap; }
+.ia-boot-barres { display: grid; gap: 12px; width: min(78vw, 460px); }
+.ia-boot-barres > div { display: grid; grid-template-columns: 13em 1fr; align-items: center; gap: 12px; opacity: 0; }
+.ia-boot-barres small { font-size: 11px; letter-spacing: .3em; opacity: .8; }
+.ia-boot-barres b { position: relative; height: 3px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.ia-boot-barres b i { position: absolute; inset: 0; background: var(--ia-c); box-shadow: 0 0 10px var(--ia-c); transform: scaleX(0); transform-origin: left; }
+.ia-boot.barres .ia-boot-barres > div { animation: ia-montre .3s ease-out calc(.5s + var(--i) * .22s) both; }
+@keyframes ia-montre { from { opacity: 0; translate: -10px 0; } to { opacity: 1; translate: 0 0; } }
+.ia-boot.barres .ia-boot-barres b i { animation: ia-charge 1.1s cubic-bezier(.4, 0, .2, 1) calc(.6s + var(--i) * .22s) forwards; }
+@keyframes ia-charge { 0% { transform: scaleX(0); } 60% { transform: scaleX(.72); } 100% { transform: scaleX(1); } }
+/* variante « piratée » : tout passe à la couleur d'alerte, les barres se figent de travers */
+.ia-boot.rouge { --ia-c: var(--ia-a); }
+.ia-boot.pirate .ia-boot-barres b i { animation-play-state: paused; }
+.ia-boot.pirate .ia-boot-ligne { animation: ia-tremble .09s steps(2) 6; text-shadow: -3px 0 var(--ia-a), 3px 0 var(--ia-c2); }
+@media (max-width: 700px) { .ia-boot-barres > div { grid-template-columns: 1fr; gap: 4px; } }
+
+/* ---------- Panneaux qui se déploient un par un ---------- */
+html.ia-deploie main.tab:not([hidden]) .card {
+  animation: ia-deploie .55s cubic-bezier(.2, .8, .2, 1) calc(var(--ia-i, 0) * 70ms) both;
+}
+@keyframes ia-deploie { from { opacity: 0; scale: .97 .6; translate: 0 10px; } }
+
+/* ---------- Glitch (html[data-ia-glitch="…"], ≤ 600 ms) ---------- */
+html[data-ia-glitch~="aberration"] :is(header, nav.tabs, main.tab) :is(h1, h2, h3, a, b, small, span, strong, td, th, div, p, li, label) {
+  text-shadow: calc(-2px * var(--ia-amp)) 0 rgba(255, 30, 40, .75), calc(2px * var(--ia-amp)) 0 rgba(40, 230, 255, .65) !important;
+}
+html[data-ia-glitch~="aberration"] :is(main.tab, header) :is(canvas, img, svg) {
+  filter: drop-shadow(calc(-2px * var(--ia-amp)) 0 rgba(255, 30, 40, .7)) drop-shadow(calc(2px * var(--ia-amp)) 0 rgba(40, 230, 255, .6));
+}
+html[data-ia-glitch~="tremble"] body > :is(header, nav.tabs, main.tab) { animation: ia-tremble .1s steps(2) infinite; }
+@keyframes ia-tremble {
+  0% { translate: calc(-1.5px * var(--ia-amp)) calc(1px * var(--ia-amp)); }
+  50% { translate: calc(1.5px * var(--ia-amp)) calc(-1px * var(--ia-amp)); }
+  100% { translate: 0 0; }
+}
+html[data-ia-glitch~="tranches"] .ia-decale {
+  translate: var(--ia-dx, 8px) 0; clip-path: inset(0 0 0 0);
+  animation: ia-tranche .12s steps(1) infinite;
+}
+@keyframes ia-tranche { 50% { translate: calc(var(--ia-dx, 8px) * -.4) 0; } }
+.ia-bruit {
+  position: fixed; inset: 0; z-index: 2147481000; pointer-events: none; opacity: .13; mix-blend-mode: screen;
+  background-size: 128px 128px; image-rendering: pixelated;
+  animation: ia-bruit .24s steps(3) infinite;
+}
+.ia-bruit::after {            /* lignes d'interférence */
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(0, 0, 0, .5) 3px 4px),
+    linear-gradient(transparent 38%, rgba(255, 255, 255, .18) 38% 39.5%, transparent 39.5% 71%, rgba(255, 255, 255, .12) 71% 72%, transparent 72%);
+}
+@keyframes ia-bruit { 0% { transform: translate(0, 0); } 33% { transform: translate(-37px, 21px); } 66% { transform: translate(19px, -43px); } }
+
+/* ---------- Mode jeu, onglet caché, animations réduites ---------- */
+body.gamemode .ia-onde, body.gamemode .ia-bruit, body.gamemode .ia-boot { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ia-onde, .ia-bruit, .ia-boot { display: none; }
+  html[data-ia] .ia-curseur, .ia-msg, html.ia-deploie main.tab .card { animation: none; }
+}

@@ -223,6 +223,7 @@ try { if (sessionStorage.getItem("nexus-tx")) document.documentElement.classList
 <link rel="stylesheet" href="/static/perso.css">
 <link rel="stylesheet" href="/static/philibert.css">
 <link rel="stylesheet" href="/static/demi-ecran.css">
+<link rel="stylesheet" href="/static/effets-ia.css">
 <script>/* tailles de l'interface choisies sur cet appareil (js/reglages.js), posées avant l'affichage */
 try {
   const t = JSON.parse(localStorage.getItem("nexus-tailles") || "{}");
@@ -454,8 +455,11 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const C = { cpu: css("--cyan"), ram: css("--magenta"), gpu: css("--green"), rx: css("--cyan"),
             tx: css("--yellow"), track: css("--track"), warn: css("--warn"), hot: css("--hot") };
 // Changement de profil visuel : les courbes et jauges reprennent les nouvelles couleurs sans recharger
-addEventListener("nexus:profile", () => Object.assign(C, { cpu: css("--cyan"), ram: css("--magenta"), gpu: css("--green"),
-  rx: css("--cyan"), tx: css("--yellow"), track: css("--track"), warn: css("--warn"), hot: css("--hot") }));
+// (« nexus:couleurs » : palette changée sans changer de profil, ex. intrusion des profils IA, js/effets-ia.js)
+const majCouleurs = () => Object.assign(C, { cpu: css("--cyan"), ram: css("--magenta"), gpu: css("--green"),
+  rx: css("--cyan"), tx: css("--yellow"), track: css("--track"), warn: css("--warn"), hot: css("--hot") });
+addEventListener("nexus:profile", majCouleurs);
+addEventListener("nexus:couleurs", majCouleurs);
 const $ = id => document.getElementById(id);
 
 function fmtBytes(b) {
@@ -887,6 +891,7 @@ addEventListener("hashchange", () => { if (/^#pc(\/|$)/.test(location.hash)) set
 <script src="/static/js/phone.js"></script>
 <script src="/static/js/theme.js"></script>
 <script src="/static/js/profiles.js"></script>
+<script src="/static/js/effets-ia.js"></script>
 <script src="/static/js/focus.js"></script>
 <script src="/static/js/rappels.js"></script>
 <script src="/static/js/reglages.js"></script>

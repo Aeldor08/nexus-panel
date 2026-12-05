@@ -56,6 +56,21 @@
             .map(([v, t]) => `<option value="${v}"${cur === v ? " selected" : ""}>${esc(t)}</option>`).join("")}
         </select></label>
         <small class="muted rg-note">Retenu pour ce profil seulement : chaque profil garde son propre passage.</small>`; })()}
+      ${window.nxEffetsIA ? (() => { const f = window.nxEffetsIA.reglages(), on = c => c ? "checked" : "";
+        return `<div class="rg-group" id="rg-effets-ia">Effets des profils IA (JARVIS, ULTRON)</div>
+      <label class="rg-row rg-chk"><input type="checkbox" data-ia="glitch" ${on(f.glitch)}><span>Glitchs aléatoires (ULTRON)</span></label>
+      <label class="rg-row rg-sel"><span>Intensité des glitchs</span>
+        <select class="in" data-ia="intensite" aria-label="Intensité des glitchs">
+          ${[["faible", "Faible"], ["moyenne", "Moyenne"], ["forte", "Forte"]].map(([v, t]) => `<option value="${v}"${f.intensite === v ? " selected" : ""}>${t}</option>`).join("")}
+        </select></label>
+      <label class="rg-row rg-chk"><input type="checkbox" data-ia="sons" ${on(f.sons)}><span>Sons d'interface (survol, clic, glitch)</span></label>
+      <label class="rg-row rg-chk"><input type="checkbox" data-ia="intrusion" ${on(f.intrusion)}><span>Intrusion (JARVIS) : un système hostile prend la main quelques secondes</span></label>
+      <label class="rg-row rg-sel"><span>Intrusion environ toutes les</span>
+        <select class="in" data-ia="intrusion_minutes" aria-label="Fréquence de l'intrusion">
+          ${window.nxEffetsIA.INTRUSION_MINUTES.map(m => `<option value="${m}"${+f.intrusion_minutes === m ? " selected" : ""}>${m < 60 ? m + " min" : m / 60 + " h"}</option>`).join("")}
+        </select></label>
+      <small class="muted rg-note">Pour tester : Ctrl+Alt+G (glitch), Ctrl+Alt+I (intrusion), Ctrl+Alt+B (démarrage), avec un profil IA actif.
+        « Réduire les animations » de Windows coupe glitchs et mouvements.</small>`; })() : ""}
       ${window.nxRepos ? `<div class="rg-group">Économie</div>
       <label class="rg-row rg-chk"><input type="checkbox" data-act="repos" ${window.nxRepos.actif() ? "checked" : ""}>
         <span>Mettre les animations en pause quand NEXUS n'est pas au premier plan (après 20 s)</span></label>
@@ -360,6 +375,10 @@
     if (e.target.dataset.act === "repos" && window.nxRepos) window.nxRepos.regler(e.target.checked);
     if (e.target.dataset.act === "fps60" && window.nxFps60) window.nxFps60.regler(e.target.checked);
     if (e.target.dataset.act === "philibert-visible" && window.nxPhilibert) window.nxPhilibert.afficher(e.target.checked);
+    if (e.target.dataset.ia && window.nxEffetsIA) {   // effets des profils IA (js/effets-ia.js)
+      const k = e.target.dataset.ia;
+      window.nxEffetsIA.regler({ [k]: e.target.type === "checkbox" ? e.target.checked : k === "intrusion_minutes" ? +e.target.value : e.target.value });
+    }
     if (e.target.dataset.act === "intro") { try { localStorage.setItem(INTRO_KEY, e.target.checked ? "1" : "0"); } catch (x) {} }
     if (e.target.dataset.act === "ouverture") {
       const m = ouvMap();

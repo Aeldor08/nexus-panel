@@ -56,8 +56,8 @@
   function setLabel() {
     const p = all.find(x => x.id === active);
     curLabel.textContent = p ? p.nom : "Défaut";
-    // profil actif et ses animations (profil.json → "animations"), lus par la page de garde (splash.js)
-    window.nexusProfile = p && !p.integre ? { id: p.id, nom: p.nom, version: p.version, animations: p.animations || null } : null;
+    // profil actif, ses animations (profil.json → "animations", lues par splash.js) et ses effets ("effets", effets-ia.js)
+    window.nexusProfile = p && !p.integre ? { id: p.id, nom: p.nom, version: p.version, animations: p.animations || null, effets: p.effets || null } : null;
   }
 
   function apply(id, { remember = true, onFail = null } = {}) {

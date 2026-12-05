@@ -44,6 +44,7 @@ TESTS = [
     ("test_agenda_multijours.py", [str(BASE)]),
     ("test_spotify.py", [str(BASE)]),
     ("test_dll_enfants.py", [str(BASE)]),
+    ("test_profils_ia.py", [str(BASE)]),
 ]
 
 

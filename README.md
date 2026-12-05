@@ -558,6 +558,20 @@ Avec Sakura, la page de garde a sa propre intro : un cerisier pousse puis fleuri
 porté par les pétales. « Passer l'intro », un clic ou une touche la passe. Au clic sur NEXUS, on s'envole
 à travers les pétales jusqu'au sommaire.
 
+**JARVIS et ULTRON (profils « IA ») :** deux profils animés par NEXUS lui-même (style « inspiré de », tout
+en CSS, SVG et Web Audio, polices libres Orbitron et Rajdhani incluses avec leurs licences ; les deux modes).
+**JARVIS** : interface holographique cyan, alvéoles et particules, panneaux de verre à crochets, jauges
+cerclées d'anneaux qui tournent plus vite quand le PC est chargé, chiffres qui défilent, démarrage
+« NEXUS // INITIALISATION DES SYSTÈMES… » puis panneaux qui se déploient un par un, salutation tapée
+(« Bonjour, monsieur »), onde au clic. **ULTRON** : rouge et orange, coins biseautés, anneaux fragmentés,
+glitchs aléatoires (aberration, tranches décalées, texte corrompu, tremblement, bruit) plus fréquents quand le
+PC est chargé, messages hostiles (liste modifiable dans `profils/ultron/profil.json` → `effets.messages`),
+démarrage qui se fait pirater. Réglages (sur cet appareil) : ⚙ Réglages → « Effets des profils IA » : glitchs,
+intensité (faible, moyenne, forte), sons (coupés par défaut), **intrusion** (coupée par défaut : avec JARVIS,
+de temps en temps, un système hostile prend la main 2 à 3 s puis « MENACE NEUTRALISÉE ») et sa fréquence.
+Pour tester : **Ctrl+Alt+G** glitch, **Ctrl+Alt+I** intrusion, **Ctrl+Alt+B** démarrage. Tout s'arrête quand
+NEXUS est caché, en mode jeu ou avec « Réduire les animations » de Windows (rien ne bouge, aucun éclat).
+
 **Passage au sommaire :** au clic sur NEXUS, Sakura, Pluie d'étoiles et Dés du destin s'ouvrent EN ROND
 depuis le logo (anneau rose, bleu glacier ou de feu). ⚙ Réglages → « Passage au sommaire » permet de choisir
 une autre fin **pour le profil visuel en cours** : ouverture en rond, vieille télé qui s'allume, simple fondu,

@@ -90,7 +90,9 @@
   // ---- En-tête : salutation, date, heure ----
   function hero() {
     const now = new Date(), h = now.getHours();
-    $("h-hello").textContent = h < 5 ? "Bonne nuit" : h < 12 ? "Bonjour" : h < 18 ? "Bon après-midi" : "Bonsoir";
+    // (un profil « IA » peut écrire sa propre salutation en machine à écrire : js/effets-ia.js)
+    if (!(window.nxEffetsIA && window.nxEffetsIA.salutation($("h-hello"), h)))
+      $("h-hello").textContent = h < 5 ? "Bonne nuit" : h < 12 ? "Bonjour" : h < 18 ? "Bon après-midi" : "Bonsoir";
     $("h-date").textContent = now.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     $("h-time").innerHTML = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) +
       `<small>:${String(now.getSeconds()).padStart(2, "0")}</small>`;
