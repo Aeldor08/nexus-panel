@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.18.2] - 2026-12-05 - Les effets IA sur tous les claviers
+
 ### Ajouté
 - **Essayer les effets IA depuis les Réglages** : ⚙ Réglages → « Essayer maintenant » joue un glitch, une intrusion
   ou le démarrage, sans passer par le clavier
