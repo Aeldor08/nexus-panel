@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.17.4] - 2026-12-05 - JARVIS et ULTRON prennent vie
+
 ### Ajouté
 - **JARVIS et ULTRON, encore plus vivants** : au changement d'onglet, les titres se décodent (JARVIS redéploie ses
   panneaux, ULTRON glitche). JARVIS : ligne de lecture qui balaie l'écran et réticules aux coins. ULTRON : œil qui
