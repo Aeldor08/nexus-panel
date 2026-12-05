@@ -8,6 +8,10 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Ajouté
+- **Flux de données (JARVIS et ULTRON)** : des impulsions lumineuses font le tour des panneaux, en continu en cyan pour
+  JARVIS, par à-coups en rouge pour ULTRON
+
 ### Modifié
 - **Chiffres des jauges** : ils roulent comme un compteur kilométrique sous JARVIS, et glitchent sous ULTRON
   (au plus une fois toutes les 2 s par valeur). Un profil choisit son animation dans `profil.json` → `effets.chiffres`

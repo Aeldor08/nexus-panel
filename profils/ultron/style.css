@@ -236,8 +236,22 @@
 :root[data-profile] .card:hover { animation: ul-secousse .22s steps(2) 1; }
 @keyframes ul-secousse { 0% { translate: -2px 1px; } 50% { translate: 2px -1px; } 100% { translate: 0 0; } }
 
+/* ---------- 9. Flux de données : une impulsion rouge fait le tour de chaque panneau par à-coups, une autre en sens inverse ---------- */
+:root[data-profile] .ia-bord > i {
+  display: block; offset-path: border-box; offset-rotate: auto; offset-anchor: center; width: 26px; height: 2px;
+  background: linear-gradient(90deg, transparent, #ff2a2a 60%, #ffd6c8); box-shadow: 0 0 10px rgba(var(--u-rgb), 1), 0 0 3px #ffd6c8;
+  animation: ul-flux 8s cubic-bezier(.7, 0, .3, 1) calc(var(--ia-alea, 0) * -8s) infinite;
+}
+:root[data-profile] .ia-bord > i:nth-child(2) { width: 8px; background: #ff7a1a; box-shadow: 0 0 6px rgba(var(--u2-rgb), .9); offset-rotate: reverse;
+  animation: jv-flux-u 13s linear calc(var(--ia-alea, 0) * -13s) infinite reverse; }
+@keyframes ul-flux {
+  0% { offset-distance: 0%; } 22%, 30% { offset-distance: 24%; } 52%, 58% { offset-distance: 51%; } 80%, 86% { offset-distance: 77%; } 100% { offset-distance: 100%; }
+}
+@keyframes jv-flux-u { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+
 /* ---------- Téléphone et petites fenêtres ---------- */
 @media (max-width: 700px) {
+  :root[data-profile] .ia-bord > i:nth-child(2) { display: none; }
   :root[data-profile] .card h2 { font-size: 13px; letter-spacing: .1em; }   /* (Orbitron est large : titres entiers sur téléphone) */
   :root[data-profile]::after { animation: none; }
   :root[data-profile] body::before { display: none; }

@@ -43,7 +43,8 @@
   const INTRUSION = { prise_ms: 2700, retour_ms: 2000 };
   const DEPLOIEMENT_MS = 1700;
   const ONGLET = { cartes_max: 12, decodage_ms: 520, glitch_ms: 200 };   // changement d'onglet : déploiement, titres décodés
-  const CALQUE_ELEMENTS = 3;       // calque décoratif libre (.ia-calque > i × 3), habillé par le profil en CSS
+  const CALQUE_ELEMENTS = 3;
+  const BORD_ELEMENTS = 2;         // bords de chaque panneau (.card > .ia-bord > i × 2), habillés par le profil       // calque décoratif libre (.ia-calque > i × 3), habillé par le profil en CSS
   const ECRITURE_MS = 55;          // machine à écrire de la salutation (par lettre)
   const GLYPHES = "█▓▒░<>/\\#%&@$*+=-_01ΣΞ¦¤";
   const MAX_FLASH_HZ = 3;          // garde-fou : jamais plus de 3 changements lumineux par seconde
@@ -84,7 +85,7 @@
     if (!effets) { finGlitch(); finIntrusion(); }
     const h = document.getElementById("h-hello");
     if (h && (effets && effets.style) !== avant) delete h.dataset.iaTxt;   // nouvelle salutation au prochain tic
-    planifierGlitch(); planifierIntrusion(); anneaux(); calque();
+    planifierGlitch(); planifierIntrusion(); anneaux(); calque(); bords();
   }
   addEventListener("nexus:profile", majProfil);
 
@@ -410,7 +411,7 @@
     root.style.setProperty("--ia-amp", (int.ampl * (1 + ch * .5)).toFixed(2));
     if (liste.includes("tranches")) {   // tranches horizontales décalées : quelques blocs visibles glissent de côté
       const main = document.querySelector("main.tab:not([hidden])");
-      const blocs = main ? [...main.querySelectorAll(".card > *, .home-hero > *")].filter(e => e.getClientRects().length) : [];
+      const blocs = main ? [...main.querySelectorAll(".card > :not(.ia-bord), .home-hero > *")].filter(e => e.getClientRects().length) : [];
       for (const el of melanger(blocs).slice(0, Math.round(3 + 4 * int.ampl))) {
         el.style.setProperty("--ia-dx", (alea(6, 22) * int.ampl * (Math.random() < .5 ? -1 : 1)).toFixed(1) + "px");
         el.classList.add("ia-decale"); decales.add(el);
@@ -570,6 +571,7 @@
       if (!main) return;
       [...main.querySelectorAll(".card h2, .home-title, .section-title")].filter(e => e.getClientRects().length).slice(0, ONGLET.cartes_max)
         .forEach(h => noeudsTexte(h).slice(0, 1).forEach(n => corrompre(n, ONGLET.decodage_ms, "", true)));
+      bords();
       if (effets.style === "holo") deploiement(ONGLET.cartes_max);
       else if (cfg.glitch) glitch({ duree: ONGLET.glitch_ms, effets: ["aberration", "tranches"], intensite: "faible", message: "" });
     }, 30);
@@ -586,6 +588,24 @@
     c.innerHTML = "<i></i>".repeat(CALQUE_ELEMENTS);
     document.body.appendChild(c);
   }
+
+  // Bords des panneaux (flux de données…) : chaque panneau de l'onglet affiché reçoit .ia-bord > i × 2, vides, que le
+  // profil habille en CSS (ex. une impulsion qui suit le bord : offset-path: border-box). Les panneaux dessinés plus
+  // tard (onglet ouvert, contenu rechargé) sont complétés au changement d'onglet et toutes les 2 s.
+  function bords() {
+    if (!effets) { document.querySelectorAll(".ia-bord").forEach(e => e.remove()); return; }
+    if (enPause()) return;
+    document.querySelectorAll("main.tab:not([hidden]) .card").forEach(c => {
+      if (c.lastElementChild && c.lastElementChild.classList.contains("ia-bord")) return;
+      c.querySelectorAll(":scope > .ia-bord").forEach(e => e.remove());
+      const b = document.createElement("span");
+      b.className = "ia-bord"; b.setAttribute("aria-hidden", "true");
+      b.style.setProperty("--ia-alea", Math.random().toFixed(3));   // (0 à 1 : décaler les animations d'un panneau à l'autre)
+      b.innerHTML = "<i></i>".repeat(BORD_ELEMENTS);
+      c.appendChild(b);
+    });
+  }
+  setInterval(bords, 2000);
 
   // États de la page de garde (splash.js) : intro → démarrage, arrivée → déploiement
   // (au chargement, la liste des profils arrive un peu après le début de l'intro : on l'attend jusqu'à 1,5 s)

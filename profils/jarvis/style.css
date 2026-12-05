@@ -229,8 +229,19 @@
   background-image: url("assets/anneau-int.svg"); opacity: .09; animation: jv-tourne 70s linear infinite reverse; }
 :root[data-profile][data-ia-intrusion="1"] .ia-calque > i { filter: hue-rotate(170deg) saturate(2.2); }
 
+/* ---------- 9. Flux de données : deux impulsions lumineuses font le tour de chaque panneau (.ia-bord > i, posés par le panel) ---------- */
+:root[data-profile] .ia-bord > i {
+  display: block; offset-path: border-box; offset-rotate: auto; offset-anchor: center; width: 34px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(var(--j-rgb), .9) 70%, #ffffff); box-shadow: 0 0 10px rgba(var(--j-rgb), 1), 0 0 3px #ffffff;
+  animation: jv-flux 9s linear calc(var(--ia-alea, 0) * -9s) infinite;
+}
+:root[data-profile] .ia-bord > i:nth-child(2) { width: 12px; opacity: .6; offset-rotate: reverse;
+  animation: jv-flux 14s linear calc(var(--ia-alea, 0) * -14s) infinite reverse; }
+@keyframes jv-flux { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+
 /* ---------- Téléphone et petites fenêtres : moins de couches ---------- */
 @media (max-width: 700px) {
+  :root[data-profile] .ia-bord > i:nth-child(2) { display: none; }
   :root[data-profile] .card h2 { font-size: 13px; letter-spacing: .1em; }   /* (Orbitron est large : titres entiers sur téléphone) */
   :root[data-profile]::after { animation: none; opacity: .6; }
   :root[data-profile] .ia-calque > i:nth-child(n+2) { display: none; }

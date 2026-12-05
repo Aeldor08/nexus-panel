@@ -103,6 +103,7 @@ finally:
 for pid in ("jarvis", "ultron"):
     css = (BASE / "profils" / pid / "style.css").read_text(encoding="utf-8")
     ok(".ia-calque > i:nth-child(1)" in css, f"{pid} : calque décoratif habillé")
+    ok(".ia-bord > i" in css and "offset-path: border-box" in css, f"{pid} : flux de données sur les bords des panneaux")
     mode = json.loads((BASE / "profils" / pid / "profil.json").read_text(encoding="utf-8"))["effets"].get("chiffres")
     ok(mode == {"jarvis": "rouleau", "ultron": "glitch"}[pid], f"{pid} : chiffres en {mode}")
 ok(
@@ -172,6 +173,7 @@ for mot, quoi in (
     ('addEventListener("hashchange", changementOnglet)', "effet au changement d'onglet"),
     ('c.className = "ia-calque"', "calque décoratif créé pour le profil"),
     ('class="ia-lu"', "rouleau : valeur lisible par les lecteurs d'écran"),
+    ('b.className = "ia-bord"', "bords des panneaux posés pour le profil"),
     ("glitch_ecart_ms", "glitch des chiffres espacé"),
 ):
     ok(mot in js, f"effets-ia.js : {quoi}")

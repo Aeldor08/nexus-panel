@@ -121,10 +121,17 @@ html[data-ia-glitch~="tranches"] .ia-decale {
 .ia-calque { position: fixed; inset: 0; z-index: 85; pointer-events: none; overflow: hidden; contain: strict; }
 .ia-calque > i { position: absolute; display: none; pointer-events: none; }
 
+/* ---------- Bords des panneaux : 2 éléments vides par panneau (.card > .ia-bord > i), invisibles tant que le profil
+   ne les habille pas. Leur boîte de référence suit le bord du panneau : offset-path: border-box en fait le tour.
+   --ia-alea (0 à 1, au hasard par panneau) sert à décaler les animations. ---------- */
+.ia-bord { position: absolute; inset: -1px; z-index: 2; pointer-events: none; border-radius: inherit; }
+.ia-bord > i { position: absolute; left: 0; top: 0; display: none; pointer-events: none; }
+
 /* ---------- Mode jeu, onglet caché, animations réduites ---------- */
-body.gamemode .ia-onde, body.gamemode .ia-bruit, body.gamemode .ia-boot, body.gamemode .ia-calque { display: none; }
+body.gamemode .ia-onde, body.gamemode .ia-bruit, body.gamemode .ia-boot, body.gamemode .ia-calque, body.gamemode .ia-bord { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .ia-onde, .ia-bruit, .ia-boot { display: none; }
   .ia-calque > i { animation: none !important; }
+  .ia-bord { display: none; }
   html[data-ia] .ia-curseur, .ia-msg, html.ia-deploie main.tab .card { animation: none; }
 }
