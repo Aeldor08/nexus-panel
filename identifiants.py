@@ -18,6 +18,8 @@ CLE_JETON_BOT = "jeton-bot"
 SERVICE_GOOGLE = "NEXUS-panel-google-agenda"  # clés : CLE_SECRET_GOOGLE, CLE_JETON_GOOGLE
 CLE_SECRET_GOOGLE = "secret-client"
 CLE_JETON_GOOGLE = "jeton-rafraichissement"
+SERVICE_SPOTIFY = "NEXUS-panel-spotify"  # clé : CLE_JETON_SPOTIFY
+CLE_JETON_SPOTIFY = "jeton-rafraichissement"
 
 
 class _Memoire:

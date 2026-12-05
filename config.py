@@ -76,6 +76,12 @@ DEFAULTS = {
         "intervalle_minutes": 10,  # relecture de Google Agenda
         "envoi_auto": True,  # envoyer les évènements NEXUS dans Google Agenda (sauf « NEXUS seulement »)
     },
+    "spotify": {
+        # playlists dans l'onglet Média (spotify.py, docs/SPOTIFY.md) : réglé dans ⚙ Réglages et dans Média
+        "client_id": "",  # identifiant client de TON appli Spotify (developer.spotify.com), pour un compte Premium
+        "jeton": "",  # repli SEULEMENT si le gestionnaire d'identifiants de Windows est indisponible
+        "favoris": [],  # raccourcis de playlists (tout compte) : [{"uri": "spotify:playlist:…", "nom": …, "image": …}]
+    },
 }
 
 # Schéma de config.json : numéro + migrations (une sauvegarde de config.json est faite avant chacune)

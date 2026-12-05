@@ -202,7 +202,7 @@
 .ag-gsync .x { flex: 1; min-width: 0; }
 .ag-gsync .ag-gerr { color: var(--hot); }
 .ag-gsync[hidden] { display: none; }
-/* Mode d'emploi « Relier Google Agenda » (js/google-guide.js) : fenêtre des notes de version, étapes numérotées */
+/* Mode d'emploi « Relier Google Agenda » (js/guides.js, aussi « Relier Spotify ») : fenêtre des notes de version, étapes numérotées */
 .gg-dlg { width: min(720px, calc(100vw - 32px)); }
 .gg-dlg .ver-head h2 { display: flex; align-items: center; gap: 12px; font-size: 22px; letter-spacing: 3px; }
 .gg-dlg .ver-head .ag-gdot { width: 26px; height: 26px; font-size: 15px; flex: none; }
@@ -230,6 +230,56 @@
 .gg-pb dt { margin-top: 8px; font-weight: 700; overflow-wrap: break-word; }
 .gg-pb dd { margin: 2px 0 0 14px; color: var(--muted); }
 .gg-actions { margin-top: 16px; flex-wrap: wrap; }
+/* Playlists Spotify (js/playlists.js) : pochettes en grille ; carte étroite (demi-écran, téléphone) : une ligne par playlist */
+.c-playlists { margin-top: 18px; container: playlists / inline-size; }
+.sp-dot { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #1ed760;
+  color: #000; font: 700 12px/1 system-ui, sans-serif; flex: none; }
+.gg-dlg .ver-head .sp-dot { width: 26px; height: 26px; font-size: 16px; }
+.pl-tete { display: flex; align-items: center; gap: 8px; margin: 16px 0 10px; }
+.pl-tete:first-child { margin-top: 4px; }
+.pl-titre { font-size: 13px; color: var(--muted); letter-spacing: 3px; text-transform: uppercase; margin-right: auto; }
+.pl-filtre { width: 180px; }
+.pl-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.pl-item { position: relative; min-width: 0; }
+.pl-tile { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 8px; text-align: left; cursor: pointer;
+  font: inherit; color: var(--text); background: rgba(255, 255, 255, .03); border: 1px solid var(--track); }
+.pl-tile:hover { border-color: var(--accent, var(--magenta)); background: rgba(255, 255, 255, .06); }
+.pl-cover { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: #08080d; }
+.pl-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pl-vide { display: grid; place-items: center; width: 100%; height: 100%; font-size: 40px; color: var(--muted); }
+.pl-play { position: absolute; right: 6px; bottom: 6px; width: 34px; height: 34px; display: grid; place-items: center;
+  border-radius: 50%; background: #1ed760; color: #000; font-size: 14px; opacity: 0; transform: translateY(4px);
+  transition: opacity .15s, transform .15s; }
+.pl-tile:hover .pl-play, .pl-tile:focus-visible .pl-play, .pl-tile.lance .pl-play { opacity: 1; transform: none; }
+.pl-nom { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-de { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-x { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; padding: 0; cursor: pointer; font: inherit;
+  font-size: 13px; color: var(--text); background: rgba(0, 0, 0, .75); border: 1px solid var(--track); }
+.pl-x:hover { color: var(--hot); border-color: var(--hot); }
+.pl-plus { margin-top: 10px; justify-content: center; }
+.pl-ajout { margin-top: 14px; }
+.pl-nomin { flex: 0 1 180px; }
+.pl-aide { display: block; margin-top: 6px; font-size: 13px; line-height: 1.5; }
+.pl-err { color: var(--hot); }
+.pl-premium { margin: 16px 0 0; padding: 8px 12px; border-left: 3px solid #1ed760; background: rgba(255, 255, 255, .03);
+  font-size: 14px; line-height: 1.6; }
+.pl-premium .btn { margin-left: 6px; }
+@container playlists (max-width: 520px) {
+  .pl-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .pl-tile { display: grid; grid-template-columns: 48px minmax(0, 1fr); grid-template-areas: "cov nom" "cov de";
+    column-gap: 10px; row-gap: 0; align-items: center; padding: 6px; }
+  .pl-item:has(.pl-x) .pl-tile { padding-right: 42px; }
+  .pl-cover { grid-area: cov; width: 48px; }
+  .pl-nom { grid-area: nom; align-self: end; }
+  .pl-de { grid-area: de; align-self: start; }
+  .pl-play { display: none; }
+  .pl-x { top: 50%; right: 6px; transform: translateY(-50%); }
+  .pl-tete { flex-wrap: wrap; }
+  .pl-titre { flex-basis: 100%; }
+  .pl-filtre { flex: 1 1 120px; width: auto; }
+  .pl-tete .btn { margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .pl-play { transition: none; transform: none; } }
 .ag-ev.g { box-shadow: inset 2px 0 0 #4c8bf5; padding-left: 6px; }
 .ag-gtag { color: #8fb4ff; white-space: nowrap; }
 .ag-ev a.del { text-decoration: none; }

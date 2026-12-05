@@ -26,7 +26,7 @@ const SECTIONS = {
   "pc/cpu": "#g-cpu", "pc/ram": "#g-ram", "pc/gpu": "#g-gpu", "pc/temperatures": "#t-cpu",
   "pc/reseau": "#net-rx", "pc/disques": "#disks", "pc/processus": "#proc-cpu",
   "pc/ventilation": "#fans", "pc/modejeu": "#gm-state",
-  "media/lecteur": "#m-body", "media/melangeur": "#mx-apps",
+  "media/lecteur": "#m-body", "media/playlists": "#pl-body", "media/melangeur": "#mx-apps",
   "lanceur/jeux": "#l-games", "lanceur/applis": "#l-apps",
   "deck/boutons": "#dk-grid", "deck/journal": "#dk-log",
   "reseau/ping": "#p-quality", "reseau/latence": "#p-chart", "reseau/appareils": "#d-list",

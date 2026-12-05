@@ -72,6 +72,7 @@
       <div class="rg-group">Version et mises à jour</div>
       <div id="rg-maj"><small class="muted rg-note">Chargement…</small></div>
       <div id="rg-google"></div>
+      <div id="rg-spotify"></div>
       <div class="rg-group">Rappels de l'agenda</div>
       <label class="rg-row rg-chk"><input type="checkbox" data-act="sound" ${window.reminderSound && window.reminderSound.on ? "checked" : ""}>
         <span>Jouer un son à chaque rappel</span></label>
@@ -221,6 +222,78 @@
     } catch (x) { toast("Google Agenda : " + x.message, true); }
     renderGoogle();
   });
+  // ---- Spotify (PC seulement) : identifiant client de l'appli Spotify du compte Premium, connexion. Aucun jeton réaffiché ----
+  let sTimer = null, sClient = false, sAttente = false;
+  async function renderSpotify() {
+    clearTimeout(sTimer);
+    const box = document.getElementById("rg-spotify");
+    if (!box || menu.hidden) return;
+    let s;
+    try { s = await api("/api/spotify/reglages"); } catch (e) { box.innerHTML = ""; return; }   // téléphone : réglé depuis le PC
+    const head = `<div class="rg-group">Spotify</div>`;
+    const cx = s.connexion, msg = cx && cx.message ? `<small class="rg-note ${cx.etat === "erreur" ? "rg-err" : "muted"}">${esc(cx.message)}</small>` : "";
+    if (!s.configure || sClient) {
+      box.innerHTML = head + `
+        <small class="muted rg-note">Compte Spotify Premium : toutes tes playlists dans Média, lancées d'un clic. À faire une fois
+          (5 minutes environ) : crée ton appli sur developer.spotify.com, puis colle son identifiant client ici. Sans Premium,
+          ajoute tes playlists en raccourcis directement dans Média.</small>
+        <div class="form-row"><button class="btn" data-s-act="guide">Mode d'emploi pas à pas</button></div>
+        <label class="rg-row rg-sel"><span>Identifiant client</span>
+          <input class="in" data-s-champ="client_id" value="${esc(s.client_id)}" placeholder="32 caractères (Client ID)" spellcheck="false" autocomplete="off" aria-label="Identifiant client de l'appli Spotify"></label>
+        <div class="form-row"><button class="btn" data-s-act="client">Enregistrer</button>
+          ${sClient ? `<button class="btn" data-s-act="client-annuler">Annuler</button>` : ""}</div>`;
+      return;
+    }
+    if (!s.connecte) {
+      box.innerHTML = head + `
+        <button class="btn" data-s-act="connexion" ${cx && cx.etat === "attente" ? "disabled" : ""}>🔗 Se connecter à Spotify</button>
+        ${msg}
+        ${cx && cx.etat === "attente" && cx.url ? `<small class="rg-note"><a href="${esc(cx.url)}" target="_blank" rel="noopener">Ouvrir la page de Spotify</a></small>` : ""}
+        ${s.erreur ? `<small class="rg-note rg-err">⚠ ${esc(s.erreur)}</small>` : ""}
+        <small class="muted rg-note">Spotify ouvre une page dans ton navigateur : accepte l'accès à tes playlists et à la lecture.</small>
+        <div class="form-row"><button class="btn" data-s-act="guide">Mode d'emploi</button>
+          <button class="btn" data-s-act="client-changer">Changer d'identifiant client</button>
+          <button class="btn danger" data-s-act="client-effacer">Effacer</button></div>`;
+      if (cx && cx.etat === "attente") { sAttente = true; sTimer = setTimeout(renderSpotify, 2000); }
+      return;
+    }
+    if (sAttente) { sAttente = false; if (window.nxPlaylists) window.nxPlaylists.rafraichir(true); }   // vient d'être relié
+    box.innerHTML = head + `
+      <small class="rg-note">✔ Relié${s.compte ? ` au compte <b>${esc(s.compte)}</b>` : ""} : tes playlists sont dans Média.</small>
+      ${s.erreur ? `<small class="rg-note rg-err">⚠ ${esc(s.erreur)}</small>` : ""}
+      <div class="form-row"><button class="btn" data-s-act="guide">Mode d'emploi</button>
+        <button class="btn danger" data-s-act="deconnexion">Se déconnecter</button></div>
+      <small class="muted rg-note">L'accès est rangé dans le gestionnaire d'identifiants de Windows et n'est envoyé qu'à Spotify.</small>`;
+  }
+  menu.addEventListener("click", async e => {
+    const b = e.target.closest("[data-s-act]");
+    if (!b) return;
+    const act = b.dataset.sAct;
+    if (act === "guide") { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); if (window.nxGuideSpotify) window.nxGuideSpotify.ouvrir(); return; }
+    if (act === "client-changer") { sClient = true; renderSpotify(); return; }
+    if (act === "client-annuler") { sClient = false; renderSpotify(); return; }
+    b.disabled = true;
+    try {
+      if (act === "client") {
+        await api("/api/spotify/reglages/client", { client_id: menu.querySelector('[data-s-champ="client_id"]').value.trim() });
+        sClient = false; toast("Identifiant client enregistré. Connecte-toi maintenant à Spotify.");
+      } else if (act === "client-effacer") {
+        if (!confirm("Effacer l'identifiant client Spotify ?")) { b.disabled = false; return; }
+        await api("/api/spotify/reglages/client", { client_id: "" }); toast("Identifiant client effacé.");
+      } else if (act === "connexion") {
+        // la page de Spotify : onglet ouvert tout de suite (sinon bloqué), ou navigateur de Windows depuis la fenêtre native
+        const w = window.pywebview ? null : window.open("about:blank", "_blank");
+        const r = await api("/api/spotify/reglages/connexion", { ouvrir: w ? "page" : "serveur" });
+        if (w) { try { w.opener = null; } catch (x) {} w.location.href = r.url; }
+        else if (!r.ouvert) window.open(r.url, "_blank", "noopener");
+      } else if (act === "deconnexion") {
+        if (!confirm("Se déconnecter de Spotify ? Tes playlists ne s'afficheront plus dans Média (les raccourcis restent).")) { b.disabled = false; return; }
+        await api("/api/spotify/reglages/deconnexion", {}); toast("Spotify déconnecté.");
+      }
+    } catch (x) { toast("Spotify : " + x.message, true); }
+    if (window.nxPlaylists && (act === "deconnexion" || act === "client-effacer")) window.nxPlaylists.rafraichir();
+    renderSpotify();
+  });
   // ---- Démarrage de Windows (PC seulement : le serveur refuse ces réglages depuis le téléphone) ----
   async function renderDemarrage() {
     const box = document.getElementById("rg-demarrage");
@@ -302,7 +375,10 @@
     if (a.dataset.act === "test-sound" && window.reminderSound) window.reminderSound.play();
     if (a.dataset.act === "philibert" && window.nxPhilibert) { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); window.nxPhilibert.ouvrir(); }
   });
-  function ouvrirMenu() { render(); menu.hidden = false; renderDemarrage(); renderMaj(); renderGoogle(); btn.setAttribute("aria-expanded", "true"); }
+  function ouvrirMenu() {
+    render(); menu.hidden = false; btn.setAttribute("aria-expanded", "true");
+    return Promise.allSettled([renderDemarrage(), renderMaj(), renderGoogle(), renderSpotify()]);   // (sections lues sur le serveur)
+  }
   btn.addEventListener("click", e => {
     e.stopPropagation();
     if (menu.hidden) ouvrirMenu();
@@ -311,10 +387,12 @@
   // Ouvre le menu sur une section (ex. « rg-google » depuis le mode d'emploi Google Agenda)
   window.nxReglages = {
     async ouvrir(id) {
-      if (menu.hidden) ouvrirMenu();
-      if (id === "rg-google") await renderGoogle();
+      if (menu.hidden) await ouvrirMenu();   // toutes les sections remplies : la position visée ne bouge plus
+      else if (id === "rg-google") await renderGoogle();
+      else if (id === "rg-spotify") await renderSpotify();
       const s = id && document.getElementById(id);
-      if (s) { s.scrollIntoView({ block: "start" }); const c = s.querySelector("input, select") || s.querySelector("button"); if (c) c.focus({ preventScroll: true }); }
+      // (défile dans le menu, puis amène le menu entier à l'écran : page défilée vers le bas, ex. depuis Média)
+      if (s) { menu.scrollTop += s.getBoundingClientRect().top - menu.getBoundingClientRect().top - 8; menu.scrollIntoView({ block: "nearest" }); const c = s.querySelector("input, select") || s.querySelector("button"); if (c) c.focus({ preventScroll: true }); }
     },
   };
   document.addEventListener("click", e => { if (!menu.hidden && !wrap.contains(e.target)) { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); } });

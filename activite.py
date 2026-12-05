@@ -27,6 +27,7 @@ CATEGORIES = {
     "philibert": "Philibert",
     "systeme": "Démarrage de Windows",
     "agenda": "Agenda",
+    "media": "Média",
 }
 _lock = threading.Lock()
 _n = None  # nombre de lignes (compté à la première écriture)

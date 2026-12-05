@@ -297,6 +297,17 @@ Les boutons réagissent au clic, sans attendre l'application, et l'écran suit l
 lancée depuis Spotify, pause depuis le clavier…) dès que Windows les signale. Deezer, Apple Music, Tidal… sont
 comptés en « Musique » dans les statistiques, même dans un navigateur.
 
+**Playlists Spotify :** la carte **Playlists** de l'onglet Média.
+- **Tout compte (gratuit compris)** : colle le lien de partage d'une playlist, d'un album ou d'un artiste
+  (Spotify : ⋯ → Partager → Copier le lien) → **+ Ajouter**. Un clic sur le raccourci l'ouvre dans l'appli Spotify
+  du PC (ou dans le navigateur si l'appli n'est pas installée).
+- **Compte Premium** : ⚙ Réglages → **Spotify** relie ton compte ; toutes tes playlists s'affichent, un clic les lance
+  directement sur le PC (NEXUS ouvre l'appli Spotify si besoin). Mise en place unique (5 minutes, ta propre appli sur
+  developer.spotify.com, gratuit) : [docs/SPOTIFY.md](docs/SPOTIFY.md).
+
+Ça marche aussi depuis le téléphone : la musique part sur le PC. L'accès donné par Spotify est rangé dans le
+gestionnaire d'identifiants de Windows ; la liaison du compte ne se règle que depuis le PC.
+
 ## Agenda : évènements, anniversaires, rappels
 
 **Ajouter :** onglet **Agenda** → clique sur un jour du calendrier → remplis le formulaire de la fenêtre du
@@ -745,6 +756,7 @@ cartes postales, fiches « Le savais-tu ? »).
 | `agenda.py` | Agenda : évènements, répétitions et exceptions, modification par portée, validation, migration |
 | `reminders.py` | Rappels de l'agenda (calcul, envoi panel + Discord, mémoire des rappels envoyés : `data\rappels.json`) |
 | `agenda_google.py` | Liaison avec Google Agenda : connexion OAuth (PKCE), copie locale `data\agenda_google.json`, conversions et écriture dans Google (guide : `docs\GOOGLE_AGENDA.md`) |
+| `spotify.py` | Playlists Spotify de l'onglet Média : connexion OAuth (PKCE) d'un compte Premium, lecture sur le PC, raccourcis par lien de partage (guide : `docs\SPOTIFY.md`) |
 | `static\js\layout.js`, `static\js\blocs.js` | Blocs déplaçables et redimensionnables : le moteur unique (`layout.js`) et son application à toutes les catégories (`blocs.js`) |
 | `static\js\rappels.js`, `static\js\reglages.js`, `static\ui.css` | Bannières de rappel, menu ⚙ Réglages (tailles), styles des blocs et de l'agenda |
 | `philibert.py` | Philibert, l'iguane : temps qui passe, jauges, santé, vétérinaire, évolution, boutique, mini-jeux (règles : `docs\PHILIBERT.md`) |

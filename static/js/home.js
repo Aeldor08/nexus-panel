@@ -6,7 +6,7 @@
       parts: [["cpu", "CPU"], ["ram", "RAM"], ["gpu", "GPU"], ["temperatures", "Températures"], ["disques", "Disques"],
               ["processus", "Processus"], ["ventilation", "Ventilation"], ["reseau", "Débit réseau"], ["modejeu", "Mode jeu"]] },
     { tab: "media", title: "Média", icon: "♪", color: "--magenta", desc: "Lecture en cours et son",
-      parts: [["lecteur", "Lecteur"], ["melangeur", "Mélangeur de son"]] },
+      parts: [["lecteur", "Lecteur"], ["playlists", "Playlists"], ["melangeur", "Mélangeur de son"]] },
     { tab: "deck", title: "Deck", icon: "▦", color: "--magenta", desc: "Boutons d'actions rapides",
       parts: [["boutons", "Boutons"], ["journal", "Journal"]] },
     { tab: "lanceur", title: "Lanceur", icon: "▶", color: "--cyan", desc: "Jeux et applications",

@@ -11,6 +11,10 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 ### Ajouté
 - **Agenda : mode d'emploi pour relier Google Agenda**, dans une fenêtre de NEXUS : les étapes à suivre, ce qui est
   déjà fait, les problèmes courants et un bouton vers les réglages. Il s'ouvre sous le calendrier et dans ⚙ Réglages
+- **Média : tes playlists Spotify**, dans une nouvelle carte Playlists. Avec Spotify Premium, relie ton compte
+  (⚙ Réglages → Spotify, mode d'emploi pas à pas dans NEXUS) : toutes tes playlists s'affichent et démarrent d'un clic
+  sur le PC. Sans Premium, ajoute-les en raccourcis en collant leur lien de partage : un clic les ouvre dans Spotify.
+  Marche aussi depuis le téléphone
 
 ### Modifié
 - **Boutique de l'île : chaque objet est montré tel qu'il est en jeu** : les accessoires apparaissent portés par ton

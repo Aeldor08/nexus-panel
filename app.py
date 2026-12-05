@@ -53,6 +53,7 @@ import reminders as reminders_mod
 import remote as remote_mod
 import sante as sante_mod
 import souvenirs as souvenirs_mod
+import spotify as spotify_mod
 import statistiques as statistiques_mod
 import stats
 import store
@@ -212,7 +213,7 @@ async def _guard(request: Request, call_next):
         return PlainTextResponse("Accès refusé", status_code=403)
     path = request.url.path
     # (mises à jour, appairage, fermeture de processus, Philibert : seulement depuis le PC)
-    if path.startswith(("/api/remote", "/api/maj", "/api/processus/fermer", "/api/philibert", "/api/demarrage", "/api/agenda/google")):
+    if path.startswith(("/api/remote", "/api/maj", "/api/processus/fermer", "/api/philibert", "/api/demarrage", "/api/agenda/google", "/api/spotify/reglages")):
         return JSONResponse({"error": "réservé au PC"}, status_code=403)
     if path in PUBLIC_REMOTE_PATHS:
         return await call_next(request)
@@ -833,6 +834,92 @@ async def api_media_control(request: Request) -> JSONResponse:
     # dans un fil à part : la commande attend l'application (jusqu'à 2,5 s) sans bloquer le reste du panel
     ok = await run_in_threadpool(media.control, text_field(body, "source", 300), action, float(pos) if isinstance(pos, (int, float)) else None)
     return JSONResponse({"ok": ok})
+
+
+# ---- Playlists Spotify (spotify.py) ---------------------------------------
+# Liste, lecture et raccourcis : aussi depuis le téléphone. Liaison du compte (/api/spotify/reglages…) : PC seulement.
+def _spotify_error(exc: Exception) -> JSONResponse:
+    return JSONResponse({"error": str(exc)}, status_code=400)
+
+
+@app.get("/api/spotify")
+def api_spotify() -> JSONResponse:
+    return JSONResponse(spotify_mod.court(), headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/spotify/playlists")
+async def api_spotify_playlists(forcer: int = 0) -> JSONResponse:
+    try:
+        return JSONResponse({"playlists": await run_in_threadpool(spotify_mod.playlists, bool(forcer))}, headers={"Cache-Control": "no-store"})
+    except spotify_mod.SpotifyErreur as exc:
+        return _spotify_error(exc)
+
+
+@app.post("/api/spotify/ouvrir")
+async def api_spotify_ouvrir(request: Request) -> JSONResponse:
+    body = await json_body(request)
+    try:
+        r = await run_in_threadpool(spotify_mod.ouvrir, text_field(body, "uri", 60))
+    except spotify_mod.SpotifyErreur as exc:
+        return _spotify_error(exc)
+    return JSONResponse({"ok": True, **r})
+
+
+@app.post("/api/spotify/favoris")
+async def api_spotify_favoris(request: Request) -> JSONResponse:
+    body = await json_body(request)
+    try:
+        if body.get("retirer"):
+            spotify_mod.retirer_favori(text_field(body, "retirer", 60))
+        else:
+            await run_in_threadpool(spotify_mod.ajouter_favori, text_field(body, "lien", 400), text_field(body, "nom", 120, required=False))
+    except spotify_mod.SpotifyErreur as exc:
+        return _spotify_error(exc)
+    except ValueError as exc:
+        raise BadRequest(str(exc))
+    return JSONResponse(spotify_mod.court())
+
+
+@app.get("/api/spotify/reglages")
+def api_spotify_reglages() -> JSONResponse:
+    return JSONResponse(spotify_mod.etat(), headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/spotify/reglages/client")
+async def api_spotify_client(request: Request) -> JSONResponse:
+    body = await json_body(request)
+    try:
+        e = await run_in_threadpool(spotify_mod.enregistrer_client, text_field(body, "client_id", 64, required=False))
+    except spotify_mod.SpotifyErreur as exc:
+        return _spotify_error(exc)
+    except ValueError as exc:
+        raise BadRequest(str(exc))
+    activite.noter("media", "Spotify : identifiant client " + ("enregistré" if e["configure"] else "effacé"), "ok", "", _ip(request))
+    return JSONResponse(e)
+
+
+@app.post("/api/spotify/reglages/connexion")
+async def api_spotify_connexion(request: Request) -> JSONResponse:
+    body = await json_body(request)
+    try:
+        url = spotify_mod.demarrer_connexion()
+    except spotify_mod.SpotifyErreur as exc:
+        return _spotify_error(exc)
+    ouvert = False
+    if body.get("ouvrir") == "serveur":  # fenêtre native : la page de Spotify s'ouvre dans le navigateur de Windows
+        import webbrowser
+
+        ouvert = bool(webbrowser.open(url))
+    activite.noter("media", "Spotify : connexion demandée", "ok", "", _ip(request))
+    return JSONResponse({"ok": True, "url": url, "ouvert": ouvert})
+
+
+@app.post("/api/spotify/reglages/deconnexion")
+async def api_spotify_deconnexion(request: Request) -> JSONResponse:
+    await json_body(request)
+    await run_in_threadpool(spotify_mod.deconnecter)
+    activite.noter("media", "Spotify : déconnecté", "ok", "", _ip(request))
+    return JSONResponse(spotify_mod.etat())
 
 
 # ---- Son : volume général et mélangeur par application -------------------
