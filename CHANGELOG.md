@@ -8,6 +8,11 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Corrigé
+- **Mise à jour qui effaçait NEXUS.exe** : un programme ouvert depuis NEXUS (navigateur, Spotify, jeu du Lanceur…)
+  gardait des fichiers de NEXUS ouverts ; l'installation échouait et le raccourci ne marchait plus. Ces programmes
+  ne touchent plus aux fichiers de NEXUS, et la mise à jour met de côté un fichier encore utilisé au lieu d'échouer
+
 ## [1.17.1] - 2026-12-05 - Connexion à Spotify corrigée
 
 ### Corrigé

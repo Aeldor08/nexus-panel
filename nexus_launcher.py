@@ -991,6 +991,11 @@ def main() -> int:
     global _ARGS, _SERVER_THREAD, _WINDOW
 
     _ARGS = _parser().parse_args()
+    # Programmes lancés par NEXUS (navigateur, Spotify, jeux…) : sans les DLL de _internal, qu'ils garderaient
+    # ouvertes et qui bloqueraient la mise à jour suivante (dll_enfants.py)
+    import dll_enfants
+
+    dll_enfants.installer()
     # Détecté avant les commandes --install-autostart et --configure : le drapeau
     # portable doit être connu de paths.py et du lanceur.
     if _ARGS.portable or _portable_flag():

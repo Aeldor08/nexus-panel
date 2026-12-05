@@ -65,11 +65,50 @@ function Test-Protege([string]$Nom) {
     return $false
 }
 
+function Move-Verrouilles([string]$Dossier) {
+    # Un programme lancé par une ancienne version de NEXUS (navigateur, Spotify, jeu…) peut garder ouverte une DLL
+    # du programme : impossible de la supprimer, mais Windows permet de la renommer. Elle est mise de côté
+    # (*.verrouille-AAAAMMJJ-HHMMSS, effacée par NEXUS à un prochain démarrage) et la nouvelle prend sa place.
+    if (-not (Test-Path -LiteralPath $Dossier)) { return }
+    $suffixe = ".verrouille-" + (Get-Date -Format "yyyyMMdd-HHmmss")
+    $fichiers = @(Get-ChildItem -LiteralPath $Dossier -File -Recurse -Force -ErrorAction SilentlyContinue |
+                  Where-Object { $_.Name -notlike "*.verrouille-*" })
+    foreach ($f in $fichiers) {
+        $libre = $true
+        try { $h = [System.IO.File]::Open($f.FullName, 'Open', 'ReadWrite', 'None'); $h.Close() }
+        catch [System.IO.IOException] { $libre = $false }
+        catch { }
+        if (-not $libre) {
+            try {
+                Rename-Item -LiteralPath $f.FullName -NewName ($f.Name + $suffixe) -ErrorAction Stop
+                Write-Log "Fichier encore utilisé par un autre programme, mis de côté : $($f.Name)"
+            } catch { }
+        }
+    }
+}
+
 function Remove-Element([string]$Chemin) {
     # Un fichier tout juste libéré par NEXUS peut rester verrouillé quelques instants (antivirus, WebView2).
     for ($i = 0; $i -lt 10; $i++) {
         if (-not (Test-Path -LiteralPath $Chemin)) { return }
         try { Remove-Item -LiteralPath $Chemin -Recurse -Force -ErrorAction Stop; return } catch { Start-Sleep -Milliseconds 700 }
+    }
+    # Toujours verrouillé (DLL gardée par un autre programme) : fichiers verrouillés mis de côté, le reste effacé ;
+    # la copie qui suit complète le dossier.
+    if (Test-Path -LiteralPath $Chemin -PathType Container) {
+        Move-Verrouilles $Chemin
+        Get-ChildItem -LiteralPath $Chemin -File -Recurse -Force -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -notlike "*.verrouille-*" } |
+            ForEach-Object { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue }
+        $reste = @(Get-ChildItem -LiteralPath $Chemin -File -Recurse -Force -ErrorAction SilentlyContinue |
+                   Where-Object { $_.Name -notlike "*.verrouille-*" })
+        if ($reste.Count -eq 0) { return }
+    } else {
+        try {
+            $nom = Split-Path -Path $Chemin -Leaf
+            Rename-Item -LiteralPath $Chemin -NewName ($nom + ".verrouille-" + (Get-Date -Format "yyyyMMdd-HHmmss")) -ErrorAction Stop
+            return
+        } catch { }
     }
     throw "impossible de remplacer $Chemin (fichier encore utilisé ?)"
 }
@@ -184,6 +223,7 @@ function Clear-Travail {
 function Install-NouvelleVersion {
     $ligne = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /DIR="' +
              [string]$j.app_dir + '" /LOG="' + [string]$j.installer_log + '"'
+    Move-Verrouilles (Join-Path $j.app_dir "_internal")
     Write-Log "Installeur : $($j.installer)"
     $p = Start-Process -FilePath $j.installer -ArgumentList $ligne -Wait -PassThru
     Write-Log "Installeur terminé, code $($p.ExitCode)"
