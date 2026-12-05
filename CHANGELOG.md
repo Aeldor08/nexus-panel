@@ -24,6 +24,7 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 ### Corrigé
 - **Réseau, Appareils connectés en demi-écran** : chaque appareil tient sur deux lignes lisibles (nom, puis IP, MAC,
   ping et état) au lieu d'un tableau où la MAC se coupait en morceaux
+- **⚙ Réglages ouvert depuis un mode d'emploi** : le menu reste entièrement à l'écran, même quand la page est défilée
 
 ## [1.16.0] - 2026-12-04 - Une île au fil de la météo
 
