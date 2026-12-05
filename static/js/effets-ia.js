@@ -786,22 +786,44 @@
   }
   new MutationObserver(suivreEtat).observe(document.body, { attributes: true, attributeFilter: ["data-etat"] });
 
-  // ------------------------------------------------------------------ touches de test
+  // ------------------------------------------------------------------ essais (touches et boutons des Réglages)
+  // Joue un effet tout de suite ; renvoie "" si c'est parti, sinon la raison à afficher (jamais de silence).
+  function tester(quoi) {
+    if (!effets) return "Les effets IA ne marchent qu'avec le profil JARVIS ou ULTRON : choisis-en un dans le menu des profils.";
+    const anim = "« Réduire les animations » est activé dans Windows (Paramètres → Accessibilité → Effets visuels → "
+      + "Effets d'animation) : glitchs et démarrage sont coupés.";
+    if (quoi === "glitch") {
+      if (reduit.matches) return anim;
+      finGlitch();
+      glitch({ message: effets.messages && effets.messages.length ? choisir(effets.messages) : "" });
+    } else if (quoi === "intrusion") {
+      finIntrusion(); intrusion();
+    } else if (quoi === "demarrage") {
+      if (reduit.matches) return anim;
+      if (document.body.classList.contains("gamemode")) return "Mode jeu actif : le démarrage ne se joue pas pendant une partie.";
+      const d = demarrage(); if (d) setTimeout(deploiement, d);
+    }
+    return "";
+  }
+  function avertir(texte) { if (texte && typeof window.toast === "function") window.toast(texte, true); }
+  // Ctrl+Alt+G / I / B. La touche physique compte aussi (ev.code) : sur certains claviers (US-International…),
+  // Ctrl+Alt est AltGr et la lettre devient un autre caractère (AltGr+I → « í »). Dans un champ de saisie, seul
+  // le caractère compte, pour ne pas voler un caractère tapé avec AltGr.
+  const TOUCHES = { g: "glitch", i: "intrusion", b: "demarrage" }, CODES = { KeyG: "glitch", KeyI: "intrusion", KeyB: "demarrage" };
   document.addEventListener("keydown", ev => {
-    if (!ev.ctrlKey || !ev.altKey || ev.shiftKey || ev.metaKey || !effets) return;
-    const k = ev.key.toLowerCase();
-    if (k === "g") { finGlitch(); glitch({ message: effets.messages && effets.messages.length ? choisir(effets.messages) : "" }); }
-    else if (k === "i") { finIntrusion(); intrusion(); }
-    else if (k === "b") { const d = demarrage(); if (d) setTimeout(deploiement, d); }
-    else return;
+    if (!ev.ctrlKey || !ev.altKey || ev.shiftKey || ev.metaKey || ev.repeat) return;
+    const t = ev.target, saisie = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    const quoi = TOUCHES[String(ev.key || "").toLowerCase()] || (saisie ? "" : CODES[ev.code]);
+    if (!quoi) return;
     ev.preventDefault(); ev.stopPropagation();
+    avertir(tester(quoi));
   }, true);
 
   document.addEventListener("visibilitychange", () => { if (document.hidden) { finGlitch(); } });
   reduit.addEventListener("change", () => { finGlitch(); planifierGlitch(); });
 
   window.nxEffetsIA = {
-    reglages: () => ({ ...cfg }), regler, INTENSITES: Object.keys(INTENSITES), INTRUSION_MINUTES, APPELLATIONS,
+    reglages: () => ({ ...cfg }), regler, tester, INTENSITES: Object.keys(INTENSITES), INTRUSION_MINUTES, APPELLATIONS,
     actif: () => effets ? effets.style : null,
     salutation, ecrire, glitch, intrusion, demarrage, deploiement, message,
   };

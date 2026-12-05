@@ -173,13 +173,16 @@ ok("nxEffetsIA.salutation" in (BASE / "static" / "js" / "home.js").read_text(enc
 ok("effets: p.effets" in (BASE / "static" / "js" / "profiles.js").read_text(encoding="utf-8"), "profiles.js : effets exposés (nexusProfile)")
 ok('data-ia="intrusion"' in (BASE / "static" / "js" / "reglages.js").read_text(encoding="utf-8"), "réglages : section des effets IA")
 ok('data-ia="appellation"' in (BASE / "static" / "js" / "reglages.js").read_text(encoding="utf-8"), "réglages : monsieur / madame")
+_rg = (BASE / "static" / "js" / "reglages.js").read_text(encoding="utf-8")
+ok(all(f'data-ia-essai="{q}"' in _rg for q in ("glitch", "intrusion", "demarrage")) and "nxEffetsIA.tester(" in _rg, "réglages : boutons pour essayer les effets IA")
 for mot, quoi in (
     ("prefers-reduced-motion", "animations réduites"),
     ("document.hidden", "onglet caché"),
     ("gamemode", "mode jeu"),
-    ('k === "g"', "touche de test glitch"),
-    ('k === "i"', "touche de test intrusion"),
-    ('k === "b"', "touche de test démarrage"),
+    ('TOUCHES = { g: "glitch", i: "intrusion", b: "demarrage" }', "touches de test Ctrl+Alt+G / I / B"),
+    ('CODES = { KeyG: "glitch", KeyI: "intrusion", KeyB: "demarrage" }', "touches de test par touche physique (AltGr)"),
+    ("avertir(tester(quoi))", "touche de test impossible : la raison est affichée"),
+    ("JARVIS ou ULTRON : choisis-en un", "sans profil IA : message au lieu du silence"),
     ("MAX_FLASH_HZ = 3", "jamais plus de 3 éclats par seconde"),
     ("sons: false", "sons coupés par défaut"),
     ("intrusion: false", "intrusion coupée par défaut"),

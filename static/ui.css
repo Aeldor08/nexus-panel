@@ -25,6 +25,8 @@
 .rg-row b { text-align: right; font-variant-numeric: tabular-nums; }
 .rg-row.rg-chk { grid-template-columns: auto 1fr; }
 .rg-row.rg-sel { grid-template-columns: minmax(0, 1fr) auto; }
+.rg-row.rg-essais { grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 6px; }
+.rg-row.rg-essais .btn { padding: 4px 9px; font-size: 12px; }
 .rg-row.rg-sel select { font-size: 13px; max-width: 200px; }
 .rg-row.rg-chk input { width: 18px; height: 18px; accent-color: var(--cyan); }
 .rg-menu .btn { margin: 4px 6px 4px 0; }

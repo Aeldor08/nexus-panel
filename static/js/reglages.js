@@ -73,8 +73,10 @@
         <select class="in" data-ia="intrusion_minutes" aria-label="Fréquence de l'intrusion">
           ${window.nxEffetsIA.INTRUSION_MINUTES.map(m => `<option value="${m}"${+f.intrusion_minutes === m ? " selected" : ""}>${m < 60 ? m + " min" : m / 60 + " h"}</option>`).join("")}
         </select></label>
-      <small class="muted rg-note">Pour tester : Ctrl+Alt+G (glitch), Ctrl+Alt+I (intrusion), Ctrl+Alt+B (démarrage), avec un profil IA actif.
-        « Réduire les animations » de Windows coupe glitchs et mouvements.</small>`; })() : ""}
+      <div class="rg-row rg-essais"><span>Essayer maintenant</span>
+        <button class="btn" data-ia-essai="glitch">Glitch</button><button class="btn" data-ia-essai="intrusion">Intrusion</button><button class="btn" data-ia-essai="demarrage">Démarrage</button></div>
+      <small class="muted rg-note">Ou au clavier : Ctrl+Alt+G (glitch), Ctrl+Alt+I (intrusion), Ctrl+Alt+B (démarrage), avec le profil
+        JARVIS ou ULTRON. « Réduire les animations » de Windows coupe glitchs et mouvements.</small>`; })() : ""}
       ${window.nxRepos ? `<div class="rg-group">Économie</div>
       <label class="rg-row rg-chk"><input type="checkbox" data-act="repos" ${window.nxRepos.actif() ? "checked" : ""}>
         <span>Mettre les animations en pause quand NEXUS n'est pas au premier plan (après 20 s)</span></label>
@@ -206,6 +208,13 @@
       if (k === "agenda" || (k === "envoi_auto" && v)) { await api("/api/agenda/synchroniser", {}).catch(() => {}); renderGoogle(); }
       if (window.agendaRefresh) window.agendaRefresh();
     } catch (x) { toast("Google Agenda : " + x.message, true); }
+  });
+  menu.addEventListener("click", e => {
+    const b = e.target.closest("[data-ia-essai]");
+    if (!b || !window.nxEffetsIA) return;
+    const quoi = b.dataset.iaEssai, raison = window.nxEffetsIA.tester(quoi);
+    if (raison) { toast(raison, true); return; }
+    menu.hidden = true; btn.setAttribute("aria-expanded", "false");   // (menu fermé : l'effet se voit en entier)
   });
   menu.addEventListener("click", async e => {
     const b = e.target.closest("[data-g-act]");

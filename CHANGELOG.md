@@ -8,6 +8,15 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Ajouté
+- **Essayer les effets IA depuis les Réglages** : ⚙ Réglages → « Essayer maintenant » joue un glitch, une intrusion
+  ou le démarrage, sans passer par le clavier
+
+### Corrigé
+- **Ctrl+Alt+G / I / B** : marchent aussi sur les claviers où Ctrl+Alt (AltGr) change la lettre (ex. US-International).
+  Si l'effet ne peut pas se jouer (pas de profil JARVIS ou ULTRON, « Réduire les animations » de Windows, mode jeu),
+  un message dit pourquoi au lieu de ne rien faire
+
 ## [1.18.1] - 2026-12-05 - Un balayage plus calme
 
 ### Corrigé
