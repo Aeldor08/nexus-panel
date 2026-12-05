@@ -5,7 +5,8 @@
    hostiles et le démarrage piraté sont joués par le panel (js/effets-ia.js) d'après profil.json → "effets" ;
    leur fréquence suit la charge du PC. Liste des messages : profil.json → "effets" → "messages".
    Couches du fond : html (noir rougeâtre) → html::before (dents de scie) → html::after (éclats qui dérivent)
-   → body::before (bande d'interférence lente) → contenu → body::after (lignes de balayage rouges).
+   → body::before (bande d'interférence lente) → contenu → .ia-calque (œil qui balaie, pouls, déchirures)
+   → body::after (lignes de balayage rouges).
    ========================================================================== */
 
 @font-face { font-family: "NX Ultron Titre"; src: url("assets/orbitron.ttf") format("truetype"); font-weight: 400 900; font-display: swap; }
@@ -203,11 +204,45 @@
 :root[data-profile] .ia-boot { --ia-c: #3ce7ff; background: #020406; transition: background-color .25s; }
 :root[data-profile] .ia-boot.rouge { --ia-c: #ff2a2a; background: radial-gradient(700px 400px at 50% 50%, rgba(var(--u3-rgb), .35), transparent 70%), #050202; }
 
+/* ---------- 8. Calque du panel (.ia-calque > i) : l'œil qui balaie, le pouls rouge, les déchirures ----------
+   1 : faisceau vertical qui balaie l'écran par à-coups puis s'éteint ; 2 : pouls rouge lent sur les bords
+   (fondu de 5 s, aucun éclat) ; 3 : une fine déchirure horizontale apparaît 3 fois par cycle de 9 s. */
+:root[data-profile] .ia-calque > i:nth-child(1) {
+  display: block; top: 0; bottom: 0; left: 0; width: 90px; opacity: 0; will-change: transform, opacity;
+  background: linear-gradient(90deg, transparent, rgba(var(--u-rgb), .07) 60%, rgba(var(--u-rgb), .22) 96%, rgba(255, 90, 70, .6) 97%, transparent);
+  animation: ul-oeil 13s linear infinite;
+}
+@keyframes ul-oeil {
+  0% { transform: translateX(-100px); opacity: 0; } 4% { opacity: .7; }
+  12% { transform: translateX(22vw); } 18% { transform: translateX(22vw); } 28% { transform: translateX(58vw); }
+  33% { transform: translateX(53vw); } 44% { transform: translateX(100vw); opacity: .7; } 45%, 100% { transform: translateX(100vw); opacity: 0; }
+}
+:root[data-profile] .ia-calque > i:nth-child(2) {
+  display: block; inset: 0; opacity: 0; box-shadow: inset 0 0 140px rgba(var(--u-rgb), .32), inset 0 0 40px rgba(var(--u3-rgb), .5);
+  animation: ul-pouls 5s ease-in-out infinite;
+}
+@keyframes ul-pouls { 0%, 100% { opacity: .15; } 18% { opacity: .75; } 30% { opacity: .35; } 42% { opacity: .6; } }
+:root[data-profile] .ia-calque > i:nth-child(3) {
+  display: block; left: 0; right: 0; top: 0; height: 2px; opacity: 0;
+  background: linear-gradient(90deg, transparent 5%, rgba(255, 90, 70, .5) 30%, rgba(40, 220, 255, .3) 31%, rgba(255, 90, 70, .5) 32% 70%, transparent 95%);
+  animation: ul-dechire 9s steps(1) infinite;
+}
+@keyframes ul-dechire {
+  0% { opacity: 0; transform: translateY(22vh); } 20% { opacity: .9; transform: translateY(22vh); } 21.5% { opacity: 0; }
+  48% { opacity: .9; transform: translate(-14px, 61vh); } 49.5% { opacity: 0; }
+  77% { opacity: .9; transform: translate(9px, 83vh); } 78.5%, 100% { opacity: 0; }
+}
+/* Panneau survolé : courte secousse */
+:root[data-profile] .card:hover { animation: ul-secousse .22s steps(2) 1; }
+@keyframes ul-secousse { 0% { translate: -2px 1px; } 50% { translate: 2px -1px; } 100% { translate: 0 0; } }
+
 /* ---------- Téléphone et petites fenêtres ---------- */
 @media (max-width: 700px) {
+  :root[data-profile] .card h2 { font-size: 13px; letter-spacing: .1em; }   /* (Orbitron est large : titres entiers sur téléphone) */
   :root[data-profile]::after { animation: none; }
   :root[data-profile] body::before { display: none; }
   :root[data-profile] .temp::after { display: none; }
+  :root[data-profile] .ia-calque > i:nth-child(1) { display: none; }
   :root[data-profile] .card { -webkit-backdrop-filter: none; backdrop-filter: none; --biseau: 10px; }
   :root[data-profile] #splash .sp-center::before { width: 280px; height: 280px; margin: -140px 0 0 -140px; top: 65px; }
   :root[data-profile] #splash .sp-center::after { width: 180px; height: 180px; margin: -90px 0 0 -90px; top: 65px; }
@@ -220,6 +255,7 @@
 @media (prefers-reduced-motion: reduce) {
   :root[data-profile]::after, :root[data-profile] body::before, :root[data-profile] .gauge::before, :root[data-profile] .gauge::after,
   :root[data-profile] .temp::after, :root[data-profile] #splash .sp-center::before, :root[data-profile] #splash .sp-center::after { animation: none; }
-  :root[data-profile] body::before { display: none; }
+  :root[data-profile] body::before, :root[data-profile] .ia-calque > i { display: none; }
+  :root[data-profile] .card:hover { animation: none; }
   :root[data-profile] .card, :root[data-profile] .btn, :root[data-profile] .tabs a { transition: none; }
 }

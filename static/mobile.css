@@ -42,6 +42,7 @@ html, body { max-width: 100%; overflow-x: clip; }
   .gauge .val { font-size: 30px; }
   .temp .big:not(.na) { font-size: 56px; }
   .ping-cards { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ping-cards .kv { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; font-size: 13px; }   /* valeurs sur une ligne, libellés qui passent à la ligne */
   .ping-big { font-size: 43px; }
   .games { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .game .info { flex-direction: column; gap: 2px; }
@@ -70,7 +71,7 @@ html, body { max-width: 100%; overflow-x: clip; }
   .ctl { width: 54px; height: 54px; }
   .ctl.main { width: 70px; height: 70px; }
   .m-vol { margin-top: 14px; max-width: none; }
-  .m-vol .mx-row, .mx-row { grid-template-columns: 44px minmax(0, 1fr) 62px 44px; gap: 8px 10px; }
+  .m-vol .mx-row, .mx-row { grid-template-columns: 44px minmax(0, 1fr) minmax(62px, auto) 44px; gap: 8px 10px; }
   .mx-val { white-space: nowrap; }
   .mx-pas { width: 44px; height: 40px; }
   .sessions { grid-template-columns: minmax(0, 1fr); }

@@ -108,9 +108,15 @@ html[data-ia-glitch~="tranches"] .ia-decale {
 }
 @keyframes ia-bruit { 0% { transform: translate(0, 0); } 33% { transform: translate(-37px, 21px); } 66% { transform: translate(19px, -43px); } }
 
+/* ---------- Calque décoratif libre : 3 éléments vides (.ia-calque > i), invisibles tant que le profil ne les
+   habille pas (display, taille, fond, animation). Par-dessus le contenu, sous les fenêtres ; jamais cliquable. ---------- */
+.ia-calque { position: fixed; inset: 0; z-index: 85; pointer-events: none; overflow: hidden; contain: strict; }
+.ia-calque > i { position: absolute; display: none; pointer-events: none; }
+
 /* ---------- Mode jeu, onglet caché, animations réduites ---------- */
-body.gamemode .ia-onde, body.gamemode .ia-bruit, body.gamemode .ia-boot { display: none; }
+body.gamemode .ia-onde, body.gamemode .ia-bruit, body.gamemode .ia-boot, body.gamemode .ia-calque { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .ia-onde, .ia-bruit, .ia-boot { display: none; }
+  .ia-calque > i { animation: none !important; }
   html[data-ia] .ia-curseur, .ia-msg, html.ia-deploie main.tab .card { animation: none; }
 }

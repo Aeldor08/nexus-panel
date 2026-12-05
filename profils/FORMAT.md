@@ -384,9 +384,10 @@ contenir, il les **demande** dans `profil.json` et NEXUS les joue (`static/js/ef
 | `retour` | texte de 48 caractères au plus : message de fin d'intrusion (`holo`) |
 | `messages` | 1 à 40 textes de 48 caractères au plus : messages hostiles (glitchs, intrusion) |
 
-Pour les deux styles : chiffres des jauges qui défilent, anneaux des jauges qui accélèrent avec la charge
+Pour les deux styles : chiffres des jauges qui comptent jusqu'à la nouvelle valeur, anneaux des jauges qui accélèrent avec la charge
 (toute animation CSS posée sur `.gauge`, `.temp` ou leurs `::before` / `::after` voit sa vitesse multipliée
-jusqu'à × 1,8), sons synthétiques en option. Réglages de l'utilisateur : ⚙ Réglages → « Effets des profils IA ».
+jusqu'à × 1,8), titres des panneaux qui se décodent au changement d'onglet (`holo` : les panneaux se redéploient,
+`glitch` : bref glitch), sons synthétiques en option. Réglages de l'utilisateur : ⚙ Réglages → « Effets des profils IA ».
 
 Ce que le profil habille en CSS (structure de base dans `static/effets-ia.css`) :
 
@@ -399,9 +400,14 @@ Ce que le profil habille en CSS (structure de base dans `static/effets-ia.css`) 
 | `.ia-boot`, `.ia-boot.pirate`, `.ia-boot.rouge` | démarrage (écran noir, ligne tapée, barres) et sa variante piratée |
 | `html.ia-deploie` | panneaux qui se déploient un par un (fin de la page de garde) |
 | `.ia-msg`, `.ia-alerte`, `.ia-onde`, `.ia-curseur` | message en coin, bandeau central, onde au clic, curseur de la machine à écrire |
+| `.ia-calque > i:nth-child(1)` à `(3)` | calque décoratif libre : 3 éléments vides et invisibles, par-dessus le contenu (jamais cliquables). Donne-leur `display: block`, une place, un fond et une animation (balayage, réticule, pouls…) ; animations figées si « Réduire les animations », calque masqué en mode jeu |
 
 Les couleurs principales (`--cyan`, `--magenta`, `--green`, `--yellow`) doivent rester en `#rrggbb` : les
 courbes du panel leur ajoutent une transparence hexadécimale.
+
+**Profils fournis avec NEXUS :** quand une mise à jour de NEXUS apporte un profil officiel dont la `version` est
+plus récente que celle installée, il est remplacé ; l'ancienne copie (éventuellement retouchée) est gardée dans
+`profils/.anciens/<identifiant>-<version>/`.
 
 ## 5. `assets/` (voir aussi § 4.6 pour les SVG animés)
 

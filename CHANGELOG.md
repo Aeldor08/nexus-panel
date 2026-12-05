@@ -8,6 +8,19 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Ajouté
+- **JARVIS et ULTRON, encore plus vivants** : au changement d'onglet, les titres se décodent (JARVIS redéploie ses
+  panneaux, ULTRON glitche). JARVIS : ligne de lecture qui balaie l'écran et réticules aux coins. ULTRON : œil qui
+  balaie l'écran par à-coups, pouls rouge sur les bords, déchirures, secousse au survol des panneaux
+- **Chiffres des jauges plus doux** (profils JARVIS et ULTRON) : la valeur compte jusqu'au nouveau chiffre au lieu de sauter
+- **Profils officiels mis à jour avec NEXUS** : un profil fourni dans une version plus récente remplace l'ancien
+  (gardé dans `profils/.anciens`)
+
+### Corrigé
+- **Volume du lecteur** : le « % » passait parfois sous le chiffre (police large), la ligne montait et descendait
+- **Téléphone** : les pings de Réseau ne se coupent plus sur plusieurs lignes, « Excellente » ne dépasse plus de sa
+  carte, le mois des Souvenirs tient sur une ligne
+
 ## [1.17.3] - 2026-12-05 - JARVIS et ULTRON arrivent dans NEXUS
 
 ### Ajouté

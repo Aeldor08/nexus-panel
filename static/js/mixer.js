@@ -62,7 +62,7 @@
     document.querySelectorAll(`.mx-row[data-key="${CSS.escape(key)}"]`).forEach(el => {
       const range = el.querySelector(".mx-range");
       if (Number(range.value) !== pct) range.value = pct;
-      el.querySelector(".mx-val").textContent = pct + " %";
+      el.querySelector(".mx-val").textContent = pct + "\u00a0%";
       range.style.setProperty("--pct", pct + "%");
       nxNiveau(range, pct, 101, 101, 101);           // volume : pas d'alerte
     });
@@ -182,7 +182,7 @@
     const pct = mine ? ctl[key].value : server;
     if (!mine && ctl[key]) ctl[key].value = null;          // le serveur fait foi à nouveau (ex. réglé ailleurs)
     if (Number(range.value) !== pct) range.value = pct;     // (jamais réécrit s'il n'a pas changé)
-    el.querySelector(".mx-val").textContent = pct + " %";
+    el.querySelector(".mx-val").textContent = pct + "\u00a0%";
     range.style.setProperty("--pct", pct + "%");
     nxNiveau(range, pct, 101, 101, 101);                    // volume : pas d'alerte
     el.dataset.muted = opts.muted ? "1" : "";

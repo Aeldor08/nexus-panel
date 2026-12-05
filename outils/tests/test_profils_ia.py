@@ -95,6 +95,49 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
+for pid in ("jarvis", "ultron"):
+    css = (BASE / "profils" / pid / "style.css").read_text(encoding="utf-8")
+    ok(".ia-calque > i:nth-child(1)" in css, f"{pid} : calque décoratif habillé")
+ok(
+    "white-space: nowrap; min-width: 4.6ch" in (BASE / "static" / "theme.css").read_text(encoding="utf-8")
+    and r"\u00a0%" in (BASE / "static" / "js" / "mixer.js").read_text(encoding="utf-8"),
+    "volume : « % » jamais sous le chiffre",
+)
+
+# ---- profils officiels mis à jour quand NEXUS en fournit une version plus récente (paths.py) ----
+import os
+
+os.environ.setdefault("NEXUS_DATA_DIR", tempfile.mkdtemp(prefix="nexus-profils-ia-data-"))
+import paths
+
+tmp = Path(tempfile.mkdtemp(prefix="nexus-profils-fournis-"))
+try:
+    fournis, perso = tmp / "fournis", tmp / "perso"
+
+    def profil(dossier: Path, version: str, css: str) -> None:
+        dossier.mkdir(parents=True, exist_ok=True)
+        (dossier / "profil.json").write_text(json.dumps({"format": 1, "nom": dossier.name, "version": version, "modes": ["terminal"]}), encoding="utf-8")
+        (dossier / "style.css").write_text(css, encoding="utf-8")
+
+    profil(fournis / "jarvis", "1.1", "nouveau")
+    profil(fournis / "sakura", "1.0", "fourni")
+    profil(perso / "jarvis", "1.0", "ancien retouché")
+    profil(perso / "sakura", "1.0", "retouché")
+    paths.BUNDLED_PROFILES_DIR, paths.PROFILES_DIR = fournis, perso
+    paths._copier_profils_fournis()
+    ok((perso / "jarvis" / "style.css").read_text(encoding="utf-8") == "nouveau", "version fournie plus récente : profil mis à jour")
+    ok((perso / ".anciens" / "jarvis-1.0" / "style.css").read_text(encoding="utf-8") == "ancien retouché", "ancienne copie gardée dans .anciens/")
+    ok((perso / "sakura" / "style.css").read_text(encoding="utf-8") == "retouché", "même version : la copie de l'utilisateur reste")
+    ok(not any(p.name.startswith(".maj-") for p in perso.iterdir()), "aucune copie temporaire laissée")
+    lib = profiles.ProfileLibrary(perso)
+    scan = lib.scan()
+    vus = {p["id"] for p in scan["profils"]} | {p["dossier"] for p in scan["invalides"]}
+    ok({"jarvis", "sakura"} <= vus and not any(v.startswith(".") for v in vus), f"le dossier .anciens n'apparaît pas dans la liste ({sorted(vus)})")
+    paths._copier_profils_fournis()
+    ok((perso / "jarvis" / "style.css").read_text(encoding="utf-8") == "nouveau", "second démarrage : rien ne change")
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+
 # ---- branchement côté page ----
 html = (BASE / "static" / "index.html").read_text(encoding="utf-8")
 js = (BASE / "static" / "js" / "effets-ia.js").read_text(encoding="utf-8")
@@ -118,6 +161,9 @@ for mot, quoi in (
     ("sons: false", "sons coupés par défaut"),
     ("intrusion: false", "intrusion coupée par défaut"),
     ("lastStats", "charge lue sur le relevé du panel"),
+    ("obs.takeRecords()", "compteur des jauges : ses propres écritures ignorées"),
+    ('addEventListener("hashchange", changementOnglet)', "effet au changement d'onglet"),
+    ('c.className = "ia-calque"', "calque décoratif créé pour le profil"),
 ):
     ok(mot in js, f"effets-ia.js : {quoi}")
 

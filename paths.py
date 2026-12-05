@@ -233,14 +233,45 @@ def _importer_version_source() -> list[str]:
     return _copier_depuis(source, ("data", "actions"))
 
 
+def _version_profil(dossier: Path) -> tuple[int, ...] | None:
+    """Version de profil.json (« 1.2 » → (1, 2)), None si illisible."""
+    try:
+        v = str(json.loads((dossier / "profil.json").read_text(encoding="utf-8")).get("version", ""))
+        return tuple(int(x) for x in v.split("."))
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
 def _copier_profils_fournis() -> None:
-    """Installe les profils officiels dans le dossier utilisateur (sans écraser les siens)."""
+    """Installe les profils officiels dans le dossier utilisateur, et les met à jour quand NEXUS en fournit une
+    version plus récente (profil.json → "version"). L'ancienne copie est gardée dans profils/.anciens/<id>-<version>
+    (dossier ignoré par la liste des profils) : rien n'est perdu si l'utilisateur l'avait retouchée."""
     if not BUNDLED_PROFILES_DIR.is_dir():
         return
     PROFILES_DIR.mkdir(parents=True, exist_ok=True)
     for folder in sorted(BUNDLED_PROFILES_DIR.iterdir()):
-        if folder.is_dir() and not folder.name.startswith(("_", ".")) and not (PROFILES_DIR / folder.name).exists():
-            shutil.copytree(folder, PROFILES_DIR / folder.name)
+        if not folder.is_dir() or folder.name.startswith(("_", ".")):
+            continue
+        dst = PROFILES_DIR / folder.name
+        if not dst.exists():
+            shutil.copytree(folder, dst)
+            continue
+        fournie, installee = _version_profil(folder), _version_profil(dst)
+        if fournie is None or installee is None or fournie <= installee:
+            continue
+        neuf = PROFILES_DIR / f".maj-{folder.name}"
+        try:
+            shutil.rmtree(neuf, ignore_errors=True)
+            shutil.copytree(folder, neuf)  # copie complète d'abord : jamais de profil à moitié copié
+            sauvegarde = PROFILES_DIR / ".anciens" / f"{folder.name}-{'.'.join(map(str, installee))}"
+            if sauvegarde.exists():
+                shutil.rmtree(dst)
+            else:
+                sauvegarde.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(dst), str(sauvegarde))
+            neuf.rename(dst)
+        except OSError:
+            shutil.rmtree(neuf, ignore_errors=True)  # (fichier verrouillé…) : nouvel essai au prochain démarrage
 
 
 def prepare() -> None:

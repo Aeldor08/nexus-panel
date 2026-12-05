@@ -122,8 +122,9 @@
 .ping-big { font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .ping-big small { font-size: 18px; color: var(--muted); }
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 15px; margin-top: 8px; }
-.kv span { color: var(--muted); } .kv b { font-variant-numeric: tabular-nums; text-align: right; }
+.kv span { color: var(--muted); } .kv b { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .grade { font-size: 32px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+#p-quality { container-type: inline-size; }
 .g-excellente, .g-bonne { color: var(--ok); text-shadow: 0 0 14px rgba(57,255,136,.5); }
 .g-moyenne { color: var(--warn); text-shadow: 0 0 14px rgba(255,176,0,.5); }
 .g-mauvaise, .g-coupure { color: var(--hot); text-shadow: 0 0 14px rgba(255,42,77,.6); }
@@ -175,8 +176,10 @@
 .agenda { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
 @media (max-width: 1300px) { .agenda { grid-template-columns: 1fr 1fr; } .agenda .cal-card { grid-column: 1 / -1; } }
 @media (max-width: 800px) { .agenda { grid-template-columns: 1fr; } }
-.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.cal-head .m { font-size: 21px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; container-type: inline-size; }
+/* le mois tient sur une ligne : la taille suit la largeur de l'en-tête (polices d'affichage larges des profils) */
+.cal-head .m { font-size: clamp(13px, 5.6cqi, 21px); font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+  white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: center; }
 .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .cal .dow { font-size: 13px; color: var(--muted); text-align: center; letter-spacing: 2px; padding: 4px 0; }
 .day { min-height: 74px; padding: 5px 6px; cursor: pointer; font: inherit; color: var(--text); text-align: left;

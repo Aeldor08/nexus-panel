@@ -7,10 +7,12 @@
               intrusion rare (option) : un autre système prend la main 2 à 3 s puis le profil reprend le contrôle.
    - glitch : glitchs aléatoires (aberration chromatique, tranches décalées, texte corrompu, tremblement, bruit),
               plus fréquents et plus forts quand le PC est chargé ; messages hostiles ; démarrage « piraté ».
-   Pour les deux : chiffres des jauges qui défilent, anneaux des jauges qui accélèrent avec la charge, sons
-   synthétiques (Web Audio, coupés par défaut).
+   Pour les deux : chiffres des jauges qui comptent jusqu'à la nouvelle valeur, anneaux des jauges qui accélèrent
+   avec la charge, titres décodés au changement d'onglet (holo : panneaux redéployés, glitch : bref glitch), calque
+   décoratif libre, sons synthétiques (Web Audio, coupés par défaut).
    Le profil habille tout en CSS : html[data-ia="holo|glitch"], html[data-ia-glitch="aberration tranches …"],
-   html[data-ia-intrusion="1|retour"], html.ia-deploie, .ia-boot, .ia-msg, .ia-alerte, .ia-onde, .ia-bruit
+   html[data-ia-intrusion="1|retour"], html.ia-deploie, .ia-boot, .ia-msg, .ia-alerte, .ia-onde, .ia-bruit,
+   .ia-calque > i (×3, vides : à habiller)
    (structure de base : static/effets-ia.css, couleurs : variables --ia-*).
    Réglages (par appareil) : ⚙ Réglages → « Effets des profils IA » (localStorage « nexus-effets-ia »).
    Touches de test : Ctrl+Alt+G glitch · Ctrl+Alt+I intrusion · Ctrl+Alt+B démarrage. */
@@ -32,11 +34,14 @@
     moyenne: { freq: 1, ampl: 1, n: 2 },
     forte: { freq: 1.6, ampl: 1.4, n: 3 },
   };
-  const ANNEAUX = { gain: .8, periode_ms: 2000 };        // vitesse des anneaux : × (1 + gain × charge)
+  const CHIFFRES = { cibles: ".gauge .val, .temp .big", duree_ms: 700, glisse_px: 6, flou_px: 1.5 };   // compteur des jauges
+  const ANNEAUX = { gain: .8, periode_ms: 2000 };       // vitesse des anneaux : × (1 + gain × charge)
   const DEMARRAGE = { duree_ms: 2600, frappe_ms: 34, piratage_ms: 1250,
     ligne: "NEXUS // INITIALISATION DES SYSTÈMES…", sous: ["CAPTEURS", "INTERFACE", "LIAISON NEURONALE"] };
   const INTRUSION = { prise_ms: 2700, retour_ms: 2000 };
   const DEPLOIEMENT_MS = 1700;
+  const ONGLET = { cartes_max: 12, decodage_ms: 520, glitch_ms: 200 };   // changement d'onglet : déploiement, titres décodés
+  const CALQUE_ELEMENTS = 3;       // calque décoratif libre (.ia-calque > i × 3), habillé par le profil en CSS
   const ECRITURE_MS = 55;          // machine à écrire de la salutation (par lettre)
   const GLYPHES = "█▓▒░<>/\\#%&@$*+=-_01ΣΞ¦¤";
   const MAX_FLASH_HZ = 3;          // garde-fou : jamais plus de 3 changements lumineux par seconde
@@ -76,7 +81,7 @@
     if (!effets) { finGlitch(); finIntrusion(); }
     const h = document.getElementById("h-hello");
     if (h && (effets && effets.style) !== avant) delete h.dataset.iaTxt;   // nouvelle salutation au prochain tic
-    planifierGlitch(); planifierIntrusion(); anneaux();
+    planifierGlitch(); planifierIntrusion(); anneaux(); calque();
   }
   addEventListener("nexus:profile", majProfil);
 
@@ -150,27 +155,67 @@
     setTimeout(() => o.remove(), 1500);
   }, { passive: true, capture: true });
 
-  // ------------------------------------------------------------------ chiffres qui défilent
-  const valeurs = new WeakMap();
+  // ------------------------------------------------------------------ chiffres qui comptent jusqu'à la valeur
+  // Le panel écrit la valeur (« 45% », « 62 °C ») ; on affiche à la place un compteur qui va de l'ancienne valeur à
+  // la nouvelle (sortie douce), avec un léger glissement dans le sens du changement. La dernière image écrit
+  // exactement le texte du panel. Nos propres écritures sont retirées de la file de l'observateur (takeRecords).
+  const valeurs = new WeakMap();   // élément → dernier texte écrit par le panel
+  const comptes = new WeakMap();   // élément → compteur en cours { de, a, t0, raf, ... }
+  const NOMBRE = /^(\D*?)(-?\d+(?:[.,]\d+)?)(\D*)$/;
+  function lireNombre(t) {
+    const m = NOMBRE.exec(t.trim());
+    if (!m) return null;
+    const dec = (m[2].split(/[.,]/)[1] || "").length;
+    return { avant: m[1], n: parseFloat(m[2].replace(",", ".")), dec, sep: m[2].includes(",") ? "," : ".", apres: m[3] };
+  }
+  const poser = (el, t) => { el.textContent = t; obs.takeRecords(); };
+  function arreterCompte(el, fin) {
+    const c = comptes.get(el);
+    if (!c) return;
+    cancelAnimationFrame(c.raf); comptes.delete(el);
+    if (fin && el.textContent !== c.texte) poser(el, c.texte);
+  }
+  function compter(el, avant, t) {
+    const a = lireNombre(t), b = lireNombre(avant);
+    const c0 = comptes.get(el);
+    const de = c0 ? c0.courant : b && b.n;
+    arreterCompte(el, false);
+    if (!a || !b || de == null || a.avant !== b.avant || a.apres !== b.apres || a.n === de) return;
+    const c = { de, a: a.n, t0: performance.now(), texte: t, courant: de, fmt: a };
+    const ecrireN = v => a.avant + v.toFixed(a.dec).replace(".", a.sep) + a.apres;
+    poser(el, ecrireN(de));
+    if (el.animate) {
+      const sens = a.n > de ? 1 : -1;
+      el.animate([{ translate: `0 ${sens * CHIFFRES.glisse_px}px`, filter: `blur(${CHIFFRES.flou_px}px)` }, { translate: "0 0", filter: "none" }],
+        { duration: CHIFFRES.duree_ms * .6, easing: "cubic-bezier(.2,.8,.2,1)" });
+    }
+    const pas = now => {
+      const p = borne((now - c.t0) / CHIFFRES.duree_ms, 0, 1), e = 1 - Math.pow(1 - p, 3);
+      c.courant = de + (a.n - de) * e;
+      if (p >= 1) { comptes.delete(el); if (el.textContent !== t) poser(el, t); return; }
+      const txt = ecrireN(c.courant);
+      if (el.textContent !== txt) poser(el, txt);
+      c.raf = requestAnimationFrame(pas);
+    };
+    c.raf = requestAnimationFrame(pas);
+    comptes.set(el, c);
+  }
   const obs = new MutationObserver(muts => {
-    if (!effets || reduit.matches || enPause()) return;
     const vus = new Set();
     for (const m of muts) {
       const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
-      const cible = el && el.closest(".gauge .val, .temp .big");
+      const cible = el && el.closest(CHIFFRES.cibles);
       if (!cible || vus.has(cible)) continue;
       vus.add(cible);
-      const t = cible.textContent;
-      if (valeurs.get(cible) === t) continue;
-      const avant = valeurs.get(cible); valeurs.set(cible, t);
-      if (avant === undefined || !cible.animate) continue;
-      const monte = parseFloat(t) >= parseFloat(avant);
-      cible.animate([{ transform: `translateY(${monte ? 38 : -38}%)`, opacity: .15 }, { transform: "none", opacity: 1 }],
-        { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" });
+      const t = cible.textContent, avant = valeurs.get(cible);
+      valeurs.set(cible, t);
+      if (avant === undefined || avant === t && !comptes.has(cible)) continue;
+      if (!effets || reduit.matches || enPause()) { arreterCompte(cible, false); continue; }   // (le panel vient d'écrire la bonne valeur)
+      compter(cible, avant, t);
     }
   });
   function observer() {
-    document.querySelectorAll(".gauge .val, .temp .big").forEach(el => obs.observe(el, { childList: true, characterData: true, subtree: true }));
+    document.querySelectorAll(CHIFFRES.cibles).forEach(el => obs.observe(el, { childList: true, characterData: true, subtree: true }));
   }
 
   // ------------------------------------------------------------------ anneaux qui accélèrent avec la charge
@@ -222,22 +267,26 @@
     return l;
   }
   const enCorruption = new WeakMap();   // nœud → { orig, jeton } : un seul brouillage à la fois, le texte d'origine est gardé
-  function corrompre(n, duree, remplacement) {
+  // remplacement : message lisible au milieu · decode : les lettres se fixent de gauche à droite
+  function corrompre(n, duree, remplacement, decode = false) {
     const deja = enCorruption.get(n);
     const orig = deja ? deja.orig : n.nodeValue, cible = remplacement || orig, jeton = {};
     enCorruption.set(n, { orig, jeton });
     const t0 = performance.now();
+    let ecrit = null;                                    // dernier texte posé ici
     const pas = () => {
       const e = enCorruption.get(n);
       if (!e || e.jeton !== jeton) return;               // (repris par un brouillage plus récent)
       if (!n.isConnected) { enCorruption.delete(n); return; }
+      if (ecrit !== null && n.nodeValue !== ecrit) { enCorruption.delete(n); return; }   // le panel a réécrit ce texte : on le laisse
       const p = (performance.now() - t0) / duree;
       if (p >= 1) { n.nodeValue = orig; enCorruption.delete(n); return; }
       // remplacement (message hostile) : brouillé → message lisible → brouillé → texte d'origine
       const lisible = remplacement ? (p > .2 && p < .8) : false;
       const base = lisible ? cible : orig;
       const garde = remplacement ? 0 : Math.max(0, (p - .5) * 2);   // reconstitution progressive
-      n.nodeValue = lisible ? cible : [...base].map(c => c === " " || Math.random() < garde ? c : choisir(GLYPHES)).join("");
+      const lettres = [...base], fixes = decode ? Math.floor(p * lettres.length) : 0;
+      ecrit = n.nodeValue = lisible ? cible : lettres.map((c, i) => c === " " || i < fixes || !decode && Math.random() < garde ? c : choisir(GLYPHES)).join("");
       setTimeout(pas, 55);
     };
     pas();
@@ -445,15 +494,46 @@
   }
 
   // Panneaux qui se déploient un par un (fin de la page de garde, ou Ctrl+Alt+B)
-  function deploiement() {
+  let deploieT = null;
+  function deploiement(max = 30) {
     if (!effets || reduit.matches) return;
     const main = document.querySelector("main.tab:not([hidden])");
     if (!main) return;
-    [...main.querySelectorAll(".card")].filter(e => e.getClientRects().length).slice(0, 30)
-      .forEach((c, i) => c.style.setProperty("--ia-i", i));
+    [...main.querySelectorAll(".card")].filter(e => e.getClientRects().length)
+      .forEach((c, i) => c.style.setProperty("--ia-i", Math.min(i, max)));
+    clearTimeout(deploieT);
     root.classList.remove("ia-deploie"); void root.offsetWidth;
     root.classList.add("ia-deploie");
-    setTimeout(() => root.classList.remove("ia-deploie"), DEPLOIEMENT_MS + 30 * 70);
+    deploieT = setTimeout(() => root.classList.remove("ia-deploie"), DEPLOIEMENT_MS + max * 70);
+  }
+
+  // Changement d'onglet : holo → les panneaux se redéploient ; glitch → bref glitch. Les titres se décodent.
+  let ongletAvant = location.hash.split("/")[0];
+  function changementOnglet() {
+    const o = location.hash.split("/")[0];
+    if (o === ongletAvant) return;
+    ongletAvant = o;
+    if (!effets || reduit.matches || enPause() || !surPanel() || root.dataset.iaIntrusion) return;
+    setTimeout(() => {               // (juste après l'affichage de l'onglet par js/tabs.js)
+      const main = document.querySelector("main.tab:not([hidden])");
+      if (!main) return;
+      [...main.querySelectorAll(".card h2, .home-title, .section-title")].filter(e => e.getClientRects().length).slice(0, ONGLET.cartes_max)
+        .forEach(h => noeudsTexte(h).slice(0, 1).forEach(n => corrompre(n, ONGLET.decodage_ms, "", true)));
+      if (effets.style === "holo") deploiement(ONGLET.cartes_max);
+      else if (cfg.glitch) glitch({ duree: ONGLET.glitch_ms, effets: ["aberration", "tranches"], intensite: "faible", message: "" });
+    }, 30);
+  }
+  addEventListener("hashchange", changementOnglet);
+
+  // Calque décoratif (balayage, réticule, œil…) : des éléments vides que le profil habille en CSS (.ia-calque > i)
+  function calque() {
+    let c = document.querySelector(".ia-calque");
+    if (!effets) { if (c) c.remove(); return; }
+    if (c) return;
+    c = document.createElement("div");
+    c.className = "ia-calque"; c.setAttribute("aria-hidden", "true");
+    c.innerHTML = "<i></i>".repeat(CALQUE_ELEMENTS);
+    document.body.appendChild(c);
   }
 
   // États de la page de garde (splash.js) : intro → démarrage, arrivée → déploiement

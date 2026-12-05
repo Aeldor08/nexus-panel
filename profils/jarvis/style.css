@@ -4,7 +4,7 @@
    Les effets animés en JavaScript (démarrage, salutation tapée, onde au clic, chiffres qui défilent, anneaux qui
    accélèrent avec la charge, intrusion) sont joués par le panel (js/effets-ia.js) d'après profil.json → "effets".
    Couches du fond : html (noir bleuté) → html::before (alvéoles) → html::after (particules qui dérivent)
-   → body::before (halo bas) → contenu → body::after (lignes de balayage légères).
+   → body::before (halo bas) → contenu → .ia-calque (ligne de lecture, réticules) → body::after (lignes de balayage).
    Toutes les couleurs passent par --j-rgb / --j2-rgb : l'intrusion les remplace par du rouge.
    ========================================================================== */
 
@@ -212,9 +212,28 @@
 :root[data-profile][data-ia-intrusion="1"] .gauge::before { animation-direction: reverse; }
 :root[data-profile][data-ia-intrusion="retour"] .card { border-color: rgba(var(--j-rgb), .55); }
 
+/* ---------- 8. Calque du panel (.ia-calque > i) : balayage holographique et réticules aux coins ----------
+   1 : une ligne de lecture descend l'écran (≈ 6 s), puis une pause ; 2 et 3 : anneaux très pâles, à moitié hors champ. */
+:root[data-profile] .ia-calque > i:nth-child(1) {
+  display: block; left: 0; right: 0; top: 0; height: 90px; opacity: .55; will-change: transform;
+  background: linear-gradient(180deg, transparent, rgba(var(--j-rgb), .05) 70%, rgba(var(--j-rgb), .16) 98%, rgba(var(--j-rgb), .55) 99%, transparent);
+  animation: jv-balaye 11s cubic-bezier(.45, 0, .55, 1) infinite;
+}
+@keyframes jv-balaye { 0% { transform: translateY(-100px); } 55%, 100% { transform: translateY(calc(100vh + 10px)); } }
+:root[data-profile] .ia-calque > i:nth-child(2), :root[data-profile] .ia-calque > i:nth-child(3) {
+  display: block; background: center / contain no-repeat; opacity: .13; mix-blend-mode: screen;
+}
+:root[data-profile] .ia-calque > i:nth-child(2) { right: -120px; bottom: -120px; width: 300px; height: 300px;
+  background-image: url("assets/anneau-ext.svg"); animation: jv-tourne 90s linear infinite; }
+:root[data-profile] .ia-calque > i:nth-child(3) { left: -80px; top: 30%; width: 170px; height: 170px;
+  background-image: url("assets/anneau-int.svg"); opacity: .09; animation: jv-tourne 70s linear infinite reverse; }
+:root[data-profile][data-ia-intrusion="1"] .ia-calque > i { filter: hue-rotate(170deg) saturate(2.2); }
+
 /* ---------- Téléphone et petites fenêtres : moins de couches ---------- */
 @media (max-width: 700px) {
+  :root[data-profile] .card h2 { font-size: 13px; letter-spacing: .1em; }   /* (Orbitron est large : titres entiers sur téléphone) */
   :root[data-profile]::after { animation: none; opacity: .6; }
+  :root[data-profile] .ia-calque > i:nth-child(n+2) { display: none; }
   :root[data-profile] .temp::after { display: none; }
   :root[data-profile] .card { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
   :root[data-profile] #splash .sp-center::before { width: 280px; height: 280px; margin: -140px 0 0 -140px; top: 65px; }
@@ -228,6 +247,7 @@
 @media (prefers-reduced-motion: reduce) {
   :root[data-profile]::after, :root[data-profile] .gauge::before, :root[data-profile] .gauge::after, :root[data-profile] .temp::after,
   :root[data-profile] #splash .sp-center::before, :root[data-profile] #splash .sp-center::after { animation: none; }
+  :root[data-profile] .ia-calque > i:nth-child(1) { display: none; }
   :root[data-profile] .card, :root[data-profile] .card::before, :root[data-profile] .card::after, :root[data-profile] .btn,
   :root[data-profile] .tabs a { transition: none; }
 }
