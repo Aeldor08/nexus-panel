@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.17.2] - 2026-12-05 - Des mises à jour plus solides
+
 ### Corrigé
 - **Mise à jour qui effaçait NEXUS.exe** : un programme ouvert depuis NEXUS (navigateur, Spotify, jeu du Lanceur…)
   gardait des fichiers de NEXUS ouverts ; l'installation échouait et le raccourci ne marchait plus. Ces programmes
