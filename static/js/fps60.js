@@ -9,14 +9,18 @@
      elles ne coûtent rien, et leurs évènements de fin doivent partir normalement.
    - Mode repos (html.nx-repos), onglet caché (html.nx-pause) ou « réduire les animations » : elles n'avancent pas.
    - Mini-jeu de Philibert en cours (html.nx-jeu) : seules celles du panneau de jeu avancent.
+   - Les animations lentes (un anneau qui fait un tour en 60 s, un fond qui dérive en 200 s) bougent de moins d'un
+     pixel par image : elles avancent 20 ou 12 fois par seconde, toutes sur les mêmes images (un seul recalcul).
    - Réglable dans ⚙ Réglages → Économie (localStorage « nexus-fps60 », sur CET appareil). */
 (() => {
   if (!document.getAnimations || !window.nxImage) return;
   const KEY = "nexus-fps60";
   const root = document.documentElement;
   const reduit = matchMedia("(prefers-reduced-motion: reduce)");
-  const gerees = new Set();
-  let dernier = 0, boucle = false;
+  const gerees = new Map();            // animation → { n : avance 1 image sur n, retard : temps à rattraper (ms) }
+  // durée d'un tour (ms, à vitesse 1) → 1 image sur n : 20 images/s dès 25 s, 12 dès 60 s
+  const CADENCES = [[60000, 5], [25000, 3]];
+  let dernier = 0, boucle = false, image = 0;
 
   const actif = () => { try { return localStorage.getItem(KEY) !== "0"; } catch (e) { return true; } };
   const fige = () => root.classList.contains("nx-repos") || root.classList.contains("nx-pause") || reduit.matches;
@@ -33,15 +37,24 @@
   // (évènement animationstart) ou, par sécurité, 4 fois par seconde. Entre deux, on avance seulement les nôtres.
   let aScanner = true, scanT = 0;
   document.addEventListener("animationstart", () => { aScanner = true; }, true);
+  function pasDe(a) {
+    let d = 0;
+    try { d = a.effect.getComputedTiming().duration / Math.max(.01, Math.abs(a.playbackRate || 1)); } catch (e) {}
+    for (const [min, n] of CADENCES) if (d >= min) return n;
+    return 1;
+  }
   function scanner(now) {
     aScanner = false; scanT = now;
     for (const a of document.getAnimations()) {
       if (gerees.has(a) || a.playState !== "running" || !enBoucle(a)) continue;
       a.pause();
-      gerees.add(a);
+      gerees.set(a, { n: pasDe(a), retard: 0 });
     }
-    // Les animations retirées (classe enlevée, élément supprimé) sont oubliées
-    for (const a of gerees) if (a.playState === "idle" || !a.effect || !a.effect.target || !a.effect.target.isConnected) gerees.delete(a);
+    // Les animations retirées (classe enlevée, élément supprimé) sont oubliées ; la vitesse a pu changer (anneaux)
+    for (const [a, g] of gerees) {
+      if (a.playState === "idle" || !a.effect || !a.effect.target || !a.effect.target.isConnected) gerees.delete(a);
+      else g.n = pasDe(a);
+    }
   }
 
   function tic(now) {
@@ -51,7 +64,12 @@
     if (fige()) { nxImage(tic); return; }                     // figé : rien à relire ni à avancer (pas de recalcul de style)
     if (aScanner || now - scanT > 250) scanner(now);
     const jeu = enJeu();
-    if (dt) for (const a of gerees) if (a.currentTime != null && (!jeu || duJeu(a))) a.currentTime += dt * (a.playbackRate || 1);
+    image++;
+    if (dt) for (const [a, g] of gerees) {
+      if (a.currentTime == null || (jeu && !duJeu(a))) continue;
+      g.retard += dt * (a.playbackRate || 1);
+      if (image % g.n === 0) { a.currentTime += g.retard; g.retard = 0; }
+    }
     nxImage(tic);
   }
 
@@ -62,7 +80,7 @@
   }
   function arreter() {
     boucle = false;
-    for (const a of gerees) { try { a.play(); } catch (e) {} }   // rendues au navigateur, là où elles en étaient
+    for (const [a, g] of gerees) { try { a.currentTime += g.retard; a.play(); } catch (e) {} }   // rendues au navigateur, là où elles en étaient
     gerees.clear();
   }
 

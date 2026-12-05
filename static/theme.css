@@ -273,7 +273,7 @@ h1.glitch .t::after { color: var(--cyan); animation: glitch-b 6s infinite steps(
 .bar i::after {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .35), transparent);
-  transform: translateX(-100%); animation: sweep 3.2s infinite;
+  transform: translateX(-100%); animation: sweep 3.2s infinite; will-change: transform;
 }
 @keyframes sweep { 60%, 100% { transform: translateX(100%); } }
 .core { background: var(--deep-1); }

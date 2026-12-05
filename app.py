@@ -23,6 +23,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
+from starlette.middleware.gzip import GZipMiddleware
 
 import paths
 
@@ -223,6 +224,29 @@ async def _guard(request: Request, call_next):
             return RedirectResponse("/pair", status_code=303)
         return JSONResponse({"error": "appareil non appairé"}, status_code=401)
     return await call_next(request)
+
+
+# Textes compressés (page, scripts, styles, JSON de l'API) : le téléphone charge le panel par le Wi-Fi, environ
+# 4 fois moins de données au premier chargement d'une version (1,4 Mo -> 0,4 Mo). Les images et les photos, déjà
+# compressées, passent telles quelles.
+_TEXTES = (".js", ".css", ".html", ".svg", ".json", ".txt", ".md")
+_BINAIRES_API = ("/photo/", "/icon/", "/cover/")
+
+
+class _GzipTextes:
+    def __init__(self, app):
+        self.app = app
+        self.gzip = GZipMiddleware(app, minimum_size=1024, compresslevel=5)
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            p = scope.get("path", "")
+            if p == "/" or p.endswith(_TEXTES) or (p.startswith("/api/") and not any(b in p for b in _BINAIRES_API)):
+                return await self.gzip(scope, receive, send)
+        return await self.app(scope, receive, send)
+
+
+app.add_middleware(_GzipTextes)
 
 
 @app.middleware("http")

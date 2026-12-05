@@ -14,6 +14,13 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   en haut et arrache l'écran en bandes. Un profil choisit son intro dans `profil.json` → `effets.demarrage`
 - **Monsieur ou madame** : ⚙ Réglages → « Le profil t'appelle » choisit comment les profils IA te saluent
 
+### Modifié
+- **Animations plus légères** : les animations lentes avancent moins souvent quand l'œil ne voit pas la
+  différence. Les anneaux, fonds et balayages en boucle ont chacun leur calque et ne font plus repeindre la page.
+  Philibert ne retouche que ce qui a vraiment bougé. Le tout reste plafonné à 60 images/s
+- **Chargement plus rapide (surtout sur le téléphone)** : pages, scripts, styles et réponses du serveur sont
+  envoyés compressés, environ 3 à 4 fois moins lourds
+
 ### Corrigé
 - **Changement d'onglet (JARVIS et ULTRON)** : plus d'écran noir furtif ni d'impression de rechargement. Les panneaux
   glissent en place sans fondu, et JARVIS ne les redéploie plus un par un à chaque onglet

@@ -321,5 +321,22 @@ ok(len(r7["jours"]) == 7 and r7["jours"][-1]["jour"] == jour.isoformat() and r7[
 statistiques.clear_all()
 ok(statistiques.report("jour", jour)["actif_s"] == 0, "effacement de toutes les statistiques")
 
+# =========================================================================== compression et animations légères
+gz = {"Accept-Encoding": "gzip"}
+r = pc.get("/static/theme.css", headers=gz)
+ok(r.status_code == 200 and r.headers.get("content-encoding") == "gzip", "CSS envoyé compressé")
+r = pc.get("/static/js/fps60.js", headers=gz)
+ok(r.headers.get("content-encoding") == "gzip" and "nxFps60" in r.text, "JS compressé et lisible une fois décompressé")
+r = pc.get("/", headers=gz)
+ok(r.headers.get("content-encoding") == "gzip", "page principale compressée")
+r = pc.get("/static/icons/icon-192.png", headers=gz)
+ok(r.status_code == 200 and "content-encoding" not in r.headers, "image PNG pas recompressée")
+r = pc.get("/static/theme.css", headers={"Accept-Encoding": "identity"})
+ok("content-encoding" not in r.headers, "client sans gzip : envoyé tel quel")
+_fps60 = (BASE / "static" / "js" / "fps60.js").read_text(encoding="utf-8")
+ok("CADENCES" in _fps60 and "retard" in _fps60, "fps60 : cadence adaptative des animations lentes")
+_themes = (BASE / "static" / "theme.css").read_text(encoding="utf-8") + (BASE / "profils" / "jarvis" / "style.css").read_text(encoding="utf-8")
+ok(_themes.count("will-change: transform") >= 8, "anneaux et balayages en boucle sur leur propre calque")
+
 print(f"{passed} tests réussis, {failed} échec(s)")
 sys.exit(1 if failed else 0)

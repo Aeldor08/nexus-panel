@@ -53,12 +53,12 @@
 :root[data-profile]::before { z-index: -3; background: url("assets/dents.svg") 0 0 / 180px 120px repeat;
   -webkit-mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, .3)); mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, .3)); }
 :root[data-profile]::after { z-index: -2; inset: -800px 0 0 -800px; background: url("assets/eclats.svg") 0 0 / 800px 800px repeat;
-  animation: ul-derive 240s linear infinite; }
+  animation: ul-derive 240s linear infinite; will-change: transform; }
 @keyframes ul-derive { to { transform: translate(800px, 800px); } }
 :root[data-profile] body::before {          /* bande d'interférence qui descend lentement, par à-coups */
   left: 0; right: 0; top: 0; bottom: auto; height: 22vh; transform: none; -webkit-mask-image: none; mask-image: none;
   background: linear-gradient(180deg, transparent, rgba(var(--u-rgb), .045) 45%, rgba(var(--u-rgb), .09) 50%, rgba(var(--u-rgb), .045) 55%, transparent);
-  animation: ul-bande 14s steps(70) infinite;
+  animation: ul-bande 14s steps(70) infinite; will-change: transform;
 }
 @keyframes ul-bande { from { translate: 0 -22vh; } to { translate: 0 100vh; } }
 :root[data-profile] body::after {
@@ -144,9 +144,9 @@
   content: ""; position: absolute; z-index: -1; pointer-events: none; background: center / contain no-repeat;
 }
 :root[data-profile] .gauge::before { left: -13px; top: -1px; width: 196px; height: 196px; background-image: url("assets/anneau-ext.svg");
-  opacity: .8; animation: ul-saccade 30s linear infinite; }
+  opacity: .8; animation: ul-saccade 30s linear infinite; will-change: transform; }
 :root[data-profile] .gauge::after { left: 27px; top: 39px; width: 116px; height: 116px; background-image: url("assets/anneau-int.svg");
-  opacity: .6; animation: ul-saccade 19s linear infinite reverse; }
+  opacity: .6; animation: ul-saccade 19s linear infinite reverse; will-change: transform; }
 @keyframes ul-saccade {
   0% { rotate: 0deg; } 14% { rotate: 48deg; } 22% { rotate: 48deg; } 38% { rotate: 131deg; } 44% { rotate: 119deg; }
   62% { rotate: 214deg; } 70% { rotate: 214deg; } 86% { rotate: 322deg; } 100% { rotate: 360deg; }
@@ -155,7 +155,7 @@
 :root[data-profile] .temp { overflow: hidden; isolation: isolate; }
 :root[data-profile] .temp::after {
   content: ""; position: absolute; right: -26px; top: calc(50% - 58px); width: 116px; height: 116px; z-index: -1; pointer-events: none;
-  background: url("assets/anneau-int.svg") center / contain no-repeat; opacity: .35; animation: ul-saccade 26s linear infinite;
+  background: url("assets/anneau-int.svg") center / contain no-repeat; opacity: .35; animation: ul-saccade 26s linear infinite; will-change: transform;
 }
 :root[data-profile] .bar { height: 7px; border-radius: 0; background: rgba(var(--u-rgb), .1); overflow: visible; }
 :root[data-profile] .bar i { border-radius: 0; -webkit-mask: none; mask: none;
@@ -180,11 +180,11 @@
 :root[data-profile] #splash .sp-glow { background: radial-gradient(circle, rgba(var(--u-rgb), .2), transparent 65%); }
 :root[data-profile] #splash .sp-center::before {
   content: ""; position: absolute; left: 50%; top: 95px; width: 360px; height: 360px; margin: -180px 0 0 -180px; z-index: -1; pointer-events: none;
-  background: url("assets/anneau-ext.svg") center / contain no-repeat; opacity: .6; animation: ul-saccade 24s linear infinite;
+  background: url("assets/anneau-ext.svg") center / contain no-repeat; opacity: .6; animation: ul-saccade 24s linear infinite; will-change: transform;
 }
 :root[data-profile] #splash .sp-center::after {
   content: ""; position: absolute; left: 50%; top: 95px; width: 230px; height: 230px; margin: -115px 0 0 -115px; z-index: -1; pointer-events: none;
-  background: url("assets/anneau-int.svg") center / contain no-repeat; opacity: .55; animation: ul-saccade 15s linear infinite reverse;
+  background: url("assets/anneau-int.svg") center / contain no-repeat; opacity: .55; animation: ul-saccade 15s linear infinite reverse; will-change: transform;
 }
 :root[data-profile] #splash .sp-logo { filter: drop-shadow(0 0 12px rgba(var(--u-rgb), .85)); }
 :root[data-profile] #splash .sp-logo stop:first-child { stop-color: #ffd6c8; }
@@ -220,13 +220,13 @@
 }
 :root[data-profile] .ia-calque > i:nth-child(2) {
   display: block; inset: 0; opacity: 0; box-shadow: inset 0 0 140px rgba(var(--u-rgb), .32), inset 0 0 40px rgba(var(--u3-rgb), .5);
-  animation: ul-pouls 5s ease-in-out infinite;
+  animation: ul-pouls 5s ease-in-out infinite; will-change: opacity;
 }
 @keyframes ul-pouls { 0%, 100% { opacity: .15; } 18% { opacity: .75; } 30% { opacity: .35; } 42% { opacity: .6; } }
 :root[data-profile] .ia-calque > i:nth-child(3) {
   display: block; top: 0; bottom: 0; left: 0; width: 1px; opacity: 0;
   background: linear-gradient(180deg, transparent 8%, rgba(255, 90, 70, .35) 30%, rgba(40, 220, 255, .2) 31%, rgba(255, 90, 70, .35) 32% 68%, transparent 92%);
-  animation: ul-dechire 9s steps(1) infinite;
+  animation: ul-dechire 9s steps(1) infinite; will-change: transform;
 }
 @keyframes ul-dechire {
   0% { opacity: 0; transform: translateX(18vw); } 20% { opacity: .5; transform: translateX(18vw); } 21.5% { opacity: 0; }
@@ -241,10 +241,10 @@
 :root[data-profile] .ia-bord > i {
   display: block; offset-path: border-box; offset-rotate: auto; offset-anchor: center; width: 26px; height: 2px;
   background: linear-gradient(90deg, transparent, #ff2a2a 60%, #ffd6c8); box-shadow: 0 0 10px rgba(var(--u-rgb), 1), 0 0 3px #ffd6c8;
-  animation: ul-flux 8s cubic-bezier(.7, 0, .3, 1) calc(var(--ia-alea, 0) * -8s) infinite;
+  animation: ul-flux 8s cubic-bezier(.7, 0, .3, 1) calc(var(--ia-alea, 0) * -8s) infinite; will-change: transform;
 }
 :root[data-profile] .ia-bord > i:nth-child(2) { width: 8px; background: #ff7a1a; box-shadow: 0 0 6px rgba(var(--u2-rgb), .9); offset-rotate: reverse;
-  animation: jv-flux-u 13s linear calc(var(--ia-alea, 0) * -13s) infinite reverse; }
+  animation: jv-flux-u 13s linear calc(var(--ia-alea, 0) * -13s) infinite reverse; will-change: transform; }
 @keyframes ul-flux {
   0% { offset-distance: 0%; } 22%, 30% { offset-distance: 24%; } 52%, 58% { offset-distance: 51%; } 80%, 86% { offset-distance: 77%; } 100% { offset-distance: 100%; }
 }

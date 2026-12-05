@@ -118,6 +118,11 @@
   const sur = (c, f) => { try { f(); return true; } catch (x) { console.error("Animation de l'île :", x); retirer(c); return false; } };
   function demarrer() { if (!raf && creatures.size && !document.hidden && !repos()) { avant = performance.now(); raf = prochaine(image); } }
   function ajouter(c) { creatures.add(c); demarrer(); }
+  // visibilité relue 4 fois par seconde, pas à chaque image : la lire oblige le navigateur à finir sa mise en page
+  const visibleRecent = (c, t) => {
+    if (!c.vuT || t - c.vuT > 250 || t < c.vuT) { c.vuT = t; c.vu = c.visible(); }
+    return c.vu;
+  };
   function image(maintenant) {
     raf = 0;
     if (repos()) return;
@@ -127,7 +132,7 @@
     for (const c of creatures) {
       if (!c.vivant()) { retirer(c); continue; }
       c.attente = (c.attente || 0) + dt;
-      if (document.hidden || !c.visible()) continue;
+      if (document.hidden || !visibleRecent(c, maintenant)) continue;
       if (f ? !c.sale : c.attente < 1 / c.cadence() - .004) continue;
       aFaire.push(c);
     }

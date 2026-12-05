@@ -631,37 +631,37 @@
     // écrit la pose dans le SVG
     dessiner() {
       const g = geometrie(this.e);
-      this.troncs[0].setAttribute("transform", g.tronc);
-      for (let i = 1; i < this.troncs.length; i++) this.troncs[i].setAttribute("transform", g.troncFixe);
-      this.qEl.g.setAttribute("transform", g.troncFixe);
-      this.teteEl.setAttribute("transform", g.tete);
-      for (const c of this.couEls) c.setAttribute("transform", g.cou);
-      if (this.fanonEl) { if (g.fanon) this.fanonEl.setAttribute("transform", g.fanon); else this.fanonEl.removeAttribute("transform"); }
-      if (this.paupEl) this.paupEl.setAttribute("transform", g.paupiere);
-      if (this.pupEl) this.pupEl.setAttribute("transform", `translate(${r2(g.pupille[0])} ${r2(g.pupille[1])})`);
+      poser(this.troncs[0], "transform", g.tronc);
+      for (let i = 1; i < this.troncs.length; i++) poser(this.troncs[i], "transform", g.troncFixe);
+      poser(this.qEl.g, "transform", g.troncFixe);
+      poser(this.teteEl, "transform", g.tete);
+      for (const c of this.couEls) poser(c, "transform", g.cou);
+      if (this.fanonEl) { if (g.fanon) poser(this.fanonEl, "transform", g.fanon); else oter(this.fanonEl, "transform"); }
+      if (this.paupEl) poser(this.paupEl, "transform", g.paupiere);
+      if (this.pupEl) poser(this.pupEl, "transform", `translate(${r2(g.pupille[0])} ${r2(g.pupille[1])})`);
       const B = this.bEl;
       if (B) {
         if (g.bouche) {
-          B.gorge.setAttribute("d", g.bouche.gorge); B.langue.setAttribute("d", g.bouche.langue); B.machoire.setAttribute("transform", g.bouche.machoire);
-          if (!B.vu) { B.g.removeAttribute("display"); B.vu = true; }
-        } else if (B.vu) { B.g.setAttribute("display", "none"); B.vu = false; }
+          poser(B.gorge, "d", g.bouche.gorge); poser(B.langue, "d", g.bouche.langue); poser(B.machoire, "transform", g.bouche.machoire);
+          if (!B.vu) { oter(B.g, "display"); B.vu = true; }
+        } else if (B.vu) { poser(B.g, "display", "none"); B.vu = false; }
       }
       const q = queueChemins(queueGeo(g.queue), this.spec.taille, this.spec.royal), Q = this.qEl;
-      Q.ep.setAttribute("d", q.ep); Q.tube.setAttribute("d", q.tube); if (Q.tubeT) Q.tubeT.setAttribute("d", q.tube); if (Q.tubeL) Q.tubeL.setAttribute("d", q.tube);
-      Q.anneaux.setAttribute("d", q.anneaux); Q.lum1.setAttribute("d", q.lum1); Q.lum2.setAttribute("d", q.lum2); Q.trait.setAttribute("d", q.trait);
-      if (Q.mouille) Q.mouille.setAttribute("d", `${q.lum1} ${q.lum2}`);
-      if (this.ventreEl) this.ventreEl.setAttribute("opacity", g.ventre);
+      poser(Q.ep, "d", q.ep); poser(Q.tube, "d", q.tube); if (Q.tubeT) poser(Q.tubeT, "d", q.tube); if (Q.tubeL) poser(Q.tubeL, "d", q.tube);
+      poser(Q.anneaux, "d", q.anneaux); poser(Q.lum1, "d", q.lum1); poser(Q.lum2, "d", q.lum2); poser(Q.trait, "d", q.trait);
+      if (Q.mouille) poser(Q.mouille, "d", `${q.lum1} ${q.lum2}`);
+      if (this.ventreEl) poser(this.ventreEl, "opacity", g.ventre);
       this.orienterLumiere();
       for (const L of PATTES) {
         const p = g.pattes[L.id], o = this.pEl[L.id];
         if (!o) continue;
-        o.bas.setAttribute("d", p.bas); if (o.basT) o.basT.setAttribute("d", p.bas);
-        o.haut.setAttribute("d", p.haut); if (o.hautT) o.hautT.setAttribute("d", p.haut);
-        o.dg.setAttribute("d", p.dg); o.gr.setAttribute("d", p.gr);
-        o.pied.setAttribute("cx", p.pied.cx); o.pied.setAttribute("cy", p.pied.cy);
-        if (p.pied.transform) o.pied.setAttribute("transform", p.pied.transform); else o.pied.removeAttribute("transform");
-        if (o.lum) o.lum.setAttribute("d", p.lum);
-        if (o.ombre) { o.ombre.setAttribute("cx", p.ombre.cx); o.ombre.setAttribute("cy", p.ombre.cy); o.ombre.setAttribute("opacity", p.ombre.o); }
+        poser(o.bas, "d", p.bas); if (o.basT) poser(o.basT, "d", p.bas);
+        poser(o.haut, "d", p.haut); if (o.hautT) poser(o.hautT, "d", p.haut);
+        poser(o.dg, "d", p.dg); poser(o.gr, "d", p.gr);
+        poser(o.pied, "cx", p.pied.cx); poser(o.pied, "cy", p.pied.cy);
+        if (p.pied.transform) poser(o.pied, "transform", p.pied.transform); else oter(o.pied, "transform");
+        if (o.lum) poser(o.lum, "d", p.lum);
+        if (o.ombre) { poser(o.ombre, "cx", p.ombre.cx); poser(o.ombre, "cy", p.ombre.cy); poser(o.ombre, "opacity", p.ombre.o); }
       }
     }
     // la lumière vient toujours du même côté de l'écran : quand Philibert se retourne (dessin en miroir), on retourne
@@ -674,11 +674,11 @@
       const { dx, dy } = this.spec.lum, sx = dx * s;
       for (const g of this.lumEls) {
         const [cx, cy, r] = g.dataset.c.split(" ").map(Number);
-        g.setAttribute("x1", r2(cx + sx * r)); g.setAttribute("y1", r2(cy + dy * r)); g.setAttribute("x2", r2(cx - sx * r)); g.setAttribute("y2", r2(cy - dy * r));
+        poser(g, "x1", r2(cx + sx * r)); poser(g, "y1", r2(cy + dy * r)); poser(g, "x2", r2(cx - sx * r)); poser(g, "y2", r2(cy - dy * r));
       }
       for (const el of this.refletEls) {
         const k = el.dataset.reflet === "1" ? 1.05 : -.95;
-        el.setAttribute("cx", r2(101.5 + k * sx)); el.setAttribute("cy", r2(30.6 + k * dy));
+        poser(el, "cx", r2(101.5 + k * sx)); poser(el, "cy", r2(30.6 + k * dy));
       }
     }
     cadence() { return this.spec.leger ? (this.occupe() ? 30 : 15) : this.occupe() ? 60 : 24; }   // images/s
@@ -687,6 +687,17 @@
         || Math.abs(this.plat - Math.round(this.plat)) > .01 || Math.abs(this.nage - Math.round(this.nage)) > .01;
     }
     fin() { if (this.obs) this.obs.disconnect(); }
+  }
+
+  // N'écrit un attribut que s'il a changé : ce qui ne bouge pas (tronc, cou, pattes au repos, éclairage) ne coûte
+  // plus de recalcul ni de repeinture au navigateur. Seul dessiner() écrit ces attributs : la mémoire reste juste.
+  function poser(el, nom, val) {
+    const m = el.__phb || (el.__phb = Object.create(null)), v = String(val);
+    if (m[nom] !== v) { m[nom] = v; el.setAttribute(nom, v); }
+  }
+  function oter(el, nom) {
+    const m = el.__phb || (el.__phb = Object.create(null));
+    if (m[nom] !== null) { m[nom] = null; el.removeAttribute(nom); }
   }
 
   // ---------------- une seule boucle pour tous ----------------
