@@ -34,7 +34,9 @@
     moyenne: { freq: 1, ampl: 1, n: 2 },
     forte: { freq: 1.6, ampl: 1.4, n: 3 },
   };
-  const CHIFFRES = { cibles: ".gauge .val, .temp .big", duree_ms: 700, glisse_px: 6, flou_px: 1.5 };   // compteur des jauges
+  // chiffres des jauges (profil.json → effets.chiffres) : compteur (défaut) · rouleau · glitch
+  const CHIFFRES = { cibles: ".gauge .val, .temp .big", duree_ms: 700, glisse_px: 6, flou_px: 1.5,
+    rouleau_ms: 600, rouleau_decalage_ms: 70, glitch_ms: 280, glitch_ecart_ms: 2000 };
   const ANNEAUX = { gain: .8, periode_ms: 2000 };       // vitesse des anneaux : × (1 + gain × charge)
   const DEMARRAGE = { duree_ms: 2600, frappe_ms: 34, piratage_ms: 1250,
     ligne: "NEXUS // INITIALISATION DES SYSTÈMES…", sous: ["CAPTEURS", "INTERFACE", "LIAISON NEURONALE"] };
@@ -52,6 +54,7 @@
   const choisir = l => l[Math.floor(Math.random() * l.length)];
   const melanger = l => l.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
   const borne = (v, a, b) => Math.max(a, Math.min(b, v));
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   // ------------------------------------------------------------------ réglages
   function lire() {
@@ -200,6 +203,47 @@
     c.raf = requestAnimationFrame(pas);
     comptes.set(el, c);
   }
+  // Rouleau : chaque chiffre est une colonne 0-9 qui glisse jusqu'au bon chiffre (seuls ceux qui changent bougent).
+  // Le panel réécrit le texte à chaque relevé : on reconstruit les colonnes à l'ancienne position, puis on les fait
+  // glisser. Le texte reste lisible par les lecteurs d'écran (.ia-lu), les colonnes sont aria-hidden.
+  function rouler(el, avant, t) {
+    const vieux = [...(avant || "")], neuf = [...t];
+    const decal = neuf.length - vieux.length;          // (aligné à droite : « 9% » → « 10% »)
+    const html = neuf.map((c, i) => /\d/.test(c)
+      ? `<span class="ia-col"><span>${"0123456789".split("").map(d => `<b>${d}</b>`).join("")}</span></span>`
+      : `<span class="ia-sym">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("");
+    el.innerHTML = `<span class="ia-lu">${esc(t)}</span><span class="ia-roule" aria-hidden="true">${html}</span>`;
+    obs.takeRecords();
+    const cols = el.querySelectorAll(".ia-roule > *");
+    const bouge = [];
+    neuf.forEach((c, i) => {
+      if (!/\d/.test(c)) return;
+      const r = cols[i].firstChild, v = vieux[i - decal];
+      const de = /\d/.test(v || "") ? +v : 0;
+      r.style.transform = `translateY(${-de}lh)`;
+      if (de !== +c) bouge.push([r, +c, neuf.length - 1 - i]);
+    });
+    if (!bouge.length) return;
+    void el.offsetWidth;                                // (position de départ prise en compte)
+    for (const [r, d, rang] of bouge) {
+      r.style.transition = `transform ${CHIFFRES.rouleau_ms}ms cubic-bezier(.2,.8,.2,1) ${rang * CHIFFRES.rouleau_decalage_ms}ms`;
+      r.style.transform = `translateY(${-d}lh)`;
+    }
+  }
+  // Glitch : tranches décalées et couleurs séparées (4 images, ≈ 0,3 s), au plus une fois toutes les 2 s par valeur
+  const dernierGlitch = new WeakMap();
+  function glitchChiffre(el) {
+    const t = performance.now();
+    if (t - (dernierGlitch.get(el) || 0) < CHIFFRES.glitch_ecart_ms || !el.animate) return;
+    dernierGlitch.set(el, t);
+    const a = (+root.style.getPropertyValue("--ia-amp") || 1) * 4;
+    el.animate([
+      { clipPath: "inset(0 0 52% 0)", translate: `${a * 1.7}px 0`, textShadow: `-${a}px 0 rgba(255,42,42,.95), ${a}px 0 rgba(40,220,255,.8)` },
+      { clipPath: "inset(40% 0 0 0)", translate: `-${a * 1.5}px 0`, textShadow: `${a}px 0 rgba(255,42,42,.95), -${a}px 0 rgba(40,220,255,.8)` },
+      { clipPath: "inset(0 0 0 0)", translate: `${a / 2}px 0`, textShadow: `-${a / 2}px 0 rgba(255,42,42,.9), ${a / 2}px 0 rgba(40,220,255,.5)` },
+      { clipPath: "inset(0 0 0 0)", translate: "0 0" }], { duration: CHIFFRES.glitch_ms, easing: "steps(4)" });
+  }
+  const modeChiffres = () => (effets && effets.chiffres) || "compteur";
   const obs = new MutationObserver(muts => {
     const vus = new Set();
     for (const m of muts) {
@@ -209,8 +253,15 @@
       vus.add(cible);
       const t = cible.textContent, avant = valeurs.get(cible);
       valeurs.set(cible, t);
+      const mode = modeChiffres();
+      if (mode === "rouleau" && effets && !reduit.matches) {   // (colonnes refaites à chaque relevé : même valeur = immobile)
+        if (enPause() || avant === undefined || !lireNombre(t)) continue;
+        rouler(cible, lireNombre(avant || "") ? avant : t, t);
+        continue;
+      }
       if (avant === undefined || avant === t && !comptes.has(cible)) continue;
       if (!effets || reduit.matches || enPause()) { arreterCompte(cible, false); continue; }   // (le panel vient d'écrire la bonne valeur)
+      if (mode === "glitch") { arreterCompte(cible, false); if (avant !== t) glitchChiffre(cible); continue; }
       compter(cible, avant, t);
     }
   });

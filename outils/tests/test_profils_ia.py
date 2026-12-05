@@ -60,6 +60,11 @@ for bad, nom in (
 ):
     m, err, warn = meta(effets=bad)
     ok(bool(err), f"refusé : {nom}")
+for mode in ("compteur", "rouleau", "glitch"):
+    m, err, warn = meta(effets={"style": "holo", "chiffres": mode})
+    ok(not err and m["effets"].get("chiffres") == mode, f"effets.chiffres = {mode} accepté")
+m, err, warn = meta(effets={"style": "holo", "chiffres": "toupie"})
+ok(bool(err), "effets.chiffres inconnu refusé")
 m, err, warn = meta(effets={"style": "holo", "son": True})
 ok(not err and any("effets" in w for w in warn), "clé inconnue dans effets : simple avertissement")
 
@@ -98,6 +103,8 @@ finally:
 for pid in ("jarvis", "ultron"):
     css = (BASE / "profils" / pid / "style.css").read_text(encoding="utf-8")
     ok(".ia-calque > i:nth-child(1)" in css, f"{pid} : calque décoratif habillé")
+    mode = json.loads((BASE / "profils" / pid / "profil.json").read_text(encoding="utf-8"))["effets"].get("chiffres")
+    ok(mode == {"jarvis": "rouleau", "ultron": "glitch"}[pid], f"{pid} : chiffres en {mode}")
 ok(
     "white-space: nowrap; min-width: 4.6ch" in (BASE / "static" / "theme.css").read_text(encoding="utf-8")
     and r"\u00a0%" in (BASE / "static" / "js" / "mixer.js").read_text(encoding="utf-8"),
@@ -164,6 +171,8 @@ for mot, quoi in (
     ("obs.takeRecords()", "compteur des jauges : ses propres écritures ignorées"),
     ('addEventListener("hashchange", changementOnglet)', "effet au changement d'onglet"),
     ('c.className = "ia-calque"', "calque décoratif créé pour le profil"),
+    ('class="ia-lu"', "rouleau : valeur lisible par les lecteurs d'écran"),
+    ("glitch_ecart_ms", "glitch des chiffres espacé"),
 ):
     ok(mot in js, f"effets-ia.js : {quoi}")
 

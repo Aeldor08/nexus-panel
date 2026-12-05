@@ -206,7 +206,7 @@
 
 /* ---------- 8. Calque du panel (.ia-calque > i) : l'œil qui balaie, le pouls rouge, les déchirures ----------
    1 : faisceau vertical qui balaie l'écran par à-coups puis s'éteint ; 2 : pouls rouge lent sur les bords
-   (fondu de 5 s, aucun éclat) ; 3 : une fine déchirure horizontale apparaît 3 fois par cycle de 9 s. */
+   (fondu de 5 s, aucun éclat) ; 3 : une fine déchirure verticale, discrète, apparaît 3 fois par cycle de 9 s. */
 :root[data-profile] .ia-calque > i:nth-child(1) {
   display: block; top: 0; bottom: 0; left: 0; width: 90px; opacity: 0; will-change: transform, opacity;
   background: linear-gradient(90deg, transparent, rgba(var(--u-rgb), .07) 60%, rgba(var(--u-rgb), .22) 96%, rgba(255, 90, 70, .6) 97%, transparent);
@@ -223,14 +223,14 @@
 }
 @keyframes ul-pouls { 0%, 100% { opacity: .15; } 18% { opacity: .75; } 30% { opacity: .35; } 42% { opacity: .6; } }
 :root[data-profile] .ia-calque > i:nth-child(3) {
-  display: block; left: 0; right: 0; top: 0; height: 2px; opacity: 0;
-  background: linear-gradient(90deg, transparent 5%, rgba(255, 90, 70, .5) 30%, rgba(40, 220, 255, .3) 31%, rgba(255, 90, 70, .5) 32% 70%, transparent 95%);
+  display: block; top: 0; bottom: 0; left: 0; width: 1px; opacity: 0;
+  background: linear-gradient(180deg, transparent 8%, rgba(255, 90, 70, .35) 30%, rgba(40, 220, 255, .2) 31%, rgba(255, 90, 70, .35) 32% 68%, transparent 92%);
   animation: ul-dechire 9s steps(1) infinite;
 }
 @keyframes ul-dechire {
-  0% { opacity: 0; transform: translateY(22vh); } 20% { opacity: .9; transform: translateY(22vh); } 21.5% { opacity: 0; }
-  48% { opacity: .9; transform: translate(-14px, 61vh); } 49.5% { opacity: 0; }
-  77% { opacity: .9; transform: translate(9px, 83vh); } 78.5%, 100% { opacity: 0; }
+  0% { opacity: 0; transform: translateX(18vw); } 20% { opacity: .5; transform: translateX(18vw); } 21.5% { opacity: 0; }
+  48% { opacity: .5; transform: translate(63vw, -12px); } 49.5% { opacity: 0; }
+  77% { opacity: .5; transform: translate(86vw, 8px); } 78.5%, 100% { opacity: 0; }
 }
 /* Panneau survolé : courte secousse */
 :root[data-profile] .card:hover { animation: ul-secousse .22s steps(2) 1; }

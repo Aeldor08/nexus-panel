@@ -383,8 +383,9 @@ contenir, il les **demande** dans `profil.json` et NEXUS les joue (`static/js/ef
 | `salutation` | texte de 30 caractères au plus : « Bonjour, <salutation> » / « Bonsoir, … » tapé sur le sommaire |
 | `retour` | texte de 48 caractères au plus : message de fin d'intrusion (`holo`) |
 | `messages` | 1 à 40 textes de 48 caractères au plus : messages hostiles (glitchs, intrusion) |
+| `chiffres` | animation des chiffres des jauges quand la valeur change : `"compteur"` (défaut, compte jusqu'à la valeur), `"rouleau"` (chaque chiffre roule), `"glitch"` (tranches et couleurs séparées, au plus une fois toutes les 2 s par valeur) |
 
-Pour les deux styles : chiffres des jauges qui comptent jusqu'à la nouvelle valeur, anneaux des jauges qui accélèrent avec la charge
+Pour les deux styles : chiffres des jauges animés (`chiffres`), anneaux des jauges qui accélèrent avec la charge
 (toute animation CSS posée sur `.gauge`, `.temp` ou leurs `::before` / `::after` voit sa vitesse multipliée
 jusqu'à × 1,8), titres des panneaux qui se décodent au changement d'onglet (`holo` : les panneaux se redéploient,
 `glitch` : bref glitch), sons synthétiques en option. Réglages de l'utilisateur : ⚙ Réglages → « Effets des profils IA ».

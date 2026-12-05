@@ -36,6 +36,7 @@ FORMAT_VERSION = 1
 MODES = ("terminal", "sentinelle")
 OUVERTURES = ("fondu", "cercle", "tele")  # fin de transition : fondu, ouverture en rond, vieille télé qui s'allume
 EFFETS_STYLES = ("holo", "glitch")  # effets de NEXUS demandés par un profil : assistant holographique, IA qui glitch
+EFFETS_CHIFFRES = ("compteur", "rouleau", "glitch")  # animation des chiffres des jauges quand la valeur change
 DEFAULT_ID = "defaut"
 MAX_TOTAL = 5 * 1024 * 1024  # 5 Mo pour tout le profil
 MAX_CSS = 256 * 1024  # 256 Ko pour style.css
@@ -290,6 +291,11 @@ def _check_meta(raw: bytes) -> tuple[dict | None, list[str], list[str]]:
                         errors.append(f"effets.{key} : texte de {max_len} caractères au plus, sans < ni >")
                     else:
                         out_e[key] = " ".join(v.split())
+            if "chiffres" in eff:
+                if eff["chiffres"] in EFFETS_CHIFFRES:
+                    out_e["chiffres"] = eff["chiffres"]
+                else:
+                    errors.append(f"effets.chiffres : une valeur parmi {', '.join(EFFETS_CHIFFRES)}")
             if "messages" in eff:
                 msgs = eff["messages"]
                 if (
@@ -300,7 +306,7 @@ def _check_meta(raw: bytes) -> tuple[dict | None, list[str], list[str]]:
                     errors.append("effets.messages : liste de 1 à 40 textes de 48 caractères au plus, sans < ni >")
                 else:
                     out_e["messages"] = [" ".join(m.split()) for m in msgs]
-            bad = sorted(set(eff) - {"style", "salutation", "retour", "messages"})
+            bad = sorted(set(eff) - {"style", "salutation", "retour", "messages", "chiffres"})
             if bad:
                 warnings.append(f"champ(s) ignoré(s) dans effets : {', '.join(bad)}")
             meta["effets"] = out_e

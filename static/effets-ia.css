@@ -78,6 +78,14 @@ html.ia-deploie main.tab:not([hidden]) .card {
 }
 @keyframes ia-deploie { from { opacity: 0; scale: .97 .6; translate: 0 10px; } }
 
+/* ---------- Chiffres en rouleau (effets.chiffres = "rouleau") : une colonne 0-9 par chiffre ----------
+   Hauteur d'un chiffre = 1lh (la ligne du texte) ; découpe seulement en haut et en bas (le halo des côtés reste). */
+.ia-lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ia-roule { display: inline-flex; vertical-align: top; }
+.ia-col { display: inline-block; height: 1lh; clip-path: inset(0 -24px); }
+.ia-col > span { display: block; will-change: transform; }
+.ia-col b { display: block; height: 1lh; font-weight: inherit; text-align: center; }
+
 /* ---------- Glitch (html[data-ia-glitch="…"], ≤ 600 ms) ---------- */
 html[data-ia-glitch~="aberration"] :is(header, nav.tabs, main.tab) :is(h1, h2, h3, a, b, small, span, strong, td, th, div, p, li, label) {
   text-shadow: calc(-2px * var(--ia-amp)) 0 rgba(255, 30, 40, .75), calc(2px * var(--ia-amp)) 0 rgba(40, 230, 255, .65) !important;

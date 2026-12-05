@@ -2,14 +2,14 @@
   "format": 1,
   "nom": "ULTRON",
   "auteur": "NEXUS",
-  "version": "1.1",
+  "version": "1.2",
   "panel_min_version": "1.0.0",
   "modes": ["terminal", "sentinelle"],
   "description": "IA hostile : rouge sang et orange métallique sur noir, coins biseautés, anneaux fragmentés, dents de scie. Glitchs aléatoires plus fréquents quand le PC est chargé, messages hostiles, démarrage piraté.",
   "apercu": { "couleurs": ["#080404", "#ff2a2a", "#8a0f0f", "#ff7a1a"], "miniature": "assets/apercu.svg" },
   "animations": { "intro_ms": 2800 },
   "effets": {
-    "style": "glitch",
+    "style": "glitch", "chiffres": "glitch",
     "messages": [
       "JE TE VOIS",
       "IL N'Y A PAS DE FICELLES",

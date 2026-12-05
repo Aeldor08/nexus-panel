@@ -8,6 +8,11 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Modifié
+- **Chiffres des jauges** : ils roulent comme un compteur kilométrique sous JARVIS, et glitchent sous ULTRON
+  (au plus une fois toutes les 2 s par valeur). Un profil choisit son animation dans `profil.json` → `effets.chiffres`
+- **ULTRON** : la déchirure qui traverse l'écran est maintenant verticale, plus fine et plus discrète
+
 ## [1.17.4] - 2026-12-05 - JARVIS et ULTRON prennent vie
 
 ### Ajouté
