@@ -168,8 +168,9 @@
 :root[data-profile] .alert.crit { border-color: #ffe14d; }
 
 /* ==========================================================================
-   PAGE DE GARDE : le démarrage commence comme celui d'un assistant (ligne tapée, barres)… puis il est
-   piraté (.ia-boot.pirate / .rouge, joués par le panel) ; un clic le passe.
+   PAGE DE GARDE : démarrage « prise de contrôle » (profil.json → effets.demarrage, joué par le panel :
+   .ia-boot.ia-prise, ≈ 4,3 s) : les vraies infos de NEXUS défilent puis sont réécrites, l'écran se
+   découpe en bandes qui s'arrachent ; un clic le passe.
    ========================================================================== */
 :root[data-profile] #splash { background: radial-gradient(900px 560px at 50% 42%, rgba(var(--u3-rgb), .4), transparent 70%), #060303; }
 :root[data-profile] #splash .sp-screen { background: transparent; }

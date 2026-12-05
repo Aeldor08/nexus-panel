@@ -163,9 +163,9 @@
 :root[data-profile] .alert.crit { border-color: #ff9a2e; box-shadow: 0 0 22px rgba(255, 154, 46, .35); }
 
 /* ==========================================================================
-   PAGE DE GARDE : le démarrage (écran noir, ligne tapée, barres) est joué par le panel par-dessus
-   (.ia-boot, ≈ 2,6 s, un clic le passe), puis le logo apparaît ; au clic sur NEXUS, les panneaux se
-   déploient un par un (html.ia-deploie).
+   PAGE DE GARDE : le démarrage « calibration » (profil.json → effets.demarrage) est joué par le panel
+   par-dessus (.ia-boot.ia-calib, ≈ 3,5 s, un clic le passe), puis le logo apparaît ; au clic sur NEXUS,
+   les panneaux se déploient un par un (html.ia-deploie).
    ========================================================================== */
 :root[data-profile] #splash { background: radial-gradient(900px 560px at 50% 42%, rgba(var(--j-rgb), .14), transparent 70%), #04070c; }
 :root[data-profile] #splash .sp-screen { background: transparent; }

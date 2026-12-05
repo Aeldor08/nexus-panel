@@ -8,6 +8,12 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Ajouté
+- **Nouvelles intros JARVIS et ULTRON** : JARVIS se calibre (un balayage dessine le plan du panel, chaque module
+  répond avec sa vraie valeur, puis il te salue). ULTRON fait défiler les vraies infos de NEXUS, les réécrit de bas
+  en haut et arrache l'écran en bandes. Un profil choisit son intro dans `profil.json` → `effets.demarrage`
+- **Monsieur ou madame** : ⚙ Réglages → « Le profil t'appelle » choisit comment les profils IA te saluent
+
 ### Corrigé
 - **Changement d'onglet (JARVIS et ULTRON)** : plus d'écran noir furtif ni d'impression de rechargement. Les panneaux
   glissent en place sans fondu, et JARVIS ne les redéploie plus un par un à chaque onglet

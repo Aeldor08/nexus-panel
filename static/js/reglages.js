@@ -58,6 +58,10 @@
         <small class="muted rg-note">Retenu pour ce profil seulement : chaque profil garde son propre passage.</small>`; })()}
       ${window.nxEffetsIA ? (() => { const f = window.nxEffetsIA.reglages(), on = c => c ? "checked" : "";
         return `<div class="rg-group" id="rg-effets-ia">Effets des profils IA (JARVIS, ULTRON)</div>
+      <label class="rg-row rg-sel"><span>Le profil t'appelle (« Bonjour, … »)</span>
+        <select class="in" data-ia="appellation" aria-label="Comment le profil IA t'appelle">
+          ${[["", "Comme prévu par le profil"], ["monsieur", "Monsieur"], ["madame", "Madame"]].map(([v, t]) => `<option value="${v}"${(f.appellation || "") === v ? " selected" : ""}>${t}</option>`).join("")}
+        </select></label>
       <label class="rg-row rg-chk"><input type="checkbox" data-ia="glitch" ${on(f.glitch)}><span>Glitchs aléatoires (ULTRON)</span></label>
       <label class="rg-row rg-sel"><span>Intensité des glitchs</span>
         <select class="in" data-ia="intensite" aria-label="Intensité des glitchs">

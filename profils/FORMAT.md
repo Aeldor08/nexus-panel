@@ -380,15 +380,15 @@ contenir, il les **demande** dans `profil.json` et NEXUS les joue (`static/js/ef
 | Clé | Règle |
 |---|---|
 | `style` | **obligatoire** : `"holo"` (assistant holographique : démarrage tapé, salutation tapée, onde au clic, intrusion en option) ou `"glitch"` (glitchs au hasard, plus fréquents avec la charge du PC, messages hostiles, démarrage piraté) |
-| `salutation` | texte de 30 caractères au plus : « Bonjour, <salutation> » / « Bonsoir, … » tapé sur le sommaire |
+| `salutation` | texte de 30 caractères au plus : « Bonjour, <salutation> » / « Bonsoir, … » tapé sur le sommaire. L'utilisateur peut le remplacer par « monsieur » ou « madame » (⚙ Réglages → « Le profil t'appelle ») |
 | `retour` | texte de 48 caractères au plus : message de fin d'intrusion (`holo`) |
 | `messages` | 1 à 40 textes de 48 caractères au plus : messages hostiles (glitchs, intrusion) |
+| `demarrage` | cinématique jouée sur la page de garde : `"classique"` (défaut : ligne tapée et barres ; `glitch` : démarrage piraté), `"calibration"` (grille, plan du panel dessiné par un balayage, modules qui répondent avec leurs vraies valeurs, « Bonjour, … »), `"controle"` (les vraies infos de NEXUS défilent puis sont réécrites, écran découpé en bandes, message hostile). Prévoir `animations.intro_ms` au moins égal à sa durée (≈ 3,5 s et 4,3 s) |
 | `chiffres` | animation des chiffres des jauges quand la valeur change : `"compteur"` (défaut, compte jusqu'à la valeur), `"rouleau"` (chaque chiffre roule), `"glitch"` (tranches et couleurs séparées, au plus une fois toutes les 2 s par valeur) |
 
 Pour les deux styles : chiffres des jauges animés (`chiffres`), anneaux des jauges qui accélèrent avec la charge
 (toute animation CSS posée sur `.gauge`, `.temp` ou leurs `::before` / `::after` voit sa vitesse multipliée
-jusqu'à × 1,8), titres des panneaux qui se décodent au changement d'onglet (`holo` : les panneaux se redéploient,
-`glitch` : bref glitch), sons synthétiques en option. Réglages de l'utilisateur : ⚙ Réglages → « Effets des profils IA ».
+jusqu'à × 1,8), titres des panneaux qui se décodent au changement d'onglet (`glitch` : plus un bref glitch), sons synthétiques en option. Réglages de l'utilisateur : ⚙ Réglages → « Effets des profils IA ».
 
 Ce que le profil habille en CSS (structure de base dans `static/effets-ia.css`) :
 
@@ -399,6 +399,8 @@ Ce que le profil habille en CSS (structure de base dans `static/effets-ia.css`) 
 | `html[data-ia-glitch~="aberration"]` (aussi `tranches`, `texte`, `tremble`, `bruit`) | glitch en cours (≤ 600 ms) ; `.ia-decale` = bloc décalé, `.ia-bruit` = calque de bruit |
 | `html[data-ia-intrusion="1"]` puis `="retour"` | intrusion : prise de contrôle (≈ 2,7 s), puis reprise (≈ 2 s). Redéfinis tes couleurs ici (ex. tout en rouge) |
 | `.ia-boot`, `.ia-boot.pirate`, `.ia-boot.rouge` | démarrage (écran noir, ligne tapée, barres) et sa variante piratée |
+| `.ia-boot.ia-calib`, `.ia-cal-plan`, `.ia-cal-grille > div`, `.ia-cal-scan` | démarrage « calibration » (plan, modules, balayages) |
+| `.ia-boot.ia-prise`, `.ia-pr-term`, `.ia-pr-bandes > i`, `.ia-pr-msg` | démarrage « prise de contrôle » (liste, bandes, message ; `.rouge` quand le système est pris) |
 | `html.ia-deploie` | panneaux qui se déploient un par un (fin de la page de garde) |
 | `.ia-msg`, `.ia-alerte`, `.ia-onde`, `.ia-curseur` | message en coin, bandeau central, onde au clic, curseur de la machine à écrire |
 | `.ia-calque > i:nth-child(1)` à `(3)` | calque décoratif libre : 3 éléments vides et invisibles, par-dessus le contenu (jamais cliquables). Donne-leur `display: block`, une place, un fond et une animation (balayage, réticule, pouls…) ; animations figées si « Réduire les animations », calque masqué en mode jeu |

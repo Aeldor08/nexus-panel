@@ -72,6 +72,56 @@ html[data-ia] .ia-curseur {
 .ia-boot.pirate .ia-boot-ligne { animation: ia-tremble .09s steps(2) 6; text-shadow: -3px 0 var(--ia-a), 3px 0 var(--ia-c2); }
 @media (max-width: 700px) { .ia-boot-barres > div { grid-template-columns: 1fr; gap: 4px; } }
 
+/* ---------- Démarrage « calibration » (effets.demarrage) : grille, réticule, plan du panel, second balayage ---------- */
+.ia-boot.ia-calib, .ia-boot.ia-prise { display: block; }
+.ia-cal-fond { position: absolute; inset: 0;
+  background: radial-gradient(60% 60% at 50% 50%, color-mix(in srgb, var(--ia-c) 8%, transparent), transparent 70%), var(--ia-fond, #000); }
+.ia-cal-points { position: absolute; inset: 0; opacity: 0; background-position: center; background-size: max(22px, 2.6vw) max(22px, 2.6vw);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--ia-c) 40%, transparent) 1px, transparent 1.6px); }
+.ia-cal-plan { position: absolute; inset: 7vh 6vw; display: flex; flex-direction: column; gap: 3vh; clip-path: inset(0 100% 0 0); }
+.ia-cal-tete { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1.6vh;
+  border-bottom: 1px dashed color-mix(in srgb, var(--ia-c) 60%, transparent);
+  font-size: clamp(15px, 2vw, 28px); letter-spacing: .3em; text-shadow: 0 0 10px var(--ia-c); }
+.ia-cal-tete small { font-size: clamp(11px, 1.1vw, 16px); letter-spacing: .22em; color: var(--ia-texte, var(--text)); }
+.ia-cal-grille { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4vw; }
+.ia-cal-grille > div { position: relative; padding: 2vh 1.4vw; border: 1px dashed color-mix(in srgb, var(--ia-c) 50%, transparent); }
+.ia-cal-grille > div::before, .ia-cal-grille > div::after { content: ""; position: absolute; width: 18px; height: 18px; border: 0 solid var(--ia-c); }
+.ia-cal-grille > div::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+.ia-cal-grille > div::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+.ia-cal-grille span { font-size: clamp(11px, 1.05vw, 15px); letter-spacing: .2em; color: var(--ia-c2); white-space: nowrap; }
+.ia-cal-grille em { font-style: normal; color: var(--ia-texte, var(--text)); text-shadow: 0 0 8px var(--ia-c); }
+.ia-cal-reticule { position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; margin: -75px; overflow: visible; opacity: 0;
+  fill: none; stroke: var(--ia-c); stroke-width: 1.2; filter: drop-shadow(0 0 5px var(--ia-c)); }
+.ia-cal-reticule g { animation: ia-tourne 3s linear infinite; }
+@keyframes ia-tourne { to { rotate: 360deg; } }
+.ia-cal-scan { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.ia-cal-scan.v { transform: translateX(-100%); }
+.ia-cal-scan.h { transform: translateY(-100%); }
+.ia-cal-scan::before { content: ""; position: absolute; }
+.ia-cal-scan.v::before { right: 0; top: 0; bottom: 0; width: 10vw; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ia-c) 16%, transparent)); }
+.ia-cal-scan.h::before { left: 0; right: 0; bottom: 0; height: 12vh; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--ia-c) 14%, transparent)); }
+.ia-cal-scan::after { content: ""; position: absolute; background: #fff; box-shadow: 0 0 10px var(--ia-c), 0 0 26px var(--ia-c); }
+.ia-cal-scan.v::after { right: 0; top: 0; bottom: 0; width: 2px; }
+.ia-cal-scan.h::after { left: 0; right: 0; bottom: 0; height: 2px; }
+@media (max-width: 700px) { .ia-cal-grille { grid-template-columns: 1fr 1fr; } .ia-cal-grille span { white-space: normal; } }
+
+/* ---------- Démarrage « prise de contrôle » : vraies infos de NEXUS réécrites, bandes arrachées ---------- */
+.ia-pr-bandes { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.ia-pr-bandes i { flex: 1; background-color: var(--ia-fond, #000); transition: background-color .5s; }
+.ia-pr-bandes.rouge i { background-color: color-mix(in srgb, var(--ia-a) 6%, var(--ia-fond, #000));
+  background-image: repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, var(--ia-a) 6%, transparent) 3px 4px); }
+.ia-pr-bandes.rouge i:nth-child(3) { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ia-a) 50%, transparent); }
+.ia-pr-bandes.rouge i:nth-child(6) { box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--ia-c2) 45%, transparent); }
+.ia-pr-term { position: absolute; left: 5vw; top: 7vh; right: 5vw; white-space: pre; overflow: hidden;
+  font: clamp(12px, 1.2vw, 17px)/1.6 Consolas, "Cascadia Mono", monospace; color: var(--ia-texte, var(--text)); text-shadow: none; }
+.ia-pr-term .ok { color: var(--ia-c); }
+.ia-pr-term .o { color: var(--yellow, #ff9a2e); }
+.ia-pr-term .r { color: var(--ia-a); text-shadow: 0 0 8px color-mix(in srgb, var(--ia-a) 70%, transparent); }
+.ia-pr-msg { position: absolute; inset: 0; display: grid; place-items: center; white-space: nowrap;
+  font: 700 clamp(22px, 4.2vw, 64px)/1 var(--ia-police, var(--display)); letter-spacing: .24em; color: var(--ia-texte, var(--text));
+  text-shadow: -3px 0 color-mix(in srgb, var(--ia-a) 95%, transparent), 3px 0 rgba(40, 220, 255, .5), 0 0 22px color-mix(in srgb, var(--ia-a) 70%, transparent); }
+@media (max-width: 700px) { .ia-pr-term { font-size: 11px; } .ia-pr-msg { white-space: normal; text-align: center; padding: 0 6vw; letter-spacing: .14em; } }
+
 /* ---------- Apparition des panneaux à chaque onglet ----------
    Le panel fait apparaître les panneaux en fondu (theme.css, @keyframes boot). Les profils IA ont des panneaux en verre
    flouté (backdrop-filter) : un fondu d'opacité dessus fait parfois clignoter l'écran en noir dans Chrome. Ici, simple

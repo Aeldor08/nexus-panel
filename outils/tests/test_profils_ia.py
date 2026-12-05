@@ -65,6 +65,11 @@ for mode in ("compteur", "rouleau", "glitch"):
     ok(not err and m["effets"].get("chiffres") == mode, f"effets.chiffres = {mode} accepté")
 m, err, warn = meta(effets={"style": "holo", "chiffres": "toupie"})
 ok(bool(err), "effets.chiffres inconnu refusé")
+for mode in ("classique", "calibration", "controle"):
+    m, err, warn = meta(effets={"style": "glitch", "demarrage": mode})
+    ok(not err and m["effets"].get("demarrage") == mode, f"effets.demarrage = {mode} accepté")
+m, err, warn = meta(effets={"style": "holo", "demarrage": "feu d'artifice"})
+ok(bool(err), "effets.demarrage inconnu refusé")
 m, err, warn = meta(effets={"style": "holo", "son": True})
 ok(not err and any("effets" in w for w in warn), "clé inconnue dans effets : simple avertissement")
 
@@ -106,6 +111,10 @@ for pid in ("jarvis", "ultron"):
     ok(".ia-bord > i" in css and "offset-path: border-box" in css, f"{pid} : flux de données sur les bords des panneaux")
     mode = json.loads((BASE / "profils" / pid / "profil.json").read_text(encoding="utf-8"))["effets"].get("chiffres")
     ok(mode == {"jarvis": "rouleau", "ultron": "glitch"}[pid], f"{pid} : chiffres en {mode}")
+    pj = json.loads((BASE / "profils" / pid / "profil.json").read_text(encoding="utf-8"))
+    intro = {"jarvis": "calibration", "ultron": "controle"}[pid]
+    ok(pj["effets"].get("demarrage") == intro, f"{pid} : démarrage « {intro} »")
+    ok(pj["animations"]["intro_ms"] >= {"jarvis": 3500, "ultron": 4200}[pid], f"{pid} : la page de garde attend la fin de l'intro")
 ok(
     "white-space: nowrap; min-width: 4.6ch" in (BASE / "static" / "theme.css").read_text(encoding="utf-8")
     and r"\u00a0%" in (BASE / "static" / "js" / "mixer.js").read_text(encoding="utf-8"),
@@ -158,6 +167,7 @@ ok(tag("profiles.js") < tag("effets-ia.js") < tag("reglages.js"), "chargé aprè
 ok("nxEffetsIA.salutation" in (BASE / "static" / "js" / "home.js").read_text(encoding="utf-8"), "home.js : salutation confiée au profil IA")
 ok("effets: p.effets" in (BASE / "static" / "js" / "profiles.js").read_text(encoding="utf-8"), "profiles.js : effets exposés (nexusProfile)")
 ok('data-ia="intrusion"' in (BASE / "static" / "js" / "reglages.js").read_text(encoding="utf-8"), "réglages : section des effets IA")
+ok('data-ia="appellation"' in (BASE / "static" / "js" / "reglages.js").read_text(encoding="utf-8"), "réglages : monsieur / madame")
 for mot, quoi in (
     ("prefers-reduced-motion", "animations réduites"),
     ("document.hidden", "onglet caché"),
@@ -175,6 +185,9 @@ for mot, quoi in (
     ('class="ia-lu"', "rouleau : valeur lisible par les lecteurs d'écran"),
     ('b.className = "ia-bord"', "bords des panneaux posés pour le profil"),
     ("glitch_ecart_ms", "glitch des chiffres espacé"),
+    ("const SCENES = { classique, calibration, controle }", "trois cinématiques de démarrage"),
+    ('charger("stats", "/api/stats")', "démarrage : vraies infos de NEXUS"),
+    ('APPELLATIONS = ["", "monsieur", "madame"]', "salutation : monsieur ou madame"),
 ):
     ok(mot in js, f"effets-ia.js : {quoi}")
 css_ia = (BASE / "static" / "effets-ia.css").read_text(encoding="utf-8")

@@ -2,7 +2,8 @@
 /* ===== Effets des profils « IA » (profil.json → "effets") : module réutilisable =====
    Un profil visuel ne contient jamais de JavaScript : il DÉCLARE ses effets dans profil.json, et ce module les joue.
      "effets": { "style": "holo" | "glitch", "salutation": "monsieur", "retour": "MENACE NEUTRALISÉE",
-                 "messages": ["JE TE VOIS", …] }
+                 "messages": ["JE TE VOIS", …], "chiffres": "compteur" | "rouleau" | "glitch",
+                 "demarrage": "classique" | "calibration" | "controle" }
    - holo   : salutation en machine à écrire, démarrage « initialisation des systèmes », onde au clic,
               intrusion rare (option) : un autre système prend la main 2 à 3 s puis le profil reprend le contrôle.
    - glitch : glitchs aléatoires (aberration chromatique, tranches décalées, texte corrompu, tremblement, bruit),
@@ -19,7 +20,8 @@
 (() => {
   // ------------------------------------------------------------------ constantes (à ajuster ici)
   const CLE = "nexus-effets-ia";
-  const DEFAUT = { glitch: true, intensite: "moyenne", sons: false, intrusion: false, intrusion_minutes: 60 };
+  const DEFAUT = { glitch: true, intensite: "moyenne", sons: false, intrusion: false, intrusion_minutes: 60, appellation: "" };
+  const APPELLATIONS = ["", "monsieur", "madame"];   // "" : le mot prévu par le profil (effets.salutation)
   const INTRUSION_MINUTES = [5, 15, 30, 60, 120, 240];
   const GLITCH = {
     intervalle_s: [4, 15],        // tirage de l'attente entre deux glitchs (avant la charge et l'intensité)
@@ -68,8 +70,11 @@
     cfg = { ...cfg, ...changes };
     if (!INTENSITES[cfg.intensite]) cfg.intensite = DEFAUT.intensite;
     if (!INTRUSION_MINUTES.includes(+cfg.intrusion_minutes)) cfg.intrusion_minutes = DEFAUT.intrusion_minutes;
+    if (!APPELLATIONS.includes(cfg.appellation)) cfg.appellation = DEFAUT.appellation;
     try { localStorage.setItem(CLE, JSON.stringify(cfg)); } catch (e) {}
     planifierGlitch(); planifierIntrusion();
+    const h = document.getElementById("h-hello");
+    if (h && h.dataset.iaTxt) salutation(h, new Date().getHours());   // (nouvelle appellation : réécrite tout de suite)
     dispatchEvent(new Event("nexus:effets-ia"));
   }
 
@@ -309,7 +314,7 @@
   // Renvoie true si le profil gère la salutation (home.js n'y touche plus)
   function salutation(el, heure) {
     if (!effets || !effets.salutation || !el) return false;
-    const texte = (heure >= 5 && heure < 18 ? "Bonjour" : "Bonsoir") + ", " + effets.salutation;
+    const texte = bonjour(heure) + ", " + appellation();
     if (el.dataset.iaTxt !== texte) ecrire(el, texte);
     return true;
   }
@@ -504,7 +509,13 @@
     }, ms);
   }
 
-  // ------------------------------------------------------------------ démarrage (et sa variante « piratée »)
+  // ------------------------------------------------------------------ démarrage (profil.json → effets.demarrage)
+  //   classique   : ligne tapée et barres de chargement (style glitch : le système est piraté en cours de route)
+  //   calibration : grille et réticule ; un balayage dessine le plan du panel, chaque module répond avec une vraie
+  //                 valeur, puis un second balayage découvre la page de garde
+  //   controle    : démarrage normal qui liste les vraies infos de NEXUS, réécrit de bas en haut, écran découpé en
+  //                 bandes, message hostile, puis les bandes s'arrachent
+  // Tout se joue sur .ia-boot (par-dessus la page de garde) ; un clic ou une touche le passe.
   let bootEl = null, bootT = [];
   function finDemarrage(vite) {
     bootT.forEach(clearTimeout); bootT = [];
@@ -514,18 +525,37 @@
     b.classList.add("fin");
     setTimeout(() => b.remove(), 450);
   }
-  function demarrage() {
-    if (!effets || reduit.matches || document.body.classList.contains("gamemode")) return false;
-    finDemarrage(true);
-    const sp = document.getElementById("splash");
-    // (dans la page de garde si elle est affichée : un clic sur le démarrage l'accélère aussi ; sinon par-dessus le panel)
-    const parent = sp && ["intro", "reconnexion", "pret"].includes(document.body.dataset.etat) ? sp : document.body;
-    const b = document.createElement("div");
-    b.className = "ia-boot"; b.dataset.style = effets.style; b.setAttribute("aria-hidden", "true");
+  const bonjour = (h = new Date().getHours()) => h >= 5 && h < 18 ? "Bonjour" : "Bonsoir";
+  // ⚙ Réglages → « Le profil t'appelle » : monsieur, madame, ou le mot prévu par le profil
+  const appellation = () => (effets && effets.salutation ? cfg.appellation || effets.salutation : "");
+  function taper(el, texte, debut, ms, plus) {
+    [...texte].forEach((_, j) => plus(debut + j * ms, () => { el.textContent = texte.slice(0, j + 1); }));
+  }
+  function decoder(el, texte, debut, duree, plus, pas = 40) {
+    const n = Math.max(1, Math.round(duree / pas));
+    for (let k = 0; k <= n; k++) plus(debut + k * pas, () => {
+      const f = Math.floor(k / n * texte.length);
+      el.textContent = [...texte].map((c, j) => j < f || c === " " ? c : choisir(GLYPHES)).join("");
+    });
+  }
+
+  // Vraies infos de NEXUS (mêmes requêtes que la page de garde) : l'objet se remplit au fil des réponses
+  function infosNexus() {
+    const i = { stats: window.lastStats || null };
+    if (typeof window.api !== "function") return i;
+    const charger = (k, url) => Promise.race([window.api(url), new Promise((_, r) => setTimeout(r, 2500))])
+      .then(v => { if (v) i[k] = v; }).catch(() => {});
+    charger("version", "/api/version"); charger("stats", "/api/stats"); charger("audio", "/api/audio"); charger("net", "/api/net");
+    return i;
+  }
+  const go = o => o ? Math.round(o / 1073741824) + " Go" : "";
+  const ping = i => { const t = i.net && i.net.targets && i.net.targets.find(x => x.key === "cloudflare"); return t && t.last != null ? Math.round(t.last) : null; };
+  const lire1 = (f, i) => { try { return f(i) || ""; } catch (e) { return ""; } };
+
+  function classique(b, plus) {
     b.innerHTML = `<div class="ia-boot-ligne"><span></span><i class="ia-curseur"></i></div>` +
       `<div class="ia-boot-barres">${DEMARRAGE.sous.map((s, i) => `<div style="--i:${i}"><small>${s}</small><b><i></i></b></div>`).join("")}</div>`;
-    parent.appendChild(b); bootEl = b;
-    const span = b.querySelector(".ia-boot-ligne span"), plus = (ms, f) => bootT.push(setTimeout(f, ms));
+    const span = b.querySelector(".ia-boot-ligne span");
     [...DEMARRAGE.ligne].forEach((_, i) => plus(180 + i * DEMARRAGE.frappe_ms, () => { span.textContent = DEMARRAGE.ligne.slice(0, i + 1); }));
     plus(150, () => b.classList.add("barres"));
     if (effets.style === "glitch") {          // ça démarre comme le profil holo… puis le système est piraté
@@ -540,11 +570,140 @@
       });
       plus(DEMARRAGE.piratage_ms + 120, () => b.classList.add("rouge"));
     }
-    plus(DEMARRAGE.duree_ms, () => finDemarrage(false));
+    return DEMARRAGE.duree_ms;
+  }
+
+  // Calibration : modules du plan et leur vraie valeur ("" tant que la réponse n'est pas arrivée)
+  const CALIBRATION = { plan_ms: [500, 900], modules_ms: 1350, module_ecart_ms: 120, frappe_ms: 16, revele_ms: 800 };
+  const MODULES = [
+    ["PROCESSEUR", i => i.stats.cpu.physical_cores + " CŒURS"],
+    ["CARTE GRAPHIQUE", i => i.stats.gpu.available ? "EN LIGNE" : "ABSENTE"],
+    ["MÉMOIRE", i => go(i.stats.ram.total).toUpperCase()],
+    ["CAPTEURS", i => i.stats.lhm.available ? `CPU ${Math.round(i.stats.cpu.temperature ?? 0)} °C` : "HORS LIGNE"],
+    ["SORTIE AUDIO", i => i.audio.device ? "EN LIGNE" : "INDISPONIBLE"],
+    ["RÉSEAU", i => ping(i) != null ? ping(i) + " MS" : ""],
+  ];
+  function calibration(b, plus, infos) {
+    const C = CALIBRATION, EASE = "cubic-bezier(.45,0,.3,1)", SORT = "cubic-bezier(.2,.8,.2,1)";
+    b.classList.add("ia-calib"); b.style.background = "transparent";
+    b.innerHTML = `<div class="ia-cal-fond"><div class="ia-cal-points"></div>
+        <div class="ia-cal-plan"><div class="ia-cal-tete"><b>NEXUS</b><small></small></div>
+        <div class="ia-cal-grille">${MODULES.map(() => "<div><span></span></div>").join("")}</div></div></div>
+      <svg class="ia-cal-reticule" viewBox="-50 -50 100 100"><g><circle r="30" stroke-dasharray="14 6"/></g>
+        <circle r="44" stroke-opacity=".5"/><path d="M-50 0H-14M14 0H50M0-50V-14M0 14V50"/></svg>
+      <div class="ia-cal-scan v"></div><div class="ia-cal-scan h"></div>`;
+    const q = s => b.querySelector(s), ret = q(".ia-cal-reticule"), tete = q(".ia-cal-tete small");
+    plus(0, () => {
+      q(".ia-cal-points").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, fill: "forwards" });
+      ret.animate([{ opacity: 0, transform: "scale(1.7)" }, { opacity: 1, transform: "scale(1)" }], { duration: 380, easing: SORT, fill: "forwards" });
+    });
+    plus(650, () => ret.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(.2)" }], { duration: 260, easing: "ease-in", fill: "forwards" }));
+    plus(C.plan_ms[0], () => {
+      const o = { duration: C.plan_ms[1], easing: EASE, fill: "forwards" };
+      q(".ia-cal-scan.v").animate([{ transform: "translateX(-100%)", opacity: 1 }, { transform: "translateX(0)", opacity: 1, offset: .92 }, { transform: "translateX(0)", opacity: 0 }], o);
+      q(".ia-cal-plan").animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }], o);
+      son("survol");
+    });
+    taper(tete, "CALIBRATION…", 700, 30, plus);
+    let fin = 0;
+    b.querySelectorAll(".ia-cal-grille span").forEach((el, j) => {
+      const t = C.modules_ms + j * C.module_ecart_ms, nom = MODULES[j][0] + " ··· ";
+      taper(el, nom, t, C.frappe_ms, plus);
+      fin = Math.max(fin, t + nom.length * C.frappe_ms + 120);
+      plus(t + nom.length * C.frappe_ms + 120, () => {
+        el.innerHTML = `${esc(nom)}<em>${esc(lire1(MODULES[j][1], infos) || "--")}</em>`;
+      });
+    });
+    const nom = appellation();
+    decoder(tete, nom ? `${bonjour()}, ${nom}`.toUpperCase() : "SYSTÈMES PRÊTS", fin + 60, 360, plus);
+    const revele = fin + 520;
+    plus(revele, () => {
+      const o = { duration: C.revele_ms, easing: EASE, fill: "forwards" };
+      q(".ia-cal-fond").animate([{ clipPath: "inset(0% 0 0 0)" }, { clipPath: "inset(100% 0 0 0)" }], o);
+      q(".ia-cal-scan.h").animate([{ transform: "translateY(-100%)", opacity: 1 }, { transform: "translateY(0)", opacity: 1, offset: .9 }, { transform: "translateY(0)", opacity: 0 }], o);
+      son("clic");
+    });
+    return revele + C.revele_ms + 40;
+  }
+
+  // Prise de contrôle : [texte normal, texte réécrit] de chaque ligne, avec les vraies infos quand elles sont arrivées
+  const CONTROLE = { ligne_ms: 120, alerte_ms: 1500, reecrit_ms: 1700, reecrit_ecart_ms: 85, message_ms: 2900, message_duree_ms: 450,
+    arrache_ms: 3650, bande_ecart_ms: 45, bande_ms: 320, bandes: 7 };
+  const LIGNES = [
+    [i => `NEXUS ${i.version ? "v" + i.version.version : ""} — séquence de démarrage`, () => "0x7F3A E1C0 9B22"],
+    [i => "[ OK ] noyau" + (i.version ? " · NEXUS v" + i.version.version : ""), () => "NOYAU RÉÉCRIT"],
+    [i => `[ OK ] processeur · ${i.stats.cpu.physical_cores} cœurs / ${i.stats.cpu.logical_cores} threads`, i => `${i.stats.cpu.logical_cores} THREADS ASSERVIS`],
+    [i => `[ OK ] mémoire · ${go(i.stats.ram.total)} · ${Math.round(i.stats.ram.percent)} % utilisés`, i => `${go(i.stats.ram.total).toUpperCase()} ANNEXÉS`],
+    [i => "[ OK ] carte graphique · " + (i.stats.gpu.available ? i.stats.gpu.devices[0].name : "absente"), () => "CARTE GRAPHIQUE RÉQUISITIONNÉE"],
+    [i => "[ OK ] capteurs · " + (i.stats.lhm.available ? `CPU ${Math.round(i.stats.cpu.temperature ?? 0)} °C` : "hors ligne"), () => "CAPTEURS AVEUGLÉS"],
+    [i => "[ OK ] sortie audio · " + (i.audio.device ? i.audio.device.name : "indisponible"), () => "AUDIO SOUS ÉCOUTE"],
+    [i => "[ OK ] réseau" + (ping(i) != null ? ` · ping ${ping(i)} ms` : ""), () => "RÉSEAU DÉTOURNÉ"],
+    [i => "[ OK ] mode jeu · " + (i.stats.gamemode && i.stats.gamemode.in_game ? "actif" : "en veille"), () => "0xFF00 0BAD 0000"],
+    [() => "[ OK ] profil · " + ((window.nexusProfile && window.nexusProfile.nom) || "actif"), () => "PROFIL VERROUILLÉ"],
+    [() => "[ .. ] contrôle d'intégrité", () => "RACINE ATTEINTE"],
+  ];
+  const DEFAUT_LIGNE = ["", "[ OK ] noyau", "[ OK ] processeur", "[ OK ] mémoire", "[ OK ] carte graphique", "[ OK ] capteurs",
+    "[ OK ] sortie audio", "[ OK ] réseau", "[ OK ] mode jeu", "[ OK ] profil", ""];
+  function controle(b, plus, infos) {
+    const C = CONTROLE;
+    b.classList.add("ia-prise"); b.style.background = "transparent";
+    b.innerHTML = `<div class="ia-pr-bandes">${"<i></i>".repeat(C.bandes)}</div><div class="ia-pr-term"></div><div class="ia-pr-msg"></div>`;
+    const q = s => b.querySelector(s), term = q(".ia-pr-term"), bandes = q(".ia-pr-bandes"), msg = q(".ia-pr-msg");
+    const msgs = effets.messages && effets.messages.length ? effets.messages : ["CONTRÔLE TRANSFÉRÉ"];
+    LIGNES.forEach(([normal], j) => plus(100 + j * C.ligne_ms, () => {
+      const t = lire1(normal, infos) || DEFAUT_LIGNE[j] || "NEXUS — séquence de démarrage", d = document.createElement("div");
+      d.innerHTML = esc(t).replace(/^\[ OK \]/, '<span class="ok">[ OK ]</span>');
+      term.appendChild(d);
+    }));
+    plus(C.alerte_ms, () => { const d = term.lastChild; if (d) { d.className = "o"; d.textContent = "[ !! ] signature inconnue détectée"; } });
+    plus(C.reecrit_ms, () => { b.classList.add("rouge"); bandes.classList.add("rouge"); son("glitch", 500); });
+    for (let k = 0; k < LIGNES.length; k++) {
+      const j = LIGNES.length - 1 - k, t0 = C.reecrit_ms + k * C.reecrit_ecart_ms;
+      plus(t0, () => {
+        const d = term.children[j];
+        if (!d) return;
+        d.className = "r";
+        decoder(d, lire1(LIGNES[j][1], infos) || "ACCÈS RÉVOQUÉ", 0, 220, plus, 45);
+      });
+    }
+    plus(C.message_ms - 150, () => term.animate([
+      { transform: "none", clipPath: "inset(0 0 0 0)" }, { transform: "translateX(1.5vw)", clipPath: "inset(0 0 40% 0)" },
+      { transform: "translateX(-1vw)", clipPath: "inset(60% 0 0 0)" }, { transform: "none", clipPath: "inset(50% 0 50% 0)" }],
+      { duration: 200, easing: "steps(4, end)", fill: "forwards" }));
+    decoder(msg, choisir(msgs), C.message_ms, C.message_duree_ms, plus);
+    plus(C.message_ms, () => [...bandes.children].forEach((e, j) => {
+      const dx = (j % 2 ? 1 : -1) * alea(.8, 2.4);
+      e.animate([{ transform: "none" }, { transform: `translateX(${dx}vw)`, offset: .3 }, { transform: `translateX(${-dx / 2}vw)`, offset: .7 }, { transform: "none" }],
+        { duration: 700, easing: "steps(3, end)" });
+    }));
+    plus(C.arrache_ms - 70, () => msg.animate([{ clipPath: "inset(0 0 0 0)", transform: "none" }, { clipPath: "inset(50% 0 50% 0)", transform: "translateX(1vw)" }],
+      { duration: 160, easing: "steps(2, end)", fill: "forwards" }));
+    plus(C.arrache_ms, () => {
+      [...bandes.children].forEach((e, j) => e.animate([{ transform: "none" }, { transform: `translateX(${j % 2 ? 105 : -105}%)` }],
+        { duration: C.bande_ms, delay: j * C.bande_ecart_ms, easing: "cubic-bezier(.6,0,.8,.4)", fill: "forwards" }));
+      son("clic");
+    });
+    return C.arrache_ms + (C.bandes - 1) * C.bande_ecart_ms + C.bande_ms + 40;
+  }
+
+  const SCENES = { classique, calibration, controle };
+  // Renvoie la durée de la cinématique (ms), ou false si rien n'est joué
+  function demarrage() {
+    if (!effets || reduit.matches || document.body.classList.contains("gamemode")) return false;
+    finDemarrage(true);
+    const sp = document.getElementById("splash");
+    // (dans la page de garde si elle est affichée : un clic sur le démarrage l'accélère aussi ; sinon par-dessus le panel)
+    const parent = sp && ["intro", "reconnexion", "pret"].includes(document.body.dataset.etat) ? sp : document.body;
+    const b = document.createElement("div");
+    b.className = "ia-boot"; b.dataset.style = effets.style; b.setAttribute("aria-hidden", "true");
+    parent.appendChild(b); bootEl = b;
+    const plus = (ms, f) => bootT.push(setTimeout(f, ms));
+    const duree = (SCENES[effets.demarrage] || classique)(b, plus, infosNexus());
+    plus(duree, () => finDemarrage(false));
     const passer = () => finDemarrage(true);
     b.addEventListener("click", passer);     // (le clic remonte aussi à la page de garde : elle accélère)
     addEventListener("keydown", passer, { once: true, capture: true });
-    return true;
+    return duree;
   }
 
   // Panneaux qui se déploient un par un (fin de la page de garde, ou Ctrl+Alt+B)
@@ -633,7 +792,7 @@
     const k = ev.key.toLowerCase();
     if (k === "g") { finGlitch(); glitch({ message: effets.messages && effets.messages.length ? choisir(effets.messages) : "" }); }
     else if (k === "i") { finIntrusion(); intrusion(); }
-    else if (k === "b") { if (demarrage()) setTimeout(deploiement, DEMARRAGE.duree_ms); }
+    else if (k === "b") { const d = demarrage(); if (d) setTimeout(deploiement, d); }
     else return;
     ev.preventDefault(); ev.stopPropagation();
   }, true);
@@ -642,7 +801,7 @@
   reduit.addEventListener("change", () => { finGlitch(); planifierGlitch(); });
 
   window.nxEffetsIA = {
-    reglages: () => ({ ...cfg }), regler, INTENSITES: Object.keys(INTENSITES), INTRUSION_MINUTES,
+    reglages: () => ({ ...cfg }), regler, INTENSITES: Object.keys(INTENSITES), INTRUSION_MINUTES, APPELLATIONS,
     actif: () => effets ? effets.style : null,
     salutation, ecrire, glitch, intrusion, demarrage, deploiement, message,
   };
