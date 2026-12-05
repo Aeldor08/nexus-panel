@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.17.0] - 2026-12-05 - Tes playlists Spotify dans NEXUS
+
 ### Ajouté
 - **Agenda : mode d'emploi pour relier Google Agenda**, dans une fenêtre de NEXUS : les étapes à suivre, ce qui est
   déjà fait, les problèmes courants et un bouton vers les réglages. Il s'ouvre sous le calendrier et dans ⚙ Réglages
