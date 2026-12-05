@@ -10,7 +10,8 @@ r"""Playlists Spotify dans l'onglet Média : deux façons, selon le compte.
    dans l'appli Spotify du PC (lien spotify:…). Compte relié : un raccourci se lance directement, comme les autres.
 
 Connexion : OAuth 2.0 avec PKCE (sans code secret). Spotify renvoie le navigateur vers un petit serveur temporaire
-de NEXUS sur http://127.0.0.1:<port au hasard>/callback (adresse à déclarer sans port : http://127.0.0.1/callback),
+de NEXUS sur http://127.0.0.1:8890/callback (PORT_RETOUR : l'adresse à déclarer dans l'appli ; le tableau de bord
+de Spotify refuse l'adresse sans port). Port occupé : un port libre, que Spotify accepte aussi pour 127.0.0.1,
 5 minutes, une seule réponse, « state » vérifié. Le jeton de rafraîchissement est rangé dans le gestionnaire
 d'identifiants de Windows (identifiants.py ; repli : config.json, exclu de Git) ; jamais renvoyé au navigateur ni
 écrit dans les journaux, il ne part que vers accounts.spotify.com.
@@ -30,6 +31,7 @@ import json
 import os
 import re
 import secrets
+import socket
 import ssl
 import threading
 import time
@@ -48,6 +50,7 @@ SCOPES = "playlist-read-private playlist-read-collaborative user-read-playback-s
 SECTION = "spotify"
 SERVICE = identifiants.SERVICE_SPOTIFY
 CONNEXION_SECONDES = 300
+PORT_RETOUR = 8890  # http://127.0.0.1:8890/callback, à déclarer dans l'appli Spotify (Redirect URIs)
 LISTE_SECONDES = 120  # la liste des playlists est relue au plus toutes les 2 minutes (bouton ⟳ : tout de suite)
 MAX_PAGES = 6  # 50 playlists par page : 300 au plus
 FAVORIS_MAX = 40
@@ -266,6 +269,18 @@ PAGE_RETOUR = """<!doctype html><html lang="fr"><meta charset="utf-8"><title>NEX
 <div style="max-width:520px;text-align:center"><h1 style="font-size:22px">{titre}</h1><p>{texte}</p></div></body></html>"""
 
 
+class _ServeurRetour(http.server.ThreadingHTTPServer):
+    """Serveur de retour : port à lui seul (sous Windows, SO_REUSEADDR laisserait prendre un port déjà occupé)."""
+
+    allow_reuse_address = False
+    daemon_threads = True
+
+    def server_bind(self):
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
 def demarrer_connexion() -> str:
     """Prépare la connexion et renvoie l'adresse de la page de Spotify à ouvrir dans le navigateur."""
     global _serveur_connexion
@@ -315,8 +330,10 @@ def demarrer_connexion() -> str:
                     self._page(200, "NEXUS n'est pas relié", str(exc))
             threading.Thread(target=srv.shutdown, daemon=True).start()
 
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Retour)
-    srv.daemon_threads = True
+    try:
+        srv = _ServeurRetour(("127.0.0.1", PORT_RETOUR), Retour)
+    except OSError:  # port pris (autre programme) : un port libre ; Spotify accepte n'importe quel port pour 127.0.0.1
+        srv = _ServeurRetour(("127.0.0.1", 0), Retour)
     redirect_uri = f"http://127.0.0.1:{srv.server_address[1]}/callback"
     _serveur_connexion = srv
 

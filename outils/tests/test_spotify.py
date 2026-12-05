@@ -11,6 +11,7 @@ import hashlib
 import http.server
 import json
 import os
+import socket
 import sys
 import tempfile
 import threading
@@ -26,6 +27,17 @@ TMP = Path(tempfile.mkdtemp(prefix="nexus-spotify-")).resolve()
 
 CLIENT_ID = "0123456789abcdef0123456789abcdef"
 PID = "37i9dQZF1DXcBWIGoYBM5M"  # identifiants Spotify : 22 caractères
+
+
+def port_libre(port: int) -> bool:
+    with socket.socket() as so:
+        try:
+            so.bind(("127.0.0.1", port))
+            return True
+        except OSError:
+            return False
+
+
 FS = {  # état du faux Spotify
     "codes": {},
     "refresh": "rt-1",
@@ -198,6 +210,10 @@ ok(
     "page de Spotify (PKCE, droits)",
 )
 ok(q["redirect_uri"].startswith("http://127.0.0.1:") and q["redirect_uri"].endswith("/callback"), f"retour sur 127.0.0.1/callback ({q['redirect_uri']})")
+ok(
+    q["redirect_uri"] == f"http://127.0.0.1:{S.PORT_RETOUR}/callback" or not port_libre(S.PORT_RETOUR),
+    "adresse de retour à déclarer : http://127.0.0.1:8890/callback (le tableau de bord refuse l'adresse sans port)",
+)
 ok(S.etat()["connexion"]["etat"] == "attente", "connexion en attente")
 try:
     urllib.request.urlopen(q["redirect_uri"] + "?code=c1&state=mauvais", timeout=5)
@@ -214,6 +230,18 @@ ok(
     "rt-1" not in config_txt() and "rt-1" not in json.dumps(S.etat()) and "rt-1" not in json.dumps(S.court()),
     "jeton jamais dans config.json ni renvoyé au panel",
 )
+# port 8890 déjà pris par un autre programme : un port libre (Spotify accepte n'importe quel port pour 127.0.0.1)
+avant = S._etat.get("connexion")
+with socket.socket() as bloque:
+    try:
+        bloque.bind(("127.0.0.1", S.PORT_RETOUR))
+        bloque.listen()
+    except OSError:
+        pass  # (déjà pris ailleurs : même situation)
+    q2 = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(S.demarrer_connexion()).query))
+    ok(q2["redirect_uri"].endswith("/callback") and f":{S.PORT_RETOUR}/" not in q2["redirect_uri"], f"port 8890 pris : autre port ({q2['redirect_uri']})")
+    S._arreter_serveur_connexion()
+S._etat["connexion"] = avant
 
 # =========================================================================== playlists
 print("--- playlists")

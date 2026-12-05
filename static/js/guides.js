@@ -141,9 +141,8 @@
       corps: `<ol>
         <li><b>Create app</b>.</li>
         <li>App name : <code>NEXUS</code> ; App description : ce que tu veux (ex. <code>Mes playlists sur mon PC</code>).</li>
-        <li>Redirect URIs : <code>http://127.0.0.1/callback</code> → <b>Add</b>.
-          <p class="gg-note">Exactement ainsi, <b>sans numéro de port</b> : NEXUS en choisit un à chaque connexion. Pas de
-            « localhost », Spotify le refuse.</p></li>
+        <li>Redirect URIs : <code>http://127.0.0.1:8890/callback</code> → <b>Add</b>.
+          <p class="gg-note">Exactement ainsi, avec <b>:8890</b>. Pas de « localhost » : Spotify le refuse.</p></li>
         <li>Which API/SDKs : coche <b>Web API</b>, accepte les conditions → <b>Save</b>.</li></ol>`,
     },
     {
@@ -163,7 +162,8 @@
     },
   ];
   const PB_SPOTIFY = [
-    ["« INVALID_CLIENT: Invalid redirect URI »", "L'adresse de retour doit être exactement http://127.0.0.1/callback, sans port (étape 2)."],
+    ["« This redirect URI is not secure » (tableau de bord)", "Ajoute le port : http://127.0.0.1:8890/callback (étape 2)."],
+    ["« INVALID_CLIENT: Invalid redirect URI »", "L'adresse de retour doit être exactement http://127.0.0.1:8890/callback (étape 2)."],
     ["« Ce compte n'est pas autorisé dans ton appli Spotify » (ou « User not registered »)", "Dans ton appli : User Management → ajoute le nom et l'adresse e-mail du compte Spotify."],
     ["« Lancer une playlist depuis NEXUS demande Spotify Premium »", "Spotify réserve ce mode à Premium : utilise plutôt les raccourcis de Média (ils marchent sans)."],
     ["« Aucun appareil Spotify trouvé »", "Ouvre l'appli Spotify sur ce PC, connectée au même compte, puis réessaie."],

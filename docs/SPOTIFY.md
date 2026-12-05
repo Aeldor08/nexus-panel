@@ -33,9 +33,10 @@ réserve ces applis aux comptes **Premium**, et lancer la lecture à distance de
 
 1. **Create app**.
 2. **App name** : `NEXUS` ; **App description** : ce que tu veux (ex. `Mes playlists sur mon PC`).
-3. **Redirect URIs** : `http://127.0.0.1/callback` → **Add**.
-   > Exactement ainsi, **sans numéro de port** : NEXUS en choisit un libre à chaque connexion, et Spotify accepte
-   > n'importe quel port pour l'adresse `127.0.0.1`. Pas de `localhost` : Spotify le refuse.
+3. **Redirect URIs** : `http://127.0.0.1:8890/callback` → **Add**.
+   > Exactement ainsi, avec **:8890** (sans port, le tableau de bord affiche « This redirect URI is not secure »).
+   > Si le port 8890 est déjà pris sur ton PC, NEXUS en prend un autre : Spotify l'accepte pour l'adresse
+   > `127.0.0.1`. Pas de `localhost` : Spotify le refuse.
 4. **Which API/SDKs are you planning to use?** : coche **Web API**, accepte les conditions → **Save**.
 
 ### 3. Copier l'identifiant client
@@ -72,7 +73,8 @@ depuis spotify.com → **Compte** → **Gérer les applis**.
 
 | Message | Solution |
 |---|---|
-| `INVALID_CLIENT: Invalid redirect URI` (page de Spotify) | L'adresse de retour de ton appli doit être exactement `http://127.0.0.1/callback`, sans port (étape 2). |
+| « This redirect URI is not secure » (tableau de bord) | Ajoute le port : `http://127.0.0.1:8890/callback`. |
+| `INVALID_CLIENT: Invalid redirect URI` (page de Spotify) | L'adresse de retour de ton appli doit être exactement `http://127.0.0.1:8890/callback` (étape 2). |
 | « User not registered in the Developer Dashboard », « Ce compte n'est pas autorisé dans ton appli Spotify » | Une appli en mode développement ne sert qu'aux comptes inscrits : dans ton appli → **User Management** → ajoute le nom et l'adresse e-mail du compte Spotify (5 comptes au plus). |
 | « Lancer une playlist depuis NEXUS demande Spotify Premium » | Spotify réserve ce mode à Premium : NEXUS ouvre alors la playlist dans l'appli, comme un raccourci. |
 | « Aucun appareil Spotify trouvé » | Ouvre l'appli Spotify sur ce PC, connectée au même compte, puis réessaie. NEXUS essaie de la lancer lui-même et l'attend une douzaine de secondes. |

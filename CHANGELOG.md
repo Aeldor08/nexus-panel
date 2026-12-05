@@ -8,6 +8,10 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Corrigé
+- **Spotify : adresse de retour avec un port** : le tableau de bord de Spotify refuse `http://127.0.0.1/callback`
+  (« not secure ») ; l'adresse à déclarer devient `http://127.0.0.1:8890/callback` (mode d'emploi mis à jour)
+
 ## [1.17.0] - 2026-12-05 - Tes playlists Spotify dans NEXUS
 
 ### Ajouté
