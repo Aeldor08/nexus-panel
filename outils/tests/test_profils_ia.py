@@ -174,7 +174,10 @@ ok("effets: p.effets" in (BASE / "static" / "js" / "profiles.js").read_text(enco
 ok('data-ia="intrusion"' in (BASE / "static" / "js" / "reglages.js").read_text(encoding="utf-8"), "réglages : section des effets IA")
 ok('data-ia="appellation"' in (BASE / "static" / "js" / "reglages.js").read_text(encoding="utf-8"), "réglages : monsieur / madame")
 _rg = (BASE / "static" / "js" / "reglages.js").read_text(encoding="utf-8")
-ok(all(f'data-ia-essai="{q}"' in _rg for q in ("glitch", "intrusion", "demarrage")) and "nxEffetsIA.tester(" in _rg, "réglages : boutons pour essayer les effets IA")
+ok(
+    all(f'data-ia-essai="{q}"' in _rg for q in ("glitch", "intrusion", "demarrage")) and "nxEffetsIA.tester(" in _rg,
+    "réglages : boutons pour essayer les effets IA",
+)
 for mot, quoi in (
     ("prefers-reduced-motion", "animations réduites"),
     ("document.hidden", "onglet caché"),
