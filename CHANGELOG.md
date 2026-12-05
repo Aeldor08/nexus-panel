@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.17.3] - 2026-12-05 - JARVIS et ULTRON arrivent dans NEXUS
+
 ### Ajouté
 - **Profils JARVIS et ULTRON** : un assistant holographique cyan (démarrage tapé, salutation, anneaux de jauges
   qui accélèrent avec la charge, onde au clic) et une IA hostile rouge (glitchs plus fréquents quand le PC est
