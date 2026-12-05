@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.17.5] - 2026-12-05 - Des chiffres qui roulent et des données qui circulent
+
 ### Ajouté
 - **Flux de données (JARVIS et ULTRON)** : des impulsions lumineuses font le tour des panneaux, en continu en cyan pour
   JARVIS, par à-coups en rouge pour ULTRON
