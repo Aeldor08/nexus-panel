@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.18.1] - 2026-12-05 - Un balayage plus calme
+
 ### Corrigé
 - **Ligne de balayage (JARVIS et ULTRON)** : elle descend l'écran d'une seule traite, de haut en bas, une fois
   toutes les 5 minutes (au lieu de toutes les 11 et 13 s), avec la même durée pour les deux. Le faisceau rouge
