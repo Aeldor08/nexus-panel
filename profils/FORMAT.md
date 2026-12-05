@@ -406,6 +406,10 @@ Ce que le profil habille en CSS (structure de base dans `static/effets-ia.css`) 
 | `.ia-calque > i:nth-child(1)` à `(3)` | calque décoratif libre : 3 éléments vides et invisibles, par-dessus le contenu (jamais cliquables). Donne-leur `display: block`, une place, un fond et une animation (balayage, réticule, pouls…) ; animations figées si « Réduire les animations », calque masqué en mode jeu |
 | `.card > .ia-bord > i:nth-child(1)` et `(2)` | bords de chaque panneau : 2 éléments vides et invisibles, posés sur le bord (jamais cliquables) ; `--ia-alea` (0 à 1, au hasard par panneau) pour décaler les animations. Ex. une impulsion qui fait le tour : `offset-path: border-box; offset-rotate: auto;` + animation de `offset-distance` de 0 % à 100 % |
 
+Les animations en boucle très lentes (60 s et plus) avancent à 12 images/s pour économiser le processeur. Si l'une
+d'elles a un court passage rapide (ex. une ligne qui traverse l'écran en 6 s toutes les 5 min), mets
+`--ia-fluide: 1;` sur l'élément animé : il garde ses 60 images/s.
+
 Les couleurs principales (`--cyan`, `--magenta`, `--green`, `--yellow`) doivent rester en `#rrggbb` : les
 courbes du panel leur ajoutent une transparence hexadécimale.
 

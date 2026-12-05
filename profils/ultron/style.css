@@ -206,17 +206,16 @@
 :root[data-profile] .ia-boot.rouge { --ia-c: #ff2a2a; background: radial-gradient(700px 400px at 50% 50%, rgba(var(--u3-rgb), .35), transparent 70%), #050202; }
 
 /* ---------- 8. Calque du panel (.ia-calque > i) : l'œil qui balaie, le pouls rouge, les déchirures ----------
-   1 : faisceau vertical qui balaie l'écran par à-coups puis s'éteint ; 2 : pouls rouge lent sur les bords
+   1 : un faisceau descend l'écran d'une traite (6 s) toutes les 5 min, comme la ligne de JARVIS ; 2 : pouls rouge lent sur les bords
    (fondu de 5 s, aucun éclat) ; 3 : une fine déchirure verticale, discrète, apparaît 3 fois par cycle de 9 s. */
 :root[data-profile] .ia-calque > i:nth-child(1) {
-  display: block; top: 0; bottom: 0; left: 0; width: 90px; opacity: 0; will-change: transform, opacity;
-  background: linear-gradient(90deg, transparent, rgba(var(--u-rgb), .07) 60%, rgba(var(--u-rgb), .22) 96%, rgba(255, 90, 70, .6) 97%, transparent);
-  animation: ul-oeil 13s linear infinite;
+  display: block; left: 0; right: 0; top: 0; height: 90px; opacity: 0; will-change: transform, opacity; --ia-fluide: 1;
+  background: linear-gradient(180deg, transparent, rgba(var(--u-rgb), .07) 60%, rgba(var(--u-rgb), .22) 96%, rgba(255, 90, 70, .6) 97%, transparent);
+  animation: ul-oeil 300s linear infinite;
 }
-@keyframes ul-oeil {
-  0% { transform: translateX(-100px); opacity: 0; } 4% { opacity: .7; }
-  12% { transform: translateX(22vw); } 18% { transform: translateX(22vw); } 28% { transform: translateX(58vw); }
-  33% { transform: translateX(53vw); } 44% { transform: translateX(100vw); opacity: .7; } 45%, 100% { transform: translateX(100vw); opacity: 0; }
+@keyframes ul-oeil {   /* 2 % de 300 s = 6 s de passage, puis 4 min 54 s éteint */
+  0% { transform: translateY(-100px); opacity: .7; } 2% { transform: translateY(calc(100vh + 10px)); opacity: .7; }
+  2.01%, 100% { transform: translateY(calc(100vh + 10px)); opacity: 0; }
 }
 :root[data-profile] .ia-calque > i:nth-child(2) {
   display: block; inset: 0; opacity: 0; box-shadow: inset 0 0 140px rgba(var(--u-rgb), .32), inset 0 0 40px rgba(var(--u3-rgb), .5);

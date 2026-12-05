@@ -108,6 +108,11 @@ finally:
 for pid in ("jarvis", "ultron"):
     css = (BASE / "profils" / pid / "style.css").read_text(encoding="utf-8")
     ok(".ia-calque > i:nth-child(1)" in css, f"{pid} : calque décoratif habillé")
+    anim = {"jarvis": "jv-balaye 300s", "ultron": "ul-oeil 300s"}[pid]
+    ok(
+        anim in css and "--ia-fluide: 1" in css and "translateY(calc(100vh" in css,
+        f"{pid} : une ligne descend l'écran d'une traite toutes les 5 min, à 60 images/s",
+    )
     ok(".ia-bord > i" in css and "offset-path: border-box" in css, f"{pid} : flux de données sur les bords des panneaux")
     mode = json.loads((BASE / "profils" / pid / "profil.json").read_text(encoding="utf-8"))["effets"].get("chiffres")
     ok(mode == {"jarvis": "rouleau", "ultron": "glitch"}[pid], f"{pid} : chiffres en {mode}")

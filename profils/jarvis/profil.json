@@ -2,7 +2,7 @@
   "format": 1,
   "nom": "JARVIS",
   "auteur": "NEXUS",
-  "version": "1.4",
+  "version": "1.5",
   "panel_min_version": "1.0.0",
   "modes": ["terminal", "sentinelle"],
   "description": "Interface holographique d'assistant IA : cyan glacé sur noir, alvéoles, particules, panneaux de verre à crochets HUD, jauges cerclées d'anneaux qui accélèrent avec la charge. Démarrage tapé, salutation, intrusion rare en option.",

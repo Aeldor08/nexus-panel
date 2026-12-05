@@ -11,13 +11,15 @@
    - Mini-jeu de Philibert en cours (html.nx-jeu) : seules celles du panneau de jeu avancent.
    - Les animations lentes (un anneau qui fait un tour en 60 s, un fond qui dérive en 200 s) bougent de moins d'un
      pixel par image : elles avancent 20 ou 12 fois par seconde, toutes sur les mêmes images (un seul recalcul).
+     Sauf si l'élément porte « --ia-fluide: 1 » : une animation longue dont un court passage va vite (une ligne
+     qui traverse l'écran en 6 s toutes les 5 min) garde ses 60 images/s.
    - Réglable dans ⚙ Réglages → Économie (localStorage « nexus-fps60 », sur CET appareil). */
 (() => {
   if (!document.getAnimations || !window.nxImage) return;
   const KEY = "nexus-fps60";
   const root = document.documentElement;
   const reduit = matchMedia("(prefers-reduced-motion: reduce)");
-  const gerees = new Map();            // animation → { n : avance 1 image sur n, retard : temps à rattraper (ms) }
+  const gerees = new Map();            // animation → { n : 1 image sur n, retard : temps à rattraper (ms), fluide }
   // durée d'un tour (ms, à vitesse 1) → 1 image sur n : 20 images/s dès 25 s, 12 dès 60 s
   const CADENCES = [[60000, 5], [25000, 3]];
   let dernier = 0, boucle = false, image = 0;
@@ -37,7 +39,11 @@
   // (évènement animationstart) ou, par sécurité, 4 fois par seconde. Entre deux, on avance seulement les nôtres.
   let aScanner = true, scanT = 0;
   document.addEventListener("animationstart", () => { aScanner = true; }, true);
-  function pasDe(a) {
+  function fluide(a) {
+    try { const e = a.effect; return getComputedStyle(e.target, e.pseudoElement || null).getPropertyValue("--ia-fluide").trim() === "1"; } catch (e) { return false; }
+  }
+  function pasDe(a, g) {
+    if (g && g.fluide) return 1;
     let d = 0;
     try { d = a.effect.getComputedTiming().duration / Math.max(.01, Math.abs(a.playbackRate || 1)); } catch (e) {}
     for (const [min, n] of CADENCES) if (d >= min) return n;
@@ -48,12 +54,14 @@
     for (const a of document.getAnimations()) {
       if (gerees.has(a) || a.playState !== "running" || !enBoucle(a)) continue;
       a.pause();
-      gerees.set(a, { n: pasDe(a), retard: 0 });
+      const g = { n: 1, retard: 0, fluide: fluide(a) };
+      g.n = pasDe(a, g);
+      gerees.set(a, g);
     }
     // Les animations retirées (classe enlevée, élément supprimé) sont oubliées ; la vitesse a pu changer (anneaux)
     for (const [a, g] of gerees) {
       if (a.playState === "idle" || !a.effect || !a.effect.target || !a.effect.target.isConnected) gerees.delete(a);
-      else g.n = pasDe(a);
+      else g.n = pasDe(a, g);
     }
   }
 
