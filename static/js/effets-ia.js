@@ -42,7 +42,9 @@
     ligne: "NEXUS // INITIALISATION DES SYSTÈMES…", sous: ["CAPTEURS", "INTERFACE", "LIAISON NEURONALE"] };
   const INTRUSION = { prise_ms: 2700, retour_ms: 2000 };
   const DEPLOIEMENT_MS = 1700;
-  const ONGLET = { cartes_max: 12, decodage_ms: 520, glitch_ms: 200 };   // changement d'onglet : déploiement, titres décodés
+  // changement d'onglet : titres décodés (+ bref glitch pour le style glitch). L'apparition des panneaux est en CSS
+  // (effets-ia.css : glissement sans fondu, voir « Apparition des panneaux »).
+  const ONGLET = { cartes_max: 12, decodage_ms: 520, glitch_ms: 200 };
   const CALQUE_ELEMENTS = 3;
   const BORD_ELEMENTS = 2;         // bords de chaque panneau (.card > .ia-bord > i × 2), habillés par le profil       // calque décoratif libre (.ia-calque > i × 3), habillé par le profil en CSS
   const ECRITURE_MS = 55;          // machine à écrire de la salutation (par lettre)
@@ -559,7 +561,7 @@
     deploieT = setTimeout(() => root.classList.remove("ia-deploie"), DEPLOIEMENT_MS + max * 70);
   }
 
-  // Changement d'onglet : holo → les panneaux se redéploient ; glitch → bref glitch. Les titres se décodent.
+  // Changement d'onglet : les titres se décodent ; style glitch : bref glitch.
   let ongletAvant = location.hash.split("/")[0];
   function changementOnglet() {
     const o = location.hash.split("/")[0];
@@ -572,8 +574,7 @@
       [...main.querySelectorAll(".card h2, .home-title, .section-title")].filter(e => e.getClientRects().length).slice(0, ONGLET.cartes_max)
         .forEach(h => noeudsTexte(h).slice(0, 1).forEach(n => corrompre(n, ONGLET.decodage_ms, "", true)));
       bords();
-      if (effets.style === "holo") deploiement(ONGLET.cartes_max);
-      else if (cfg.glitch) glitch({ duree: ONGLET.glitch_ms, effets: ["aberration", "tranches"], intensite: "faible", message: "" });
+      if (effets.style === "glitch" && cfg.glitch) glitch({ duree: ONGLET.glitch_ms, effets: ["aberration", "tranches"], intensite: "faible", message: "" });
     }, 30);
   }
   addEventListener("hashchange", changementOnglet);

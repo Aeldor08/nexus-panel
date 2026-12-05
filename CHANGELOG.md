@@ -8,6 +8,10 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Corrigé
+- **Changement d'onglet (JARVIS et ULTRON)** : plus d'écran noir furtif ni d'impression de rechargement. Les panneaux
+  glissent en place sans fondu, et JARVIS ne les redéploie plus un par un à chaque onglet
+
 ## [1.17.5] - 2026-12-05 - Des chiffres qui roulent et des données qui circulent
 
 ### Ajouté

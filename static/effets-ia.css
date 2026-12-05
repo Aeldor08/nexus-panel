@@ -72,6 +72,13 @@ html[data-ia] .ia-curseur {
 .ia-boot.pirate .ia-boot-ligne { animation: ia-tremble .09s steps(2) 6; text-shadow: -3px 0 var(--ia-a), 3px 0 var(--ia-c2); }
 @media (max-width: 700px) { .ia-boot-barres > div { grid-template-columns: 1fr; gap: 4px; } }
 
+/* ---------- Apparition des panneaux à chaque onglet ----------
+   Le panel fait apparaître les panneaux en fondu (theme.css, @keyframes boot). Les profils IA ont des panneaux en verre
+   flouté (backdrop-filter) : un fondu d'opacité dessus fait parfois clignoter l'écran en noir dans Chrome. Ici, simple
+   glissement (transform seul), sans fondu. */
+:where(html[data-ia]) main.tab:not([hidden]) .card { animation-name: ia-entree; }   /* (même poids que theme.css : un profil peut encore animer .card:hover) */
+@keyframes ia-entree { from { transform: translateY(8px); } to { transform: none; } }
+
 /* ---------- Panneaux qui se déploient un par un ---------- */
 html.ia-deploie main.tab:not([hidden]) .card {
   animation: ia-deploie .55s cubic-bezier(.2, .8, .2, 1) calc(var(--ia-i, 0) * 70ms) both;

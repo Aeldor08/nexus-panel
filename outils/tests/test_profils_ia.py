@@ -177,6 +177,14 @@ for mot, quoi in (
     ("glitch_ecart_ms", "glitch des chiffres espacé"),
 ):
     ok(mot in js, f"effets-ia.js : {quoi}")
+css_ia = (BASE / "static" / "effets-ia.css").read_text(encoding="utf-8")
+entree = css_ia.split("@keyframes ia-entree", 1)[1].split("\n", 1)[0] if "@keyframes ia-entree" in css_ia else ""
+ok(
+    "animation-name: ia-entree" in css_ia and "transform" in entree and "opacity" not in entree,
+    "changement d'onglet : panneaux en verre flouté sans fondu d'opacité (écran noir)",
+)
+onglet = js.split("function changementOnglet", 1)[1].split('addEventListener("hashchange"', 1)[0]
+ok("deploiement(" not in onglet, "changement d'onglet : les panneaux ne se redéploient pas")
 
 print(f"{passed} tests réussis, {failed} échec(s)")
 sys.exit(1 if failed else 0)
