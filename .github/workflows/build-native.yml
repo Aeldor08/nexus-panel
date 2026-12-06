@@ -124,5 +124,5 @@ jobs:
             $sha = (Get-Content "dist/$zip.sha256" -Raw).Split(" ")[0]
             $notes = "## Télécharger`n`n**[$zip](https://github.com/$repo/releases/download/$ptag/$zip)** — Windows 10/11 64 bits, aucune installation.`n`nDécompresse le ZIP où tu veux (clé USB comprise), lance NEXUS.exe. Toutes les données restent dans ce dossier.`nPour une installation classique avec raccourcis et mises à jour automatiques : [$setup](https://github.com/$repo/releases/tag/$tag).`n`nSHA256 : ``$sha``"
             $notes | Out-File notes-portable.md -Encoding utf8
-            gh release create $ptag "dist/$zip" "dist/$zip.sha256" --repo $repo --target $tag --title "NEXUS $ver — version portable Windows" --notes-file notes-portable.md --prerelease --latest=false
+            gh release create $ptag "dist/$zip" "dist/$zip.sha256" --repo $repo --target $env:GITHUB_SHA --title "NEXUS $ver — version portable Windows" --notes-file notes-portable.md --prerelease --latest=false
           } else { Write-Host "$ptag déjà publiée (outils/release.py) : rien à faire." }
