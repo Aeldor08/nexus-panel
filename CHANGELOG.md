@@ -8,6 +8,13 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Ajouté
+- **Tests du cœur du monitoring** : capteurs (`test_stats_capteurs.py` : températures LibreHardwareMonitor, cartes
+  AMD / Intel / NVIDIA, compteurs Windows, alertes, débits réseau, processus, disques, ventilateurs), réseau local
+  (`test_lan.py` : qualité de connexion, passerelle, table ARP, scan et liste des appareils) et bot Discord
+  (`test_bot.py` : réponses des commandes, alertes et retour à la normale, configuration, commandes réservées au
+  propriétaire). Sans matériel ni réseau ni Discord, lancés par la CI
+
 ## [1.18.4] - 2026-12-06 - Wakfu reconnu dans les statistiques
 
 ### Modifié
