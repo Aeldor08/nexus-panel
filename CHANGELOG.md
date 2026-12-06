@@ -15,6 +15,7 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 ### Corrigé
 - **Mises à jour en échec « code 5 »** : quand un fichier de NEXUS est encore utilisé, l'installeur réessaie
   deux fois au lieu d'abandonner. S'il échoue quand même, le message dit quel fichier et quel programme bloquent.
+- **Notes de version** : le gras et les noms de fichiers s'affichent correctement (plus de `**` visibles).
 
 ## [1.18.4] - 2026-12-06 - Wakfu reconnu dans les statistiques
 

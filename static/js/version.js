@@ -27,9 +27,10 @@
     return p ? `${esc(p.nom || p.id)}${p.version ? ` <small>v${esc(p.version)}</small>` : ""}` : "Défaut <small>(intégré)</small>";
   }
 
-  // Notes de release (Markdown simple de GitHub) : titres, puces, **gras**, `code` ; tout le reste est échappé
+  // **gras** et `code` du Markdown (notes de release, CHANGELOG) ; tout le reste est échappé
+  const inl = s => esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  // Notes de release (Markdown simple de GitHub) : titres, puces, gras, code
   function notesHtml(md) {
-    const inl = s => esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
     let html = "", liste = false;
     for (const brut of String(md || "").split(/\r?\n/)) {
       const l = brut.trim(), puce = /^[-*] /.test(l);
@@ -112,7 +113,7 @@
             <div class="ver-line"><b>v${esc(e.version)}</b> <span>${esc(e.title)}</span>
               <small>${dateFr(e.date)}</small>
               ${e.version === info.version ? `<em>version actuelle</em>` : ""}</div>
-            <ul>${e.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+            <ul>${e.items.map(x => `<li>${inl(x)}</li>`).join("")}</ul>
           </section>`).join("")}
         <div class="section-title">Sauvegardes de code</div>
         ${snaps.length ? snaps.slice(0, 8).map(s => `<div class="outage"><span>versions\\${esc(s.file)}</span>
