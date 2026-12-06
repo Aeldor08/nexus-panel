@@ -8,6 +8,16 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Ajouté
+- **Lanceur : Rockstar, FiveM, RedM et Ankama** : le Rockstar Games Launcher et ses jeux, FiveM, RedM, l'Ankama
+  Launcher et les jeux Ankama installés (Dofus, Wakfu…) apparaissent tout seuls, avec leur icône. Le mode jeu
+  reconnaît aussi les jeux Ankama
+
+### Corrigé
+- **Coupures Internet** : il fallait 3 s sans réponse en moins de 0,9 s ; maintenant, au moins 5 s sans aucune
+  réponse, confirmées par une connexion HTTPS. Une ligne seulement lente est notée « ligne saturée », à part. Le réveil
+  du PC après une veille ne compte plus
+
 ## [1.18.2] - 2026-12-05 - Les effets IA sur tous les claviers
 
 ### Ajouté

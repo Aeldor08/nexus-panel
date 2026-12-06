@@ -50,6 +50,8 @@
         <div class="card c-net" style="margin-top:18px">
           <h2>Coupures Internet</h2>
           <div id="o-list"></div>
+          <p class="hint">Coupure : Internet n'a plus répondu du tout pendant au moins 5 s (vérifié aussi par une connexion
+            HTTPS). Ligne saturée : Internet répondait, mais en plus de 0,9 s (téléchargement, mise à jour, stream…).</p>
         </div>
       </div>
     </section>`;
@@ -194,12 +196,17 @@
   }
 
   function renderOutages(d) {
-    $("o-list").innerHTML = d.outages.map(o => {
+    // coupures et saturations dans une seule liste, la plus récente en haut ; une saturation n'est pas une coupure
+    const liste = d.outages.map(o => ({ ...o, sat: false })).concat((d.saturations || []).map(o => ({ ...o, sat: true })))
+      .sort((a, b) => b.start - a.start).slice(0, 30);
+    $("o-list").innerHTML = liste.map(o => {
       const end = o.end ? new Date(o.end * 1000) : null;
       const dur = (o.end || Date.now() / 1000) - o.start;
-      return `<div class="outage"><span>${new Date(o.start * 1000).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "medium" })}</span>
-        <b class="${end ? "t-warn" : "t-hot"}">${end ? fmtDur(dur) : "EN COURS · " + fmtDur(dur)}</b></div>
-        ${o.box_ok ? "" : `<div class="muted" style="font-size:13px">la box ne répondait pas non plus</div>`}`;
+      const quoi = o.sat ? "Ligne saturée" : "Coupure";
+      return `<div class="outage"><span>${new Date(o.start * 1000).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "medium" })}
+        <small class="muted">· ${quoi}</small></span>
+        <b class="${o.sat ? "muted" : end ? "t-warn" : "t-hot"}">${end ? fmtDur(dur) : "EN COURS · " + fmtDur(dur)}</b></div>
+        ${o.sat || o.box_ok ? "" : `<div class="muted" style="font-size:13px">la box ne répondait pas non plus : problème côté PC ou réseau de la maison</div>`}`;
     }).join("") || `<div class="empty">Aucune coupure depuis le lancement du panel ✔</div>`;
   }
 

@@ -92,6 +92,7 @@
 .game .art { aspect-ratio: 460 / 215; width: 100%; display: block; object-fit: cover; background: var(--track); }
 .game .art.ph { display: grid; place-items: center; font-size: 37px; font-weight: 700; color: var(--cyan);
   letter-spacing: 4px; background: linear-gradient(135deg, #10101a, #1a1030); }
+.game .art.ph.ico img { width: 56px; height: 56px; image-rendering: auto; filter: drop-shadow(0 0 10px rgba(var(--neon-rgb), .35)); }
 .game .info { padding: 8px 10px; display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
 .game .info .n { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .game .info small { color: var(--muted); white-space: nowrap; }

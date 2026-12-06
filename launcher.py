@@ -1,4 +1,4 @@
-"""Lanceur : jeux Steam / Epic détectés automatiquement + applications ajoutées à la main."""
+"""Lanceur : jeux détectés automatiquement (Steam, Epic, Rockstar, FiveM / RedM, Ankama) + applications ajoutées à la main."""
 
 from __future__ import annotations
 
@@ -130,6 +130,159 @@ def epic_games() -> list[dict]:
     return games
 
 
+def _desinstallations() -> list[dict]:
+    """Programmes déclarés à Windows (Ajout/Suppression de programmes) : nom, dossier, icône, désinstalleur."""
+    out = []
+    for hive, chemin in (
+        (winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Uninstall"),
+        (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
+        (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"),
+    ):
+        try:
+            racine = winreg.OpenKey(hive, chemin)
+        except OSError:
+            continue
+        with racine:
+            for i in range(winreg.QueryInfoKey(racine)[0]):
+                try:
+                    with winreg.OpenKey(racine, winreg.EnumKey(racine, i)) as k:
+                        v = {}
+                        for nom in ("DisplayName", "InstallLocation", "DisplayIcon", "UninstallString"):
+                            try:
+                                v[nom] = str(winreg.QueryValueEx(k, nom)[0] or "")
+                            except OSError:
+                                v[nom] = ""
+                        if v["DisplayName"]:
+                            out.append(v)
+                except OSError:
+                    continue
+    return out
+
+
+def _exe_de(texte: str) -> Path | None:
+    """Chemin du .exe lu dans DisplayIcon ou UninstallString (guillemets, « ,0 » et arguments ignorés)."""
+    m = re.search(r'"?([a-z]:\\[^"]*?\.exe)', texte or "", re.I)
+    return Path(m.group(1)) if m else None
+
+
+def _jeu(ident: str, store_: str, nom: str, exe: Path) -> dict:
+    return {"id": ident, "kind": "game", "store": store_, "name": nom, "last_played": None, "size": None, "cover": None, "_target": str(exe), "_icon": str(exe)}
+
+
+# Clés « Rockstar Games » qui ne sont pas des jeux
+ROCKSTAR_PAS_JEUX = {"launcher", "rockstar games social club", "social club", "installguid", "rockstar games sdk"}
+# Exécutable à lancer quand Windows ne le dit pas (le jeu passe ensuite par le Rockstar Games Launcher)
+ROCKSTAR_EXES = ("RDR2.exe", "PlayGTAV.exe", "GTA5_Enhanced.exe", "GTA5.exe", "LaunchGTAIV.exe", "LANoire.exe", "Bully.exe", "MaxPayne3.exe")
+
+
+def rockstar_games(desinst: list[dict] | None = None) -> list[dict]:
+    """Rockstar Games Launcher (et ses jeux), d'après le registre de Windows."""
+    desinst = _desinstallations() if desinst is None else desinst
+    jeux = []
+    try:
+        racine = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Rockstar Games")
+    except OSError:
+        return jeux
+    with racine:
+        for i in range(winreg.QueryInfoKey(racine)[0]):
+            try:
+                titre = winreg.EnumKey(racine, i)
+                with winreg.OpenKey(racine, titre) as k:
+                    dossier = Path(str(winreg.QueryValueEx(k, "InstallFolder")[0] or ""))
+            except OSError:
+                continue
+            if not str(dossier) or not dossier.is_dir():
+                continue
+            if titre.lower() == "launcher":
+                exe = dossier / "Launcher.exe"
+                if exe.is_file():
+                    jeux.append(_jeu("rockstar:launcher", "Rockstar", "Rockstar Games Launcher", exe))
+                continue
+            if titre.lower() in ROCKSTAR_PAS_JEUX:
+                continue
+            exe = next(
+                (
+                    e
+                    for d in desinst
+                    if d["InstallLocation"].rstrip("\\").lower() == str(dossier).rstrip("\\").lower()
+                    for e in [_exe_de(d["DisplayIcon"])]
+                    if e and e.is_file() and e.parent == dossier
+                ),
+                None,
+            ) or next((dossier / n for n in ROCKSTAR_EXES if (dossier / n).is_file()), None)
+            if exe:
+                jeux.append(_jeu("rockstar:" + re.sub(r"[^a-z0-9]+", "-", titre.lower()).strip("-"), "Rockstar", titre, exe))
+    return jeux
+
+
+def cfx_games(desinst: list[dict] | None = None) -> list[dict]:
+    """FiveM (GTA V en ligne, serveurs RP) et RedM (Red Dead) : installés dans %LOCALAPPDATA% par défaut."""
+    desinst = _desinstallations() if desinst is None else desinst
+    la = os.environ.get("LOCALAPPDATA", "")
+    jeux = []
+    for nom in ("FiveM", "RedM"):
+        exe = Path(la) / nom / f"{nom}.exe"
+        if not exe.is_file():  # installé ailleurs : Windows connaît son dossier
+            d = next((d for d in desinst if d["DisplayName"].strip().lower() == nom.lower()), None)
+            exe = (Path(d["InstallLocation"]) / f"{nom}.exe") if d and d["InstallLocation"] else (_exe_de(d["DisplayIcon"]) if d else None)
+        if exe and Path(exe).is_file():
+            jeux.append(_jeu(f"cfx:{nom.lower()}", "Cfx.re", nom, Path(exe)))
+    return jeux
+
+
+ANKAMA_NOMS = {"dofus": "Dofus", "retro": "Dofus Retro", "wakfu": "Wakfu", "waven": "Waven", "krosmaga": "Krosmaga", "onemoregate": "One More Gate"}
+
+
+def ankama_games(desinst: list[dict] | None = None) -> list[dict]:
+    """Ankama Launcher et les jeux Ankama installés (lus dans ses fichiers : %APPDATA%\\zaap). Les jeux Ankama se
+    lancent depuis l'Ankama Launcher (connexion au compte) : leur tuile l'ouvre."""
+    desinst = _desinstallations() if desinst is None else desinst
+    d = next((d for d in desinst if d["DisplayName"].lower().startswith("ankama launcher")), None)
+    lanceur = None
+    if d:
+        for chemin in (
+            d["InstallLocation"],
+            str((_exe_de(d["UninstallString"]) or Path()).parent),
+            str(Path(d["DisplayIcon"]).parent) if d["DisplayIcon"] else "",
+        ):
+            if chemin and (Path(chemin) / "Ankama Launcher.exe").is_file():
+                lanceur = Path(chemin) / "Ankama Launcher.exe"
+                break
+    if not lanceur:
+        defaut = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "zaap" / "Ankama Launcher.exe"
+        lanceur = defaut if defaut.is_file() else None
+    if not lanceur:
+        return []
+    jeux = [_jeu("ankama:launcher", "Ankama", "Ankama Launcher", lanceur)]
+    depot = Path(os.environ.get("APPDATA", "")) / "zaap" / "repositories" / "production"
+    vus = set()
+    for rel in sorted(depot.glob("*/*/release.json")):
+        try:
+            m = json.loads(rel.read_text(encoding="utf-8", errors="replace"))
+        except (OSError, ValueError):
+            continue
+        lieu, uid, version = m.get("location"), str(m.get("gameUid") or ""), str(m.get("name") or "main")
+        if not lieu or not uid or not Path(str(lieu)).is_dir() or (uid, version) in vus:
+            continue
+        vus.add((uid, version))
+        nom = ANKAMA_NOMS.get(uid, str(m.get("gameName") or uid).title()) + ("" if version == "main" else f" ({version})")
+        jeu = _jeu(f"ankama:{uid}-{version}", "Ankama", nom, lanceur)
+        jeux.append(jeu)
+    return jeux
+
+
+def autres_jeux() -> list[dict]:
+    """Rockstar, FiveM / RedM, Ankama : une seule lecture des programmes installés pour les trois."""
+    desinst = _desinstallations()
+    jeux = []
+    for f in (rockstar_games, cfx_games, ankama_games):
+        try:
+            jeux += f(desinst)
+        except Exception:  # (registre ou fichiers illisibles : le reste du lanceur marche)
+            pass
+    return jeux
+
+
 def _default_apps() -> list[dict]:
     """Applications proposées au premier lancement, si elles sont installées."""
     la, ad = os.environ.get("LOCALAPPDATA", ""), os.environ.get("APPDATA", "")
@@ -242,7 +395,7 @@ class Launcher:
         with self._lock:
             if self._cache and time.time() - self._cache[0] < 60:
                 return self._cache[1]
-            games = steam_games() + epic_games()
+            games = steam_games() + epic_games() + autres_jeux()
             games.sort(key=lambda g: (g["last_played"] or 0, g["name"].lower()), reverse=True)
             self._cache = (time.time(), games)
             return games
@@ -251,7 +404,12 @@ class Launcher:
         cfg = self.config()
         hidden = set(cfg["hidden"])
         apps = [{"id": a["id"], "kind": "app", "name": a["name"], "target": a["target"], "icon": f"/api/launcher/icon/{a['id']}"} for a in cfg["apps"]]
-        games = [{k: v for k, v in g.items() if not k.startswith("_")} | {"hidden": g["id"] in hidden} for g in self._games()]
+        games = [
+            {k: v for k, v in g.items() if not k.startswith("_")}
+            | {"hidden": g["id"] in hidden}
+            | ({"icon": f"/api/launcher/icon/{g['id']}"} if g.get("_icon") else {})
+            for g in self._games()
+        ]
         return {"games": games, "apps": apps}
 
     def _find(self, item_id: str) -> tuple[str, list[str]] | None:
@@ -276,6 +434,9 @@ class Launcher:
 
     def icon(self, item_id: str) -> Path | None:
         """Icône d'une appli, extraite une fois de son .exe et mise en cache (PNG)."""
+        jeu = next((g for g in self._games() if g["id"] == item_id and g.get("_icon")), None)
+        if jeu:  # jeu détecté sans jaquette (Rockstar, FiveM, Ankama) : icône de son .exe
+            return exe_icon(jeu["_icon"])
         app = next((a for a in self.config()["apps"] if a["id"] == item_id), None)
         if not app:
             return None

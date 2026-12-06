@@ -29,6 +29,7 @@ GAME_DIRS = (
     "\\ubisoft game launcher\\games\\",
     "\\battle.net\\",
     "\\gog galaxy\\games\\",
+    "\\ankama\\",  # Dofus, Wakfu, Waven… (l'Ankama Launcher lui-même est écarté : « launcher » dans son nom)
 )
 # Exécutables de jeux connus, utiles quand le chemin est illisible (anti-triche)
 GAME_NAMES = re.compile(

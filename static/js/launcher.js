@@ -1,5 +1,5 @@
 "use strict";
-// ===== Onglet Lanceur : jeux Steam / Epic + applications =====
+// ===== Onglet Lanceur : jeux Steam / Epic / Rockstar / FiveM / RedM / Ankama + applications =====
 (() => {
   const root = $("tab-lanceur");
   root.innerHTML = `
@@ -43,11 +43,13 @@
     $("l-games").innerHTML = games.map(g => `
       <div class="game${g.hidden ? " hidden-game" : ""}" role="button" tabindex="0" data-id="${esc(g.id)}" title="Lancer ${esc(g.name)}">
         <button class="tile-x" data-hide="${esc(g.id)}" data-state="${g.hidden ? "0" : "1"}" title="${g.hidden ? "Réafficher" : "Masquer ce jeu"}">${g.hidden ? "↺" : "✕"}</button>
-        ${g.cover ? `<img class="art" src="${g.cover}" alt="" loading="lazy">` : `<div class="art ph">${esc(initials(g.name))}</div>`}
+        ${g.cover ? `<img class="art" src="${g.cover}" alt="" loading="lazy">`
+          : g.icon ? `<div class="art ph ico"><img src="${g.icon}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc(initials(g.name))}'))"></div>`
+          : `<div class="art ph">${esc(initials(g.name))}</div>`}
         <span class="play" aria-hidden="true">▶</span>
         <div class="info"><span class="n">${esc(g.name)}</span>
           <small>${esc(g.store)}${g.last_played ? " · " + fmtAgo(g.last_played) : ""}</small></div>
-      </div>`).join("") || `<div class="empty">${q ? "Aucun jeu ne correspond" : "Aucun jeu Steam ou Epic détecté"}</div>`;
+      </div>`).join("") || `<div class="empty">${q ? "Aucun jeu ne correspond" : "Aucun jeu détecté (Steam, Epic, Rockstar, FiveM, RedM, Ankama)"}</div>`;
     const apps = data.apps.filter(a => !q || a.name.toLowerCase().includes(q));
     $("l-apps").innerHTML = apps.map(a => `
       <div class="app" role="button" tabindex="0" data-id="${esc(a.id)}" title="${esc(a.target)}">

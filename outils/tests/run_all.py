@@ -23,6 +23,8 @@ TESTS = [
     ("test_portable.py", [str(BASE)]),
     ("test_media.py", []),
     ("test_stats_doublon.py", []),
+    ("test_coupures.py", []),
+    ("test_lanceur_jeux.py", []),
     ("test_audio.py", [str(BASE)]),
     ("test_audio_api.py", [str(BASE)]),
     ("test_modejeu.py", [str(BASE)]),

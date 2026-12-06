@@ -107,19 +107,44 @@ def default_gateway() -> str | None:
 # --------------------------------------------------------------------------- #
 HISTORY = 300  # 5 minutes à 1 mesure/s
 STATS_WINDOW = 60  # statistiques sur la dernière minute
-OUTAGE_MIN = 3  # coupure si 3 s consécutives sans réponse d'Internet
+# Une « coupure », c'est Internet qui ne répond plus du tout, pas une ligne lente. Avant, une réponse au-delà de
+# 0,9 s comptait comme « pas de réponse » et 3 s suffisaient : un téléchargement qui sature la ligne, une box qui
+# fait passer les pings après le reste ou une sortie de veille remplissaient la liste de fausses coupures.
+PING_TIMEOUT_MS = 2000  # une réponse jusqu'à 2 s est une réponse (lente)
+LENT_MS = 900  # au-delà : ligne saturée, notée à part
+COUPURE_S = 5  # coupure : au moins 5 s sans AUCUNE réponse de Cloudflare ni de Google…
+SATURE_S = 5  # ligne saturée : au moins 5 s de réponses toutes lentes
+VEILLE_S = 5  # …une mesure qui arrive plus de 5 s après la précédente : PC en veille (ou figé)
+GRACE_REVEIL_S = 30  # après une sortie de veille, le temps que la carte réseau se reconnecte
+
+
+def internet_joignable(timeout: float = 2.0) -> bool:
+    """Seconde méthode, avant de noter une coupure : une connexion HTTPS (TCP 443) vers Cloudflare ou Google.
+    Si elle passe, Internet marche (pings bloqués ou retardés par la box) : ce n'est pas une coupure."""
+    for ip in ("1.1.1.1", "8.8.8.8"):
+        try:
+            with socket.create_connection((ip, 443), timeout=timeout):
+                return True
+        except OSError:
+            pass
+    return False
 
 
 class PingMonitor:
-    def __init__(self) -> None:
+    def __init__(self, demarrer: bool = True, joignable=internet_joignable) -> None:
         self._lock = threading.Lock()
-        self.gateway = default_gateway()
+        self._joignable = joignable
+        self.gateway = default_gateway() if demarrer else None
         self.targets = [("gateway", "Box / routeur", self.gateway), ("cloudflare", "Cloudflare", "1.1.1.1"), ("google", "Google", "8.8.8.8")]
         self.hist = {k: deque(maxlen=HISTORY) for k, _, _ in self.targets}
-        self.outages: deque = deque(maxlen=30)
-        self._down_since = None
-        self._down_count = 0
-        threading.Thread(target=self._loop, daemon=True).start()
+        self.outages: deque = deque(maxlen=30)  # coupures (Internet muet)
+        self.saturations: deque = deque(maxlen=30)  # ligne saturée (réponses lentes), à part
+        self._muet_depuis = None  # début de la série de mesures sans réponse
+        self._lent_depuis = None  # début de la série de réponses lentes
+        self._derniere = None  # heure de la mesure précédente (sortie de veille)
+        self._grace_jusqu = 0.0
+        if demarrer:
+            threading.Thread(target=self._loop, daemon=True).start()
 
     def _loop(self) -> None:
         pool = ThreadPoolExecutor(max_workers=len(self.targets))
@@ -131,25 +156,56 @@ class PingMonitor:
                 self.targets[0] = ("gateway", "Box / routeur", self.gateway)
                 last_gw = time.time()
             try:
-                futs = {k: pool.submit(ping, ip, 900) if ip else None for k, _, ip in self.targets}
+                futs = {k: pool.submit(ping, ip, PING_TIMEOUT_MS) if ip else None for k, _, ip in self.targets}
             except RuntimeError:  # arrêt de Python en cours
                 return
             res = {k: (f.result() if f else None) for k, f in futs.items()}
-            with self._lock:
-                for k, v in res.items():
-                    self.hist[k].append(v)
-                internet_down = res["cloudflare"] is None and res["google"] is None
-                if internet_down:
-                    self._down_count += 1
-                    if self._down_count == 1:
-                        self._down_since = t0
-                    if self._down_count == OUTAGE_MIN:
-                        self.outages.appendleft({"start": self._down_since, "end": None, "box_ok": res["gateway"] is not None})
-                else:
-                    if self._down_count >= OUTAGE_MIN and self.outages and self.outages[0]["end"] is None:
-                        self.outages[0]["end"] = t0
-                    self._down_count = 0
+            self.noter(t0, res)
             time.sleep(max(0.05, 1 - (time.time() - t0)))
+
+    @staticmethod
+    def _fermer(liste: deque, t: float) -> None:
+        if liste and liste[0]["end"] is None:
+            liste[0]["end"] = t
+
+    def noter(self, t0: float, res: dict, maintenant=time.time) -> None:
+        """Une mesure (ms par cible, None = pas de réponse) : historique, coupures et saturations."""
+        net = [res.get("cloudflare"), res.get("google")]
+        muet = all(v is None for v in net)
+        lent = not muet and all(v is None or v > LENT_MS for v in net)
+        verifier = False
+        with self._lock:
+            for k, v in res.items():
+                self.hist[k].append(v)
+            if self._derniere is not None and t0 - self._derniere > VEILLE_S:
+                # mesures interrompues (veille, PC figé) : rien n'est compté pendant le réveil du réseau
+                self._fermer(self.outages, self._derniere)
+                self._fermer(self.saturations, self._derniere)
+                self._muet_depuis = self._lent_depuis = None
+                self._grace_jusqu = t0 + GRACE_REVEIL_S
+            if lent:
+                self._lent_depuis = self._lent_depuis or t0
+                if t0 - self._lent_depuis >= SATURE_S and not (self.saturations and self.saturations[0]["end"] is None):
+                    self.saturations.appendleft({"start": self._lent_depuis, "end": None, "box_ok": True})
+            else:
+                self._lent_depuis = None
+                self._fermer(self.saturations, t0)
+            if muet and t0 >= self._grace_jusqu:
+                self._muet_depuis = self._muet_depuis or t0
+                en_cours = self.outages and self.outages[0]["end"] is None
+                verifier = t0 - self._muet_depuis >= COUPURE_S and not en_cours
+            else:
+                self._muet_depuis = None
+                self._fermer(self.outages, t0)
+        if verifier:  # (hors verrou : jusqu'à 4 s si Internet est vraiment coupé)
+            coupe = not self._joignable()
+            with self._lock:
+                if self._muet_depuis is not None:
+                    if coupe:
+                        self.outages.appendleft({"start": self._muet_depuis, "end": None, "box_ok": res.get("gateway") is not None})
+                    else:
+                        self._muet_depuis = t0  # pings bloqués, Internet répond : nouvelle vérification dans 5 s
+        self._derniere = maintenant()
 
     @staticmethod
     def _stats(values: list) -> dict:
@@ -172,7 +228,9 @@ class PingMonitor:
                 values = list(self.hist[key])
                 targets.append({"key": key, "label": label, "ip": ip, "history": values, **self._stats(values[-STATS_WINDOW:])})
             outages = list(self.outages)
-            down = self._down_count >= OUTAGE_MIN
+            saturations = list(self.saturations)
+            down = bool(self.outages and self.outages[0]["end"] is None)
+            sature = bool(self.saturations and self.saturations[0]["end"] is None)
         net = [t for t in targets if t["key"] != "gateway"]
         avg = [t["avg"] for t in net if t["avg"] is not None]
         jit = [t["jitter"] for t in net if t["jitter"] is not None]
@@ -180,7 +238,9 @@ class PingMonitor:
         return {
             "targets": targets,
             "outages": outages,
+            "saturations": saturations,
             "internet_down": down,
+            "ligne_saturee": sature,
             "quality": _quality(min(avg) if avg else None, min(jit) if jit else None, min(loss) if loss else None, down),
         }
 
