@@ -327,6 +327,7 @@ ok(not e["configure"], "identifiant effacé")
 # =========================================================================== garde PC
 src = (BASE / "app.py").read_text(encoding="utf-8")
 ok('"/api/agenda/google", "/api/spotify/reglages")' in src, "réglages Spotify réservés au PC (garde réseau)")
+src = (BASE / "routes" / "spotify.py").read_text(encoding="utf-8")
 ok('enregistrer_client, text_field(body, "client_id", 64, required=False)' in src, "bouton Effacer : identifiant vide accepté par la route")
 
 SRV.shutdown()

@@ -757,7 +757,8 @@ cartes postales, fiches « Le savais-tu ? »).
 | `configurer.bat` / `configurer.py` | Assistant de configuration (crée `config.json`) |
 | `preparer_partage.bat` / `outils\preparer_partage.py` | Prépare une copie propre à partager |
 | `restaurer_version.bat` | Revient à une version précédente (sauvegardes dans `versions\`) |
-| `app.py` | Serveur web (FastAPI) : routes, sécurité réseau, démarrage du bot |
+| `app.py` | Serveur web (FastAPI) : application, services partagés, sécurité réseau, démarrage du bot |
+| `routes\` | Routes du serveur, un module par fonctionnalité (`agenda.py`, `souvenirs.py`, `telephone.py`, `maj.py`…), branchées par `app.py` |
 | `stats.py` | Capteurs : CPU, RAM, disques, GPU, températures, ventilateurs, réseau, processus |
 | `bot.py`, `deck.py`, `config.py` | Bot Discord, stream deck, lecture de la configuration |
 | `audio.py`, `media.py`, `launcher.py`, `lan.py`, `gamemode.py`, `remote.py`, `store.py`, `version.py` | Son, lecture en cours, lanceur, réseau, mode jeu, accès téléphone, stockage, versions |

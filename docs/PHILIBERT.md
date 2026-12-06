@@ -19,7 +19,7 @@ Deux principes guident toutes les règles :
 |---|---|
 | `docs/PHILIBERT-REGLES.md` | Toutes les règles chiffrées, pour l'administrateur (jauges par heure, chaleur selon la météo, soleil ou lampe, soins, jeux) |
 | `philibert.py` | Moteur du jeu : temps qui passe, jauges, santé, vétérinaire, évolution, boutique, mini-jeux, succès. Aucune dépendance au reste de NEXUS (horloge et notifications injectables) |
-| `app.py` | Routes `/api/philibert…` (minces : tout est calculé par le moteur) |
+| `routes\philibert.py` | Routes `/api/philibert…` (minces : tout est calculé par le moteur) |
 | `data/philibert.json` | État de Philibert (sur ce PC uniquement, hors Git, listé dans `NE_PAS_PARTAGER.md`) |
 | `static/js/philibert.js` | Philibert qui se promène en haut de la page + sa bulle |
 | `static/js/philibert-dessin.js` | Le dessin SVG de Philibert (stade, variante, humeur, accessoires, pose), d'après l'anatomie de l'iguane vert |

@@ -44,7 +44,7 @@ ROOT_FILES = [
     "ruff.toml",
     "requirements-dev.txt",
 ]
-TREES = ["static", "outils", "profils", "docs"]
+TREES = ["routes", "static", "outils", "profils", "docs"]
 EXTRA = ["actions/exemple.bat"]
 
 # Jamais copiés, même s'ils correspondent à la liste autorisée

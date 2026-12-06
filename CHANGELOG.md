@@ -8,6 +8,11 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Modifié
+- **Serveur rangé par fonctionnalité** : les routes de `app.py` sont maintenant dans le dossier `routes\` (un module
+  par fonctionnalité : agenda, souvenirs, journal, téléphone, mises à jour…). Aucun changement visible : mêmes
+  adresses, mêmes réponses, même sécurité
+
 ### Corrigé
 - **Heure du sommaire** : elle ne saute plus sous la salutation par moments (« Bonsoir, monsieur » + secondes
   qui défilent). Elle reste à droite ; sur un téléphone ou une fenêtre étroite, elle est toujours dessous
