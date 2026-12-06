@@ -8,6 +8,10 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Corrigé
+- **Heure du sommaire** : elle ne saute plus sous la salutation par moments (« Bonsoir, monsieur » + secondes
+  qui défilent). Elle reste à droite ; sur un téléphone ou une fenêtre étroite, elle est toujours dessous
+
 ## [1.18.3] - 2026-12-06 - Rockstar, FiveM, RedM et Ankama dans le lanceur
 
 ### Ajouté

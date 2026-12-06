@@ -337,6 +337,8 @@ _fps60 = (BASE / "static" / "js" / "fps60.js").read_text(encoding="utf-8")
 ok("CADENCES" in _fps60 and "retard" in _fps60, "fps60 : cadence adaptative des animations lentes")
 _themes = (BASE / "static" / "theme.css").read_text(encoding="utf-8") + (BASE / "profils" / "jarvis" / "style.css").read_text(encoding="utf-8")
 ok(_themes.count("will-change: transform") >= 8, "anneaux et balayages en boucle sur leur propre calque")
+_hero = (BASE / "static" / "theme.css").read_text(encoding="utf-8").split(".home-hero {", 1)[1].split("}", 1)[0]
+ok("display: grid" in _hero and "flex-wrap" not in _hero, "sommaire : l'heure reste à droite de la salutation (plus de saut de ligne)")
 
 print(f"{passed} tests réussis, {failed} échec(s)")
 sys.exit(1 if failed else 0)

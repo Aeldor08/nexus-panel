@@ -344,9 +344,15 @@ h1 .home-link:hover span { filter: brightness(1.3); }
 .nav-back { margin-right: 6px; border-color: var(--yellow); color: var(--yellow); background: rgba(var(--yel-rgb), .06); }
 .nav-back:hover:not(:disabled) { background: var(--yellow); color: var(--bg); box-shadow: 0 0 16px rgba(var(--yel-rgb), .6); }
 .nav-back[hidden] { display: none; }
-.home-hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin: 4px 0 18px; }
-.home-hello { font-family: var(--display); font-size: 44px; letter-spacing: 4px; text-transform: uppercase;
-  text-shadow: var(--aberr), 0 0 18px rgba(var(--mag-rgb), .4); }
+/* Salutation à gauche, heure TOUJOURS à droite : en flex avec retour à la ligne, une salutation longue (« Bonsoir,
+   monsieur ») faisait passer l'heure dessous puis la remontait dès que sa largeur bougeait d'un pixel (secondes,
+   brouillage des profils IA). La salutation rétrécit (taille fluide, puis « … ») ; empilées seulement sur un téléphone. */
+.home-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 20px; margin: 4px 0 18px; }
+.home-hero > :first-child { min-width: 0; }
+.home-hello { font-family: var(--display); font-size: clamp(28px, 3.1vw, 44px); letter-spacing: 4px; text-transform: uppercase;
+  text-shadow: var(--aberr), 0 0 18px rgba(var(--mag-rgb), .4);
+  white-space: nowrap; overflow: clip; overflow-clip-margin: 24px; text-overflow: ellipsis; }
+@media (max-width: 760px) { .home-hero { grid-template-columns: minmax(0, 1fr); } .home-hello { white-space: normal; } }
 .home-date { color: var(--muted); letter-spacing: 2px; text-transform: capitalize; font-size: 16px; }
 .home-time { font-family: var(--display); font-size: 64px; line-height: 1; color: var(--cyan); text-shadow: var(--aberr), 0 0 20px rgba(var(--neon-rgb), .5); }
 .home-time small { font-size: 28px; color: var(--muted); text-shadow: none; }
