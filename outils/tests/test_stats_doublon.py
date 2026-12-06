@@ -61,14 +61,14 @@ ok(r == ["Valorant"], f"jeu de jeux.json sans mode jeu : compté ({r})")
 r = mesure(["explorer.exe"], None)
 ok(r == [], f"aucun jeu : rien ({r})")
 # Java fait tourner Minecraft ET Wakfu : le nom « javaw.exe » ne suffit pas (Wakfu était compté comme Minecraft)
-wakfu = P("javaw.exe", r"C:\Users\a\AppData\Local\Ankama\Wakfu\jre\bin\javaw.exe", ["javaw.exe", "-jar", "lib\\wakfu-client.jar"])
+wakfu = P("javaw.exe", r"D:\Jeux\Ankama\Wakfu\jre\bin\javaw.exe", ["javaw.exe", "-jar", "lib\\wakfu-client.jar"])
 r = mesure([wakfu, "explorer.exe"], "javaw.exe", premier_plan="javaw.exe")
 ok(r == ["Wakfu"], f"Wakfu (Java) compté comme Wakfu, pas Minecraft ({r})")
 ok(mesure.premier_plan_jeu, "Wakfu au premier plan : compté comme jeu")
 mc = P(
     "javaw.exe",
     r"C:\Program Files\Java\bin\javaw.exe",
-    ["javaw.exe", "-Djava.library.path=C:\\Users\\a\\AppData\\Roaming\\.minecraft\\natives", "net.minecraft.client.main.Main"],
+    ["javaw.exe", "-Djava.library.path=D:\\Jeux\\.minecraft\\natives", "net.minecraft.client.main.Main"],
 )
 r = mesure([mc], None)
 ok(r == ["Minecraft (Java)"], f"Minecraft Java toujours reconnu ({r})")
