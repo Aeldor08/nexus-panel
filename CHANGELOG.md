@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.18.4] - 2026-12-06 - Wakfu reconnu dans les statistiques
+
 ### Modifié
 - **Serveur rangé par fonctionnalité** : les routes de `app.py` sont maintenant dans le dossier `routes\` (un module
   par fonctionnalité : agenda, souvenirs, journal, téléphone, mises à jour…). Aucun changement visible : mêmes
