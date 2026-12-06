@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.18.3] - 2026-12-06 - Rockstar, FiveM, RedM et Ankama dans le lanceur
+
 ### Ajouté
 - **Lanceur : Rockstar, FiveM, RedM et Ankama** : le Rockstar Games Launcher et ses jeux, FiveM, RedM, l'Ankama
   Launcher et les jeux Ankama installés (Dofus, Wakfu…) apparaissent tout seuls, avec leur icône. Le mode jeu
