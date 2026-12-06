@@ -14,6 +14,9 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
   adresses, mêmes réponses, même sécurité
 
 ### Corrigé
+- **Statistiques : Wakfu n'est plus compté comme Minecraft**. Les deux tournent sous Java (`javaw.exe`) ;
+  NEXUS regarde maintenant le dossier et la ligne de commande du processus Java pour savoir lequel tourne. Une
+  autre appli Java n'est plus comptée comme du Minecraft
 - **Heure du sommaire** : elle ne saute plus sous la salutation par moments (« Bonsoir, monsieur » + secondes
   qui défilent). Elle reste à droite ; sur un téléphone ou une fenêtre étroite, elle est toujours dessous
 

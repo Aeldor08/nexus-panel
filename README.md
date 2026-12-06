@@ -458,6 +458,9 @@ navigation, de frappe ni de contenu d'écran.
 - Catégories : `jeu`, `musique`, `video`, `navigation`, `travail`, `autre`.
 - Les changements sont pris en compte dans la minute, sans relancer NEXUS.
 - Les jeux reconnus par le mode jeu sont comptés même s'ils ne sont pas dans la liste.
+- **Jeux Java** (`java.exe` / `javaw.exe`) : le nom du processus ne dit pas quel jeu tourne. NEXUS regarde
+  son dossier et sa ligne de commande (sans les enregistrer) : **Wakfu** et **Minecraft** sont reconnus ; une
+  autre appli Java n'est pas comptée comme un jeu.
 - Comment chaque catégorie est comptée :
   - **jeu :** tant qu'il tourne ;
   - **musique et vidéo :** seulement quand Windows indique qu'une lecture est en cours ;

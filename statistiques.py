@@ -60,6 +60,11 @@ TICK = 10.0  # secondes entre deux mesures
 IDLE_AFTER = 120  # inactif après 2 min sans clavier ni souris
 SESSION_GAP = 15 * 60  # une absence de plus de 15 min (ou PC éteint) commence une nouvelle session
 DEFAULT_RETENTION = 365  # jours conservés par défaut
+# Java (java.exe / javaw.exe) fait tourner plusieurs jeux : Minecraft, mais aussi Wakfu (Ankama). Le nom du
+# processus ne suffit donc pas : on regarde le chemin de l'exécutable et la ligne de commande (jamais enregistrés,
+# seulement comparés à ces mots-clés). Le premier mot trouvé donne le jeu ; aucun mot trouvé : pas un jeu connu.
+JAVA_EXES = ("java.exe", "javaw.exe")
+JAVA_JEUX = (("wakfu", "Wakfu"), ("minecraft", "Minecraft (Java)"))
 
 
 # --------------------------------------------------------------------------- #
@@ -112,6 +117,7 @@ class Tracker:
         self.gpu_load = gpu_load or (lambda: None)  # charge GPU en % (stats.py)
         self.status = {"etat": "arrete", "erreur": None, "derniere_mesure": None}
         self._map, self._map_mtime, self._map_checked = {}, None, 0.0
+        self._java: dict[int, tuple[float, str | None]] = {}  # pid -> (création, jeu Java reconnu)
         self._last_tick = None
         self._lock = threading.Lock()
         self._stop = threading.Event()
@@ -151,10 +157,18 @@ class Tracker:
         """Ce qui se passe maintenant (sans rien enregistrer) : utile aussi pour les tests."""
         mp = self.mapping()
         running = set()
+        java_jeux: set[str] = set()  # jeux Java reconnus (Wakfu, Minecraft…) : java.exe seul ne dit pas lequel
+        java_vus = set()
         for p in psutil.process_iter(["name"]):
             n = (p.info.get("name") or "").lower()
-            if n:
+            if n in JAVA_EXES:
+                pid, jeu = self._jeu_java(p)
+                java_vus.add(pid)
+                if jeu:
+                    java_jeux.add(jeu)
+            elif n:
                 running.add(n)
+        self._java = {pid: v for pid, v in self._java.items() if pid in java_vus}
         fg = foreground_process()
         idle = idle_seconds()
         apps: dict[tuple[str, str], bool] = {}  # (nom, catégorie) -> compté
@@ -163,13 +177,18 @@ class Tracker:
             m = mp.get(proc)
             if m and m["categorie"] == "jeu":
                 apps[(m["nom"], "jeu")] = True
+        for jeu in java_jeux:
+            apps[(self._nom_java(jeu, mp), "jeu")] = True
         g = (self.game_state() or {}).get("game")
         # jeu reconnu par le mode jeu, absent de jeux.json : compté sous son nom de processus — SAUF si un jeu de
         # jeux.json tourne déjà (ex. Valorant : le mode jeu voit « VALORANT.exe », jeux.json compte
         # « valorant-win64-shipping.exe » : c'est le même jeu, il ne doit pas être compté deux fois)
-        if g and not mp.get(g.lower()) and not any(c == "jeu" for (_, c) in apps):
+        if g and not mp.get(g.lower()) and g.lower() not in JAVA_EXES and not any(c == "jeu" for (_, c) in apps):
             apps[(g.rsplit(".", 1)[0], "jeu")] = True
-        fg_is_game = bool(fg and ((mp.get(fg) or {}).get("categorie") == "jeu" or (g and fg == g.lower())))
+        if fg in JAVA_EXES:  # Java au premier plan : un jeu seulement si un jeu Java a été reconnu
+            fg_is_game = bool(java_jeux)
+        else:
+            fg_is_game = bool(fg and ((mp.get(fg) or {}).get("categorie") == "jeu" or (g and fg == g.lower())))
         active = idle < IDLE_AFTER or fg_is_game
         # musique / vidéo : lecture en cours d'après Windows
         playing = [s for s in (self.media_state() or {}).get("sessions", []) if s.get("status") == "playing"]
@@ -208,6 +227,38 @@ class Tracker:
             apps = {k: v for k, v in apps.items() if k[1] != "travail"}
             apps[(FOCUS_NOM, "travail")] = True
         return {"actif": active, "inactif_depuis": idle, "premier_plan_jeu": fg_is_game, "applis": [{"nom": n, "categorie": c} for (n, c) in apps]}
+
+    def _jeu_java(self, p) -> tuple[int, str | None]:
+        """Quel jeu fait tourner ce java.exe / javaw.exe ? (mémorisé par processus : sa ligne de commande ne change pas)"""
+        pid = getattr(p, "pid", id(p))
+        try:
+            cree = p.create_time()
+        except (psutil.Error, OSError, AttributeError):
+            cree = 0.0
+        connu = self._java.get(pid)
+        if connu and connu[0] == cree:
+            return pid, connu[1]
+        texte = ""
+        for lire in ("exe", "cmdline", "cwd"):
+            try:
+                v = getattr(p, lire)()
+                texte += " " + (" ".join(v) if isinstance(v, list) else str(v or ""))
+            except (psutil.Error, OSError, AttributeError):
+                pass
+        texte = texte.lower()
+        jeu = next((nom for mot, nom in JAVA_JEUX if mot in texte), None)
+        self._java[pid] = (cree, jeu)
+        return pid, jeu
+
+    @staticmethod
+    def _nom_java(jeu: str, mp: dict) -> str:
+        """Nom affiché d'un jeu Java : celui de jeux.json s'il le nomme (ex. « javaw.exe » : « Minecraft (Java) »)."""
+        mot = next(m for m, nom in JAVA_JEUX if nom == jeu)
+        for exe in JAVA_EXES:
+            m = mp.get(exe)
+            if m and mot in m["nom"].lower():
+                return m["nom"]
+        return jeu
 
     def tick(self, now: float | None = None, sample: dict | None = None) -> None:
         if db.get_setting("stats_pause", False):
