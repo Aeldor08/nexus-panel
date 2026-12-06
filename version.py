@@ -16,6 +16,7 @@ VERSIONS_DIR = paths.VERSIONS_DIR
 # (config.json et deck.json, personnels, ne sont jamais inclus : seuls les modèles *.example.json le sont)
 CODE_GLOBS = [
     "*.py",
+    "routes/*.py",
     "*.bat",
     "*.spec",
     "*.iss",
