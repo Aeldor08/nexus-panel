@@ -88,6 +88,15 @@ deck = deck_mod.Deck(executor=(lambda b: f"(simulation) {b['type']}") if os.envi
 discord_bot = bot_mod.DiscordBot(sensors, deck)  # démarré dans start_services()
 profile_lib = profiles_mod.ProfileLibrary()
 
+# NEXUS de test (outils/nexus_test.py) : badge « TEST » sur la page (routes/base.py), pour ne jamais le confondre
+# avec le vrai
+COPIE_TEST = os.environ.get("NEXUS_COPIE_TEST") == "1"
+BADGE_TEST = (
+    '<div role="status" aria-label="NEXUS de test" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;'
+    "padding:3px 10px;border-radius:6px;background:#ffd400;color:#000;font:700 12px/1.4 system-ui,sans-serif;"
+    'letter-spacing:2px;pointer-events:none">TEST</div>'
+)
+
 # Notifications : le lanceur natif installe un notifier Windows (toast) ; en navigateur,
 # NATIVE_NOTIFIER reste vide et ce sont les notifications du navigateur qui prennent le relais.
 NATIVE_NOTIFIER = None

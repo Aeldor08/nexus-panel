@@ -74,10 +74,10 @@ function Move-Verrouilles([string]$Dossier) {
     $fichiers = @(Get-ChildItem -LiteralPath $Dossier -File -Recurse -Force -ErrorAction SilentlyContinue |
                   Where-Object { $_.Name -notlike "*.verrouille-*" })
     foreach ($f in $fichiers) {
+        # Fichier impossible à ouvrir en écriture exclusive (DLL chargée, accès refusé…) : mis de côté par précaution.
         $libre = $true
         try { $h = [System.IO.File]::Open($f.FullName, 'Open', 'ReadWrite', 'None'); $h.Close() }
-        catch [System.IO.IOException] { $libre = $false }
-        catch { }
+        catch { $libre = $false }
         if (-not $libre) {
             try {
                 Rename-Item -LiteralPath $f.FullName -NewName ($f.Name + $suffixe) -ErrorAction Stop
@@ -220,15 +220,64 @@ function Clear-Travail {
     }
 }
 
+function Get-FichierBloque([string]$Journal) {
+    # Journal Inno : « Dest filename: … » puis « DeleteFile … in use » pour le fichier qui n'a pas pu être remplacé.
+    if (-not $Journal -or -not (Test-Path -LiteralPath $Journal)) { return "" }
+    $dernier = ""
+    foreach ($l in Get-Content -LiteralPath $Journal -ErrorAction SilentlyContinue) {
+        if ($l -match 'Dest filename:\s*(.+)$') { $dernier = $Matches[1].Trim() }
+        elseif ($dernier -and $l -match 'DeleteFile|MoveFile|in use') { return $dernier }
+    }
+    return ""
+}
+
+function Get-Bloqueurs {
+    # Programmes (autres que ce script) qui ont chargé un fichier du dossier de NEXUS : nommés dans le journal
+    # et dans le message d'échec, pour savoir lequel fermer.
+    $racine = ([string]$j.app_dir).TrimEnd('\') + '\'
+    $noms = @()
+    foreach ($p in @(Get-Process -ErrorAction SilentlyContinue)) {
+        if ($p.Id -eq $PID) { continue }
+        try {
+            $m = @($p.Modules | Where-Object { $_.FileName -and $_.FileName.StartsWith($racine, [System.StringComparison]::OrdinalIgnoreCase) })
+        } catch { continue }
+        if ($m.Count -gt 0) { $noms += "$($p.ProcessName).exe" }
+    }
+    @($noms | Select-Object -Unique)
+}
+
 function Install-NouvelleVersion {
-    $ligne = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /DIR="' +
-             [string]$j.app_dir + '" /LOG="' + [string]$j.installer_log + '"'
-    Move-Verrouilles (Join-Path $j.app_dir "_internal")
-    Write-Log "Installeur : $($j.installer)"
-    $p = Start-Process -FilePath $j.installer -ArgumentList $ligne -Wait -PassThru
-    Write-Log "Installeur terminé, code $($p.ExitCode)"
-    if ($p.ExitCode -notin @(0, 3010)) {
-        throw "l'installeur a échoué (code $($p.ExitCode))"
+    # Code 5 : un fichier de l'ancienne version n'a pas pu être remplacé (encore ouvert par un programme, ou tout
+    # juste libéré : antivirus, fin de NEXUS). Souvent passager : on met de côté ce qui est verrouillé et on réessaie.
+    $pauses = @(0, 5, 15)
+    $code = -1
+    $detail = ""
+    for ($essai = 1; $essai -le $pauses.Count; $essai++) {
+        if ($pauses[$essai - 1] -gt 0) {
+            Write-Log "Nouvel essai dans $($pauses[$essai - 1]) s"
+            Start-Sleep -Seconds $pauses[$essai - 1]
+            Stop-Nexus
+        }
+        $journal = [string]$j.installer_log
+        if ($essai -gt 1) { $journal = $journal -replace '\.log$', "-essai$essai.log" }
+        $ligne = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /DIR="' +
+                 [string]$j.app_dir + '" /LOG="' + $journal + '"'
+        Move-Verrouilles (Join-Path $j.app_dir "_internal")
+        Write-Log "Installeur (essai $essai) : $($j.installer)"
+        $p = Start-Process -FilePath $j.installer -ArgumentList $ligne -Wait -PassThru
+        $code = $p.ExitCode
+        Write-Log "Installeur terminé, code $code"
+        if ($code -ne 5) { break }  # réussite, ou autre échec : réessayer ne changerait rien
+        $fichier = Get-FichierBloque $journal
+        $qui = @(Get-Bloqueurs)
+        $detail = ""
+        if ($fichier) { $detail = " : " + (Split-Path -Path $fichier -Leaf) + " encore utilisé" }
+        if ($qui.Count -gt 0) { $detail += " par " + ($qui -join ", ") }
+        Write-Log ("Fichier non remplacé : " + $(if ($fichier) { $fichier } else { "?" }) +
+                   " ; programmes qui utilisent des fichiers de NEXUS : " + $(if ($qui.Count) { $qui -join ", " } else { "aucun visible" }))
+    }
+    if ($code -notin @(0, 3010)) {
+        throw "l'installeur a échoué (code $code$detail)"
     }
     if (-not (Test-Path -LiteralPath $j.app_exe)) {
         throw "l'installeur n'a pas remis NEXUS.exe en place"

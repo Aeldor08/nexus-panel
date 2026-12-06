@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Request
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 
 import app as nx
 import version as version_mod
@@ -40,5 +40,9 @@ def favicon() -> RedirectResponse:
 
 
 @router.get("/")
-def index() -> FileResponse:
+def index() -> Response:
+    if nx.COPIE_TEST:  # NEXUS de test : badge « TEST » et titre « [TEST] NEXUS »
+        page = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        page = page.replace("<title>", "<title>[TEST] ", 1).replace("</body>", nx.BADGE_TEST + "</body>", 1)
+        return Response(page, media_type="text/html; charset=utf-8")
     return FileResponse(STATIC_DIR / "index.html")

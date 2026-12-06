@@ -8,6 +8,14 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Ajouté
+- **NEXUS de test** (`outils\NEXUS-test.bat`) : la version en développement, à côté du vrai NEXUS, avec une
+  copie de tes données et un badge jaune « TEST ». Pour essayer les changements avant de publier.
+
+### Corrigé
+- **Mises à jour en échec « code 5 »** : quand un fichier de NEXUS est encore utilisé, l'installeur réessaie
+  deux fois au lieu d'abandonner. S'il échoue quand même, le message dit quel fichier et quel programme bloquent.
+
 ## [1.18.4] - 2026-12-06 - Wakfu reconnu dans les statistiques
 
 ### Modifié

@@ -825,7 +825,9 @@ function renderAlerts(all, demarrage) {
     ` title="Ignorer jusqu'à la prochaine ouverture de NEXUS (elle reviendra si le souci persiste)"` +
     ` aria-label="Ignorer l'alerte : ${esc(a.text)}">✕ Ignorer</button></div>`).join("");
   if (html !== alertsHtml) { $("alerts").innerHTML = html; alertsHtml = html; }
-  document.title = (list.some(a => a.level === "crit") ? "⚠ " : "") + "NEXUS";
+  // (titre de la page au chargement : « NEXUS », ou « [TEST] NEXUS » pour le NEXUS de test)
+  window.nxTitre ||= document.title;
+  document.title = (list.some(a => a.level === "crit") ? "⚠ " : "") + window.nxTitre;
   alertState(list);
   for (const id of [...notified.keys()]) if (!active.has(id)) notified.delete(id);
   if (!notifOn) return;
