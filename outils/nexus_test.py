@@ -127,6 +127,20 @@ def copier_vraies_donnees() -> None:
     dire(f"copie des vraies données faite dans {TEST}")
 
 
+def profils_du_code() -> None:
+    """Profils fournis (JARVIS, ULTRON…) repris du code à chaque lancement : le test montre toujours ceux en cours de
+    développement, même sans changement de version (NEXUS, lui, ne remplace un profil que par une version plus récente)."""
+    source = BASE / "profils"
+    if not source.is_dir():
+        return
+    for dossier in source.iterdir():
+        if not dossier.is_dir() or dossier.name.startswith(("_", ".")):
+            continue
+        cible = TEST / "profils" / dossier.name
+        shutil.rmtree(cible, ignore_errors=True)  # (fichiers retirés du code : partis aussi ; un fichier encore ouvert reste)
+        shutil.copytree(dossier, cible, dirs_exist_ok=True)
+
+
 def demarrer() -> int:
     python = BASE / ".venv" / "Scripts" / "python.exe"
     if not python.exists():
@@ -176,6 +190,7 @@ def main() -> int:
         dire("ancien NEXUS de test arrêté")
     if "--rafraichir" in args or not (TEST / ".copie-test").exists():
         copier_vraies_donnees()
+    profils_du_code()
     if demarrer() != 0:
         return 1
     dire(f"NEXUS de test prêt : {ADRESSE}")

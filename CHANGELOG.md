@@ -12,6 +12,10 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 - **NEXUS de test** (`outils\NEXUS-test.bat`) : la version en développement, à côté du vrai NEXUS, avec une
   copie de tes données et un badge jaune « TEST ». Pour essayer les changements avant de publier.
 
+### Modifié
+- **JARVIS 1.6 : deux lasers font le tour des panneaux** et prennent les virages (avant, les impulsions coupaient
+  les coins). Pour les créateurs de profils : nouveau contour `.ia-bord > svg.ia-trace` (voir `profils\FORMAT.md`).
+
 ### Corrigé
 - **Mises à jour en échec « code 5 »** : quand un fichier de NEXUS est encore utilisé, l'installeur réessaie
   deux fois au lieu d'abandonner. S'il échoue quand même, le message dit quel fichier et quel programme bloquent.

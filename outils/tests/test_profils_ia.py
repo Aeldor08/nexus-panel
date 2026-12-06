@@ -105,6 +105,8 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
+_effets_js = (BASE / "static" / "js" / "effets-ia.js").read_text(encoding="utf-8")
+ok('class="ia-trace"' in _effets_js and 'pathLength="100"' in _effets_js, "panel : contour SVG de chaque panneau pour les profils")
 for pid in ("jarvis", "ultron"):
     css = (BASE / "profils" / pid / "style.css").read_text(encoding="utf-8")
     ok(".ia-calque > i:nth-child(1)" in css, f"{pid} : calque décoratif habillé")
@@ -113,7 +115,10 @@ for pid in ("jarvis", "ultron"):
         anim in css and "--ia-fluide: 1" in css and "translateY(calc(100vh" in css,
         f"{pid} : une ligne descend l'écran d'une traite toutes les 5 min, à 60 images/s",
     )
-    ok(".ia-bord > i" in css and "offset-path: border-box" in css, f"{pid} : flux de données sur les bords des panneaux")
+    if pid == "jarvis":  # lasers dessinés sur le contour du panneau : ils prennent les virages
+        ok(".ia-trace > rect" in css and "stroke-dashoffset" in css and "offset-path" not in css, "jarvis : 2 lasers qui suivent le contour des panneaux")
+    else:
+        ok(".ia-bord > i" in css and "offset-path: border-box" in css, f"{pid} : flux de données sur les bords des panneaux")
     mode = json.loads((BASE / "profils" / pid / "profil.json").read_text(encoding="utf-8"))["effets"].get("chiffres")
     ok(mode == {"jarvis": "rouleau", "ultron": "glitch"}[pid], f"{pid} : chiffres en {mode}")
     pj = json.loads((BASE / "profils" / pid / "profil.json").read_text(encoding="utf-8"))

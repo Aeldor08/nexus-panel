@@ -183,6 +183,10 @@ html[data-ia-glitch~="tranches"] .ia-decale {
    --ia-alea (0 à 1, au hasard par panneau) sert à décaler les animations. ---------- */
 .ia-bord { position: absolute; inset: -1px; z-index: 2; pointer-events: none; border-radius: inherit; }
 .ia-bord > i { position: absolute; left: 0; top: 0; display: none; pointer-events: none; }
+/* Contour du panneau (.ia-bord > svg.ia-trace > rect × 4, pathLength 100 : longueurs en % du tour, quelle que soit la
+   taille du panneau). Invisible tant que le profil ne l'affiche pas ; calque à part (la page n'est pas repeinte). */
+.ia-trace { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: none; pointer-events: none; will-change: transform; }
+.ia-trace > rect { x: .5px; y: .5px; width: calc(100% - 1px); height: calc(100% - 1px); fill: none; stroke: none; }
 
 /* ---------- Mode jeu, onglet caché, animations réduites ---------- */
 body.gamemode .ia-onde, body.gamemode .ia-bruit, body.gamemode .ia-boot, body.gamemode .ia-calque, body.gamemode .ia-bord { display: none; }

@@ -229,19 +229,22 @@
   background-image: url("assets/anneau-int.svg"); opacity: .09; animation: jv-tourne 70s linear infinite reverse; will-change: transform; }
 :root[data-profile][data-ia-intrusion="1"] .ia-calque > i { filter: hue-rotate(170deg) saturate(2.2); }
 
-/* ---------- 9. Flux de données : deux impulsions lumineuses font le tour de chaque panneau (.ia-bord > i, posés par le panel) ---------- */
-:root[data-profile] .ia-bord > i {
-  display: block; offset-path: border-box; offset-rotate: auto; offset-anchor: center; width: 34px; height: 2px; border-radius: 2px;
-  background: linear-gradient(90deg, transparent, rgba(var(--j-rgb), .9) 70%, #ffffff); box-shadow: 0 0 10px rgba(var(--j-rgb), 1), 0 0 3px #ffffff;
-  animation: jv-flux 9s linear calc(var(--ia-alea, 0) * -9s) infinite; will-change: transform;
-}
-:root[data-profile] .ia-bord > i:nth-child(2) { width: 12px; opacity: .6; offset-rotate: reverse;
-  animation: jv-flux 14s linear calc(var(--ia-alea, 0) * -14s) infinite reverse; will-change: transform; }
-@keyframes jv-flux { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+/* ---------- 9. Lasers : deux traits lumineux font le tour de chaque panneau en suivant son contour, virages compris
+   (.ia-bord > svg.ia-trace > rect × 4, posés par le panel). rect 2 : laser A, rect 4 : laser B, en sens inverse et
+   plus lent. Longueurs en % du tour du panneau (pathLength 100). ---------- */
+:root[data-profile] .ia-trace { display: block; }
+:root[data-profile] .ia-trace > rect { rx: 3.5px; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-profile] .ia-trace > rect:nth-child(-n+2) { animation: jv-laser 9s linear calc(var(--ia-alea, 0) * -9s) infinite; }
+:root[data-profile] .ia-trace > rect:nth-child(n+3) { animation: jv-laser 13s linear calc(var(--ia-alea, 0) * -13s) infinite reverse; }
+/* seulement le trait blanc (rect 1 et 3, sans contour : pas de halo) */
+:root[data-profile] .ia-trace > rect:nth-child(2) { stroke: #e6fbff; stroke-width: 1.6px; stroke-dasharray: 9 91; }
+:root[data-profile] .ia-trace > rect:nth-child(4) { stroke: #e6fbff; stroke-width: 1.3px; stroke-dasharray: 6 94; }
+:root[data-profile] .ia-trace > rect:nth-child(odd) { animation: none; }
+@keyframes jv-laser { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
 
 /* ---------- Téléphone et petites fenêtres : moins de couches ---------- */
 @media (max-width: 700px) {
-  :root[data-profile] .ia-bord > i:nth-child(2) { display: none; }
+  :root[data-profile] .ia-trace > rect:nth-child(n+3) { display: none; }
   :root[data-profile] .card h2 { font-size: 13px; letter-spacing: .1em; }   /* (Orbitron est large : titres entiers sur téléphone) */
   :root[data-profile]::after { animation: none; opacity: .6; }
   :root[data-profile] .ia-calque > i:nth-child(n+2) { display: none; }

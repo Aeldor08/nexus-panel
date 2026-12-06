@@ -47,8 +47,12 @@
   // changement d'onglet : titres décodés (+ bref glitch pour le style glitch). L'apparition des panneaux est en CSS
   // (effets-ia.css : glissement sans fondu, voir « Apparition des panneaux »).
   const ONGLET = { cartes_max: 12, decodage_ms: 520, glitch_ms: 200 };
-  const CALQUE_ELEMENTS = 3;
-  const BORD_ELEMENTS = 2;         // bords de chaque panneau (.card > .ia-bord > i × 2), habillés par le profil       // calque décoratif libre (.ia-calque > i × 3), habillé par le profil en CSS
+  const CALQUE_ELEMENTS = 3;       // calque décoratif libre (.ia-calque > i × 3), habillé par le profil en CSS
+  const BORD_ELEMENTS = 2;         // bords de chaque panneau (.card > .ia-bord > i × 2), habillés par le profil
+  // + contour du panneau (.ia-bord > svg.ia-trace > rect × 4, pathLength 100) : un trait en pointillé animé
+  //   (stroke-dashoffset) suit exactement le bord et prend les virages, là où un élément rigide les coupe
+  const TRACE_ELEMENTS = 4;
+  const TRACE_HTML = `<svg class="ia-trace" focusable="false">${'<rect pathLength="100"></rect>'.repeat(TRACE_ELEMENTS)}</svg>`;
   const ECRITURE_MS = 55;          // machine à écrire de la salutation (par lettre)
   const GLYPHES = "█▓▒░<>/\\#%&@$*+=-_01ΣΞ¦¤";
   const MAX_FLASH_HZ = 3;          // garde-fou : jamais plus de 3 changements lumineux par seconde
@@ -761,7 +765,7 @@
       const b = document.createElement("span");
       b.className = "ia-bord"; b.setAttribute("aria-hidden", "true");
       b.style.setProperty("--ia-alea", Math.random().toFixed(3));   // (0 à 1 : décaler les animations d'un panneau à l'autre)
-      b.innerHTML = "<i></i>".repeat(BORD_ELEMENTS);
+      b.innerHTML = "<i></i>".repeat(BORD_ELEMENTS) + TRACE_HTML;
       c.appendChild(b);
     });
   }
