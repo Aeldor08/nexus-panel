@@ -1697,12 +1697,12 @@ _ordre = [_idx.find(f"/static/js/{f}.js") for f in ("philibert-moteur", "philibe
 ok(-1 not in _ordre and _ordre == sorted(_ordre), "philibert-meteo.js chargé après le moteur et avant l'île")
 ok(
     all(k in _met for k in ("filantes:", "eclairsLoin:", "vent:", "mirage:", "percee:", "brume:", "arcLune:", "orage:")),
-    "huit effets de météo : étoiles filantes, éclairs au loin, coups de vent, air qui tremble, rayons, brume, arc de lune, orage",
+    "huit effets de météo : étoiles filantes, éclairs au loin, coups de vent, voile de chaleur, rayons, brume, arc de lune, orage",
 )
 ok(
     "PhilibertMeteo.calques(" in _ile3
     and "PhilibertMeteo.animer(dec)" in _ile3
-    and all(f'mc("{k}")' in _ile3 for k in ("ciel", "nuages", "mer", "dessus", "mirage")),
+    and all(f'mc("{k}")' in _ile3 for k in ("ciel", "nuages", "mer", "dessus")),
     "l'île pose les calques de météo à leur place dans le décor",
 )
 ok(

@@ -935,13 +935,13 @@
     return `
       <div class="phb-l phb-l-ciel" style="background:linear-gradient(${P.c[0]}, ${P.c[1]} 29%, ${P.c[2]} 48.5%, ${P.c[2]} 51%)"></div>
       ${nuit && met !== "pluie" ? etoiles() : ""}${forceLune ? `<div class="phb-l phb-aureole" style="--x:${(S.x / 10).toFixed(1)}%;--y:${(S.y / 5).toFixed(1)}%;--k:${forceLune}" aria-hidden="true"></div>` : ""}${met === "pluie" ? "" : astre(e, P, S)}${mc("ciel")}
-      <svg class="phb-l" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">${mc("mirage") ? `<defs>${mc("mirage")}</defs>` : ""}
+      <svg class="phb-l" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
         ${met === "arc" && !nuit ? `<defs><radialGradient id="phbd-arc" cx="500" cy="560" r="520" gradientUnits="userSpaceOnUse">
           <stop offset=".78" stop-color="#9b6bff" stop-opacity="0"/><stop offset=".8" stop-color="#8a5cff" stop-opacity=".35"/><stop offset=".83" stop-color="#4a8dff" stop-opacity=".4"/>
           <stop offset=".86" stop-color="#4fd06a" stop-opacity=".4"/><stop offset=".89" stop-color="#ffe45a" stop-opacity=".45"/><stop offset=".915" stop-color="#ff9a3a" stop-opacity=".42"/>
           <stop offset=".94" stop-color="#ff4a3a" stop-opacity=".38"/><stop offset=".97" stop-color="#ff4a3a" stop-opacity="0"/></radialGradient></defs>
           <rect x="0" y="0" width="1000" height="252" fill="url(#phbd-arc)"/>` : ""}
-        <g${mc("mirage") ? ' filter="url(#phbm-mi)"' : ""}>
+        <g>
           <path d="M758 253 C786 238 816 231 842 232 C868 233 892 242 910 253 Z" fill="${melange(nuit ? "#1f3a2e" : ph === "coucher" ? "#343a30" : "#5f8a4a", P.c[2], ph === "coucher" ? .25 : .45)}"/>
           <path d="M766 253 C800 249 868 249 904 253 Z" fill="${melange(P.sable[1], P.c[2], .45)}"/>
           <g opacity=".8">${N.cocotierLoin(784, 247, 22, [melange(nuit ? "#1f3a2e" : ph === "coucher" ? "#2e3428" : "#4f7a3c", P.c[2], .4), melange(nuit ? "#2a2420" : ph === "coucher" ? "#2a2420" : "#6f5a44", P.c[2], .4)], -.15)}

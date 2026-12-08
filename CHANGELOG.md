@@ -20,6 +20,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 - **Mises à jour en échec « code 5 »** : quand un fichier de NEXUS est encore utilisé, l'installeur réessaie
   deux fois au lieu d'abandonner. S'il échoue quand même, le message dit quel fichier et quel programme bloquent.
 - **Notes de version** : le gras et les noms de fichiers s'affichent correctement (plus de `**` visibles).
+- **Île de Philibert : l'île voisine ne grandit et ne rétrécit plus** par grand soleil l'après-midi. L'effet de chaleur
+  qui la déformait est retiré ; le léger voile chaud sur la mer reste.
 
 ## [1.18.4] - 2026-12-06 - Wakfu reconnu dans les statistiques
 

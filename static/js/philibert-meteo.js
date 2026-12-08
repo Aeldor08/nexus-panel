@@ -66,7 +66,7 @@
   const BANCS = "M0 252 C40 236 70 226 110 230 C140 210 190 208 220 224 C250 214 290 216 310 232 C340 226 360 236 380 252 Z M560 252 C590 232 630 224 670 232 C700 214 760 212 790 230 C820 222 860 228 880 252 Z";
 
   function calques(c) {
-    const E = etat(c), out = { ciel: "", nuages: "", mer: "", dessus: "", mirage: "" };
+    const E = etat(c), out = { ciel: "", nuages: "", mer: "", dessus: "" };
     const actifs = Object.keys(E).filter(k => E[k]).join(" ");
     if (!actifs) return out;
     // --- derrière l'île voisine : arc de lune, orage lointain, étoiles filantes
@@ -111,9 +111,6 @@
     if (E.mirage) {
       mer += svg("phb-meteo-chaleur", `<defs><linearGradient id="phbm-ch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6e0" stop-opacity="0"/><stop offset=".5" stop-color="#fff6e0" stop-opacity=".35"/><stop offset="1" stop-color="#fff6e0" stop-opacity="0"/></linearGradient></defs>
         <rect x="0" y="222" width="1000" height="40" fill="url(#phbm-ch)"/>`);
-      // l'île voisine ondule : filtre posé sur son dessin (js/philibert-ile.js), décalé à chaque image par animer()
-      out.mirage = `<filter id="phbm-mi" filterUnits="userSpaceOnUse" x="740" y="212" width="190" height="46"><feTurbulence type="turbulence" baseFrequency=".006 .12" numOctaves="1" seed="3" result="t"/>
-        <feOffset class="phbm-mi-dy" in="t" dy="0" result="o"/><feDisplacementMap in="SourceGraphic" in2="o" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>`;
     }
     out.mer = mer;
     // --- par-dessus tout : rafales de vent, éclair qui illumine la scène
@@ -143,7 +140,6 @@
       this.voile = dec.querySelector(".phbm-voile");
       this.vent = dec.querySelector(".phbm-vent");
       this.ventDefs = dec.querySelector(".phbm-vent-defs");
-      this.mirage = dec.querySelector(".phbm-mi-dy");
       this.force = this.vent ? +this.vent.dataset.force : 0;
       this.sens = this.vent ? +this.vent.dataset.sens : 1;
       this.apparitions = [];
@@ -158,11 +154,11 @@
         tous(() => this.feuille(), 2.5 * k, 5 * k);
       }
       if (this.eclairs) tous(() => this.eclair(), 3, 7);
-      this.tm = 0; this.dt = 0; this.sale = true;
+      this.dt = 0; this.sale = true;
     }
     vivant() { return this.sondes.length > 0 && this.sondes[0].isConnected; }
     visible() { return Mo.visible(this.dec); }
-    cadence() { return this.apparitions.length ? 60 : this.mirage ? 30 : 10; }
+    cadence() { return this.apparitions.length ? 60 : 10; }
     fin() { for (const a of this.apparitions) a.el.remove(); this.apparitions = []; }
     pas(dt, fige) { this.dt = fige ? 0 : dt; }
     dessiner() {
@@ -177,7 +173,6 @@
         a.f(u, a.el);
         return true;
       });
-      if (this.mirage) { this.tm = (this.tm + dt / 3.2) % 1; this.mirage.setAttribute("dy", f1(-90 * this.tm)); }
     }
     ajouter(el, d, f, retard = 0, fin = null) { f(0, el); this.apparitions.push({ el, d, f, t: -retard, fin }); }
 
@@ -260,7 +255,7 @@
     if (!Mo || !dec.querySelector(".phb-meteo:not([data-vu])")) return;
     for (const n of dec.querySelectorAll(".phb-meteo")) n.setAttribute("data-vu", "");
     const m = new Meteo(dec);
-    if (!m.minuteurs.length && !m.mirage) return;
+    if (!m.minuteurs.length) return;
     Mo.ajouter(m);
   }
 
