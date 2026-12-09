@@ -24,6 +24,7 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 - **Notes de version** : le gras et les noms de fichiers s'affichent correctement (plus de `**` visibles).
 - **Île de Philibert : l'île voisine ne grandit et ne rétrécit plus** par grand soleil l'après-midi. L'effet de chaleur
   qui la déformait est retiré ; le léger voile chaud sur la mer reste.
+- **Port de NEXUS** : un port déjà utilisé par un autre programme n'est plus pris pour libre au démarrage.
 
 ## [1.18.4] - 2026-12-06 - Wakfu reconnu dans les statistiques
 

@@ -1,6 +1,6 @@
 """NEXUS de test : la version en cours de développement (ce dossier), lancée à côté du vrai NEXUS.
 
-- Adresse http://127.0.0.1:8766, données dans %LOCALAPPDATA%\\NEXUS-test : une copie des vraies données, faite au
+- Adresse http://127.0.0.1:8780, données dans %LOCALAPPDATA%\\NEXUS-test : une copie des vraies données, faite au
   premier lancement (ou avec --rafraichir). Rien de ce qu'on fait dans le test ne touche le vrai NEXUS.
 - Badge jaune « TEST » sur la page. Pas de bot Discord, pas d'accès téléphone, pas de changement du plan
   d'alimentation. Spotify et Google Agenda ne sont pas connectés : leurs identifiants restent en mémoire, le test
@@ -26,7 +26,7 @@ from pathlib import Path
 import psutil
 
 BASE = Path(__file__).resolve().parents[1]
-PORT = 8766
+PORT = 8780  # hors des ports du vrai NEXUS (8765 à 8767) et du mode navigateur (8000)
 ADRESSE = f"http://127.0.0.1:{PORT}/"
 LOCAL = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
 VRAI = LOCAL / "NEXUS"  # données du vrai NEXUS (lues seulement)
@@ -44,7 +44,7 @@ def dire(texte: str) -> None:
 
 
 def serveurs() -> list[psutil.Process]:
-    """Le serveur de test : ce qui écoute sur le port 8766 avec app.py, et son parent app.py (lanceur du venv)."""
+    """Le serveur de test : ce qui écoute sur le port 8780 avec app.py, et son parent app.py (lanceur du venv)."""
     trouves: dict[int, psutil.Process] = {}
     for c in psutil.net_connections("tcp"):
         if c.laddr and c.laddr.port == PORT and c.status == psutil.CONN_LISTEN and c.pid:

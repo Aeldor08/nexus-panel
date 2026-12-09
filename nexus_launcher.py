@@ -1173,14 +1173,20 @@ def main() -> int:
 
 
 def _port_free(port: int) -> bool:
-    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    try:
-        s.bind(("0.0.0.0", int(port)))
-        return True
-    except OSError:
-        return False
-    finally:
-        s.close()
+    """Port libre pour le serveur, qu'il écoute ce PC seul (127.0.0.1) ou tout le réseau (0.0.0.0, accès téléphone).
+    Sous Windows, un bind sur 0.0.0.0 réussit même si un autre programme écoute déjà 127.0.0.1 sur ce port : on teste
+    donc les deux adresses, en exclusif."""
+    for hote in ("127.0.0.1", "0.0.0.0"):
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        try:
+            if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+                s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            s.bind((hote, int(port)))
+        except OSError:
+            return False
+        finally:
+            s.close()
+    return True
 
 
 def _preferred_port() -> int:

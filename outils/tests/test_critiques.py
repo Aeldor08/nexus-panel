@@ -350,5 +350,20 @@ try:
 finally:
     app.COPIE_TEST = False
 
+# Port du serveur : occupé par un programme qui n'écoute que ce PC (127.0.0.1) -> pas libre (build 1.18.5 bloqué)
+import socket as _socket
+
+import nexus_launcher
+
+_s = _socket.socket()
+_s.bind(("127.0.0.1", 0))
+_s.listen()
+_p = _s.getsockname()[1]
+ok(not nexus_launcher._port_free(_p), "port déjà écouté sur 127.0.0.1 : vu comme occupé")
+_s.close()
+ok(nexus_launcher._port_free(_p), "port libéré : vu comme libre")
+_nt = (BASE / "outils" / "nexus_test.py").read_text(encoding="utf-8")
+ok("PORT = 8780" in _nt, "NEXUS de test hors des ports du vrai NEXUS (8765 à 8767)")
+
 print(f"{passed} tests réussis, {failed} échec(s)")
 sys.exit(1 if failed else 0)
