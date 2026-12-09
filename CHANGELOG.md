@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.18.5] - 2026-12-09 - Lasers JARVIS et mises à jour plus solides
+
 ### Ajouté
 - **NEXUS de test** (`outils\NEXUS-test.bat`) : la version en développement, à côté du vrai NEXUS, avec une
   copie de tes données et un badge jaune « TEST ». Pour essayer les changements avant de publier.
