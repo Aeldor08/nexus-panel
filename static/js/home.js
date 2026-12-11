@@ -12,7 +12,7 @@
     { tab: "lanceur", title: "Lanceur", icon: "▶", color: "--cyan", desc: "Jeux et applications",
       parts: [["jeux", "Jeux"], ["applis", "Applications"]] },
     { tab: "reseau", title: "Réseau", icon: "⌁", color: "--yellow", desc: "Connexion et appareils",
-      parts: [["ping", "Ping & qualité"], ["latence", "Latence"], ["appareils", "Appareils"], ["debit", "Test de débit"], ["coupures", "Coupures"]] },
+      parts: [["ping", "Ping & qualité"], ["trafic", "Débit en direct"], ["latence", "Latence"], ["appareils", "Appareils"], ["debit", "Test de débit"], ["coupures", "Coupures"]] },
     { tab: "statistiques", title: "Statistiques", icon: "▤", color: "--cyan", desc: "Temps de PC, de jeu et de musique",
       parts: [["aujourdhui", "Aujourd'hui"], ["jeux", "Jeux"], ["activite", "Activité"]] },
     { tab: "agenda", title: "Agenda", icon: "◷", color: "--yellow", desc: "Événements, to-do, notes",

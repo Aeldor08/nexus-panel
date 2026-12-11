@@ -8,6 +8,11 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Ajouté
+- **Réseau : débit en direct du PC et de la box.** Ce qui est reçu et envoyé chaque seconde, avec une courbe d'une
+  minute. Pour la box, c'est le total de tous les appareils de la maison (lu en UPnP, sans mot de passe) ; si la
+  box ne le donne pas, la carte affiche « Non disponible ».
+
 ## [1.18.5] - 2026-12-09 - Lasers JARVIS et mises à jour plus solides
 
 ### Ajouté

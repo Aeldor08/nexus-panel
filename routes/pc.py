@@ -21,6 +21,7 @@ from app import (
     scanner,
     sensors,
     text_field,
+    trafic,
 )
 
 router = APIRouter()
@@ -96,6 +97,12 @@ async def api_gamemode_config(request: Request) -> JSONResponse:
 @router.get("/api/net")
 def api_net() -> JSONResponse:
     return JSONResponse({**pinger.state(), "lan": scanner.state()}, headers={"Cache-Control": "no-store"})
+
+
+@router.get("/api/net/trafic")
+def api_net_trafic() -> JSONResponse:
+    """Débits en direct du PC et de la box (tous les appareils) : voir trafic.py."""
+    return JSONResponse(trafic.state(), headers={"Cache-Control": "no-store"})
 
 
 @router.post("/api/net/scan")

@@ -477,6 +477,11 @@ function fmtRate(Bps) {
   while (b >= 1000 && i < u.length - 1) { b /= 1000; i++; }
   return b.toFixed(b >= 100 || i === 0 ? 0 : 1) + " " + u[i];
 }
+// Échelle d'une courbe de débit (octets/s) : palier « joli » au-dessus du pic (1, 2, 5, 10…), au moins 1 Mb/s
+function echelleDebit(valeurs) {
+  const peak = Math.max(125000, ...valeurs);
+  for (let e = 125000; ; e *= 10) for (const k of [1, 2, 5, 10]) if (k * e >= peak) return k * e;
+}
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
@@ -651,9 +656,7 @@ function renderPc(s) {
   $("net-rx").textContent = fmtRate(n.rx_rate);
   $("net-tx").textContent = fmtRate(n.tx_rate);
   // Échelle automatique : arrondie au palier « joli » supérieur (min 1 Mb/s)
-  const peak = Math.max(125000, ...hist.rx, ...hist.tx);
-  const nice = [1, 2, 5, 10]; let scale = 125000;
-  outer: for (let e = 125000; ; e *= 10) for (const k of nice) if (k * e >= peak) { scale = k * e; break outer; }
+  const scale = echelleDebit([...hist.rx, ...hist.tx]);
   $("net-scale").textContent = "max " + fmtRate(scale);
   drawSpark("s-net", [{ data: hist.rx, color: C.rx }, { data: hist.tx, color: C.tx }], scale);
   const main = n.interfaces.find(i => i.name === n.primary);

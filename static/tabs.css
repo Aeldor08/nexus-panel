@@ -137,6 +137,11 @@
 @media (max-width: 1100px) { .row2 { grid-template-columns: 1fr; } }
 .speed { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 14px; }
 .speed .v { font-size: 32px; }
+/* Débits en direct (ce PC, box) : deux cartes côte à côte, une seule colonne sur écran étroit */
+.row2.trafic { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) { .row2.trafic { grid-template-columns: 1fr; } }
+.trafic .rate .v small { font-size: .5em; letter-spacing: 0; }
+.tr-bits { color: var(--muted); font-size: 13px; margin-top: 2px; min-height: 1.2em; }
 .tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
 .tbl th { text-align: left; font-size: 13px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase;
   font-weight: 400; padding: 6px 8px; border-bottom: 1px solid var(--track); }

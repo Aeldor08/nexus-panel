@@ -57,6 +57,7 @@ import remote as remote_mod
 import sante as sante_mod
 import statistiques as statistiques_mod
 import stats
+import trafic as trafic_mod
 import version as version_mod
 
 HOST = "127.0.0.1"
@@ -83,6 +84,7 @@ media = media_mod.MediaMonitor()
 launcher = launcher_mod.Launcher()
 pinger = lan.PingMonitor()
 scanner = lan.LanScanner(lambda: pinger.gateway, paused=lambda: game_mode.active)
+trafic = trafic_mod.TraficMonitor(lambda: pinger.gateway, stats.NetMonitor().read)  # relevés seulement quand l'onglet Réseau est ouvert
 # NEXUS_DECK_DRYRUN=1 : mode simulation pour les tests (aucune action réelle n'est exécutée)
 deck = deck_mod.Deck(executor=(lambda b: f"(simulation) {b['type']}") if os.environ.get("NEXUS_DECK_DRYRUN") else deck_mod.execute)
 discord_bot = bot_mod.DiscordBot(sensors, deck)  # démarré dans start_services()

@@ -29,7 +29,7 @@ const SECTIONS = {
   "media/lecteur": "#m-body", "media/playlists": "#pl-body", "media/melangeur": "#mx-apps",
   "lanceur/jeux": "#l-games", "lanceur/applis": "#l-apps",
   "deck/boutons": "#dk-grid", "deck/journal": "#dk-log",
-  "reseau/ping": "#p-quality", "reseau/latence": "#p-chart", "reseau/appareils": "#d-list",
+  "reseau/ping": "#p-quality", "reseau/trafic": "#tr-pc-rx", "reseau/latence": "#p-chart", "reseau/appareils": "#d-list",
   "reseau/debit": "#s-run", "reseau/coupures": "#o-list",
   "agenda/calendrier": "#a-cal", "agenda/avenir": "#a-up", "agenda/todo": "#t-list", "agenda/notes": "#n-list",
   "souvenirs/mur": "#sv-wall", "souvenirs/ajouter": "#sv-drop", "souvenirs/cejourla": "#sv-otd", "souvenirs/calendrier": "#sv-cal",

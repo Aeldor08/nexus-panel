@@ -11,6 +11,30 @@
       <div class="card c-net"><h2>Google <small>8.8.8.8</small></h2><div id="p-google"></div></div>
       <div class="card c-net"><h2>Qualité</h2><div id="p-quality"></div></div>
     </section>
+    <section class="row2 trafic">
+      <div class="card c-net">
+        <h2>Ce PC <small>débit en direct</small></h2>
+        <div class="net-rates">
+          <div class="rate down"><div class="label">▼ Reçu</div><div class="v" id="tr-pc-rx">–</div><div class="tr-bits" id="tr-pc-rxb"></div></div>
+          <div class="rate up"><div class="label">▲ Envoyé</div><div class="v" id="tr-pc-tx">–</div><div class="tr-bits" id="tr-pc-txb"></div></div>
+        </div>
+        <canvas class="spark" id="tr-pc-s" role="img" aria-label="Courbe du débit du PC sur la dernière minute"></canvas>
+        <div class="spark-legend"><span>−60 s</span><span id="tr-pc-scale"></span><span>maintenant</span></div>
+      </div>
+      <div class="card c-net">
+        <h2>Box <small id="tr-box-sub">tous les appareils</small></h2>
+        <div id="tr-box-on">
+          <div class="net-rates">
+            <div class="rate down"><div class="label">▼ Reçu</div><div class="v" id="tr-box-rx">–</div><div class="tr-bits" id="tr-box-rxb"></div></div>
+            <div class="rate up"><div class="label">▲ Envoyé</div><div class="v" id="tr-box-tx">–</div><div class="tr-bits" id="tr-box-txb"></div></div>
+          </div>
+          <canvas class="spark" id="tr-box-s" role="img" aria-label="Courbe du débit de la box sur la dernière minute"></canvas>
+          <div class="spark-legend"><span>−60 s</span><span id="tr-box-scale"></span><span>maintenant</span></div>
+        </div>
+        <div class="na-msg" id="tr-box-na" hidden></div>
+        <p class="hint" id="tr-box-hint">Tout ce qui passe par Internet, tous appareils de la maison confondus. Lu en UPnP, sans mot de passe.</p>
+      </div>
+    </section>
     <div class="card c-net" style="margin-top:18px">
       <h2>Latence — 5 dernières minutes <small id="p-scale"></small></h2>
       <canvas class="chart" id="p-chart"></canvas>
@@ -250,6 +274,35 @@
   $("d-scan").addEventListener("click", async () => { await api("/api/net/scan", {}); setTimeout(poll.now, 300); });
   $("s-run").addEventListener("click", runSpeedTest);
 
+  // ---- Débits en direct : ce PC et la box (tous les appareils), relevés chaque seconde par le serveur (trafic.py)
+  const debit = v => {
+    if (v == null) return "–";
+    const [n, u] = fmtBytes(v).split(" ");
+    return `${n}<small> ${u}/s</small>`;
+  };
+  function renderSerie(cle, s) {
+    $(`tr-${cle}-rx`).innerHTML = debit(s.rx);
+    $(`tr-${cle}-tx`).innerHTML = debit(s.tx);
+    $(`tr-${cle}-rxb`).textContent = s.rx == null ? "" : fmtRate(s.rx);
+    $(`tr-${cle}-txb`).textContent = s.tx == null ? "" : fmtRate(s.tx);
+    const max = echelleDebit([...s.hist_rx, ...s.hist_tx]);
+    $(`tr-${cle}-scale`).textContent = "max " + fmtRate(max);
+    drawSpark(`tr-${cle}-s`, [{ data: s.hist_rx, color: C.rx }, { data: s.hist_tx, color: C.tx }], max);
+  }
+  function renderTrafic(t) {
+    renderSerie("pc", t.pc);
+    const b = t.box, on = b.statut === "ok";
+    $("tr-box-sub").textContent = (b.modele ? b.modele + " · " : "") + "tous les appareils";
+    $("tr-box-on").hidden = !on;
+    $("tr-box-na").hidden = on;
+    if (on) renderSerie("box", b);
+    else $("tr-box-na").textContent = b.statut === "recherche" ? "Recherche de la box…" : "Non disponible";
+    $("tr-box-hint").textContent = on || b.statut === "recherche"
+      ? "Tout ce qui passe par Internet, tous appareils de la maison confondus. Lu en UPnP, sans mot de passe."
+      : "La box ne donne pas ses compteurs sur le réseau local (UPnP désactivé ou non pris en charge). Nouvel essai toutes les 2 minutes.";
+  }
+  const pollTrafic = poller(async () => renderTrafic(await api("/api/net/trafic")), 1000);
+
   const poll = poller(async () => {
     const d = await api("/api/net");
     last = d;
@@ -258,5 +311,5 @@
     renderOutages(d);
     renderDevices(d.lan);
   }, 1000);
-  Tabs.register("reseau", { show: () => poll.start(), hide: () => poll.stop() });
+  Tabs.register("reseau", { show: () => { poll.start(); pollTrafic.start(); }, hide: () => { poll.stop(); pollTrafic.stop(); } });
 })();
