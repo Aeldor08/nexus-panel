@@ -101,6 +101,7 @@ ok(set(etat.state()["box"]) == {"rx", "tx", "hist_rx", "hist_tx", "statut", "mod
 
 
 # ---- Débit par appli (etw_reseau.py) : lecture des événements de Windows
+import os
 import struct
 import threading
 
@@ -127,6 +128,12 @@ script = etw_reseau._script_demarrer() + etw_reseau._script_activer("PC\\moi") +
 ok("Add-Type" not in script, "aucun code compilé dans le dossier temporaire (pas d'Add-Type)")
 ok("$env:PSModulePath = [IO.Path]::Combine($PSHOME, 'Modules')" in etw_reseau._script_demarrer(), "modules PowerShell cherchés dans Windows seulement")
 ok(f"[v{etw_reseau.TACHE_VERSION}]" in etw_reseau._script_activer("PC\\moi"), "la tâche créée porte sa version")
+activer = etw_reseau._script_activer("PC\\moi")
+ok("EncodedCommand" not in activer and "-File" in activer, "la tâche lance un script en clair (pas de script encodé, bloqué par Defender)")
+ok(
+    etw_reseau.fichier_script().lower().startswith(os.environ.get("ProgramW6432", os.environ.get("ProgramFiles", "")).lower()),
+    "script de la tâche dans Program Files (protégé)",
+)
 lancees = []
 for version, attendu in ((None, "inactif"), (1, "a_mettre_a_jour")):
     e = etw_reseau.Ecoute(tache_version=lambda cache_s=15, v=version: v, lancer_tache=lambda: lancees.append(1))

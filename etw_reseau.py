@@ -139,25 +139,46 @@ TACHE_VERSION = 2
 
 
 def _script_demarrer() -> str:
-    """Script de la tâche planifiée (écrit dans la tâche) : démarre la session, ou la reprend si elle existe."""
-    return _PS_ETW + "exit (Demarrer)\n"
+    """Script lancé par la tâche planifiée : démarre la session, ou la reprend si elle existe."""
+    return "# NEXUS : démarre la session de traçage réseau « NEXUS-reseau » (débit par appli). Voir etw_reseau.py.\n" + _PS_ETW + "exit (Demarrer)\n"
 
 
-def _encode(script: str) -> str:
-    import base64
+def dossier_script() -> str:
+    """Dossier du script de la tâche : dans Program Files, que seul un administrateur peut modifier (un programme
+    ordinaire ne peut donc pas changer ce que la tâche lance avec les droits administrateur). Pas de script encodé
+    dans la tâche elle-même : Windows Defender bloque cette forme, typique des logiciels malveillants."""
+    return os.path.join(os.path.dirname(str(demarrage.dossier_protege())), "Reseau")
 
-    return base64.b64encode(script.encode("utf-16-le")).decode("ascii")
+
+def fichier_script() -> str:
+    return os.path.join(dossier_script(), "demarrer-session.ps1")
 
 
-def _script_activer(utilisateur: str) -> str:
+def _journal_erreur(chemin: str) -> str:
+    """Le script administrateur note son erreur dans un fichier (lu ensuite par NEXUS, pour la montrer)."""
+    return f"trap {{ [IO.File]::WriteAllText({demarrage._ps(chemin)}, ($_ | Out-String)); exit 1 }}\n"
+
+
+def _fichier_erreur() -> str:
+    import tempfile
+
+    return os.path.join(tempfile.gettempdir(), "nexus-reseau-erreur.txt")
+
+
+def _script_activer(utilisateur: str, journal: str = "") -> str:
     ps = _powershell()
     return (
-        _PS_ETW
+        (_journal_erreur(journal) if journal else "")
+        + _PS_ETW
         + f"""
 # droit de lecture de la session NEXUS (et rien d'autre) : on repart du descripteur par défaut, sans doublon
 Remove-ItemProperty -Path {demarrage._ps(_CLE_SECURITE)} -Name '{GUID_SESSION}' -ErrorAction SilentlyContinue
 if ((DroitLecture {demarrage._ps(utilisateur)}) -ne 0) {{ exit 10 }}
-$a = New-ScheduledTaskAction -Execute {demarrage._ps(ps)} -Argument '-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand {_encode(_script_demarrer())}'
+# script de la tâche, en clair, dans un dossier protégé (UTF-8 avec BOM pour PowerShell 5)
+New-Item -ItemType Directory -Force -Path {demarrage._ps(dossier_script())} | Out-Null
+[IO.File]::WriteAllText({demarrage._ps(fichier_script())}, @'
+{_script_demarrer()}'@, [Text.Encoding]::UTF8)
+$a = New-ScheduledTaskAction -Execute {demarrage._ps(ps)} -Argument {demarrage._ps('-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + fichier_script() + '"')}
 $p = New-ScheduledTaskPrincipal -UserId {demarrage._ps(utilisateur)} -LogonType S4U -RunLevel Highest
 $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::FromMinutes(2)) -MultipleInstances IgnoreNew
 Register-ScheduledTask -TaskName 'Reseau' -TaskPath '\\NEXUS\\' -Action $a -Principal $p -Settings $s -Description 'Lancé par NEXUS : démarre la session de traçage réseau de Windows (débit par appli). Ne lance que PowerShell de Windows. [v{TACHE_VERSION}]' -Force | Out-Null
@@ -167,14 +188,18 @@ exit 0
     )
 
 
-def _script_desactiver() -> str:
+def _script_desactiver(journal: str = "") -> str:
     return (
-        _PS_ETW
+        (_journal_erreur(journal) if journal else "")
+        + _PS_ETW
         + f"""
 $ErrorActionPreference = 'SilentlyContinue'
 Arreter | Out-Null
 Unregister-ScheduledTask -TaskName 'Reseau' -TaskPath '\\NEXUS\\' -Confirm:$false
 Remove-ItemProperty -Path {demarrage._ps(_CLE_SECURITE)} -Name '{GUID_SESSION}'
+Remove-Item -LiteralPath {demarrage._ps(dossier_script())} -Recurse -Force
+$parent = {demarrage._ps(os.path.dirname(dossier_script()))}
+if ((Test-Path -LiteralPath $parent) -and -not (Get-ChildItem -LiteralPath $parent -Force)) {{ Remove-Item -LiteralPath $parent -Force }}
 if (Get-ScheduledTask -TaskName 'Reseau' -TaskPath '\\NEXUS\\') {{ exit 1 }}
 exit 0
 """
@@ -218,19 +243,30 @@ def regler(actif: bool) -> None:
     """Active (ou désactive) le débit par appli : UNE fenêtre d'autorisation de Windows. DemarrageErreur sinon."""
     if os.name != "nt":
         raise demarrage.DemarrageErreur("réservé à Windows")
+    journal = _fichier_erreur()
+    try:
+        os.remove(journal)
+    except OSError:
+        pass
     try:
         if actif:
-            try:
-                demarrage._executer_admin(_script_activer(demarrage._utilisateur()))
-            except demarrage.DemarrageErreur as exc:
-                msg = str(exc)
-                if "code 10" in msg:
-                    raise demarrage.DemarrageErreur("Windows a refusé le droit de lecture du traçage réseau") from exc
-                if "code 11" in msg:
-                    raise demarrage.DemarrageErreur("la session de traçage réseau n'a pas démarré") from exc
-                raise
+            demarrage._executer_admin(_script_activer(demarrage._utilisateur(), journal))
         elif tache_existe(0):
-            demarrage._executer_admin(_script_desactiver())
+            demarrage._executer_admin(_script_desactiver(journal))
+    except demarrage.DemarrageErreur as exc:
+        msg = str(exc)
+        if "code 10" in msg:
+            raise demarrage.DemarrageErreur("Windows a refusé le droit de lecture du traçage réseau") from exc
+        if "code 11" in msg:
+            raise demarrage.DemarrageErreur("la session de traçage réseau n'a pas démarré") from exc
+        try:  # message de PowerShell (première ligne utile), noté par le script administrateur
+            with open(journal, encoding="utf-8", errors="replace") as f:
+                detail = next((ligne.strip() for ligne in f if ligne.strip()), "")
+        except OSError:
+            detail = ""
+        if detail:
+            raise demarrage.DemarrageErreur(f"{msg} : {detail[:300]}") from exc
+        raise
     finally:
         _tache_cache["t"] = 0.0
 
