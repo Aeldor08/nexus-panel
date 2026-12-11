@@ -10,7 +10,6 @@ Les relevés n'ont lieu que pendant qu'une page les regarde (onglet Réseau ouve
 from __future__ import annotations
 
 import ipaddress
-import os
 import re
 import socket
 import threading
@@ -24,8 +23,6 @@ PERIODE_S = 1.0
 VEILLE_S = 30.0  # plus personne ne regarde depuis 30 s : les relevés s'arrêtent
 RECHERCHE_S = 120.0  # box introuvable : nouvel essai toutes les 2 minutes (tant que la page est ouverte)
 LISSAGE = 3  # débit de la box sur les 3 dernières secondes : elle met ses compteurs à jour par à-coups
-APPS_MAX = 5  # applis affichées (les plus gourmandes)
-APPS_MEMOIRE_S = 600.0  # une appli vue sur le réseau ces 10 dernières minutes reste listable (à 0 si muette) : toujours 5 lignes
 ECHECS_MAX = 3  # réponses manquées d'affilée avant de déclarer la box injoignable
 SOAP_TIMEOUT_S = 1.5
 DESC_MAX = 256 * 1024  # description UPnP : quelques Ko d'habitude
@@ -191,33 +188,13 @@ class Serie:
         }
 
 
-def noms_processus() -> dict[int, str]:
-    """pid -> nom de l'exécutable (un seul appel système)."""
-    import winproc
-
-    liste = winproc.processus()
-    if liste is None:
-        import psutil
-
-        return {p.pid: p.info["name"] or "" for p in psutil.process_iter(["name"])}
-    return {pid: nom for pid, _ppid, nom, _cpu, _ram in liste}
-
-
 class TraficMonitor:
-    """pc_reader : stats.NetMonitor().read (débits du PC) ; gateway_getter : IP de la box (lan.PingMonitor) ;
-    apps : etw_reseau.Ecoute (débit par appli), ou None."""
+    """pc_reader : stats.NetMonitor().read (débits du PC) ; gateway_getter : IP de la box (lan.PingMonitor)."""
 
-    def __init__(self, gateway_getter, pc_reader, chercher=chercher_box, lire=lire_compteurs, apps=None, noms=noms_processus) -> None:
+    def __init__(self, gateway_getter, pc_reader, chercher=chercher_box, lire=lire_compteurs) -> None:
         self._gateway = gateway_getter
         self._pc = pc_reader
         self._chercher, self._lire = chercher, lire
-        self._apps, self._noms_f = apps, noms
-        self._noms: dict[int, str] = {}
-        self._apps_fen: deque = deque(maxlen=LISSAGE)  # (durée, {nom: [reçus, envoyés]}) des derniers relevés
-        self._apps_t: float | None = None
-        self._apps_vus: dict[str, float] = {}  # appli -> dernière fois qu'elle a utilisé le réseau
-        self._moi = os.getpid()  # NEXUS lui-même (python.exe en version source) : affiché « NEXUS »
-        self.apps_liste: list[dict] = []  # toutes les applis listables, avec leur débit
         self._lock = threading.Lock()
         self._thread: threading.Thread | None = None
         self._vu = 0.0  # dernier passage d'une page
@@ -231,14 +208,7 @@ class TraficMonitor:
         self._prochaine_recherche = 0.0
 
     # -- appelé par la route --
-    @staticmethod
-    def classer(liste: list[dict], tri: str = "rx") -> list[dict]:
-        """Les APPS_MAX applis qui reçoivent (tri « rx ») ou envoient (« tx ») le plus."""
-        autre = "tx" if tri == "rx" else "rx"
-        return sorted(liste, key=lambda x: (-x[tri], -x[autre], x["nom"].lower()))[:APPS_MAX]
-
-    def state(self, tri: str = "rx") -> dict:
-        tri = tri if tri in ("rx", "tx") else "rx"
+    def state(self) -> dict:
         with self._lock:
             self._vu = time.monotonic()
             if self._thread is None or not self._thread.is_alive():
@@ -251,17 +221,7 @@ class TraficMonitor:
                     "statut": self.box_statut,
                     "modele": self.box_info["modele"] if self.box_info else None,
                 },
-                "apps": {"statut": self._apps.etat() if self._apps else "indisponible", "tri": tri, "liste": self.classer(self.apps_liste, tri)},
             }
-
-    def arreter_apps(self) -> None:
-        """Débit par appli désactivé : la lecture s'arrête tout de suite."""
-        if self._apps:
-            self._apps.arreter()
-        with self._lock:
-            self._apps_fen.clear()
-            self._apps_vus.clear()
-            self.apps_liste = []
 
     # -- relevés --
     def _loop(self) -> None:
@@ -274,13 +234,7 @@ class TraficMonitor:
                     self.box.vider()
                     self._box_prec = None
                     self._fenetre.clear()
-                    self._apps_fen.clear()
-                    self._apps_t = None
-                    self._apps_vus.clear()
-                    self.apps_liste = []
                     self._thread = None
-                if self._apps:
-                    self._apps.arreter()
                 return
             t0 = time.monotonic()
             self.tick(reprise)
@@ -296,54 +250,7 @@ class TraficMonitor:
                     self.pc.ajouter(n["rx_rate"], n["tx_rate"])
         except Exception:
             pass
-        self._tick_apps(reprise)
         self._tick_box()
-
-    def _tick_apps(self, reprise: bool) -> None:
-        """Débit par appli : octets par pid depuis le relevé précédent, regroupés par nom (chrome.exe ×24 = une
-        ligne), moyenne des 3 dernières secondes pour que le classement ne saute pas à chaque relevé."""
-        a = self._apps
-        if a is None:
-            return
-        a.demarrer()
-        c = a.releve()
-        t = time.monotonic()
-        prec, self._apps_t = self._apps_t, t
-        if reprise or prec is None or a.etat() != "ok":
-            self._apps_fen.clear()
-            with self._lock:
-                self.apps_liste = []
-            return
-        if any(pid not in self._noms for pid in c):
-            try:
-                self._noms = self._noms_f() or self._noms
-            except Exception:
-                pass
-        par_nom: dict[str, list[int]] = {}
-        for pid, (rx, tx) in c.items():
-            nom = "NEXUS" if pid == self._moi else "Système (Windows)" if pid in (0, 4) else self._noms.get(pid) or "Processus fermé"
-            v = par_nom.setdefault(nom, [0, 0])
-            v[0] += rx
-            v[1] += tx
-        self._apps_fen.append((t - prec, par_nom))
-        duree = sum(d for d, _ in self._apps_fen)
-        total: dict[str, list[int]] = {}
-        for _, m in self._apps_fen:
-            for nom, (rx, tx) in m.items():
-                v = total.setdefault(nom, [0, 0])
-                v[0] += rx
-                v[1] += tx
-        for nom, (rx, tx) in par_nom.items():
-            if rx + tx:
-                self._apps_vus[nom] = t
-        for nom in [n for n, vu in self._apps_vus.items() if t - vu > APPS_MEMOIRE_S]:
-            del self._apps_vus[nom]
-        liste = []
-        for nom in self._apps_vus:
-            rx, tx = total.get(nom, (0, 0))
-            liste.append({"nom": nom, "rx": round(rx / duree, 1), "tx": round(tx / duree, 1)})
-        with self._lock:
-            self.apps_liste = liste
 
     def _tick_box(self) -> None:
         maintenant = time.monotonic()

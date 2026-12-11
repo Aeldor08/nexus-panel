@@ -20,7 +20,6 @@
         </div>
         <canvas class="spark" id="tr-pc-s" role="img" aria-label="Courbe du débit du PC sur la dernière minute"></canvas>
         <div class="spark-legend"><span>−60 s</span><span id="tr-pc-scale"></span><span>maintenant</span></div>
-        <div id="tr-apps"></div>
       </div>
       <div class="card c-net">
         <h2>Box <small id="tr-box-sub">tous les appareils</small></h2>
@@ -302,61 +301,7 @@
       ? "Tout ce qui passe par Internet, tous appareils de la maison confondus. Lu en UPnP, sans mot de passe."
       : "La box ne donne pas ses compteurs sur le réseau local (UPnP désactivé ou non pris en charge). Nouvel essai toutes les 2 minutes.";
   }
-  // Débit par appli (etw_reseau.py) : activé une fois, avec la fenêtre d'autorisation de Windows
-  let appsHtml = "";
-  let appsTri = localStorage.getItem("nexus-trafic-tri") === "tx" ? "tx" : "rx";   // applis qui reçoivent / envoient le plus
-  function renderApps(a) {
-    const off = `<button class="tr-apps-off" data-apps="off" title="Arrêter le débit par appli (fenêtre d'autorisation de Windows)">désactiver</button>`;
-    const tri = (k, txt) => `<button class="tr-tri" data-tri="${k}" aria-pressed="${appsTri === k}">${txt}</button>`;
-    const val = (x, k) => `<i class="${appsTri === k ? "tr-trie" : ""}">${k === "rx" ? "▼" : "▲"} ${fmtBytes(x[k])}/s</i>`;
-    let html;
-    if (a.statut === "ok") {
-      // Le cadre (boutons de tri) ne change qu'avec le tri : un clic ou le focus clavier ne se perd pas ; seules les lignes bougent
-      html = `<div class="tr-apps-titre"><span>Applis</span>
-        <span class="tr-tris" role="group" aria-label="Trier les applis">${tri("rx", "▼ Reçoivent le plus")}${tri("tx", "▲ Envoient le plus")}</span></div>
-        <div id="tr-apps-liste"></div><div class="tr-apps-pied">${off}</div>`;
-    } else if (a.statut === "demarrage") {
-      html = `<div class="tr-apps-titre"><span>Applis les plus gourmandes</span>${off}</div><p class="hint">Démarrage du traçage réseau de Windows…</p>`;
-    } else if (a.statut === "a_mettre_a_jour") {
-      html = `<div class="tr-apps-titre"><span>Débit par appli</span></div>
-        <p class="hint">Mise à jour de sécurité de la tâche planifiée : Windows doit redemander ton accord une fois.</p>
-        <button class="btn" data-apps="on">Mettre à jour</button><div class="tr-apps-pied">${off}</div>`;
-    } else if (a.statut === "inactif" || a.statut === "refuse") {
-      html = `<div class="tr-apps-titre"><span>Débit par appli</span></div>
-        <p class="hint">${a.statut === "refuse" ? "Le droit de lecture a été retiré : il faut l'activer à nouveau. " : ""}Voir quelles applis
-          utilisent le réseau. Windows demande une seule fois ton accord : une tâche planifiée démarre son traçage réseau,
-          et NEXUS le lit sans droits administrateur.</p>
-        <button class="btn" data-apps="on">Voir le débit par appli</button>`;
-    } else html = "";
-    if (html !== appsHtml) { $("tr-apps").innerHTML = appsHtml = html; }
-    if (a.statut === "ok" && a.tri === appsTri) {   // (réponse d'avant un changement de tri : on attend la suivante)
-      $("tr-apps-liste").innerHTML = a.liste.length
-        ? `<div class="rows tr-apps">${a.liste.map(x => `<div><span>${esc(x.nom)}</span><b>${val(x, "rx")} ${val(x, "tx")}</b></div>`).join("")}</div>`
-        : `<p class="hint">Aucune appli n'a utilisé le réseau ces 10 dernières minutes.</p>`;
-    }
-  }
-  root.addEventListener("click", ev => {
-    const b = ev.target.closest("[data-tri]");
-    if (!b || b.dataset.tri === appsTri) return;
-    appsTri = b.dataset.tri;
-    localStorage.setItem("nexus-trafic-tri", appsTri);
-    root.querySelectorAll("[data-tri]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.tri === appsTri)));
-    pollTrafic.now();
-  });
-  root.addEventListener("click", async ev => {
-    const b = ev.target.closest("[data-apps]");
-    if (!b) return;
-    const on = b.dataset.apps === "on";
-    if (!on && !confirm("Arrêter le débit par appli ?\n\nWindows demandera ton accord pour retirer la tâche planifiée et le droit de lecture.")) return;
-    b.disabled = true;
-    toast("Accepte la fenêtre d'autorisation de Windows…");
-    try {
-      await api("/api/net/apps", { actif: on });
-      toast(on ? "Débit par appli activé." : "Débit par appli désactivé.");
-    } catch (e) { toast("Débit par appli : " + e.message, true); b.disabled = false; }
-    pollTrafic.now();
-  });
-  const pollTrafic = poller(async () => { const t = await api("/api/net/trafic?tri=" + appsTri); renderTrafic(t); renderApps(t.apps); }, 1000);
+  const pollTrafic = poller(async () => renderTrafic(await api("/api/net/trafic")), 1000);
 
   const poll = poller(async () => {
     const d = await api("/api/net");

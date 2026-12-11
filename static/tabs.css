@@ -142,23 +142,6 @@
 @media (max-width: 760px) { .row2.trafic { grid-template-columns: 1fr; } }
 .trafic .rate .v small { font-size: .5em; letter-spacing: 0; }
 .tr-bits { color: var(--muted); font-size: 13px; margin-top: 2px; min-height: 1.2em; }
-.tr-apps-titre { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; font-size: 13px;
-  color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
-.tr-apps-off { background: none; border: 0; padding: 0; color: var(--muted); font: inherit; text-transform: none;
-  letter-spacing: 0; text-decoration: underline; cursor: pointer; }
-.tr-apps-off:hover, .tr-apps-off:focus-visible { color: var(--text); }
-.tr-tris { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; justify-content: flex-end; }
-.tr-apps-pied { text-align: right; font-size: 12px; margin-top: 4px; }
-.tr-tri { background: none; border: 1px solid var(--track); color: var(--muted); font: inherit; font-size: 12px;
-  text-transform: none; letter-spacing: 0; padding: 1px 7px; cursor: pointer; }
-.tr-tri[aria-pressed="true"] { border-color: var(--accent); color: var(--text); }
-.tr-tri:hover, .tr-tri:focus-visible { color: var(--text); }
-#tr-apps .rows b i { font-style: normal; color: var(--muted); }
-#tr-apps .rows b i + i { margin-left: 10px; }
-#tr-apps .rows b i.tr-trie { color: var(--text); }
-#tr-apps .rows { margin-top: 6px; }
-#tr-apps .rows div { gap: 10px; }
-#tr-apps .btn { margin-top: 4px; }
 .tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
 .tbl th { text-align: left; font-size: 13px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase;
   font-weight: 400; padding: 6px 8px; border-bottom: 1px solid var(--track); }

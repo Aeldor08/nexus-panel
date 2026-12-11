@@ -43,7 +43,6 @@ import bot as bot_mod
 import config
 import db as db_mod
 import deck as deck_mod
-import etw_reseau
 import focus as focus_mod
 import gamemode as gamemode_mod
 import lan
@@ -85,8 +84,7 @@ media = media_mod.MediaMonitor()
 launcher = launcher_mod.Launcher()
 pinger = lan.PingMonitor()
 scanner = lan.LanScanner(lambda: pinger.gateway, paused=lambda: game_mode.active)
-# relevés seulement quand l'onglet Réseau est ouvert ; débit par appli : etw_reseau.py (activé à la demande)
-trafic = trafic_mod.TraficMonitor(lambda: pinger.gateway, stats.NetMonitor().read, apps=etw_reseau.Ecoute())
+trafic = trafic_mod.TraficMonitor(lambda: pinger.gateway, stats.NetMonitor().read)  # relevés seulement quand l'onglet Réseau est ouvert
 # NEXUS_DECK_DRYRUN=1 : mode simulation pour les tests (aucune action réelle n'est exécutée)
 deck = deck_mod.Deck(executor=(lambda b: f"(simulation) {b['type']}") if os.environ.get("NEXUS_DECK_DRYRUN") else deck_mod.execute)
 discord_bot = bot_mod.DiscordBot(sensors, deck)  # démarré dans start_services()
@@ -226,9 +224,7 @@ async def _guard(request: Request, call_next):
         return PlainTextResponse("Accès refusé", status_code=403)
     path = request.url.path
     # (mises à jour, appairage, fermeture de processus, Philibert : seulement depuis le PC)
-    if path.startswith(
-        ("/api/remote", "/api/maj", "/api/processus/fermer", "/api/philibert", "/api/demarrage", "/api/net/apps", "/api/agenda/google", "/api/spotify/reglages")
-    ):
+    if path.startswith(("/api/remote", "/api/maj", "/api/processus/fermer", "/api/philibert", "/api/demarrage", "/api/agenda/google", "/api/spotify/reglages")):
         return JSONResponse({"error": "réservé au PC"}, status_code=403)
     if path in PUBLIC_REMOTE_PATHS:
         return await call_next(request)
