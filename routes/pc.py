@@ -10,6 +10,8 @@ from fastapi.responses import JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 
 import activite
+import demarrage
+import etw_reseau
 import stats
 from app import (
     DEMARRAGE,
@@ -100,9 +102,26 @@ def api_net() -> JSONResponse:
 
 
 @router.get("/api/net/trafic")
-def api_net_trafic() -> JSONResponse:
-    """Débits en direct du PC et de la box (tous les appareils) : voir trafic.py."""
-    return JSONResponse(trafic.state(), headers={"Cache-Control": "no-store"})
+def api_net_trafic(tri: str = "rx") -> JSONResponse:
+    """Débits en direct du PC et de la box (tous les appareils) : voir trafic.py. tri : applis qui reçoivent (rx)
+    ou envoient (tx) le plus."""
+    return JSONResponse(trafic.state(tri), headers={"Cache-Control": "no-store"})
+
+
+@router.post("/api/net/apps")
+async def api_net_apps(request: Request) -> JSONResponse:
+    """Active / désactive le débit par appli (PC seulement) : UNE fenêtre d'autorisation de Windows."""
+    body = await json_body(request)
+    actif = bool(body.get("actif"))
+    try:
+        await run_in_threadpool(etw_reseau.regler, actif)  # attend la réponse à la fenêtre sans bloquer le serveur
+    except demarrage.DemarrageErreur as exc:
+        activite.noter("systeme", "débit réseau par appli", "erreur", str(exc), _ip(request))
+        raise BadRequest(str(exc))
+    if not actif:
+        trafic.arreter_apps()
+    activite.noter("systeme", "débit réseau par appli " + ("activé" if actif else "désactivé"), "ok", "tâche planifiée " + etw_reseau.TACHE, _ip(request))
+    return JSONResponse({"ok": True})
 
 
 @router.post("/api/net/scan")

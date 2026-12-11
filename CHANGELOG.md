@@ -12,6 +12,9 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 - **Réseau : débit en direct du PC et de la box.** Ce qui est reçu et envoyé chaque seconde, avec une courbe d'une
   minute. Pour la box, c'est le total de tous les appareils de la maison (lu en UPnP, sans mot de passe) ; si la
   box ne le donne pas, la carte affiche « Non disponible ».
+- **Réseau : débit par appli.** La carte « Ce PC » montre toujours 5 applis, triées par celles qui reçoivent ou
+  qui envoient le plus. À activer une fois avec le bouton de la carte : Windows demande ton accord, puis NEXUS lit
+  le débit sans droits administrateur. Désactivable au même endroit.
 
 ## [1.18.5] - 2026-12-09 - Lasers JARVIS et mises à jour plus solides
 
