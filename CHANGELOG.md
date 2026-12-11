@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.19.0] - 2026-12-11 - Débit réseau en direct, du PC et de la box
+
 ### Ajouté
 - **Réseau : débit en direct du PC et de la box.** Ce qui est reçu et envoyé chaque seconde, avec une courbe d'une
   minute. Pour la box, c'est le total de tous les appareils de la maison (lu en UPnP, sans mot de passe) ; si la
