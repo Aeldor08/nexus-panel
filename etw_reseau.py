@@ -66,63 +66,81 @@ def lire_evenement(event_id: int, data: bytes) -> tuple[int, int, bool] | None:
 # --------------------------------------------------------------------------- #
 #  Mise en place (administrateur, une fois) : scripts PowerShell
 # --------------------------------------------------------------------------- #
-# Code C# compilé par PowerShell (Add-Type) : démarrer la session, l'arrêter, donner le droit de lecture.
-# EVENT_TRACE_PROPERTIES (120 octets en 64 bits) est rempli à la main, suivi de la place pour le nom.
-_CSHARP = r"""
-using System; using System.Runtime.InteropServices;
-public static class NexusEtw {
-  [DllImport("advapi32.dll", CharSet=CharSet.Unicode)] static extern uint StartTraceW(out ulong h, string nom, IntPtr p);
-  [DllImport("advapi32.dll", CharSet=CharSet.Unicode)] static extern uint ControlTraceW(ulong h, string nom, IntPtr p, uint code);
-  [DllImport("advapi32.dll")] static extern uint EnableTraceEx2(ulong h, ref Guid fournisseur, uint ctrl, byte niveau, ulong any, ulong all, uint attente, IntPtr p);
-  [DllImport("advapi32.dll")] static extern uint EventAccessControl(ref Guid g, uint op, IntPtr sid, uint droits, bool autoriser);
-  [DllImport("advapi32.dll", CharSet=CharSet.Unicode)] static extern bool ConvertStringSidToSidW(string s, out IntPtr sid);
-  [DllImport("kernel32.dll")] static extern IntPtr LocalFree(IntPtr p);
-  static IntPtr Proprietes(Guid session) {
-    int taille = 120 + 1024;
-    IntPtr p = Marshal.AllocHGlobal(taille);
-    for (int i = 0; i < taille; i++) Marshal.WriteByte(p, i, 0);
-    Marshal.WriteInt32(p, 0, taille);
-    Marshal.Copy(session.ToByteArray(), 0, IntPtr.Add(p, 24), 16);
-    Marshal.WriteInt32(p, 40, 1);          // horloge : QueryPerformanceCounter
-    Marshal.WriteInt32(p, 44, 0x20000);    // WNODE_FLAG_TRACED_GUID
-    Marshal.WriteInt32(p, 48, 64); Marshal.WriteInt32(p, 52, 4); Marshal.WriteInt32(p, 56, 16);  // tampons (Ko, min, max)
-    Marshal.WriteInt32(p, 64, 0x100);      // temps réel
-    Marshal.WriteInt32(p, 68, 1);          // envoi des événements chaque seconde
-    Marshal.WriteInt32(p, 116, 120);       // position du nom
-    return p;
-  }
-  public static uint Demarrer(string nom, Guid session, Guid fournisseur, ulong motsCles) {
-    IntPtr p = Proprietes(session); ulong h;
-    try {
-      uint r = StartTraceW(out h, nom, p);
-      if (r == 183) { r = ControlTraceW(0, nom, p, 0); h = (ulong)Marshal.ReadInt64(p, 8); }  // déjà là : on la reprend
-      if (r != 0) return r;
-      return EnableTraceEx2(h, ref fournisseur, 1, 5, motsCles, 0, 0, IntPtr.Zero);
-    } finally { Marshal.FreeHGlobal(p); }
-  }
-  public static uint Arreter(string nom, Guid session) {
-    IntPtr p = Proprietes(session);
-    try { return ControlTraceW(0, nom, p, 1); } finally { Marshal.FreeHGlobal(p); }
-  }
-  public static uint DroitLecture(Guid session, string sid) {
-    IntPtr s;
-    if (!ConvertStringSidToSidW(sid, out s)) return 1337;
-    try { return EventAccessControl(ref session, 2, s, 0x400 | 0x1, true); }  // ajout : lecture en temps réel, consultation
-    finally { LocalFree(s); }
-  }
+# Fonctions Windows appelées depuis PowerShell SANS compiler de code : Add-Type écrirait un .cs et une .dll dans le
+# dossier temporaire de l'utilisateur, puis les chargerait dans le PowerShell administrateur (un programme ordinaire
+# pourrait les remplacer entre-temps). Ici les appels sont déclarés en mémoire (Reflection.Emit), et les modules
+# PowerShell ne sont cherchés que dans le dossier de Windows (pas dans « Documents », modifiable sans droits).
+# EVENT_TRACE_PROPERTIES (120 octets en 64 bits) est rempli à la main, suivi de la place pour le nom de la session.
+_PS_ETW = (
+    r"""
+$env:PSModulePath = [IO.Path]::Combine($PSHOME, 'Modules')
+$ErrorActionPreference = 'Stop'
+$M = [Runtime.InteropServices.Marshal]
+$ab = [AppDomain]::CurrentDomain.DefineDynamicAssembly([Reflection.AssemblyName]::new('NexusEtw'), [Reflection.Emit.AssemblyBuilderAccess]::Run)
+$tb = $ab.DefineDynamicModule('NexusEtw').DefineType('NexusEtw', 'Public, Class, Abstract, Sealed')
+$fonctions = @(
+  @('StartTraceW', @([UInt64].MakeByRefType(), [String], [IntPtr])),
+  @('ControlTraceW', @([UInt64], [String], [IntPtr], [UInt32])),
+  @('EnableTraceEx2', @([UInt64], [Guid].MakeByRefType(), [UInt32], [Byte], [UInt64], [UInt64], [UInt32], [IntPtr])),
+  @('EventAccessControl', @([Guid].MakeByRefType(), [UInt32], [IntPtr], [UInt32], [Byte]))
+)
+foreach ($f in $fonctions) {
+  $mb = $tb.DefinePInvokeMethod($f[0], 'advapi32.dll', 'Public, Static, PinvokeImpl', 'Standard', [UInt32], [Type[]]$f[1], 'Winapi', 'Unicode')
+  $mb.SetImplementationFlags('PreserveSig')
 }
-"""
+$E = $tb.CreateType()
+$NOM = '@NOM@'; $SESSION = [Guid]'@SESSION@'; $KNET = [Guid]'@KNET@'
+function Proprietes {
+  $taille = 120 + 1024
+  $p = $M::AllocHGlobal($taille)
+  $M::Copy([byte[]]::new($taille), 0, $p, $taille)
+  $M::WriteInt32($p, 0, $taille)
+  $M::Copy($SESSION.ToByteArray(), 0, [IntPtr]::Add($p, 24), 16)
+  $M::WriteInt32($p, 40, 1)          # horloge : QueryPerformanceCounter
+  $M::WriteInt32($p, 44, 0x20000)    # WNODE_FLAG_TRACED_GUID
+  $M::WriteInt32($p, 48, 64); $M::WriteInt32($p, 52, 4); $M::WriteInt32($p, 56, 16)   # tampons (Ko, min, max)
+  $M::WriteInt32($p, 64, 0x100)      # temps réel
+  $M::WriteInt32($p, 68, 1)          # envoi des événements chaque seconde
+  $M::WriteInt32($p, 116, 120)       # position du nom
+  return $p
+}
+function Demarrer {
+  $p = Proprietes
+  try {
+    $h = [UInt64]0
+    $r = $E::StartTraceW([ref]$h, $NOM, $p)
+    if ($r -eq 183) { $r = $E::ControlTraceW(0, $NOM, $p, 0); $h = [UInt64]$M::ReadInt64($p, 8) }   # déjà là : on la reprend
+    if ($r -ne 0) { return $r }
+    $g = $KNET
+    return $E::EnableTraceEx2($h, [ref]$g, 1, 5, @MOTS@, 0, 0, [IntPtr]::Zero)
+  } finally { $M::FreeHGlobal($p) }
+}
+function Arreter {
+  $p = Proprietes
+  try { return $E::ControlTraceW(0, $NOM, $p, 1) } finally { $M::FreeHGlobal($p) }
+}
+function DroitLecture([string]$compte) {
+  # ajout au descripteur de la session NEXUS : lecture en temps réel (0x400) et consultation (0x1), rien d'autre
+  $sid = [Security.Principal.NTAccount]::new($compte).Translate([Security.Principal.SecurityIdentifier])
+  $b = [byte[]]::new($sid.BinaryLength); $sid.GetBinaryForm($b, 0)
+  $ps = $M::AllocHGlobal($b.Length); $M::Copy($b, 0, $ps, $b.Length)
+  try { $g = $SESSION; return $E::EventAccessControl([ref]$g, 2, $ps, 0x401, 1) } finally { $M::FreeHGlobal($ps) }
+}
+""".replace("@NOM@", NOM_SESSION)
+    .replace("@SESSION@", GUID_SESSION)
+    .replace("@KNET@", GUID_KNET)
+    .replace("@MOTS@", str(MOTS_CLES))
+)
 
 _CLE_SECURITE = r"HKLM:\SYSTEM\CurrentControlSet\Control\WMI\Security"
+# Version du script de la tâche, notée dans sa description : une tâche plus ancienne n'est plus lancée, NEXUS
+# propose de la mettre à jour (une autorisation). v2 : plus de code compilé dans le dossier temporaire.
+TACHE_VERSION = 2
 
 
 def _script_demarrer() -> str:
     """Script de la tâche planifiée (écrit dans la tâche) : démarre la session, ou la reprend si elle existe."""
-    return (
-        "$ErrorActionPreference = 'Stop'\n"
-        f"Add-Type -TypeDefinition @'\n{_CSHARP}\n'@\n"
-        f"exit [NexusEtw]::Demarrer('{NOM_SESSION}', [Guid]'{GUID_SESSION}', [Guid]'{GUID_KNET}', {MOTS_CLES})\n"
-    )
+    return _PS_ETW + "exit (Demarrer)\n"
 
 
 def _encode(script: str) -> str:
@@ -133,55 +151,67 @@ def _encode(script: str) -> str:
 
 def _script_activer(utilisateur: str) -> str:
     ps = _powershell()
-    return f"""
-$ErrorActionPreference = 'Stop'
-Add-Type -TypeDefinition @'
-{_CSHARP}
-'@
-$sid = (New-Object System.Security.Principal.NTAccount({demarrage._ps(utilisateur)})).Translate([System.Security.Principal.SecurityIdentifier]).Value
+    return (
+        _PS_ETW
+        + f"""
 # droit de lecture de la session NEXUS (et rien d'autre) : on repart du descripteur par défaut, sans doublon
 Remove-ItemProperty -Path {demarrage._ps(_CLE_SECURITE)} -Name '{GUID_SESSION}' -ErrorAction SilentlyContinue
-if ([NexusEtw]::DroitLecture([Guid]'{GUID_SESSION}', $sid) -ne 0) {{ exit 10 }}
+if ((DroitLecture {demarrage._ps(utilisateur)}) -ne 0) {{ exit 10 }}
 $a = New-ScheduledTaskAction -Execute {demarrage._ps(ps)} -Argument '-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand {_encode(_script_demarrer())}'
 $p = New-ScheduledTaskPrincipal -UserId {demarrage._ps(utilisateur)} -LogonType S4U -RunLevel Highest
 $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::FromMinutes(2)) -MultipleInstances IgnoreNew
-Register-ScheduledTask -TaskName 'Reseau' -TaskPath '\\NEXUS\\' -Action $a -Principal $p -Settings $s -Description 'Lancé par NEXUS : démarre la session de traçage réseau de Windows (débit par appli). Ne lance que PowerShell de Windows.' -Force | Out-Null
-if ([NexusEtw]::Demarrer('{NOM_SESSION}', [Guid]'{GUID_SESSION}', [Guid]'{GUID_KNET}', {MOTS_CLES}) -ne 0) {{ exit 11 }}
+Register-ScheduledTask -TaskName 'Reseau' -TaskPath '\\NEXUS\\' -Action $a -Principal $p -Settings $s -Description 'Lancé par NEXUS : démarre la session de traçage réseau de Windows (débit par appli). Ne lance que PowerShell de Windows. [v{TACHE_VERSION}]' -Force | Out-Null
+if ((Demarrer) -ne 0) {{ exit 11 }}
 exit 0
 """
+    )
 
 
 def _script_desactiver() -> str:
-    return f"""
+    return (
+        _PS_ETW
+        + f"""
 $ErrorActionPreference = 'SilentlyContinue'
-Add-Type -TypeDefinition @'
-{_CSHARP}
-'@
-[NexusEtw]::Arreter('{NOM_SESSION}', [Guid]'{GUID_SESSION}') | Out-Null
+Arreter | Out-Null
 Unregister-ScheduledTask -TaskName 'Reseau' -TaskPath '\\NEXUS\\' -Confirm:$false
 Remove-ItemProperty -Path {demarrage._ps(_CLE_SECURITE)} -Name '{GUID_SESSION}'
 if (Get-ScheduledTask -TaskName 'Reseau' -TaskPath '\\NEXUS\\') {{ exit 1 }}
 exit 0
 """
+    )
 
 
 def _powershell() -> str:
     return str(os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe"))
 
 
-_tache_cache = {"t": 0.0, "v": False}
+_tache_cache: dict = {"t": 0.0, "v": None}
+
+
+def version_dans(xml: str) -> int | None:
+    """Version notée « [vN] » dans la définition de la tâche (1 : tâche d'avant les versions)."""
+    import re
+
+    m = re.search(r"\[v(\d+)\]", xml)
+    return int(m.group(1)) if m else 1
+
+
+def tache_version(cache_s: float = 15.0) -> int | None:
+    """None si la tâche n'existe pas, sinon la version de son script."""
+    if os.name != "nt":
+        return None
+    if time.monotonic() - _tache_cache["t"] > cache_s:
+        try:
+            r = demarrage._schtasks("/query", "/tn", TACHE, "/xml")
+            v = version_dans(r.stdout or "") if r.returncode == 0 else None
+        except Exception:
+            v = None
+        _tache_cache.update(t=time.monotonic(), v=v)
+    return _tache_cache["v"]
 
 
 def tache_existe(cache_s: float = 15.0) -> bool:
-    if os.name != "nt":
-        return False
-    if time.monotonic() - _tache_cache["t"] > cache_s:
-        try:
-            v = demarrage._schtasks("/query", "/tn", TACHE).returncode == 0
-        except Exception:
-            v = False
-        _tache_cache.update(t=time.monotonic(), v=v)
-    return _tache_cache["v"]
+    return tache_version(cache_s) is not None
 
 
 def regler(actif: bool) -> None:
@@ -346,8 +376,8 @@ def _advapi():
 class Ecoute:
     """Lit la session NEXUS-reseau dans un fil à part et additionne les octets par processus."""
 
-    def __init__(self, tache_existe=tache_existe, lancer_tache=lancer_tache) -> None:
-        self._tache_existe, self._lancer_tache = tache_existe, lancer_tache
+    def __init__(self, tache_version=tache_version, lancer_tache=lancer_tache) -> None:
+        self._tache_version, self._lancer_tache = tache_version, lancer_tache
         self._lock = threading.Lock()
         self._compte: dict[int, list[int]] = {}
         self._thread: threading.Thread | None = None
@@ -355,21 +385,29 @@ class Ecoute:
         self._poignee: int | None = None
         self._relance = 0.0
         self._ouverte = 0.0  # heure d'ouverture de la lecture en cours
-        self.statut = "inactif"  # inactif | demarrage | refuse | indisponible (pendant la lecture : voir etat())
+        self.statut = "inactif"  # inactif | a_mettre_a_jour | demarrage | refuse | indisponible (lecture : voir etat())
 
     def etat(self) -> str:
-        """inactif (pas activé) | demarrage | ok | refuse (droit retiré) | indisponible (pas Windows)."""
+        """inactif (pas activé) | a_mettre_a_jour (tâche d'une version plus ancienne) | demarrage | ok |
+        refuse (droit retiré) | indisponible (pas Windows)."""
         if self._poignee is not None and time.monotonic() - self._ouverte > 1.5:
             return "ok"  # lecture ouverte et pas refermée aussitôt (session absente : ProcessTrace rend la main tout de suite)
         return self.statut
 
     # -- pilotage --
+    def _tache_ok(self, cache_s: float = 15.0) -> bool:
+        """La tâche existe et est à jour ; sinon le statut dit pourquoi (une tâche ancienne n'est jamais lancée)."""
+        v = self._tache_version(cache_s)
+        if v is None or v < TACHE_VERSION:
+            self.statut = "inactif" if v is None else "a_mettre_a_jour"
+            return False
+        return True
+
     def demarrer(self) -> None:
         if os.name != "nt":
             self.statut = "indisponible"
             return
-        if not self._tache_existe():
-            self.statut = "inactif"
+        if not self._tache_ok():
             return
         if self._thread is None or not self._thread.is_alive():
             self._stop.clear()
@@ -435,8 +473,7 @@ class Ecoute:
                 continue
             # session absente (redémarrage du PC…) ou arrêtée : la tâche planifiée la relance, sans fenêtre
             self.statut = "demarrage"
-            if not self._tache_existe(0):
-                self.statut = "inactif"
+            if not self._tache_ok(0):
                 break
             if time.monotonic() - self._relance > RELANCE_S:
                 self._relance = time.monotonic()

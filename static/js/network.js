@@ -317,6 +317,10 @@
         <div id="tr-apps-liste"></div><div class="tr-apps-pied">${off}</div>`;
     } else if (a.statut === "demarrage") {
       html = `<div class="tr-apps-titre"><span>Applis les plus gourmandes</span>${off}</div><p class="hint">Démarrage du traçage réseau de Windows…</p>`;
+    } else if (a.statut === "a_mettre_a_jour") {
+      html = `<div class="tr-apps-titre"><span>Débit par appli</span></div>
+        <p class="hint">Mise à jour de sécurité de la tâche planifiée : Windows doit redemander ton accord une fois.</p>
+        <button class="btn" data-apps="on">Mettre à jour</button><div class="tr-apps-pied">${off}</div>`;
     } else if (a.statut === "inactif" || a.statut === "refuse") {
       html = `<div class="tr-apps-titre"><span>Débit par appli</span></div>
         <p class="hint">${a.statut === "refuse" ? "Le droit de lecture a été retiré : il faut l'activer à nouveau. " : ""}Voir quelles applis

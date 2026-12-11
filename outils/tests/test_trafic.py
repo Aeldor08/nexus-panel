@@ -121,6 +121,18 @@ ok(etw_reseau.lire_evenement(59, v6) is None, "trafic interne au PC (::1) ignor�
 v6 = struct.pack("<II", 77, 9000) + bytes.fromhex("2a001450400700000000000000000001") + bytes(16)
 ok(etw_reseau.lire_evenement(59, v6) == (77, 9000, True), "IPv6 UDP reçu (QUIC)")
 
+ok(etw_reseau.version_dans("<Description>Lancé par NEXUS [v2]</Description>") == 2, "version de la tâche lue dans sa description")
+ok(etw_reseau.version_dans("<Description>Lancé par NEXUS</Description>") == 1, "tâche sans version : la toute première")
+script = etw_reseau._script_demarrer() + etw_reseau._script_activer("PC\\moi") + etw_reseau._script_desactiver()
+ok("Add-Type" not in script, "aucun code compilé dans le dossier temporaire (pas d'Add-Type)")
+ok("$env:PSModulePath = [IO.Path]::Combine($PSHOME, 'Modules')" in etw_reseau._script_demarrer(), "modules PowerShell cherchés dans Windows seulement")
+ok(f"[v{etw_reseau.TACHE_VERSION}]" in etw_reseau._script_activer("PC\\moi"), "la tâche créée porte sa version")
+lancees = []
+for version, attendu in ((None, "inactif"), (1, "a_mettre_a_jour")):
+    e = etw_reseau.Ecoute(tache_version=lambda cache_s=15, v=version: v, lancer_tache=lambda: lancees.append(1))
+    e.demarrer()
+    ok(e.etat() == attendu and e._thread is None and not lancees, f"tâche {version} : {attendu}, rien n'est lancé")
+
 
 class FausseEcoute:
     def __init__(self):
