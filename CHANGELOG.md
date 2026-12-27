@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.21.0] - 2026-12-27 - Sauvegarde automatique, alertes réglables et recherche rapide
+
 ### Ajouté
 - **Sauvegarde automatique** : une copie de tes données chaque jour, les 7 dernières gardées. ⚙ Réglages → Sauvegardes
   pour restaurer (journal, souvenirs, agenda, statistiques, Philibert, lanceur, Deck).
