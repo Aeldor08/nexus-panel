@@ -12,6 +12,10 @@
   };
   const hm = t => new Date(t * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   const pct = v => v == null ? "–" : Math.round(v) + " %";
+  const nb = (v, d) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const kwh = wh => wh >= 1000 ? nb(wh / 1000, wh >= 100000 ? 1 : 2) + " kWh" : nb(wh, 0) + " Wh";
+  // coût : seulement si l'option est activée (⚙ Réglages → Statistiques), sinon le serveur n'envoie pas de prix
+  const euros = (wh, prix) => { const e = wh / 1000 * prix; return e > 0 && e < .01 ? "< 0,01 €" : nb(e, 2) + " €"; };
 
   root.innerHTML = `
     <div class="st-bar">
@@ -29,6 +33,7 @@
       <section class="card c-stat"><h2>Résumé <small id="st-range"></small></h2><div id="st-summary"></div></section>
       <section class="card c-stat"><h2>Par catégorie</h2><div class="st-donut-wrap"><div class="st-donut" id="st-donut"></div><div id="st-legend"></div></div></section>
       <section class="card c-stat"><h2>Jeux les plus joués</h2><div id="st-games"></div></section>
+      <section class="card c-stat st-wide" data-panel="st-conso"><h2>Consommation estimée <small id="st-cs-range"></small></h2><div id="st-conso"></div></section>
       <section class="card c-stat st-wide"><h2 id="st-days-title">Activité</h2><div class="st-chart" id="st-days"></div><div class="st-load" id="st-load"></div></section>
       <section class="card c-stat st-wide st-detail-card"><h2 id="st-dhead">Détail du jour <small id="st-dtitle"></small></h2>
         <div class="st-dnav">
@@ -51,7 +56,70 @@
       <b>${dur(a.secondes)}</b></div>`).join("");
   }
 
+  // ---- Consommation électrique estimée (consommation.py) : 24 dernières heures, 7 ou 30 jours ----
+  const CS = [["cpu_wh", "Processeur", "cpu"], ["gpu_wh", "Carte graphique", "gpu"], ["reste_wh", "Reste (forfait)", "reste"]];
+  async function loadConso() {
+    const p = period === "jour" ? "24h" : period;
+    let c;
+    try { c = await api(`/api/statistiques/conso?periode=${p}`); }
+    catch (e) { $("st-conso").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+    if (p !== (period === "jour" ? "24h" : period)) return;      // période changée entre-temps
+    $("st-cs-range").textContent = p === "24h" ? "24 dernières heures" : p === "7j" ? "7 derniers jours" : "30 derniers jours";
+    if (!c.duree_s) {
+      $("st-conso").innerHTML = `<div class="empty">Pas encore de mesure sur cette période : le suivi commence maintenant.</div>`;
+      return;
+    }
+    const cout = wh => c.prix_kwh ? euros(wh, c.prix_kwh) : "";
+    const nom = pt => p === "24h" ? pt.heure + "h" : new Date(pt.jour + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "numeric" });
+    const max = Math.max(1, ...c.points.map(pt => pt.total_wh)), n = c.points.length;
+    const bulle = pt => `${nom(pt)} : ${kwh(pt.total_wh)}${c.prix_kwh ? ` (${cout(pt.total_wh)})` : ""} · processeur ${kwh(pt.cpu_wh)} · carte graphique ${kwh(pt.gpu_wh)} · reste ${kwh(pt.reste_wh)}`;
+    let courbe = "";
+    if (p === "24h") {                                           // courbe empilée : reste, puis processeur, puis carte graphique
+      let bas = c.points.map(() => 0);
+      for (const [k, , cl] of [CS[2], CS[0], CS[1]]) {
+        const haut = c.points.map((pt, i) => bas[i] + pt[k]);
+        const xy = (l, i) => `${(i + .5) / n * 100},${(100 - l[i] / max * 100).toFixed(2)}`;
+        const aller = haut.map((_, i) => xy(haut, i)), retour = bas.map((_, i) => xy(bas, i)).reverse();
+        courbe += `<polygon class="cs-${cl}" points="${[...aller, ...retour].join(" ")}"/>`;
+        bas = haut;
+      }
+      courbe = `<svg class="cs-courbe" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${courbe}</svg>`;
+    }
+    const cols = c.points.map((pt, i) => {
+      const t = esc(bulle(pt)), etq = p === "7j" || (p === "24h" ? pt.heure % 3 === 0 : (n - 1 - i) % 5 === 0) ? `<span>${nom(pt)}</span>` : "";
+      if (p === "24h") return `<div class="st-col" title="${t}">${etq}</div>`;
+      const pile = [CS[1], CS[0], CS[2]].map(([k, , cl]) => `<i class="cs-${cl}" style="height:${pt[k] / max * 100}%"></i>`).join("");
+      return `<button class="st-col" data-sday="${pt.jour}" title="${t} — clic : détail de ce jour" aria-label="${t}"><div class="cs-pile">${pile}</div>${etq}</button>`;
+    }).join("");
+    const amax = Math.max(1, ...c.applis.map(a => a.wh));
+    const manque = [[c.cpu_manque, "du processeur", "LibreHardwareMonitor ne tournait pas"], [c.gpu_manque, "de la carte graphique", "capteur absent"]]
+      .filter(([v]) => v > .1).map(([v, q, r]) => `<div class="facts t-warn">⚠ Watts ${q} absents ${Math.round(v * 100)} % du temps (${r}) : le total est trop bas.</div>`).join("");
+    const enCours = c.depuis && c.depuis > c.points[0].jour ? ` Suivi depuis le ${new Date(c.depuis + "T12:00").toLocaleDateString("fr-FR")}.` : "";
+    $("st-conso").innerHTML = `
+      <div class="st-kpis cs-kpis">
+        <div class="rate"><div class="label">Total</div><div class="v">${kwh(c.total_wh)}</div></div>
+        ${c.prix_kwh ? `<div class="rate"><div class="label">Coût</div><div class="v">${cout(c.total_wh)}</div></div>` : ""}
+        <div class="rate"><div class="label">Puissance moyenne</div><div class="v">${nb(c.total_wh / (c.duree_s / 3600), 0)} W</div></div>
+        <div class="rate"><div class="label">PC allumé</div><div class="v">${dur(c.duree_s)}</div></div>
+      </div>
+      <div class="st-chart cs-chart" role="group" aria-label="Consommation ${p === "24h" ? "par heure" : "par jour"}, au plus ${kwh(max)}">${courbe}${cols}</div>
+      <div class="st-load">${CS.map(([k, t, cl]) => `<span><i class="st-k cs-${cl}"></i>${t} <b>${kwh(c[k])}</b> (${Math.round(c[k] / c.total_wh * 100)} %)</span>`).join("")}
+        <span>plus haut : <b>${kwh(max)}</b> ${p === "24h" ? "en une heure" : "en un jour"}</span></div>
+      ${manque}
+      <h3 class="cs-titre">Par appli au premier plan</h3>
+      ${c.applis.slice(0, 10).map(a => `<div class="st-row cs-row"><span class="st-name" title="${esc(a.nom)}">${esc(a.nom)}</span>
+        <span class="st-track"><i style="width:${Math.max(2, a.wh / amax * 100)}%;background:${CAT_COLOR[a.categorie] || "var(--cyan)"}"></i></span>
+        <span class="cs-val"><b>${kwh(a.wh)}</b> <small class="muted">${dur(a.secondes)}${c.prix_kwh ? " · " + cout(a.wh) : ""}</small></span></div>`).join("")}
+      <p class="hint">Estimation : processeur et carte graphique mesurés, plus ${c.reste_w} W pour le reste du PC, sans l'écran. Seul le temps où NEXUS tourne
+        est compté.${enCours} « Autres applis » : celles qui ne sont pas dans <code>jeux.json</code>.
+        <button class="btn" id="st-cs-regler">⚙ Régler</button></p>`;
+    marque();
+  }
+  const marque = () => root.querySelectorAll("[data-sday]").forEach(b => b.classList.toggle("sel", b.dataset.sday === dDay));
+  addEventListener("nexus-conso", () => { if (timer) { loadConso(); loadDetail(); } });   // réglages changés (js/reglages.js)
+
   async function load() {
+    loadConso();
     let r;
     try { r = await api(`/api/statistiques?periode=${period}`); } catch (e) { toast("Statistiques : " + e.message, true); return; }
     root.querySelectorAll("[data-p]").forEach(b => b.classList.toggle("on", b.dataset.p === period));
@@ -124,7 +192,7 @@
     $("st-dtitle").textContent = new Date(dDay + "T12:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     $("st-dpick").value = dDay; $("st-dpick").max = today;
     $("st-dnext").disabled = dDay >= today;
-    root.querySelectorAll("[data-sday]").forEach(b => b.classList.toggle("sel", b.dataset.sday === dDay));
+    marque();
     if (d.vide) {
       $("st-detail").innerHTML = `<div class="empty">Aucune donnée pour ce jour : le PC était éteint, le suivi était en pause,
         ou ce jour est plus ancien que la durée de conservation.</div>`;
@@ -142,7 +210,9 @@
         <div class="rate"><div class="label">Inactif</div><div class="v">${dur(d.inactif_s)}</div></div>
       </div>
       <div class="facts">${d.sessions.length} session${d.sessions.length > 1 ? "s" : ""}
-        · CPU moy. <b>${pct(d.cpu_moy)}</b> (pic <b>${pct(d.cpu_max)}</b>) · GPU moy. <b>${pct(d.gpu_moy)}</b> (pic <b>${pct(d.gpu_max)}</b>)</div>
+        · CPU moy. <b>${pct(d.cpu_moy)}</b> (pic <b>${pct(d.cpu_max)}</b>) · GPU moy. <b>${pct(d.gpu_moy)}</b> (pic <b>${pct(d.gpu_max)}</b>)
+        ${d.conso.duree_s ? `<br>Consommation estimée <b>${kwh(d.conso.total_wh)}</b>${d.conso.prix_kwh ? ` (${euros(d.conso.total_wh, d.conso.prix_kwh)})` : ""}
+        · surtout <b>${esc(d.conso.applis[0].nom)}</b> (${kwh(d.conso.applis[0].wh)})` : ""}</div>
       <div class="st-frise" role="img" aria-label="Activité heure par heure">${d.heures.map(h => `<div class="st-fh" title="${h.heure} h : ${dur(h.actif_s)} actif, ${dur(h.inactif_s)} inactif · CPU ${pct(h.cpu_moy)} · GPU ${pct(h.gpu_moy)}">
         <i style="height:${Math.min(100, h.actif_s / hmax * 100)}%"></i>${h.cpu_moy != null ? `<s style="bottom:${Math.min(100, h.cpu_moy)}%"></s>` : ""}
         ${h.heure % 3 === 0 ? `<span>${h.heure}h</span>` : ""}</div>`).join("")}</div>
@@ -161,6 +231,8 @@
 
   root.addEventListener("click", async e => {
     const p = e.target.closest("[data-p]"), sd = e.target.closest("[data-sday]");
+    // (après ce clic : arrivé au document, il refermerait aussitôt le menu ⚙)
+    if (e.target.closest("#st-cs-regler") && window.nxReglages) { setTimeout(() => window.nxReglages.ouvrir("rg-conso"), 0); return; }
     if (p) { period = p.dataset.p; load(); }
     else if (sd) goDay(sd.dataset.sday);
   });

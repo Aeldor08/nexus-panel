@@ -8,6 +8,14 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Ajouté
+- **Statistiques : consommation du PC**, estimée sur 24 h, 7 jours et 30 jours : total, part du processeur et de la
+  carte graphique, et ce que chaque jeu ou appli a consommé. Le reste du PC est compté à 50 W (réglable), sans l'écran.
+- **Coût en euros**, en option (désactivé par défaut) : ⚙ Réglages → Statistiques, avec le prix de ton kWh.
+
+### Modifié
+- **⚙ Réglages plus lisibles** : une catégorie par bouton, à déplier d'un clic. Une seule reste ouverte à la fois.
+
 ## [1.19.0] - 2026-12-11 - Débit réseau en direct, du PC et de la box
 
 ### Ajouté

@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
+import consommation
 import db as db_mod
 import statistiques as statistiques_mod
 from app import (
@@ -28,6 +29,25 @@ def api_perso_stats(periode: str = "jour") -> JSONResponse:
 def api_perso_stats_day(day: str) -> JSONResponse:
     try:
         return _private(statistiques_mod.day_detail(day))
+    except ValueError as exc:
+        raise BadRequest(str(exc))
+
+
+@router.get("/api/statistiques/conso")
+def api_perso_conso(periode: str = "24h") -> JSONResponse:
+    return _private(consommation.report(periode))
+
+
+@router.get("/api/statistiques/conso/reglages")
+def api_perso_conso_settings() -> JSONResponse:
+    return _private(consommation.reglages())
+
+
+@router.post("/api/statistiques/conso/reglages")
+async def api_perso_conso_settings_set(request: Request) -> JSONResponse:
+    body = await json_body(request)
+    try:
+        return _private(consommation.regler(body.get("cout"), body.get("prix_kwh"), body.get("reste_w")))
     except ValueError as exc:
         raise BadRequest(str(exc))
 

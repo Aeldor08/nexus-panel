@@ -85,6 +85,24 @@ MIGRATIONS: list[tuple[int, str]] = [
     ALTER TABLE souvenir_notes ADD COLUMN fonte TEXT NOT NULL DEFAULT 'theme'
     """,
     ),
+    (
+        5,
+        """
+    -- Consommation électrique estimée (consommation.py) : wattheures mesurés, par heure et par appli au premier plan.
+    -- cpu_s et gpu_s : secondes où le capteur a répondu (un capteur muet n'est pas zéro watt)
+    CREATE TABLE conso_heure (
+        jour TEXT NOT NULL, heure INTEGER NOT NULL, duree_s REAL NOT NULL DEFAULT 0,
+        cpu_wh REAL NOT NULL DEFAULT 0, cpu_s REAL NOT NULL DEFAULT 0,
+        gpu_wh REAL NOT NULL DEFAULT 0, gpu_s REAL NOT NULL DEFAULT 0,
+        PRIMARY KEY (jour, heure)
+    );
+    CREATE TABLE conso_appli (
+        jour TEXT NOT NULL, heure INTEGER NOT NULL, nom TEXT NOT NULL, categorie TEXT NOT NULL,
+        secondes REAL NOT NULL DEFAULT 0, wh REAL NOT NULL DEFAULT 0,
+        PRIMARY KEY (jour, heure, nom, categorie)
+    )
+    """,
+    ),
 ]
 VERSION = MIGRATIONS[-1][0]
 

@@ -345,7 +345,7 @@ si le bot est configuré. Ils sont calculés par NEXUS même si aucune page n'es
   ```
   `heure_reference` sert de « début » aux évènements sans heure et aux anniversaires (rappels à 08:00 et
   08:30 avec les valeurs par défaut). Relance NEXUS après une modification.
-- **Son :** ⚙ Réglages → « Jouer un son à chaque rappel » (par appareil), et **♪ Tester le son**.
+- **Son :** ⚙ Réglages → Rappels de l'agenda → « Jouer un son à chaque rappel » (par appareil), et **♪ Tester le son**.
 - Un rappel n'est jamais envoyé deux fois, même si NEXUS redémarre. Si NEXUS était fermé à l'heure d'un
   rappel, il envoie au redémarrage le plus récent rappel manqué, si l'évènement n'a pas encore commencé.
   Un évènement créé 45 min avant son début ne reçoit que le rappel de 30 min. Si tu changes l'heure d'un
@@ -432,10 +432,18 @@ NEXUS mesure toutes les 10 s, sans ralentir les jeux :
   comme actif, pour la manette ;
 - tes sessions, du début à la fin ;
 - le temps par jeu, par appli et par catégorie ;
-- la charge CPU et GPU, par heure.
+- la charge CPU et GPU, par heure ;
+- la consommation électrique estimée, par heure et par appli.
 
 L'onglet **Statistiques** affiche aujourd'hui, 7 jours ou 30 jours : camembert par catégorie, classement des
 jeux, activité par heure ou par jour, et pics de CPU et GPU.
+
+**Consommation estimée :** sur 24 heures, 7 ou 30 jours, le total en kWh, la part du processeur et de la carte
+graphique, et la consommation de chaque jeu ou appli. Les watts du processeur (LibreHardwareMonitor) et de la carte
+graphique sont mesurés ; le reste du PC est une valeur fixe (50 W, réglable). L'écran n'est pas compté, ni le temps où
+NEXUS ne tourne pas. La consommation du moment va à l'appli au premier plan ; celles qui ne sont pas dans `jeux.json`
+sont regroupées dans « Autres applis ». **Coût en euros** : à activer dans ⚙ Réglages → **Statistiques**, avec le prix
+du kWh de ta facture.
 
 **Consulter un ancien jour :** cadre **Détail du jour**, sous le graphique. Choisis le jour avec ◀ ▶, le
 calendrier (champ date) ou **en cliquant sur une barre** de « Activité par jour » (7 ou 30 jours) ;
@@ -531,7 +539,8 @@ Souvenirs, Journal), chaque bloc se déplace et se redimensionne, avec le même 
 
 ## Tailles de l'interface
 
-**⚙ Réglages** (en haut) → un curseur par partie, de 80 % à 150 % : Lanceur (125 % par défaut), Stream deck
+**⚙ Réglages** (en haut) range les options par catégories : clique sur l'une d'elles pour la déplier.
+**Taille de l'interface** → un curseur par partie, de 80 % à 150 % : Lanceur (125 % par défaut), Stream deck
 (115 %), Mélangeur de son (115 %), Agenda (105 %). Le changement est immédiat et retenu sur cet appareil.
 **↺ Tailles par défaut** remet les valeurs d'origine. Les profils visuels ne peuvent pas annuler ces réglages.
 
@@ -569,20 +578,20 @@ cerclées d'anneaux qui tournent plus vite quand le PC est chargé, chiffres qui
 (« Bonjour, monsieur »), onde au clic. **ULTRON** : rouge et orange, coins biseautés, anneaux fragmentés,
 glitchs aléatoires (aberration, tranches décalées, texte corrompu, tremblement, bruit) plus fréquents quand le
 PC est chargé, messages hostiles (liste modifiable dans `profils/ultron/profil.json` → `effets.messages`),
-démarrage qui se fait pirater. Réglages (sur cet appareil) : ⚙ Réglages → « Effets des profils IA » : glitchs,
+démarrage qui se fait pirater. Réglages (sur cet appareil) : ⚙ Réglages → « Effets JARVIS et ULTRON » : glitchs,
 intensité (faible, moyenne, forte), sons (coupés par défaut), **intrusion** (coupée par défaut : avec JARVIS,
 de temps en temps, un système hostile prend la main 2 à 3 s puis « MENACE NEUTRALISÉE ») et sa fréquence.
 Pour tester : **Ctrl+Alt+G** glitch, **Ctrl+Alt+I** intrusion, **Ctrl+Alt+B** démarrage. Tout s'arrête quand
 NEXUS est caché, en mode jeu ou avec « Réduire les animations » de Windows (rien ne bouge, aucun éclat).
 
 **Passage au sommaire :** au clic sur NEXUS, Sakura, Pluie d'étoiles et Dés du destin s'ouvrent EN ROND
-depuis le logo (anneau rose, bleu glacier ou de feu). ⚙ Réglages → « Passage au sommaire » permet de choisir
+depuis le logo (anneau rose, bleu glacier ou de feu). ⚙ Réglages → Page de garde → « Passage au sommaire » permet de choisir
 une autre fin **pour le profil visuel en cours** : ouverture en rond, vieille télé qui s'allume, simple fondu,
 ou « celui du profil ». Chaque profil garde son propre choix (ex. Sakura en télé, Pluie d'étoiles en fondu),
 retenu sur cet appareil, même après un changement de profil ou un redémarrage. (Le profil Défaut a sa propre
 intro, sans ce réglage.)
 
-**Couper les intros des profils :** ⚙ Réglages → décoche « Jouer l'intro animée des profils visuels »
+**Couper les intros des profils :** ⚙ Réglages → Page de garde → décoche « Jouer l'intro animée des profils visuels »
 (retenu sur cet appareil) : la page de garde s'affiche directement, avec le bouton NEXUS.
 
 **Changer de profil en douceur :** au choix d'un profil dans 🎨, NEXUS affiche un bref écran de transition
@@ -722,7 +731,7 @@ La liste de ce qui ne doit jamais être partagé est dans **`NE_PAS_PARTAGER.md`
 
 Un petit iguane vert vit sous la barre du haut : il s'y promène, s'arrête, regarde autour de lui, cligne des yeux,
 hoche la tête, se dore au soleil et dort la nuit. Sa bulle dit comment il va (cœur, **!** s'il a besoin de toi,
-Zzz, petit nuage s'il est malade). **Clique sur lui** (ou ⚙ Réglages → 🦎 Ouvrir son île) pour rejoindre son île :
+Zzz, petit nuage s'il est malade). **Clique sur lui** (ou ⚙ Réglages → Philibert → 🦎 Ouvrir son île) pour rejoindre son île :
 nourris-le (100 % végétal, les fruits sont des friandises), réchauffe-le sur le rocher chaud (c'est un lézard à
 sang froid), baigne-le, nettoie, soigne-le, joue avec lui (quatre mini-jeux qui rapportent des coquillages), achète
 de la nourriture, une lampe chauffante, des accessoires et de la déco, et lis son carnet (historique, succès,
@@ -767,6 +776,7 @@ cartes postales, fiches « Le savais-tu ? »).
 | `audio.py`, `media.py`, `launcher.py`, `lan.py`, `gamemode.py`, `remote.py`, `store.py`, `version.py` | Son, lecture en cours, lanceur, réseau, mode jeu, accès téléphone, stockage, versions |
 | `static\` | La page web (HTML, CSS, JavaScript) ; `static\js\profiles.js` et `static\profiles.css` : menu des profils |
 | `db.py` | Base SQLite locale `data\nexus.db` : création, migrations numérotées (sauvegarde avant chaque migration) |
+| `consommation.py` | Consommation électrique estimée (watts du processeur et de la carte graphique, forfait, prix du kWh) |
 | `souvenirs.py`, `statistiques.py`, `journal.py` | Mur de souvenirs (photos, notes, disposition par jour), statistiques personnelles (service en arrière-plan, détail d'un jour), journal quotidien |
 | `mur.py` | Calculs du mur de souvenirs : grille automatique, tailles mini / maxi (sans base ni fichiers) |
 | `static\js\souvenirs.js`, `static\js\mur.js`, `static\js\statistiques.js`, `static\js\journal.js`, `static\perso.css` | Pages de ces trois catégories ; `mur.js` : mur libre et notes |

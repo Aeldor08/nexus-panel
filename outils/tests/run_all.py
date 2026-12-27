@@ -25,6 +25,7 @@ TESTS = [
     ("test_stats_doublon.py", []),
     ("test_coupures.py", []),
     ("test_trafic.py", []),
+    ("test_consommation.py", []),
     ("test_lanceur_jeux.py", []),
     ("test_audio.py", [str(BASE)]),
     ("test_audio_api.py", [str(BASE)]),

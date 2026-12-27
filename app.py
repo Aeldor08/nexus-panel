@@ -137,12 +137,29 @@ reminder_svc = reminders_mod.ReminderService(notifier=_notify_all)  # démarré 
 updater = maj_mod.Updater(notifier=_notify_all)
 
 
+_gpu_vu: list[dict] = []  # dernière lecture de _gpu_load, reprise par _puissance (une seule lecture par mesure)
+
+
 def _gpu_load():
     try:
         g = sensors.gpu.read(sensors.lhm.get())
+        _gpu_vu[:] = g or []
         return g[0]["load_percent"] if g else None
     except Exception:
+        _gpu_vu.clear()
         return None
+
+
+def _puissance():
+    """Watts du processeur et de la carte graphique (None : pas de capteur), pour la consommation estimée."""
+    try:
+        lhm = sensors.lhm.get()
+        w = [g["power_w"] for g in _gpu_vu if g.get("power_w") is not None]
+        # NVIDIA : toutes les cartes s'additionnent. Autres : la plus forte seulement (la puce graphique intégrée
+        # est déjà comptée dans les watts du processeur)
+        return lhm["cpu_power"], (sum(w) if sensors.gpu.last_source == "nvml" else max(w)) if w else None
+    except Exception:
+        return None, None
 
 
 # Minuteur Pomodoro / mode focus (le temps de travail compte dans les statistiques)
@@ -157,7 +174,7 @@ def _philibert_discord(titre: str, texte: str) -> None:
 
 philibert_svc = philibert_mod.Philibert(journal=activite.noter, notifier=_philibert_discord)
 # Statistiques personnelles : réutilise le mode jeu, le panneau multimédia et la lecture GPU (démarré dans __main__)
-tracker = statistiques_mod.Tracker(game_state=game_mode.state, media_state=media.state, gpu_load=_gpu_load, en_focus=focus_svc.en_travail)
+tracker = statistiques_mod.Tracker(game_state=game_mode.state, media_state=media.state, gpu_load=_gpu_load, en_focus=focus_svc.en_travail, puissance=_puissance)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 

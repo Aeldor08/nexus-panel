@@ -10,7 +10,8 @@ Toutes les TICK secondes (10 s), il note :
                  sinon tant que l'appli est au premier plan ;
       navigation / travail / autre : quand l'appli est au premier plan et que tu es actif ;
       option « mode »: « ouverte » (ex. Claude) : tant que l'appli est ouverte et que tu es actif ;
-  - charge CPU et GPU (moyenne et pic, par heure).
+  - charge CPU et GPU (moyenne et pic, par heure) ;
+  - consommation électrique estimée, par heure et par appli au premier plan (consommation.py).
 Ce qui est enregistré : des NOMS DE PROCESSUS et des DURÉES. Jamais de titre de fenêtre, d'historique de
 navigation, de frappe clavier ni de contenu d'écran.
 Une erreur dans une mesure ne fait jamais tomber le serveur : elle est ignorée et la mesure suivante repart.
@@ -27,6 +28,7 @@ import time
 
 import psutil
 
+import consommation
 import db
 import paths
 
@@ -110,11 +112,12 @@ def foreground_process() -> str | None:
 #  Service
 # --------------------------------------------------------------------------- #
 class Tracker:
-    def __init__(self, game_state=None, media_state=None, gpu_load=None, en_focus=None) -> None:
+    def __init__(self, game_state=None, media_state=None, gpu_load=None, en_focus=None, puissance=None) -> None:
         self.en_focus = en_focus or (lambda: False)  # séance de travail Pomodoro en cours (focus.py)
         self.game_state = game_state or (dict)  # mode jeu (gamemode.py) : jeu reconnu
         self.media_state = media_state or (dict)  # panneau multimédia Windows (media.py)
         self.gpu_load = gpu_load or (lambda: None)  # charge GPU en % (stats.py)
+        self.puissance = puissance or (lambda: (None, None))  # watts du processeur et de la carte graphique
         self.status = {"etat": "arrete", "erreur": None, "derniere_mesure": None}
         self._map, self._map_mtime, self._map_checked = {}, None, 0.0
         self._java: dict[int, tuple[float, str | None]] = {}  # pid -> (création, jeu Java reconnu)
@@ -215,6 +218,7 @@ class Tracker:
         m = mp.get(fg or "")
         if m and active and m["categorie"] not in ("jeu",) and not (m["categorie"] in ("musique", "video") and any(k[1] == m["categorie"] for k in apps)):
             apps[(m["nom"], m["categorie"])] = True
+        conso = self._appli_conso(fg, mp, java_jeux, g, apps, active or bool(playing))
         # Séance Pomodoro (phase de travail) : compte comme du TRAVAIL et comme présence, même sans toucher au PC
         # (lecture, prise de notes). Les autres applis « travail » de ce moment ne sont pas comptées en plus,
         # pour que le total « travail » reste le vrai temps passé.
@@ -226,7 +230,27 @@ class Tracker:
             active = True
             apps = {k: v for k, v in apps.items() if k[1] != "travail"}
             apps[(FOCUS_NOM, "travail")] = True
-        return {"actif": active, "inactif_depuis": idle, "premier_plan_jeu": fg_is_game, "applis": [{"nom": n, "categorie": c} for (n, c) in apps]}
+        return {
+            "actif": active,
+            "inactif_depuis": idle,
+            "premier_plan_jeu": fg_is_game,
+            "conso": conso,
+            "applis": [{"nom": n, "categorie": c} for (n, c) in apps],
+        }
+
+    def _appli_conso(self, fg, mp, java_jeux, g, apps, utilise: bool) -> tuple[str, str]:
+        """À quelle appli attribuer la consommation du moment : UNE seule, celle au premier plan (la somme des applis
+        fait donc le total). Une appli absente de jeux.json va dans « Autres applis » : son nom n'est pas enregistré."""
+        if not utilise:
+            return consommation.INACTIF
+        if fg in JAVA_EXES and java_jeux:
+            return self._nom_java(min(java_jeux), mp), "jeu"
+        m = mp.get(fg or "")
+        if m:
+            return m["nom"], m["categorie"]
+        if g and fg == g.lower():  # jeu reconnu par le mode jeu : même nom que dans le temps de jeu
+            return next(((n, c) for (n, c) in apps if c == "jeu"), consommation.AUTRES)
+        return consommation.AUTRES
 
     def _jeu_java(self, p) -> tuple[int, str | None]:
         """Quel jeu fait tourner ce java.exe / javaw.exe ? (mémorisé par processus : sa ligne de commande ne change pas)"""
@@ -274,6 +298,7 @@ class Tracker:
         day, hour = t.date().isoformat(), t.hour
         cpu = psutil.cpu_percent()
         gpu = self.gpu_load()
+        cpu_w, gpu_w = self.puissance()
         c = db.conn()
         with self._lock:
             c.execute("BEGIN")
@@ -292,6 +317,7 @@ class Tracker:
                                  ON CONFLICT(jour, nom, categorie) DO UPDATE SET secondes = secondes + excluded.secondes""",
                         (day, a["nom"], a["categorie"], dur),
                     )
+                consommation.noter(c, day, hour, dur, cpu_w, gpu_w, s.get("conso") or consommation.AUTRES)
                 # sessions : présence continue (actif), coupée par une longue absence ou un arrêt du PC
                 if s["actif"]:
                     row = c.execute("SELECT id, fin FROM sessions ORDER BY id DESC LIMIT 1").fetchone()
@@ -311,6 +337,8 @@ class Tracker:
         c = db.conn()
         c.execute("DELETE FROM activite_heure WHERE jour < ?", (limit,))
         c.execute("DELETE FROM temps_appli WHERE jour < ?", (limit,))
+        c.execute("DELETE FROM conso_heure WHERE jour < ?", (limit,))
+        c.execute("DELETE FROM conso_appli WHERE jour < ?", (limit,))
         c.execute("DELETE FROM sessions WHERE fin < ?", (time.time() - days * 86400,))
 
     def start(self) -> None:
@@ -455,12 +483,13 @@ def day_detail(day: str) -> dict:
         "medias": [a for a in apps if a["categorie"] in ("musique", "video")],
         "applis": apps[:20],
         "heures": hours,
+        "conso": consommation.jour(day),
     }
 
 
 def clear_all() -> None:
     c = db.conn()
-    for t in ("activite_heure", "temps_appli", "sessions"):
+    for t in ("activite_heure", "temps_appli", "sessions", "conso_heure", "conso_appli"):
         c.execute(f"DELETE FROM {t}")
     try:
         c.execute("VACUUM")  # récupère la place sur le disque (sans gravité si la base est occupée)

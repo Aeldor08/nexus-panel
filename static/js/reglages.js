@@ -1,5 +1,5 @@
 "use strict";
-/* Menu ⚙ Réglages (barre du haut) : taille de chaque composant + son des rappels.
+/* Menu ⚙ Réglages (barre du haut) : des catégories repliées (<details>), une seule dépliée à la fois.
    Les tailles sont des variables CSS (--nx-z-…) posées sur <html> en « !important » : un profil visuel
    ne peut pas les annuler (il n'a pas non plus le droit d'utiliser zoom ni --nx-…, voir profiles.py).
    Mémorisé sur CET appareil (localStorage « nexus-tailles ») : le téléphone et le PC ont leurs propres tailles.
@@ -35,15 +35,21 @@
   }
 
   const wrap = document.getElementById("rg-wrap"), btn = document.getElementById("btn-reglages"), menu = document.getElementById("rg-menu");
+  // Une catégorie dépliable. id : son contenu (rempli ici, ou plus tard par une fonction render… pour ce qui vient du serveur)
+  const cat = (id, icone, titre, sous, corps = `<small class="muted rg-note">Chargement…</small>`) => `
+      <details class="rg-cat" name="rg-cat"><summary><span class="rg-ic" aria-hidden="true">${icone}</span>
+        <span class="rg-titre">${titre}<small>${sous}</small></span></summary><div class="rg-corps" id="${id}">${corps}</div></details>`;
+  const bloc = (titre, ...cats) => `<div class="rg-bloc"><div class="rg-group">${titre}</div>${cats.join("")}</div>`;
+  // Catégorie absente de cet appareil (ex. réglée depuis le PC seulement) : elle disparaît du menu
+  const montrer = (box, oui) => { box.closest(".rg-cat").hidden = !oui; if (!oui) box.innerHTML = ""; };
+
   function render() {
-    menu.innerHTML = `
-      <div class="pf-head">Réglages <small>· mémorisés sur cet appareil</small></div>
-      <div class="rg-group">Tailles de l'interface</div>
+    const tailles = `
       ${SIZES.map(s => `<label class="rg-row"><span>${esc(s.label)}</span>
         <input type="range" min="${MIN}" max="${MAX}" step="5" value="${value(s)}" data-size="${s.id}" aria-label="Taille : ${esc(s.label)}">
         <b data-out="${s.id}">${value(s)} %</b></label>`).join("")}
-      <button class="btn" data-act="reset-sizes">↺ Tailles par défaut</button>
-      <div class="rg-group">Page de garde</div>
+      <button class="btn" data-act="reset-sizes">↺ Tailles par défaut</button>`;
+    const garde = `
       <label class="rg-row rg-chk"><input type="checkbox" data-act="intro" ${introOn() ? "checked" : ""}>
         <span>Jouer l'intro animée des profils visuels (Sakura, Pluie d'étoiles…)</span></label>
       ${(() => { const p = curProfil(), a = p && p.animations;
@@ -56,8 +62,9 @@
             .map(([v, t]) => `<option value="${v}"${cur === v ? " selected" : ""}>${esc(t)}</option>`).join("")}
         </select></label>
         <small class="muted rg-note">Retenu pour ce profil seulement : chaque profil garde son propre passage.</small>`; })()}
-      ${window.nxEffetsIA ? (() => { const f = window.nxEffetsIA.reglages(), on = c => c ? "checked" : "";
-        return `<div class="rg-group" id="rg-effets-ia">Effets des profils IA (JARVIS, ULTRON)</div>
+`;
+    const effets = window.nxEffetsIA ? (() => { const f = window.nxEffetsIA.reglages(), on = c => c ? "checked" : "";
+        return `
       <label class="rg-row rg-sel"><span>Le profil t'appelle (« Bonjour, … »)</span>
         <select class="in" data-ia="appellation" aria-label="Comment le profil IA t'appelle">
           ${[["", "Comme prévu par le profil"], ["monsieur", "Monsieur"], ["madame", "Madame"]].map(([v, t]) => `<option value="${v}"${(f.appellation || "") === v ? " selected" : ""}>${t}</option>`).join("")}
@@ -76,30 +83,78 @@
       <div class="rg-row rg-essais"><span>Essayer maintenant</span>
         <button class="btn" data-ia-essai="glitch">Glitch</button><button class="btn" data-ia-essai="intrusion">Intrusion</button><button class="btn" data-ia-essai="demarrage">Démarrage</button></div>
       <small class="muted rg-note">Ou au clavier : Ctrl+Alt+G (glitch), Ctrl+Alt+I (intrusion), Ctrl+Alt+B (démarrage), avec le profil
-        JARVIS ou ULTRON. « Réduire les animations » de Windows coupe glitchs et mouvements.</small>`; })() : ""}
-      ${window.nxRepos ? `<div class="rg-group">Économie</div>
-      <label class="rg-row rg-chk"><input type="checkbox" data-act="repos" ${window.nxRepos.actif() ? "checked" : ""}>
+        JARVIS ou ULTRON. « Réduire les animations » de Windows coupe glitchs et mouvements.</small>`; })() : "";
+    const economie = `
+      ${window.nxRepos ? `<label class="rg-row rg-chk"><input type="checkbox" data-act="repos" ${window.nxRepos.actif() ? "checked" : ""}>
         <span>Mettre les animations en pause quand NEXUS n'est pas au premier plan (après 20 s)</span></label>
       <small class="muted rg-note">Les valeurs continuent de se mettre à jour. Moins de travail pour le processeur et la
         carte graphique, surtout sur un écran 144/165 Hz.</small>` : ""}
       ${window.nxFps60 ? `<label class="rg-row rg-chk"><input type="checkbox" data-act="fps60" ${window.nxFps60.actif() ? "checked" : ""}>
         <span>Limiter les animations à 60 images/s</span></label>
-      <small class="muted rg-note">Sur un écran 144/165 Hz : même mouvement, presque trois fois moins de travail.</small>` : ""}
-      ${window.nxPhilibert ? `<div class="rg-group">Philibert, l'iguane</div>
+      <small class="muted rg-note">Sur un écran 144/165 Hz : même mouvement, presque trois fois moins de travail.</small>` : ""}`;
+    const philibert = window.nxPhilibert ? `
       <label class="rg-row rg-chk"><input type="checkbox" data-act="philibert-visible" ${window.nxPhilibert.visible() ? "checked" : ""}>
         <span>Le voir se promener sous la barre du haut</span></label>
-      <button class="btn" data-act="philibert">🦎 Ouvrir son île</button>` : ""}
-      <div id="rg-demarrage"></div>
-      <div class="rg-group">Version et mises à jour</div>
-      <div id="rg-maj"><small class="muted rg-note">Chargement…</small></div>
-      <div id="rg-google"></div>
-      <div id="rg-spotify"></div>
-      <div class="rg-group">Rappels de l'agenda</div>
+      <button class="btn" data-act="philibert">🦎 Ouvrir son île</button>` : "";
+    const rappels = `
       <label class="rg-row rg-chk"><input type="checkbox" data-act="sound" ${window.reminderSound && window.reminderSound.on ? "checked" : ""}>
         <span>Jouer un son à chaque rappel</span></label>
       <button class="btn" data-act="test-sound">♪ Tester le son</button>
       <small class="muted rg-note">Délais par défaut et heure de référence des rappels : config.json, section « agenda » (voir README).</small>`;
+    menu.innerHTML = `
+      <div class="pf-head">Réglages <small>· clique sur une catégorie pour l'ouvrir</small></div>
+      ${bloc("Affichage <small>(sur cet appareil)</small>",
+        cat("rg-tailles", "🔍", "Taille de l'interface", "Lanceur, Deck, mélangeur, agenda", tailles),
+        cat("rg-garde", "🚪", "Page de garde", "Intro animée, passage au sommaire", garde),
+        effets && cat("rg-effets-ia", "🤖", "Effets JARVIS et ULTRON", "Glitchs, sons, intrusion", effets),
+        economie.trim() && cat("rg-economie", "🌙", "Économie", "Pause des animations, 60 images/s", economie),
+        philibert && cat("rg-philibert", "🦎", "Philibert, l'iguane", "Sa promenade, son île", philibert))}
+      ${bloc("Suivi et rappels",
+        cat("rg-conso", "⚡", "Statistiques", "Consommation du PC, coût en euros"),
+        cat("rg-rappels", "🔔", "Rappels de l'agenda", "Son des rappels", rappels))}
+      ${bloc("Comptes reliés",
+        cat("rg-google", "📅", "Google Agenda", "Connexion, agenda relié, envoi"),
+        cat("rg-spotify", "🎵", "Spotify", "Connexion, playlists"))}
+      ${bloc("NEXUS",
+        cat("rg-demarrage", "🚀", "Démarrage de Windows", "Lancement automatique, températures"),
+        cat("rg-maj", "⬆", "Version et mises à jour", "Vérification, dépôt GitHub"))}`;
   }
+  // Catégorie dépliée : amenée à l'écran si elle dépasse en bas (son titre reste visible)
+  menu.addEventListener("toggle", e => {
+    if (!e.target.open || !e.target.classList.contains("rg-cat")) return;
+    const m = menu.getBoundingClientRect(), d = e.target.getBoundingClientRect(), haut = d.top - m.top - 8;
+    if (haut < 0) menu.scrollTop += haut;
+    else if (d.bottom > m.bottom) menu.scrollTop += Math.min(haut, d.bottom - m.bottom + 12);
+  }, true);
+  // ---- Statistiques : consommation estimée (réglages communs à tous les appareils ; coût en euros désactivé par défaut) ----
+  async function renderConso() {
+    const box = document.getElementById("rg-conso");
+    if (!box) return;
+    let c;
+    try { c = await api("/api/statistiques/conso/reglages"); } catch (e) { box.innerHTML = `<small class="muted rg-note">Indisponible : ${esc(e.message)}</small>`; return; }
+    box.innerHTML = `
+      <label class="rg-row rg-chk"><input type="checkbox" data-conso="cout" ${c.cout ? "checked" : ""}>
+        <span>Afficher ce que le PC a coûté en euros</span></label>
+      ${c.cout ? `<label class="rg-row rg-sel"><span>Prix du kWh (€)</span>
+        <input class="in rg-nb" type="number" min="0.01" max="5" step="any" data-conso="prix_kwh" value="${c.prix_kwh}"></label>
+      <small class="muted rg-note">Il est écrit sur ta facture d'électricité. Le changer recalcule aussi les jours passés.</small>` : ""}
+      <label class="rg-row rg-sel"><span>Reste du PC (watts)</span>
+        <input class="in rg-nb" type="number" min="0" max="500" step="5" data-conso="reste_w" value="${c.reste_w}"></label>
+      <small class="muted rg-note">Carte mère, ventilateurs, disques, pertes de l'alimentation : Windows ne les mesure pas, NEXUS ajoute donc
+        cette valeur fixe au processeur et à la carte graphique. 50 W convient à la plupart des PC.</small>`;
+  }
+  menu.addEventListener("change", async e => {
+    const k = e.target.dataset && e.target.dataset.conso;
+    if (!k) return;
+    try {
+      await api("/api/statistiques/conso/reglages", { [k]: k === "cout" ? e.target.checked : e.target.value });
+      toast(k !== "cout" ? "Réglage enregistré." : e.target.checked ? "Coût en euros affiché dans Statistiques." : "Coût en euros masqué.");
+      dispatchEvent(new Event("nexus-conso"));               // l'onglet Statistiques se met à jour
+    } catch (x) { toast("Statistiques : " + x.message, true); }
+    await renderConso();
+    const champ = menu.querySelector(`[data-conso="${k}"]`);   // (contenu refait : le clavier reste sur le même réglage)
+    if (champ) champ.focus({ preventScroll: true });
+  });
   // ---- Mises à jour : réglages (config.json, hors Git) ; le jeton n'est jamais réaffiché ----
   async function renderMaj() {
     const box = document.getElementById("rg-maj");
@@ -133,11 +188,11 @@
     const box = document.getElementById("rg-google");
     if (!box || menu.hidden) return;
     let g;
-    try { g = await api("/api/agenda/google"); } catch (e) { box.innerHTML = ""; return; }   // téléphone : réglé depuis le PC
-    const head = `<div class="rg-group">Google Agenda</div>`;
+    try { g = await api("/api/agenda/google"); } catch (e) { montrer(box, false); return; }   // téléphone : réglé depuis le PC
+    montrer(box, true);
     const cx = g.connexion, msg = cx && cx.message ? `<small class="rg-note ${cx.etat === "erreur" ? "rg-err" : "muted"}">${esc(cx.message)}</small>` : "";
     if (!g.configure || gClient) {
-      box.innerHTML = head + `
+      box.innerHTML = `
         <small class="muted rg-note">Relie l'Agenda de NEXUS à Google Agenda, dans les deux sens. À faire une fois (10 minutes environ) :
           crée ton identifiant client sur Google Cloud, puis colle-le ici.</small>
         <div class="form-row"><button class="btn" data-g-act="guide">Mode d'emploi pas à pas</button></div>
@@ -151,7 +206,7 @@
       return;
     }
     if (!g.connecte) {
-      box.innerHTML = head + `
+      box.innerHTML = `
         <button class="btn" data-g-act="connexion" ${cx && cx.etat === "attente" ? "disabled" : ""}>🔗 Se connecter à Google</button>
         ${msg}
         ${cx && cx.etat === "attente" && cx.url ? `<small class="rg-note"><a href="${esc(cx.url)}" target="_blank" rel="noopener">Ouvrir la page de Google</a></small>` : ""}
@@ -168,7 +223,7 @@
       for (const ms of [1500, 6000, 15000]) setTimeout(() => window.agendaRefresh(), ms);
     }
     const quand = g.derniere_synchro ? fmtAgo(g.derniere_synchro) : "jamais";
-    box.innerHTML = head + `
+    box.innerHTML = `
       <small class="rg-note">✔ Relié${g.agenda_nom ? ` à <b>${esc(g.agenda_nom)}</b>` : ""} · ${g.nb_evenements} évènement(s) en copie · relu ${esc(quand)}
         ${g.lecture_seule ? "<br>⚠ Cet agenda est en lecture seule : choisis-en un autre pour y écrire." : ""}</small>
       ${g.erreur ? `<small class="rg-note rg-err">⚠ ${esc(g.erreur)}</small>` : ""}
@@ -257,11 +312,11 @@
     const box = document.getElementById("rg-spotify");
     if (!box || menu.hidden) return;
     let s;
-    try { s = await api("/api/spotify/reglages"); } catch (e) { box.innerHTML = ""; return; }   // téléphone : réglé depuis le PC
-    const head = `<div class="rg-group">Spotify</div>`;
+    try { s = await api("/api/spotify/reglages"); } catch (e) { montrer(box, false); return; }   // téléphone : réglé depuis le PC
+    montrer(box, true);
     const cx = s.connexion, msg = cx && cx.message ? `<small class="rg-note ${cx.etat === "erreur" ? "rg-err" : "muted"}">${esc(cx.message)}</small>` : "";
     if (!s.configure || sClient) {
-      box.innerHTML = head + `
+      box.innerHTML = `
         <small class="muted rg-note">Compte Spotify Premium : toutes tes playlists dans Média, lancées d'un clic. À faire une fois
           (5 minutes environ) : crée ton appli sur developer.spotify.com, puis colle son identifiant client ici. Sans Premium,
           ajoute tes playlists en raccourcis directement dans Média.</small>
@@ -273,7 +328,7 @@
       return;
     }
     if (!s.connecte) {
-      box.innerHTML = head + `
+      box.innerHTML = `
         <button class="btn" data-s-act="connexion" ${cx && cx.etat === "attente" ? "disabled" : ""}>🔗 Se connecter à Spotify</button>
         ${msg}
         ${cx && cx.etat === "attente" && cx.url ? `<small class="rg-note"><a href="${esc(cx.url)}" target="_blank" rel="noopener">Ouvrir la page de Spotify</a></small>` : ""}
@@ -286,7 +341,7 @@
       return;
     }
     if (sAttente) { sAttente = false; if (window.nxPlaylists) window.nxPlaylists.rafraichir(true); }   // vient d'être relié
-    box.innerHTML = head + `
+    box.innerHTML = `
       <small class="rg-note">✔ Relié${s.compte ? ` au compte <b>${esc(s.compte)}</b>` : ""} : tes playlists sont dans Média.</small>
       ${s.erreur ? `<small class="rg-note rg-err">⚠ ${esc(s.erreur)}</small>` : ""}
       <div class="form-row"><button class="btn" data-s-act="guide">Mode d'emploi</button>
@@ -327,10 +382,9 @@
     const box = document.getElementById("rg-demarrage");
     if (!box) return;
     let d;
-    try { d = await api("/api/demarrage"); } catch (e) { box.innerHTML = ""; return; }   // téléphone, autre système
-    if (!d.windows) { box.innerHTML = ""; return; }
+    try { d = await api("/api/demarrage"); } catch (e) { montrer(box, false); return; }   // téléphone, autre système
+    if (!d.windows) { montrer(box, false); return; }
     box.innerHTML = `
-      <div class="rg-group">Démarrage de Windows</div>
       <label class="rg-row rg-chk"><input type="checkbox" data-dem="autostart" ${d.autostart ? "checked" : ""}>
         <span>Lancer NEXUS au démarrage de Windows (icône près de l'horloge, sans ouvrir de fenêtre)</span></label>
       ${d.autostart_ailleurs ? `<small class="muted rg-note">Une autre copie de NEXUS se lance déjà au démarrage : cocher la case la remplace
@@ -403,13 +457,16 @@
   menu.addEventListener("click", e => {
     const a = e.target.closest("button[data-act]");
     if (!a) return;
-    if (a.dataset.act === "reset-sizes") { cur = {}; write(cur); apply(); render(); }
+    if (a.dataset.act === "reset-sizes") { 
+      cur = {}; write(cur); apply();
+      for (const s of SIZES) { menu.querySelector(`[data-size="${s.id}"]`).value = value(s); menu.querySelector(`[data-out="${s.id}"]`).textContent = value(s) + " %"; }
+    }
     if (a.dataset.act === "test-sound" && window.reminderSound) window.reminderSound.play();
     if (a.dataset.act === "philibert" && window.nxPhilibert) { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); window.nxPhilibert.ouvrir(); }
   });
   function ouvrirMenu() {
-    render(); menu.hidden = false; btn.setAttribute("aria-expanded", "true");
-    return Promise.allSettled([renderDemarrage(), renderMaj(), renderGoogle(), renderSpotify()]);   // (sections lues sur le serveur)
+    render(); menu.hidden = false; menu.scrollTop = 0; btn.setAttribute("aria-expanded", "true");
+    return Promise.allSettled([renderConso(), renderDemarrage(), renderMaj(), renderGoogle(), renderSpotify()]);   // (sections lues sur le serveur)
   }
   btn.addEventListener("click", e => {
     e.stopPropagation();
@@ -422,9 +479,10 @@
       if (menu.hidden) await ouvrirMenu();   // toutes les sections remplies : la position visée ne bouge plus
       else if (id === "rg-google") await renderGoogle();
       else if (id === "rg-spotify") await renderSpotify();
-      const s = id && document.getElementById(id);
+      const s = id && document.getElementById(id), d = s && s.closest(".rg-cat");
+      if (d) d.open = true;
       // (défile dans le menu, puis amène le menu entier à l'écran : page défilée vers le bas, ex. depuis Média)
-      if (s) { menu.scrollTop += s.getBoundingClientRect().top - menu.getBoundingClientRect().top - 8; menu.scrollIntoView({ block: "nearest" }); const c = s.querySelector("input, select") || s.querySelector("button"); if (c) c.focus({ preventScroll: true }); }
+      if (s) { menu.scrollTop += (d || s).getBoundingClientRect().top - menu.getBoundingClientRect().top - 8; menu.scrollIntoView({ block: "nearest" }); const c = s.querySelector("input, select") || s.querySelector("button"); if (c) c.focus({ preventScroll: true }); }
     },
   };
   document.addEventListener("click", e => { if (!menu.hidden && !wrap.contains(e.target)) { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); } });
