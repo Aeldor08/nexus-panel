@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.20.0] - 2026-12-27 - Consommation du PC et Réglages plus clairs
+
 ### Ajouté
 - **Statistiques : consommation du PC**, estimée sur 24 h, 7 jours et 30 jours : total, part du processeur et de la
   carte graphique, et ce que chaque jeu ou appli a consommé. Le reste du PC est compté à 50 W (réglable), sans l'écran.
