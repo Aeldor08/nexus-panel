@@ -1716,9 +1716,7 @@ ok(
     "huit effets de météo : étoiles filantes, éclairs au loin, coups de vent, voile de chaleur, rayons, brume, arc de lune, orage",
 )
 ok(
-    "PhilibertMeteo.calques(" in _ile3
-    and "PhilibertMeteo.animer(dec)" in _ile3
-    and all(f'mc("{k}")' in _ile3 for k in ("ciel", "nuages", "mer", "dessus")),
+    "PhilibertMeteo.calques(" in _ile3 and "PhilibertMeteo.animer(dec)" in _ile3 and all(f'mc("{k}")' in _ile3 for k in ("ciel", "nuages", "mer", "dessus")),
     "l'île pose les calques de météo à leur place dans le décor",
 )
 ok(
