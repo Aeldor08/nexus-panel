@@ -15,6 +15,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ### Modifié
 - **⚙ Réglages plus lisibles** : une catégorie par bouton, à déplier d'un clic. Une seule reste ouverte à la fois.
+- **Réseau : une seule unité** pour les débits du PC et de la box. L'échelle de la courbe est en Ko/s ou Mo/s, comme
+  les chiffres (avant : en Mb/s).
 
 ## [1.19.0] - 2026-12-11 - Débit réseau en direct, du PC et de la box
 

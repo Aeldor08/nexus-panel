@@ -15,21 +15,21 @@
       <div class="card c-net">
         <h2>Ce PC <small>débit en direct</small></h2>
         <div class="net-rates">
-          <div class="rate down"><div class="label">▼ Reçu</div><div class="v" id="tr-pc-rx">–</div><div class="tr-bits" id="tr-pc-rxb"></div></div>
-          <div class="rate up"><div class="label">▲ Envoyé</div><div class="v" id="tr-pc-tx">–</div><div class="tr-bits" id="tr-pc-txb"></div></div>
+          <div class="rate down"><div class="label">▼ Reçu</div><div class="v" id="tr-pc-rx">–</div></div>
+          <div class="rate up"><div class="label">▲ Envoyé</div><div class="v" id="tr-pc-tx">–</div></div>
         </div>
         <canvas class="spark" id="tr-pc-s" role="img" aria-label="Courbe du débit du PC sur la dernière minute"></canvas>
-        <div class="spark-legend"><span>−60 s</span><span id="tr-pc-scale"></span><span>maintenant</span></div>
+        <div class="spark-legend"><span>−60 s</span><span class="tr-ech" id="tr-pc-scale"></span><span>maintenant</span></div>
       </div>
       <div class="card c-net">
         <h2>Box <small id="tr-box-sub">tous les appareils</small></h2>
         <div id="tr-box-on">
           <div class="net-rates">
-            <div class="rate down"><div class="label">▼ Reçu</div><div class="v" id="tr-box-rx">–</div><div class="tr-bits" id="tr-box-rxb"></div></div>
-            <div class="rate up"><div class="label">▲ Envoyé</div><div class="v" id="tr-box-tx">–</div><div class="tr-bits" id="tr-box-txb"></div></div>
+            <div class="rate down"><div class="label">▼ Reçu</div><div class="v" id="tr-box-rx">–</div></div>
+            <div class="rate up"><div class="label">▲ Envoyé</div><div class="v" id="tr-box-tx">–</div></div>
           </div>
           <canvas class="spark" id="tr-box-s" role="img" aria-label="Courbe du débit de la box sur la dernière minute"></canvas>
-          <div class="spark-legend"><span>−60 s</span><span id="tr-box-scale"></span><span>maintenant</span></div>
+          <div class="spark-legend"><span>−60 s</span><span class="tr-ech" id="tr-box-scale"></span><span>maintenant</span></div>
         </div>
         <div class="na-msg" id="tr-box-na" hidden></div>
         <p class="hint" id="tr-box-hint">Tout ce qui passe par Internet, tous appareils de la maison confondus. Lu en UPnP, sans mot de passe.</p>
@@ -275,18 +275,22 @@
   $("s-run").addEventListener("click", runSpeedTest);
 
   // ---- Débits en direct : ce PC et la box (tous les appareils), relevés chaque seconde par le serveur (trafic.py)
+  // Une seule unité dans ces deux cartes, chiffres et échelle : l'octet (Ko/s, Mo/s). Le test de débit reste en Mb/s.
   const debit = v => {
     if (v == null) return "–";
     const [n, u] = fmtBytes(v).split(" ");
     return `${n}<small> ${u}/s</small>`;
   };
+  // Échelle de la courbe : palier rond juste au-dessus du pic (1, 2, 5, 10, 20… Ko/s puis Mo/s), au moins 100 Ko/s
+  const echelle = valeurs => {
+    const pic = Math.max(100 * 1024, ...valeurs);
+    for (let u = 1024; ; u *= 1024) for (const k of [1, 2, 5, 10, 20, 50, 100, 200, 500]) if (k * u >= pic) return k * u;
+  };
   function renderSerie(cle, s) {
     $(`tr-${cle}-rx`).innerHTML = debit(s.rx);
     $(`tr-${cle}-tx`).innerHTML = debit(s.tx);
-    $(`tr-${cle}-rxb`).textContent = s.rx == null ? "" : fmtRate(s.rx);
-    $(`tr-${cle}-txb`).textContent = s.tx == null ? "" : fmtRate(s.tx);
-    const max = echelleDebit([...s.hist_rx, ...s.hist_tx]);
-    $(`tr-${cle}-scale`).textContent = "max " + fmtRate(max);
+    const max = echelle([...s.hist_rx, ...s.hist_tx]);
+    $(`tr-${cle}-scale`).textContent = "max " + fmtBytes(max).replace(".0", "") + "/s";
     drawSpark(`tr-${cle}-s`, [{ data: s.hist_rx, color: C.rx }, { data: s.hist_tx, color: C.tx }], max);
   }
   function renderTrafic(t) {
