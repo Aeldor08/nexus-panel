@@ -447,5 +447,7 @@ cartes postales, fiches « Le savais-tu ? »).
   la voisine de l'île le prend en pension. **Mode vacances** dans ses réglages : tout est en pause.
 - Réglages de Philibert : le voir ou non en haut, vitesse normale ou lente, sons, notification Windows ou
   Discord s'il tombe malade, recommencer avec un nouvel œuf. Règles détaillées : [PHILIBERT.md](PHILIBERT.md).
+- **Nouvel An** : compte à rebours le 31 décembre à 23:59:50, puis fête à minuit. Sinon, elle s'affiche une fois par appareil
+  à l'ouverture, du 1er au 7 janvier (jamais pendant une partie). Une banderole reste ensuite sous les onglets.
 - Ses données restent sur ce PC (`data\philibert.json`, jamais partagé). Il s'immobilise en mode jeu et avec
   « réduire les animations » de Windows.

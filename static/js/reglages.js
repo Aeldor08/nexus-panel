@@ -95,7 +95,9 @@
     const philibert = window.nxPhilibert ? `
       <label class="rg-row rg-chk"><input type="checkbox" data-act="philibert-visible" ${window.nxPhilibert.visible() ? "checked" : ""}>
         <span>Le voir se promener sous la barre du haut</span></label>
-      <button class="btn" data-act="philibert">🦎 Ouvrir son île</button>` : "";
+      <button class="btn" data-act="philibert">🦎 Ouvrir son île</button>
+      ${window.nxNouvelAn && window.nxNouvelAn.saison() ? `<div class="rg-row rg-essais"><span>Sa fête du Nouvel An</span>
+        <button class="btn" data-act="nouvel-an">Voir la fête</button><button class="btn" data-act="nouvel-an-rebours">Avec le compte à rebours</button></div>` : ""}` : "";
     const debit = `
       <label class="rg-row rg-sel"><span>Unité des débits</span>
         <select class="in" data-act="debit" aria-label="Unité des débits réseau">
@@ -545,6 +547,7 @@
       for (const s of SIZES) { menu.querySelector(`[data-size="${s.id}"]`).value = value(s); menu.querySelector(`[data-out="${s.id}"]`).textContent = value(s) + " %"; }
     }
     if (a.dataset.act === "test-sound" && window.reminderSound) window.reminderSound.play();
+    if (/^nouvel-an/.test(a.dataset.act)) { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); window.nxNouvelAn.apercu(a.dataset.act === "nouvel-an-rebours"); }
     if (a.dataset.act === "philibert" && window.nxPhilibert) { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); window.nxPhilibert.ouvrir(); }
   });
   function ouvrirMenu() {

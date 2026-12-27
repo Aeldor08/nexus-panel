@@ -8,6 +8,12 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Ajouté
+- **Bonne année avec Philibert** : le 31 décembre, un compte à rebours puis une fête en plein écran à minuit. NEXUS était
+  fermé ? La fête s'affiche à la première ouverture, jusqu'au 7 janvier.
+- **Banderole « Bonne année »** sous les onglets une fois la fête fermée. Un clic la rejoue, ✕ retire la banderole.
+- ⚙ Réglages → Philibert : deux boutons pour revoir la fête, du 15 décembre au 7 janvier.
+
 ## [1.21.0] - 2026-12-27 - Sauvegarde automatique, alertes réglables et recherche rapide
 
 ### Ajouté
