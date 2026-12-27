@@ -48,6 +48,7 @@ EXCLUDE_PARTS = {
     "LibreHardwareMonitor",
     "partage",
     "maj",
+    "sauvegardes",
     "sauvegardes-maj",
     "dist",
 }

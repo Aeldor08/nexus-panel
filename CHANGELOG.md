@@ -8,6 +8,20 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Ajouté
+- **Sauvegarde automatique** : une copie de tes données chaque jour, les 7 dernières gardées. ⚙ Réglages → Sauvegardes
+  pour restaurer (journal, souvenirs, agenda, statistiques, Philibert, lanceur, Deck).
+- **Recherche rapide : Ctrl+K** ou bouton 🔍. Tape le nom d'un jeu, d'une page ou d'un réglage pour l'ouvrir.
+- **Statistiques : températures** du processeur et de la carte graphique sur 24 h, 7 et 30 jours, avec le maximum de
+  chaque jeu.
+- **Alertes réglables** : ⚙ Réglages → Alertes, pour choisir les valeurs ou couper une alerte.
+
+### Modifié
+- **Le bandeau d'alerte suit les mêmes valeurs que Discord et Windows.** Il s'affiche donc à 85 °C pour le processeur
+  (avant 80), 83 °C pour la carte graphique (avant 80), 92 % de mémoire (avant 90) et 95 % de disque (avant 90).
+- **Page plus légère** : l'île de Philibert et ses jeux ne se chargent qu'à leur première ouverture.
+- **README plus court et plus clair** : installer et utiliser NEXUS. Les détails sont dans `docs`.
+
 ## [1.20.0] - 2026-12-27 - Consommation du PC et Réglages plus clairs
 
 ### Ajouté

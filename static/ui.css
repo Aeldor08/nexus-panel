@@ -50,6 +50,31 @@
 .rg-note { display: block; margin-top: 10px; font-size: 12px; line-height: 1.5; }
 .rg-note.rg-err { color: var(--hot); }
 .rg-row.rg-sel input.in { font-size: 13px; width: 200px; max-width: 100%; box-sizing: border-box; }
+.rg-seuil { grid-template-columns: minmax(0, 1fr) auto; }
+.rg-seuil > .rg-row { margin: 0; }
+.rg-val { white-space: nowrap; }
+.rg-val .rg-nb { width: 78px; font-size: 14px; text-align: right; box-sizing: border-box; }
+.rg-val .rg-nb:disabled { opacity: .45; }
+.rg-copies { max-height: 300px; overflow: auto; margin: 8px 0; }
+.rg-copie { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 5px 4px 5px 0; border-bottom: 1px solid var(--track); font-size: 14px; }
+.rg-copie small:not(.t-warn) { display: block; color: var(--muted); font-size: 12px; }
+.rg-note code { overflow-wrap: anywhere; }
+/* Recherche rapide (Ctrl+K) */
+.rch-dlg { width: min(620px, calc(100vw - 32px)); margin-top: 12vh; font-family: var(--mono); }
+.rch-dlg[open] { display: flex; flex-direction: column; max-height: 70vh; }
+.rch-barre { display: flex; align-items: center; gap: 10px; padding: 16px 26px 12px 18px; border-bottom: 1px solid var(--track); }
+.rch-champ { flex: 1; min-width: 0; font-size: 18px; }
+.rch-liste { overflow: auto; padding: 8px 12px; }
+.rch-el { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 44px; padding: 4px 10px; box-sizing: border-box;
+  border-left: 3px solid transparent; cursor: pointer; font-size: 16px; }
+.rch-el:hover { background: rgba(var(--neon-rgb), .1); }
+.rch-el[aria-selected="true"] { border-left-color: var(--yellow); background: rgba(var(--neon-rgb), .2); }
+.rch-ico { text-align: center; font-size: 18px; } .rch-ico img { width: 24px; height: 24px; object-fit: contain; vertical-align: middle; }
+.rch-nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rch-el small { color: var(--muted); }
+.rch-aide { padding: 8px 26px 12px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--track); }
+.rch-aide kbd { font: inherit; border: 1px solid var(--muted); border-radius: 3px; padding: 0 5px; }
+@media (max-width: 860px) { .rch-dlg { margin-top: 16px; } .rch-aide { display: none; } }
 .rg-row.rg-sel input.rg-nb { width: 90px; font-size: 14px; text-align: right; }
 @media (max-width: 760px) {
   .rg-wrap { position: static; }

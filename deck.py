@@ -272,6 +272,13 @@ class Deck:
         for w in self.warnings:
             print(f"[Deck] {w}")
 
+    def recharger(self, texte: str) -> None:
+        """Remet un deck.json sauvegardé (sauvegardes.py) ; les boutons sont revérifiés à la lecture."""
+        tmp = DECK_FILE.with_suffix(".tmp")
+        tmp.write_text(texte, encoding="utf-8")
+        tmp.replace(DECK_FILE)
+        self.load()
+
     def save(self, items: list) -> list[dict]:
         if not isinstance(items, list) or len(items) > MAX_BUTTONS:
             raise DeckError(f"liste de {MAX_BUTTONS} boutons max attendue")

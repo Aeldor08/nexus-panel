@@ -115,11 +115,10 @@ def _bilan(rows: list, applis: list, r: dict) -> dict:
     return p
 
 
-def report(periode: str, now: dt.datetime | None = None) -> dict:
-    """24 dernières heures (un point par heure), 7 ou 30 derniers jours (un point par jour)."""
+def fenetre(periode: str, now: dt.datetime | None = None) -> tuple[str, list, str, tuple]:
+    """Période demandée : son nom, ses cases (jour, heure ou None), la condition SQL et ses bornes."""
     now = now or dt.datetime.now()
     periode = periode if periode in PERIODES else "24h"
-    r, c = reglages(), db.conn()
     if periode == "24h":
         h0 = now.replace(minute=0, second=0, microsecond=0)
         cases = [((h0 - dt.timedelta(hours=i)).date().isoformat(), (h0 - dt.timedelta(hours=i)).hour) for i in range(23, -1, -1)]
@@ -127,9 +126,15 @@ def report(periode: str, now: dt.datetime | None = None) -> dict:
         cases = [((now.date() - dt.timedelta(days=i)).isoformat(), None) for i in range(PERIODES[periode] - 1, -1, -1)]
     debut = (cases[0][0], cases[0][1] or 0)
     fin = (cases[-1][0], 23 if cases[-1][1] is None else cases[-1][1])
-    ou = "WHERE (jour, heure) >= (?, ?) AND (jour, heure) <= (?, ?)"
-    rows = c.execute(f"SELECT * FROM conso_heure {ou}", (*debut, *fin)).fetchall()
-    applis = c.execute(f"SELECT * FROM conso_appli {ou}", (*debut, *fin)).fetchall()
+    return periode, cases, "WHERE (jour, heure) >= (?, ?) AND (jour, heure) <= (?, ?)", (*debut, *fin)
+
+
+def report(periode: str, now: dt.datetime | None = None) -> dict:
+    """24 dernières heures (un point par heure), 7 ou 30 derniers jours (un point par jour)."""
+    r, c = reglages(), db.conn()
+    periode, cases, ou, bornes = fenetre(periode, now)
+    rows = c.execute(f"SELECT * FROM conso_heure {ou}", bornes).fetchall()
+    applis = c.execute(f"SELECT * FROM conso_appli {ou}", bornes).fetchall()
     points = []
     for jour, heure in cases:
         ici = [x for x in rows if x["jour"] == jour and heure in (None, x["heure"])]

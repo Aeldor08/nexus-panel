@@ -2,7 +2,7 @@
 /* Philibert en haut de la page : il se promène dans un petit couloir sous la barre du haut (il ne recouvre jamais
    un bouton), s'arrête, regarde autour de lui, cligne des yeux, hoche la tête, agite son fanon, se dore au soleil,
    dort la nuit, et montre son humeur dans une bulle (cœur, « ! » s'il a besoin de toi, Zzz, nuage s'il est malade).
-   Un clic (ou Entrée) sur lui ouvre son île (js/philibert-ile.js).
+   Un clic (ou Entrée) sur lui ouvre son île (js/philibert-ile.js), chargée à la première ouverture seulement.
    Léger : un seul SVG déplacé par une transition CSS de transform ; pattes en CSS pendant la marche seulement ;
    une petite minuterie de comportement toutes les quelques secondes ; rien quand l'onglet est caché ou en mode
    jeu ; immobile avec « réduire les animations ». Seul son corps dessiné est cliquable (philibert.css). */
@@ -211,7 +211,7 @@
   mini.addEventListener("click", () => {
     classe("saut", false); void mini.offsetWidth; classe("saut", true);        // petit saut de joie, puis son île s'ouvre
     setTimeout(() => classe("saut", false), 600);
-    if (window.PhilibertIle) setTimeout(() => window.PhilibertIle.ouvrir(), reduit.matches ? 0 : 220);
+    setTimeout(() => ouvrirIle(), reduit.matches ? 0 : 220);
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) { arreter(); return; }
@@ -228,9 +228,25 @@
   addEventListener("philibert:etat", ev => { if (ev.detail) appliquer(ev.detail); });
   reduit.addEventListener && reduit.addEventListener("change", () => { arreter(); suite(300); });
 
+  // L'île, ses animaux, son décor et ses mini-jeux : un tiers du code de la page, chargé à la première ouverture.
+  // (ordre important : chaque fichier s'appuie sur les précédents)
+  const ILE = ["crabes", "oiseaux", "icones", "nature", "cocotier", "vagues", "ile", "jeux"];
+  let ile = null;
+  const chargerIle = () => ile || (ile = Promise.all(ILE.map(n => new Promise((ok, non) => {
+    const s = document.createElement("script");
+    s.src = `/static/js/philibert-${n}.js`;
+    s.async = false;                                  // exécutés dans l'ordre, même téléchargés en parallèle
+    s.onload = ok; s.onerror = () => { s.remove(); non(new Error("fichier introuvable")); };
+    document.head.appendChild(s);
+  }))).catch(err => { ile = null; throw err; }));     // (raté : nouvel essai au prochain clic)
+  async function ouvrirIle(panneau) {
+    try { await chargerIle(); } catch (err) { toast("L'île de Philibert ne s'est pas chargée : réessaie.", true); return; }
+    window.PhilibertIle.ouvrir(panneau);
+  }
+
   window.nxPhilibert = {
     etat: () => e, charger, visible,
-    ouvrir: () => window.PhilibertIle && window.PhilibertIle.ouvrir(),
+    ouvrir: ouvrirIle,
     async afficher(on) {
       try { appliquer((await api("/api/philibert/action", { action: "reglages", visible: !!on })).etat); } catch (x) { toast("Philibert : " + x.message, true); }
     },

@@ -38,6 +38,7 @@ paths.prepare()
 import activite
 import agenda as agenda_mod
 import agenda_google as google_mod
+import alertes
 import audio as audio_mod
 import bot as bot_mod
 import config
@@ -55,6 +56,7 @@ import profiles as profiles_mod
 import reminders as reminders_mod
 import remote as remote_mod
 import sante as sante_mod
+import sauvegardes as sauvegardes_mod
 import statistiques as statistiques_mod
 import stats
 import trafic as trafic_mod
@@ -162,6 +164,15 @@ def _puissance():
         return None, None
 
 
+def _degres():
+    """Températures du processeur et de la carte graphique la plus chaude (None : pas de capteur)."""
+    try:
+        t = [g["temperature"] for g in _gpu_vu if g.get("temperature") is not None]
+        return sensors.lhm.get()["cpu"], max(t) if t else None
+    except Exception:
+        return None, None
+
+
 # Minuteur Pomodoro / mode focus (le temps de travail compte dans les statistiques)
 focus_svc = focus_mod.Focus(journal=activite.noter)
 
@@ -174,7 +185,11 @@ def _philibert_discord(titre: str, texte: str) -> None:
 
 philibert_svc = philibert_mod.Philibert(journal=activite.noter, notifier=_philibert_discord)
 # Statistiques personnelles : réutilise le mode jeu, le panneau multimédia et la lecture GPU (démarré dans __main__)
-tracker = statistiques_mod.Tracker(game_state=game_mode.state, media_state=media.state, gpu_load=_gpu_load, en_focus=focus_svc.en_travail, puissance=_puissance)
+tracker = statistiques_mod.Tracker(
+    game_state=game_mode.state, media_state=media.state, gpu_load=_gpu_load, en_focus=focus_svc.en_travail, puissance=_puissance, degres=_degres
+)
+# Restauration d'une sauvegarde : ces deux services gardent leurs données en mémoire
+sauvegardes_mod.RECHARGER.update({"philibert.json": philibert_svc.recharger, "deck.json": deck.recharger})
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
@@ -195,6 +210,17 @@ PUBLIC_REMOTE_PATHS = {
     "/static/icons/icon-192.png",
     "/static/icons/icon-512.png",
 }
+PC_SEULEMENT = (
+    "/api/remote",
+    "/api/maj",
+    "/api/processus/fermer",
+    "/api/philibert",
+    "/api/demarrage",
+    "/api/agenda/google",
+    "/api/spotify/reglages",
+    "/api/sauvegardes",
+    "/api/alertes",
+)
 _hosts_cache = {"t": 0.0, "hosts": set()}
 
 
@@ -240,8 +266,8 @@ async def _guard(request: Request, call_next):
         activite.noter("appareil", "accès refusé (réseau non autorisé)", "refusé", "", ip, unique_s=600)
         return PlainTextResponse("Accès refusé", status_code=403)
     path = request.url.path
-    # (mises à jour, appairage, fermeture de processus, Philibert : seulement depuis le PC)
-    if path.startswith(("/api/remote", "/api/maj", "/api/processus/fermer", "/api/philibert", "/api/demarrage", "/api/agenda/google", "/api/spotify/reglages")):
+    # (mises à jour, appairage, sauvegardes, alertes, fermeture de processus, Philibert : seulement depuis le PC)
+    if path.startswith(PC_SEULEMENT):
         return JSONResponse({"error": "réservé au PC"}, status_code=403)
     if path in PUBLIC_REMOTE_PATHS:
         return await call_next(request)
@@ -385,6 +411,7 @@ import routes.pc
 import routes.philibert
 import routes.profils
 import routes.sante
+import routes.sauvegardes
 import routes.souvenirs
 import routes.spotify
 import routes.statistiques
@@ -408,6 +435,7 @@ for _module in (
     routes.maj,
     routes.demarrage,
     routes.sante,
+    routes.sauvegardes,
     routes.focus,
     routes.philibert,
     routes.base,
@@ -448,7 +476,7 @@ def _native_alerts_loop() -> None:
     while not _native_alert_stop.is_set():
         try:
             s = sensors.core()
-            for e in _native_alert_tracker.evaluate(s, config.get("alerts")):
+            for e in _native_alert_tracker.evaluate(s, alertes.seuils()):
                 titre, texte, _ = bot_mod.alert_text(e)
                 if NATIVE_NOTIFIER:
                     try:
@@ -458,8 +486,8 @@ def _native_alerts_loop() -> None:
         except Exception as exc:
             print(f"[Alertes] vérification impossible : {exc}")
         try:
-            delai = max(10.0, float(config.get("alerts", {}).get("check_seconds", 30)))
-        except (TypeError, ValueError):
+            delai = alertes.seuils()["check_seconds"]
+        except Exception:
             delai = 30.0
         _native_alert_stop.wait(delai)
 
@@ -483,6 +511,7 @@ def start_services() -> None:
     try:
         db_mod.migrate()  # base locale des souvenirs, statistiques et journal (créée vide sur une installation neuve)
         tracker.start()  # mesures légères toutes les 10 s ; une erreur n'arrête jamais le serveur
+        sauvegardes_mod.demarrer()  # copie du jour : 1 min après le démarrage, puis vérifiée toutes les 10 min
     except Exception as exc:
         print(f"[Données perso] AVERTISSEMENT : {exc} — souvenirs, statistiques et journal indisponibles")
     if NATIVE_NOTIFIER and (_native_alert_thread is None or not _native_alert_thread.is_alive()):
@@ -501,7 +530,7 @@ def start_services() -> None:
 def stop_services() -> None:
     """Arrêt propre des services qui ont une boucle (les autres sont des threads daemon)."""
     _native_alert_stop.set()
-    for arret in (reminder_svc.stop, google_mod.arreter, updater.arreter, tracker.stop, discord_bot.stop):
+    for arret in (reminder_svc.stop, google_mod.arreter, updater.arreter, tracker.stop, sauvegardes_mod.arreter, discord_bot.stop):
         try:
             arret()
         except Exception:

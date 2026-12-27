@@ -103,6 +103,25 @@ MIGRATIONS: list[tuple[int, str]] = [
     )
     """,
     ),
+    (
+        6,
+        """
+    -- Températures (temperatures.py) : somme des degrés x secondes, secondes mesurées et maximum (NULL : capteur muet),
+    -- par heure et par appli au premier plan
+    CREATE TABLE temp_heure (
+        jour TEXT NOT NULL, heure INTEGER NOT NULL,
+        cpu_somme REAL NOT NULL DEFAULT 0, cpu_s REAL NOT NULL DEFAULT 0, cpu_max REAL,
+        gpu_somme REAL NOT NULL DEFAULT 0, gpu_s REAL NOT NULL DEFAULT 0, gpu_max REAL,
+        PRIMARY KEY (jour, heure)
+    );
+    CREATE TABLE temp_appli (
+        jour TEXT NOT NULL, heure INTEGER NOT NULL, nom TEXT NOT NULL, categorie TEXT NOT NULL,
+        cpu_somme REAL NOT NULL DEFAULT 0, cpu_s REAL NOT NULL DEFAULT 0, cpu_max REAL,
+        gpu_somme REAL NOT NULL DEFAULT 0, gpu_s REAL NOT NULL DEFAULT 0, gpu_max REAL,
+        PRIMARY KEY (jour, heure, nom, categorie)
+    )
+    """,
+    ),
 ]
 VERSION = MIGRATIONS[-1][0]
 

@@ -255,6 +255,21 @@ button.st-col:focus-visible { outline: 2px solid var(--yellow); outline-offset: 
 .cs-pile i.cs-cpu, .st-k.cs-cpu { background: var(--yellow); } polygon.cs-cpu { fill: var(--yellow); }
 .cs-pile i.cs-gpu, .st-k.cs-gpu { background: var(--cyan); } polygon.cs-gpu { fill: var(--cyan); }
 .cs-pile i.cs-reste, .st-k.cs-reste { background: var(--muted); } polygon.cs-reste { fill: var(--muted); }
+/* ---------- Statistiques : températures ---------- */
+.tp-graphe { position: relative; padding-left: 38px; }
+.tp-axe { position: absolute; left: 0; top: 0; bottom: 18px; width: 32px; }
+.tp-axe span { position: absolute; right: 0; transform: translateY(50%); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tp-grille { position: absolute; inset: 0 0 18px; pointer-events: none; }
+.tp-grille i { position: absolute; left: 0; right: 0; border-top: 1px solid var(--track); }
+.cs-courbe polyline { fill: none; stroke-width: 2px; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+polyline.tp-cpu { stroke: var(--yellow); } polyline.tp-gpu { stroke: var(--cyan); }
+.tp-zone { position: relative; width: 100%; height: 100%; }
+.tp-pt { position: absolute; left: 50%; width: 8px; height: 8px; border-radius: 50%; transform: translate(-50%, 50%); }
+.tp-pt.tp-cpu { background: var(--yellow); } .tp-pt.tp-gpu { background: var(--cyan); }
+.tp-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tp-table th, .tp-table td { text-align: left; padding: 7px 8px 7px 0; border-bottom: 1px solid var(--track); font-weight: 400; }
+.tp-table thead th { font-size: 12px; color: var(--muted); }
+.tp-table small { white-space: nowrap; }
 .cs-titre { margin: 16px 0 6px; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); font-weight: 400; }
 .cs-row { grid-template-columns: minmax(90px, 1fr) 1.6fr minmax(190px, auto); }
 .cs-val { text-align: right; font-variant-numeric: tabular-nums; }

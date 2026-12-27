@@ -1098,8 +1098,24 @@ sq = (js / "philibert-squelette.js").read_text(encoding="utf-8")
 dessin = (js / "philibert-dessin.js").read_text(encoding="utf-8")
 index = (BASE / "static" / "index.html").read_text(encoding="utf-8")
 css = (BASE / "static" / "philibert.css").read_text(encoding="utf-8")
-ordre = [index.find(f"/static/js/{f}.js") for f in ("philibert-dessin", "philibert-squelette", "philibert", "philibert-ile", "philibert-jeux")]
-ok(all(i > 0 for i in ordre) and ordre == sorted(ordre), "squelette chargé après le dessin et avant l'île, le haut de la page et les jeux")
+ordre = [index.find(f"/static/js/{f}.js") for f in ("philibert-dessin", "philibert-squelette", "philibert")]
+ok(all(i > 0 for i in ordre) and ordre == sorted(ordre), "squelette chargé après le dessin et avant le haut de la page")
+# l'île et ses jeux : chargés à la première ouverture seulement (js/philibert.js), dans le bon ordre
+haut = (js / "philibert.js").read_text(encoding="utf-8")
+differes = _re.findall(r'"([a-z]+)"', _re.search(r"const ILE = \[(.*?)\]", haut).group(1))
+ok(differes == ["crabes", "oiseaux", "icones", "nature", "cocotier", "vagues", "ile", "jeux"], f"fichiers de l'île chargés dans l'ordre ({differes})")
+ok(
+    all((js / f"philibert-{n}.js").is_file() and f"philibert-{n}.js" not in index for n in differes),
+    "ils existent tous et la page ne les charge plus au démarrage",
+)
+
+
+def rang(f):
+    """Ordre de chargement : les fichiers de la page, puis ceux de l'île (à sa première ouverture)."""
+    n = f.removeprefix("philibert-")
+    return len(index) + differes.index(n) if n in differes else index.find(f"/static/js/{f}.js")
+
+
 ok("interne = { morceaux" in dessin and "S.pour(o)" in dessin, "le dessin classique partage ses morceaux et cède la place au squelette quand il est actif")
 # chaque animation CSS de la tête ou du fanon (classe posée sur le conteneur) est aussi jouée par le squelette
 animees = set(_re.findall(r"\.phb-anim\.([a-z-]+) \.phb-(?:tete|fanon)", css))
@@ -1257,7 +1273,7 @@ ok(
 )
 # crabes (O3)
 crabes_js = (js / "philibert-crabes.js").read_text(encoding="utf-8")
-ordre_c = [index.find(f"/static/js/{f}.js") for f in ("philibert-moteur", "philibert-crabes", "philibert-ile")]
+ordre_c = [rang(f) for f in ("philibert-moteur", "philibert-crabes", "philibert-ile")]
 ok(all(i > 0 for i in ordre_c) and ordre_c == sorted(ordre_c), "crabes chargés après le moteur et avant l'île")
 ok(
     all(
@@ -1292,7 +1308,7 @@ ok(
 ok('PhilibertCrabes.svg("fantome", "jc", { image: true })' in jeux_js, "course : le nouveau crabe comme obstacle")
 # goélands (O2)
 oiseaux_js = (js / "philibert-oiseaux.js").read_text(encoding="utf-8")
-ordre_o = [index.find(f"/static/js/{f}.js") for f in ("philibert-moteur", "philibert-oiseaux", "philibert-ile")]
+ordre_o = [rang(f) for f in ("philibert-moteur", "philibert-oiseaux", "philibert-ile")]
 ok(all(i > 0 for i in ordre_o) and ordre_o == sorted(ordre_o), "goélands chargés après le moteur et avant l'île")
 ok(
     all(k in oiseaux_js for k in ("function aile(", "remiges", "miroirs", "Mo.ik2(", "new Cerveau(", 'Mo.repere("philibert")', "Mo.ajouter(o)", "--vd"))
@@ -1314,7 +1330,7 @@ ok(
 )
 # cocotier (O4)
 cocotier_js = (js / "philibert-cocotier.js").read_text(encoding="utf-8")
-ordre_p = [index.find(f"/static/js/{f}.js") for f in ("philibert-moteur", "philibert-nature", "philibert-cocotier", "philibert-ile")]
+ordre_p = [rang(f) for f in ("philibert-moteur", "philibert-nature", "philibert-cocotier", "philibert-ile")]
 ok(all(i > 0 for i in ordre_p) and ordre_p == sorted(ordre_p), "cocotier chargé après le moteur et le dessin de la nature, avant l'île")
 ok(
     all(k in cocotier_js for k in ("const OS = 6", "data-o=", "ressort(o.s,", "rafale(", "--vd", "--vf", "P.frein", ".pc-noix", "Mo.ajouter(c)"))
@@ -1327,7 +1343,7 @@ ok(
 )
 # houle (O5)
 vagues_js = (js / "philibert-vagues.js").read_text(encoding="utf-8")
-ordre_v = [index.find(f"/static/js/{f}.js") for f in ("philibert-moteur", "philibert-vagues", "philibert-ile")]
+ordre_v = [rang(f) for f in ("philibert-moteur", "philibert-vagues", "philibert-ile")]
 ok(all(i > 0 for i in ordre_v) and ordre_v == sorted(ordre_v), "houle chargée après le moteur et avant l'île")
 ok(
     all(k in vagues_js for k in ("CYCLE = 6.5", "VAGUES = 6", ".phb-lame", "getAnimations()", 'getContext("2d")', "lagon", "embruns", "Mo.ajouter(h)"))
@@ -1693,8 +1709,8 @@ ok('met === "arc" && !nuit' in _ile3 and 'arc: "arc-en-ciel de lune"' in _ile3, 
 # en pause pendant un mini-jeu, onglet caché ou « réduire les animations »)
 _met = (BASE / "static" / "js" / "philibert-meteo.js").read_text(encoding="utf-8")
 _idx = (BASE / "static" / "index.html").read_text(encoding="utf-8")
-_ordre = [_idx.find(f"/static/js/{f}.js") for f in ("philibert-moteur", "philibert-meteo", "philibert-ile")]
-ok(-1 not in _ordre and _ordre == sorted(_ordre), "philibert-meteo.js chargé après le moteur et avant l'île")
+_ordre = [_idx.find(f"/static/js/{f}.js") for f in ("philibert-moteur", "philibert-meteo", "philibert")]
+ok(-1 not in _ordre and _ordre == sorted(_ordre), "philibert-meteo.js chargé avec la page, après le moteur (donc avant l'île)")
 ok(
     all(k in _met for k in ("filantes:", "eclairsLoin:", "vent:", "mirage:", "percee:", "brume:", "arcLune:", "orage:")),
     "huit effets de météo : étoiles filantes, éclairs au loin, coups de vent, voile de chaleur, rayons, brume, arc de lune, orage",

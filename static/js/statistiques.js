@@ -34,6 +34,7 @@
       <section class="card c-stat"><h2>Par catégorie</h2><div class="st-donut-wrap"><div class="st-donut" id="st-donut"></div><div id="st-legend"></div></div></section>
       <section class="card c-stat"><h2>Jeux les plus joués</h2><div id="st-games"></div></section>
       <section class="card c-stat st-wide" data-panel="st-conso"><h2>Consommation estimée <small id="st-cs-range"></small></h2><div id="st-conso"></div></section>
+      <section class="card c-stat st-wide" data-panel="st-temp"><h2>Températures <small id="st-tp-range"></small></h2><div id="st-temp"></div></section>
       <section class="card c-stat st-wide"><h2 id="st-days-title">Activité</h2><div class="st-chart" id="st-days"></div><div class="st-load" id="st-load"></div></section>
       <section class="card c-stat st-wide st-detail-card"><h2 id="st-dhead">Détail du jour <small id="st-dtitle"></small></h2>
         <div class="st-dnav">
@@ -47,7 +48,7 @@
       <section class="card c-stat"><h2>Autres applis <small>(premier plan, lecture)</small></h2><div id="st-apps"></div></section>
     </div>
     <p class="hint">Seuls des <b>noms de processus et des durées</b> sont enregistrés, sur ce PC : jamais de titre de fenêtre,
-      d'historique de navigation, de frappe ni de contenu d'écran. Associe tes jeux et applis dans <code>jeux.json</code> (voir README).</p>`;
+      d'historique de navigation, de frappe ni de contenu d'écran. Associe tes jeux et applis dans <code>jeux.json</code> (voir docs\\UTILISATION.md).</p>`;
 
   const CAT_NAME = { jeu: "jeu", musique: "musique", video: "vidéo", navigation: "navigation", travail: "travail", autre: "autre" };
   function bars(list, max, withCat = false) {
@@ -115,11 +116,66 @@
         <button class="btn" id="st-cs-regler">⚙ Régler</button></p>`;
     marque();
   }
+  // ---- Températures (temperatures.py) : maximum de chaque heure (24 h) ou de chaque jour (7 et 30 jours) ----
+  const deg = v => v == null ? "–" : Math.round(v) + " °C";
+  const TP = [["cpu", "Processeur"], ["gpu", "Carte graphique"]];
+  async function loadTemp() {
+    const p = period === "jour" ? "24h" : period;
+    let t;
+    try { t = await api(`/api/statistiques/temperatures?periode=${p}`); }
+    catch (e) { $("st-temp").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+    if (p !== (period === "jour" ? "24h" : period)) return;      // période changée entre-temps
+    $("st-tp-range").textContent = p === "24h" ? "24 dernières heures" : p === "7j" ? "7 derniers jours" : "30 derniers jours";
+    const toutes = t.points.flatMap(pt => [pt.cpu_max, pt.gpu_max]).filter(v => v != null);
+    if (!toutes.length) {
+      $("st-temp").innerHTML = `<div class="empty">Pas encore de mesure sur cette période : le suivi commence maintenant. La température du
+        processeur demande LibreHardwareMonitor.</div>`;
+      return;
+    }
+    const n = t.points.length, bas = Math.max(0, Math.floor((Math.min(...toutes) - 5) / 10) * 10), haut = Math.ceil((Math.max(...toutes) + 2) / 10) * 10;
+    const y = v => (v - bas) / (haut - bas) * 100, pas = haut - bas > 50 ? 20 : 10;
+    const nom = pt => p === "24h" ? pt.heure + "h" : new Date(pt.jour + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "numeric" });
+    const bulle = pt => `${nom(pt)} : ` + (TP.filter(([k]) => pt[k + "_max"] != null)
+      .map(([k, q]) => `${q.toLowerCase()} max. ${deg(pt[k + "_max"])}, moy. ${deg(pt[k + "_moy"])}`).join(" · ") || "pas de mesure");
+    const grille = [];
+    for (let v = bas; v <= haut; v += pas) grille.push(v);
+    const lignes = TP.map(([k]) => {                             // un trou dans les mesures coupe la ligne
+      const bouts = [[]];
+      t.points.forEach((pt, i) => { if (pt[k + "_max"] == null) bouts.push([]); else bouts[bouts.length - 1].push(`${(i + .5) / n * 100},${(100 - y(pt[k + "_max"])).toFixed(2)}`); });
+      return bouts.filter(b => b.length > 1).map(b => `<polyline class="tp-${k}" points="${b.join(" ")}"/>`).join("");
+    }).join("");
+    const cols = t.points.map((pt, i) => {
+      const b = esc(bulle(pt)), etq = p === "7j" || (p === "24h" ? pt.heure % 3 === 0 : (n - 1 - i) % 5 === 0) ? `<span>${nom(pt)}</span>` : "";
+      const dots = TP.filter(([k]) => pt[k + "_max"] != null).map(([k]) => `<em class="tp-pt tp-${k}" style="bottom:${y(pt[k + "_max"])}%"></em>`).join("");
+      return p === "24h" ? `<div class="st-col" title="${b}"><div class="tp-zone">${dots}</div>${etq}</div>`
+        : `<button class="st-col" data-sday="${pt.jour}" title="${b} — clic : détail de ce jour" aria-label="${b}"><div class="tp-zone">${dots}</div>${etq}</button>`;
+    }).join("");
+    const ligne = (titre, x, temps) => `<tr><th scope="row">${esc(titre)}${temps ? ` <small class="muted">${dur(temps)}</small>` : ""}</th>
+      ${TP.map(([k]) => `<td><b>${deg(x[k + "_max"])}</b> <small class="muted">moy. ${deg(x[k + "_moy"])}</small></td>`).join("")}</tr>`;
+    $("st-temp").innerHTML = `
+      <div class="st-kpis cs-kpis">${TP.map(([k, q]) => `
+        <div class="rate"><div class="label">${q} max.</div><div class="v">${deg(t[k + "_max"])}</div></div>
+        <div class="rate"><div class="label">${q} moy.</div><div class="v">${deg(t[k + "_moy"])}</div></div>`).join("")}</div>
+      <div class="tp-graphe"><div class="tp-axe" aria-hidden="true">${grille.map(v => `<span style="bottom:${y(v)}%">${v}°</span>`).join("")}</div>
+        <div class="st-chart cs-chart" role="group" aria-label="Température maximale ${p === "24h" ? "de chaque heure" : "de chaque jour"}">
+          <div class="tp-grille" aria-hidden="true">${grille.map(v => `<i style="bottom:${y(v)}%"></i>`).join("")}</div>
+          <svg class="cs-courbe" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lignes}</svg>${cols}</div></div>
+      <div class="st-load">${TP.map(([k, q]) => `<span><i class="st-k cs-${k}"></i>${q}</span>`).join("")}
+        <span>maximum ${p === "24h" ? "de chaque heure" : "de chaque jour"} ; un trou = pas de mesure</span></div>
+      <h3 class="cs-titre">Maximum par jeu</h3>
+      ${t.jeux.length || t.repos ? `<table class="tp-table"><thead><tr><th scope="col">Au premier plan</th>${TP.map(([, q]) => `<th scope="col">${q}</th>`).join("")}</tr></thead>
+        <tbody>${t.jeux.map(j => ligne(j.nom, j, j.secondes)).join("")}${t.repos ? ligne("PC inactif", t.repos) : ""}</tbody></table>` : ""}
+      ${t.jeux.length ? "" : `<div class="empty">Aucun jeu mesuré sur cette période.</div>`}
+      <p class="hint">Relevé toutes les 10 secondes.${t.depuis > t.points[0].jour ? ` Suivi depuis le ${new Date(t.depuis + "T12:00").toLocaleDateString("fr-FR")}.` : ""}
+        <button class="btn" id="st-tp-regler">⚙ Régler les alertes</button></p>`;
+    marque();
+  }
   const marque = () => root.querySelectorAll("[data-sday]").forEach(b => b.classList.toggle("sel", b.dataset.sday === dDay));
   addEventListener("nexus-conso", () => { if (timer) { loadConso(); loadDetail(); } });   // réglages changés (js/reglages.js)
 
   async function load() {
     loadConso();
+    loadTemp();
     let r;
     try { r = await api(`/api/statistiques?periode=${period}`); } catch (e) { toast("Statistiques : " + e.message, true); return; }
     root.querySelectorAll("[data-p]").forEach(b => b.classList.toggle("on", b.dataset.p === period));
@@ -211,6 +267,8 @@
       </div>
       <div class="facts">${d.sessions.length} session${d.sessions.length > 1 ? "s" : ""}
         · CPU moy. <b>${pct(d.cpu_moy)}</b> (pic <b>${pct(d.cpu_max)}</b>) · GPU moy. <b>${pct(d.gpu_moy)}</b> (pic <b>${pct(d.gpu_max)}</b>)
+        ${d.temperatures.cpu_max != null || d.temperatures.gpu_max != null ? `<br>Températures les plus hautes : processeur <b>${deg(d.temperatures.cpu_max)}</b>
+        · carte graphique <b>${deg(d.temperatures.gpu_max)}</b>` : ""}
         ${d.conso.duree_s ? `<br>Consommation estimée <b>${kwh(d.conso.total_wh)}</b>${d.conso.prix_kwh ? ` (${euros(d.conso.total_wh, d.conso.prix_kwh)})` : ""}
         · surtout <b>${esc(d.conso.applis[0].nom)}</b> (${kwh(d.conso.applis[0].wh)})` : ""}</div>
       <div class="st-frise" role="img" aria-label="Activité heure par heure">${d.heures.map(h => `<div class="st-fh" title="${h.heure} h : ${dur(h.actif_s)} actif, ${dur(h.inactif_s)} inactif · CPU ${pct(h.cpu_moy)} · GPU ${pct(h.gpu_moy)}">
@@ -233,6 +291,7 @@
     const p = e.target.closest("[data-p]"), sd = e.target.closest("[data-sday]");
     // (après ce clic : arrivé au document, il refermerait aussitôt le menu ⚙)
     if (e.target.closest("#st-cs-regler") && window.nxReglages) { setTimeout(() => window.nxReglages.ouvrir("rg-conso"), 0); return; }
+    if (e.target.closest("#st-tp-regler") && window.nxReglages) { setTimeout(() => window.nxReglages.ouvrir("rg-alertes"), 0); return; }
     if (p) { period = p.dataset.p; load(); }
     else if (sd) goDay(sd.dataset.sday);
   });

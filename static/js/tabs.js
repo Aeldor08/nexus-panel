@@ -34,6 +34,7 @@ const SECTIONS = {
   "agenda/calendrier": "#a-cal", "agenda/avenir": "#a-up", "agenda/todo": "#t-list", "agenda/notes": "#n-list",
   "souvenirs/mur": "#sv-wall", "souvenirs/ajouter": "#sv-drop", "souvenirs/cejourla": "#sv-otd", "souvenirs/calendrier": "#sv-cal",
   "statistiques/aujourdhui": "#st-summary", "statistiques/jeux": "#st-games", "statistiques/activite": "#st-days",
+  "statistiques/consommation": "#st-conso", "statistiques/temperatures": "#st-temp",
   "journal/aujourdhui": "#jn-text", "journal/mois": "#jn-month", "journal/recherche": "#jn-q",
 };
 function goToSection(key, tries = 0) {

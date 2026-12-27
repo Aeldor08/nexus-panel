@@ -326,7 +326,9 @@ ok(not e["configure"], "identifiant effacé")
 
 # =========================================================================== garde PC
 src = (BASE / "app.py").read_text(encoding="utf-8")
-ok('"/api/agenda/google", "/api/spotify/reglages")' in src, "réglages Spotify réservés au PC (garde réseau)")
+garde = src[src.index("PC_SEULEMENT = (") :].split(")", 1)[0]
+ok('"/api/spotify/reglages"' in garde and "if path.startswith(PC_SEULEMENT):" in src, "réglages Spotify réservés au PC (garde réseau)")
+ok('"/api/sauvegardes"' in garde and '"/api/alertes"' in garde, "sauvegardes et alertes réservées au PC (garde réseau)")
 src = (BASE / "routes" / "spotify.py").read_text(encoding="utf-8")
 ok('enregistrer_client, text_field(body, "client_id", 64, required=False)' in src, "bouton Effacer : identifiant vide accepté par la route")
 

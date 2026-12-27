@@ -37,7 +37,7 @@
   const wrap = document.getElementById("rg-wrap"), btn = document.getElementById("btn-reglages"), menu = document.getElementById("rg-menu");
   // Une catégorie dépliable. id : son contenu (rempli ici, ou plus tard par une fonction render… pour ce qui vient du serveur)
   const cat = (id, icone, titre, sous, corps = `<small class="muted rg-note">Chargement…</small>`) => `
-      <details class="rg-cat" name="rg-cat"><summary><span class="rg-ic" aria-hidden="true">${icone}</span>
+      <details class="rg-cat" name="rg-cat" data-titre="${titre}" data-sous="${sous}" data-icone="${icone}"><summary><span class="rg-ic" aria-hidden="true">${icone}</span>
         <span class="rg-titre">${titre}<small>${sous}</small></span></summary><div class="rg-corps" id="${id}">${corps}</div></details>`;
   const bloc = (titre, ...cats) => `<div class="rg-bloc"><div class="rg-group">${titre}</div>${cats.join("")}</div>`;
   // Catégorie absente de cet appareil (ex. réglée depuis le PC seulement) : elle disparaît du menu
@@ -106,7 +106,7 @@
       <label class="rg-row rg-chk"><input type="checkbox" data-act="sound" ${window.reminderSound && window.reminderSound.on ? "checked" : ""}>
         <span>Jouer un son à chaque rappel</span></label>
       <button class="btn" data-act="test-sound">♪ Tester le son</button>
-      <small class="muted rg-note">Délais par défaut et heure de référence des rappels : config.json, section « agenda » (voir README).</small>`;
+      <small class="muted rg-note">Délais par défaut et heure de référence des rappels : config.json, section « agenda » (voir docs\\UTILISATION.md).</small>`;
     menu.innerHTML = `
       <div class="pf-head">Réglages <small>· clique sur une catégorie pour l'ouvrir</small></div>
       ${bloc("Affichage <small>(sur cet appareil)</small>",
@@ -117,12 +117,14 @@
         economie.trim() && cat("rg-economie", "🌙", "Économie", "Pause des animations, 60 images/s", economie),
         philibert && cat("rg-philibert", "🦎", "Philibert, l'iguane", "Sa promenade, son île", philibert))}
       ${bloc("Suivi et rappels",
+        cat("rg-alertes", "🚨", "Alertes", "Températures, mémoire, disque plein"),
         cat("rg-conso", "⚡", "Statistiques", "Consommation du PC, coût en euros"),
         cat("rg-rappels", "🔔", "Rappels de l'agenda", "Son des rappels", rappels))}
       ${bloc("Comptes reliés",
         cat("rg-google", "📅", "Google Agenda", "Connexion, agenda relié, envoi"),
         cat("rg-spotify", "🎵", "Spotify", "Connexion, playlists"))}
       ${bloc("NEXUS",
+        cat("rg-sauvegardes", "💾", "Sauvegardes", "Copie de chaque jour, restauration"),
         cat("rg-demarrage", "🚀", "Démarrage de Windows", "Lancement automatique, températures"),
         cat("rg-maj", "⬆", "Version et mises à jour", "Vérification, dépôt GitHub"))}`;
   }
@@ -161,6 +163,79 @@
     await renderConso();
     const champ = menu.querySelector(`[data-conso="${k}"]`);   // (contenu refait : le clavier reste sur le même réglage)
     if (champ) champ.focus({ preventScroll: true });
+  });
+  // ---- Alertes (PC seulement) : les mêmes seuils pour le bandeau de la page, Windows et Discord ----
+  async function renderAlertes() {
+    const box = document.getElementById("rg-alertes");
+    if (!box) return;
+    let a;
+    try { a = await api("/api/alertes"); } catch (e) { montrer(box, false); return; }   // téléphone : réglé depuis le PC
+    montrer(box, true);
+    box.innerHTML = `
+      ${a.seuils.map(s => `<div class="rg-row rg-seuil">
+        <label class="rg-row rg-chk"><input type="checkbox" data-alerte-on="${s.id}" data-defaut="${s.defaut}" ${s.valeur == null ? "" : "checked"}><span>${esc(s.nom)}</span></label>
+        <span class="rg-val"><input class="in rg-nb" type="number" min="${s.min}" max="${s.max}" step="1" data-alerte="${s.id}" value="${s.valeur == null ? s.defaut : s.valeur}"
+          ${s.valeur == null ? "disabled" : ""} aria-label="${esc(s.nom)} : prévenir à partir de (${s.unite})"> ${s.unite}</span></div>`).join("")}
+      <label class="rg-row rg-sel"><span>Me le rappeler toutes les</span>
+        <span class="rg-val"><input class="in rg-nb" type="number" min="5" max="1440" step="5" data-alerte="cooldown_minutes" value="${a.cooldown_minutes}"> min</span></label>
+      <button class="btn" data-alerte-act="defaut">↺ Valeurs par défaut</button>
+      <small class="muted rg-note">Valable pour le bandeau en haut de la page, les notifications Windows et Discord. Décoche une alerte pour ne
+        plus la recevoir.</small>`;
+  }
+  async function reglerAlertes(valeurs, message) {
+    try { await api("/api/alertes", valeurs); toast(message); }
+    catch (x) { toast("Alertes : " + x.message, true); }
+    await renderAlertes();
+  }
+  menu.addEventListener("change", async e => {
+    const on = e.target.dataset.alerteOn, k = e.target.dataset.alerte;
+    if (on) await reglerAlertes({ [on]: e.target.checked ? Number(e.target.dataset.defaut) : null }, e.target.checked ? "Alerte activée." : "Alerte désactivée.");
+    else if (k) await reglerAlertes({ [k]: e.target.value === "" ? "" : Number(e.target.value) }, "Réglage enregistré.");
+    else return;
+    const c = menu.querySelector(on ? `[data-alerte-on="${on}"]` : `[data-alerte="${k}"]`);   // (contenu refait : le clavier reste au même endroit)
+    if (c) c.focus({ preventScroll: true });
+  });
+  menu.addEventListener("click", e => {
+    if (!e.target.closest('[data-alerte-act="defaut"]')) return;
+    const v = { cooldown_minutes: 30 };
+    menu.querySelectorAll("[data-alerte-on]").forEach(c => { v[c.dataset.alerteOn] = Number(c.dataset.defaut); });
+    reglerAlertes(v, "Alertes remises par défaut.");
+  });
+  // ---- Sauvegardes (PC seulement) : une par jour, les 7 dernières gardées ; restaurer garde d'abord l'état actuel ----
+  let copies = [];
+  const quandCopie = s => new Date(s.cree * 1000).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  async function renderSauvegardes(r) {
+    const box = document.getElementById("rg-sauvegardes");
+    if (!box) return;
+    if (!r) { try { r = await api("/api/sauvegardes"); } catch (e) { montrer(box, false); return; } }   // téléphone : depuis le PC
+    montrer(box, true);
+    copies = r.sauvegardes;
+    box.innerHTML = `
+      <small class="rg-note">NEXUS copie tes données une fois par jour et garde les ${r.garder} dernières copies.</small>
+      ${r.erreur ? `<small class="rg-note rg-err">⚠ Copie du jour impossible : ${esc(r.erreur)}</small>` : ""}
+      <div class="rg-copies">${copies.map(s => `<div class="rg-copie"><span>${esc(quandCopie(s))}<small>${esc(s.genre_nom)}${s.photos ? ` · ${s.photos} photo${s.photos > 1 ? "s" : ""}` : ""}</small></span>
+        ${s.abimee ? `<small class="t-warn">base abîmée</small>` : `<button class="btn" data-copie="${esc(s.nom)}" aria-label="Restaurer la copie du ${esc(quandCopie(s))}">Restaurer</button>`}</div>`).join("")
+        || `<div class="empty">Aucune copie pour l'instant : la première se fait une minute après le démarrage.</div>`}</div>
+      <button class="btn" data-copie-act="creer">💾 Copier maintenant</button>
+      <small class="muted rg-note">Copié : journal, souvenirs et photos, agenda, statistiques, Philibert, lanceur et Deck. Ce que tu effaces dans NEXUS reste
+        dans les copies jusqu'à leur remplacement. Dossier : <code>${esc(r.dossier)}</code></small>`;
+  }
+  menu.addEventListener("click", async e => {
+    const b = e.target.closest("[data-copie], [data-copie-act]");
+    if (!b) return;
+    const s = copies.find(x => x.nom === b.dataset.copie);
+    if (s && !confirm(`Restaurer la copie du ${quandCopie(s)} ?\n\nTon journal, tes souvenirs, ton agenda, tes statistiques, Philibert, le lanceur et le Deck reviennent à cette date.\n\nTes données actuelles sont copiées avant : tu pourras revenir en arrière.`)) return;
+    b.disabled = true;
+    try {
+      if (s) {
+        await api("/api/sauvegardes/restaurer", { nom: s.nom });
+        toast("Données restaurées ✔ La page se recharge…");
+        setTimeout(() => location.reload(), 1500);
+        return;
+      }
+      await renderSauvegardes(await api("/api/sauvegardes/creer", {}));
+      toast("Copie faite ✔");
+    } catch (x) { toast("Sauvegardes : " + x.message, true); b.disabled = false; renderSauvegardes(); }
   });
   // ---- Mises à jour : réglages (config.json, hors Git) ; le jeton n'est jamais réaffiché ----
   async function renderMaj() {
@@ -474,7 +549,7 @@
   });
   function ouvrirMenu() {
     render(); menu.hidden = false; menu.scrollTop = 0; btn.setAttribute("aria-expanded", "true");
-    return Promise.allSettled([renderConso(), renderDemarrage(), renderMaj(), renderGoogle(), renderSpotify()]);   // (sections lues sur le serveur)
+    return Promise.allSettled([renderAlertes(), renderConso(), renderSauvegardes(), renderDemarrage(), renderMaj(), renderGoogle(), renderSpotify()]);   // (sections lues sur le serveur)
   }
   btn.addEventListener("click", e => {
     e.stopPropagation();
@@ -482,7 +557,15 @@
     else { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); }
   });
   // Ouvre le menu sur une section (ex. « rg-google » depuis le mode d'emploi Google Agenda)
+  const PC_SEUL = new Set(["rg-alertes", "rg-sauvegardes", "rg-demarrage", "rg-maj", "rg-google", "rg-spotify"]);
   window.nxReglages = {
+    // Catégories du menu, pour la recherche rapide (js/recherche.js)
+    liste() {
+      if (menu.hidden) render();
+      const surPC = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(location.hostname);
+      return [...menu.querySelectorAll(".rg-cat")].map(d => ({ id: d.querySelector(".rg-corps").id, titre: d.dataset.titre, sous: d.dataset.sous, icone: d.dataset.icone }))
+        .filter(c => surPC || !PC_SEUL.has(c.id));
+    },
     async ouvrir(id) {
       if (menu.hidden) await ouvrirMenu();   // toutes les sections remplies : la position visée ne bouge plus
       else if (id === "rg-google") await renderGoogle();

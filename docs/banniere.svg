@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-label="NEXUS, le tableau de bord de ton PC">
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0714"/><stop offset="1" stop-color="#050a14"/></linearGradient>
+    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00f0ff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient>
+    <linearGradient id="trait" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00f0ff"/><stop offset=".6" stop-color="#ff2bd6"/><stop offset="1" stop-color="#ff2bd6" stop-opacity="0"/></linearGradient>
+    <radialGradient id="halo"><stop offset="0" stop-color="#00f0ff" stop-opacity=".22"/><stop offset="1" stop-color="#00f0ff" stop-opacity="0"/></radialGradient>
+    <pattern id="grille" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#00f0ff" stroke-opacity=".07"/></pattern>
+  </defs>
+  <rect width="1200" height="300" rx="14" fill="url(#fond)"/>
+  <rect width="1200" height="300" rx="14" fill="url(#grille)"/>
+  <circle cx="190" cy="150" r="150" fill="url(#halo)"/>
+  <g transform="translate(100 60) scale(1.5)" fill="none" stroke="url(#neon)" stroke-linecap="square">
+    <path d="M60 6 L107 33 L107 87 L60 114 L13 87 L13 33 Z" stroke-width="4"/>
+    <path d="M60 20 L95 40 L95 80 L60 100 L25 80 L25 40 Z" stroke-width="1.5" stroke-dasharray="4 5" opacity=".7"/>
+    <path d="M42 80 V40 L78 80 V40" stroke-width="8"/>
+  </g>
+  <text x="330" y="156" fill="#f4f7ff" font-family="Bahnschrift, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="96" font-weight="700" letter-spacing="18">NEXUS</text>
+  <rect x="334" y="180" width="440" height="3" fill="url(#trait)"/>
+  <text x="334" y="222" fill="#c9d3ea" font-family="Bahnschrift, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="27" letter-spacing="1">Le tableau de bord de ton PC</text>
+  <g fill="none" stroke-width="10" stroke-linecap="round">
+    <g stroke="#1b2740"><path d="M892 176 A58 58 0 1 1 992 176"/><path d="M1032 176 A58 58 0 1 1 1132 176"/></g>
+    <path d="M892 176 A58 58 0 0 1 962 93" stroke="#00f0ff"/><path d="M1032 176 A58 58 0 0 1 1126.4 109.3" stroke="#ff2bd6"/>
+  </g>
+  <path d="M884 236 L910 226 L936 231 L962 212 L988 220 L1014 205 L1040 224 L1066 216 L1092 228 L1118 208 L1140 214" fill="none" stroke="#fcee0a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

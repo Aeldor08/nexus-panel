@@ -63,7 +63,7 @@ exit /b 0
 
 :lhmconfig
 if not exist "LibreHardwareMonitor\LibreHardwareMonitor.exe" (
-    echo [INFO] LibreHardwareMonitor absent : facultatif, voir l'etape 5 du README.
+    echo [INFO] LibreHardwareMonitor absent : facultatif, voir docs\INSTALLATION.md
     exit /b 0
 )
 if not exist "LibreHardwareMonitor\LibreHardwareMonitor.config" (

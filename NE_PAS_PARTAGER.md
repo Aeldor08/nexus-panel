@@ -20,10 +20,11 @@ Ces fichiers et dossiers sont créés sur **ton** PC et contiennent tes secrets 
 | `data\webview\` | Profil WebView2 de la fenêtre native (cache, cookies de session locale ; jamais à partager) |
 | `versions\` | Sauvegardes automatiques du code (peuvent contenir d'anciens fichiers) |
 | `actions\` (sauf `exemple.bat`) | Tes scripts personnels pour le deck |
-| `LibreHardwareMonitor\` | Logiciel tiers : chacun le télécharge lui-même (voir README) |
+| `LibreHardwareMonitor\` | Logiciel tiers : chacun le télécharge lui-même (voir `docs\INSTALLATION.md`) |
 | `.venv\`, `__pycache__\` | Environnement Python propre à ton PC (recréé par `installer.bat`) |
 | `partage\` | Les copies déjà préparées pour le partage |
 | `maj\` | État des mises à jour (dernière vérification, archive téléchargée en cours d'installation) |
+| `sauvegardes\` | Copies quotidiennes de tes données (journal, photos, agenda, statistiques…) |
 | `sauvegardes-maj\` | Copie complète (code, `data\`, `config.json`) faite avant chaque mise à jour |
 | Jeton GitHub | Rangé dans le gestionnaire d'identifiants de Windows (ou, à défaut, dans `config.json`) : ne le colle jamais ailleurs |
 | `*.lnk`, `*.log` | Raccourcis et journaux de ton PC |

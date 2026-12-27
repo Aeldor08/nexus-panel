@@ -1044,6 +1044,17 @@ class Philibert:
         except OSError:
             pass
 
+    def recharger(self, texte: str) -> None:
+        """Remet un état sauvegardé (sauvegardes.py). Le temps écoulé depuis ne compte pas : il reprend où il en était."""
+        s = json.loads(texte)
+        if not isinstance(s, dict) or s.get("v") != VERSION:
+            raise ValueError("Philibert : sauvegarde d'une autre version")
+        with self._lock:
+            self.s = self._completer(s)
+            self.s["maj"] = self.s["contact"] = maintenant()
+            self.s["jeu"] = None
+            self._sauver(force=True)
+
     def _note(self, t: float, type_: str, texte: str) -> None:
         self._sauve_t = float("-inf")  # évènement marquant : enregistré à la prochaine occasion
         self.s["carnet"].append({"t": round(t), "type": type_, "texte": texte})

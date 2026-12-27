@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 import consommation
 import db as db_mod
 import statistiques as statistiques_mod
+import temperatures
 from app import (
     BadRequest,
     _private,
@@ -36,6 +37,11 @@ def api_perso_stats_day(day: str) -> JSONResponse:
 @router.get("/api/statistiques/conso")
 def api_perso_conso(periode: str = "24h") -> JSONResponse:
     return _private(consommation.report(periode))
+
+
+@router.get("/api/statistiques/temperatures")
+def api_perso_temperatures(periode: str = "24h") -> JSONResponse:
+    return _private(temperatures.report(periode))
 
 
 @router.get("/api/statistiques/conso/reglages")

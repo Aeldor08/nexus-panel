@@ -154,7 +154,7 @@ rem LibreHardwareMonitor (temperatures CPU / disques), demarre en administrateur
 set "LHM=%~dp0LibreHardwareMonitor\LibreHardwareMonitor.exe"
 if exist "%LHM%" if not exist "%~dp0LibreHardwareMonitor\LibreHardwareMonitor.config" copy /y "%~dp0outils\LibreHardwareMonitor.config" "%~dp0LibreHardwareMonitor\" >nul
 if not exist "%LHM%" (
-    echo [INFO] LibreHardwareMonitor absent : temperatures CPU indisponibles. Voir README.md
+    echo [INFO] LibreHardwareMonitor absent : temperatures CPU indisponibles. Voir docs\INSTALLATION.md
     exit /b 0
 )
 tasklist /fi "imagename eq LibreHardwareMonitor.exe" 2>nul | find /i "LibreHardwareMonitor.exe" >nul

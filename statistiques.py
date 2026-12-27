@@ -11,7 +11,8 @@ Toutes les TICK secondes (10 s), il note :
       navigation / travail / autre : quand l'appli est au premier plan et que tu es actif ;
       option « mode »: « ouverte » (ex. Claude) : tant que l'appli est ouverte et que tu es actif ;
   - charge CPU et GPU (moyenne et pic, par heure) ;
-  - consommation électrique estimée, par heure et par appli au premier plan (consommation.py).
+  - consommation électrique estimée, par heure et par appli au premier plan (consommation.py) ;
+  - températures du processeur et de la carte graphique, de la même façon (temperatures.py).
 Ce qui est enregistré : des NOMS DE PROCESSUS et des DURÉES. Jamais de titre de fenêtre, d'historique de
 navigation, de frappe clavier ni de contenu d'écran.
 Une erreur dans une mesure ne fait jamais tomber le serveur : elle est ignorée et la mesure suivante repart.
@@ -31,6 +32,7 @@ import psutil
 import consommation
 import db
 import paths
+import temperatures
 
 JEUX_FILE, JEUX_EXAMPLE = paths.JEUX_FILE, paths.JEUX_EXAMPLE
 CATEGORIES = ("jeu", "musique", "video", "navigation", "travail", "autre")
@@ -62,6 +64,7 @@ TICK = 10.0  # secondes entre deux mesures
 IDLE_AFTER = 120  # inactif après 2 min sans clavier ni souris
 SESSION_GAP = 15 * 60  # une absence de plus de 15 min (ou PC éteint) commence une nouvelle session
 DEFAULT_RETENTION = 365  # jours conservés par défaut
+TABLES_JOUR = ("activite_heure", "temps_appli", "conso_heure", "conso_appli", "temp_heure", "temp_appli")
 # Java (java.exe / javaw.exe) fait tourner plusieurs jeux : Minecraft, mais aussi Wakfu (Ankama). Le nom du
 # processus ne suffit donc pas : on regarde le chemin de l'exécutable et la ligne de commande (jamais enregistrés,
 # seulement comparés à ces mots-clés). Le premier mot trouvé donne le jeu ; aucun mot trouvé : pas un jeu connu.
@@ -112,12 +115,13 @@ def foreground_process() -> str | None:
 #  Service
 # --------------------------------------------------------------------------- #
 class Tracker:
-    def __init__(self, game_state=None, media_state=None, gpu_load=None, en_focus=None, puissance=None) -> None:
+    def __init__(self, game_state=None, media_state=None, gpu_load=None, en_focus=None, puissance=None, degres=None) -> None:
         self.en_focus = en_focus or (lambda: False)  # séance de travail Pomodoro en cours (focus.py)
         self.game_state = game_state or (dict)  # mode jeu (gamemode.py) : jeu reconnu
         self.media_state = media_state or (dict)  # panneau multimédia Windows (media.py)
         self.gpu_load = gpu_load or (lambda: None)  # charge GPU en % (stats.py)
         self.puissance = puissance or (lambda: (None, None))  # watts du processeur et de la carte graphique
+        self.degres = degres or (lambda: (None, None))  # leurs températures (°C)
         self.status = {"etat": "arrete", "erreur": None, "derniere_mesure": None}
         self._map, self._map_mtime, self._map_checked = {}, None, 0.0
         self._java: dict[int, tuple[float, str | None]] = {}  # pid -> (création, jeu Java reconnu)
@@ -299,6 +303,7 @@ class Tracker:
         cpu = psutil.cpu_percent()
         gpu = self.gpu_load()
         cpu_w, gpu_w = self.puissance()
+        cpu_t, gpu_t = self.degres()
         c = db.conn()
         with self._lock:
             c.execute("BEGIN")
@@ -317,7 +322,9 @@ class Tracker:
                                  ON CONFLICT(jour, nom, categorie) DO UPDATE SET secondes = secondes + excluded.secondes""",
                         (day, a["nom"], a["categorie"], dur),
                     )
-                consommation.noter(c, day, hour, dur, cpu_w, gpu_w, s.get("conso") or consommation.AUTRES)
+                appli = s.get("conso") or consommation.AUTRES
+                consommation.noter(c, day, hour, dur, cpu_w, gpu_w, appli)
+                temperatures.noter(c, day, hour, dur, cpu_t, gpu_t, appli)
                 # sessions : présence continue (actif), coupée par une longue absence ou un arrêt du PC
                 if s["actif"]:
                     row = c.execute("SELECT id, fin FROM sessions ORDER BY id DESC LIMIT 1").fetchone()
@@ -335,10 +342,8 @@ class Tracker:
         days = int(db.get_setting("stats_conservation_jours", DEFAULT_RETENTION) or DEFAULT_RETENTION)
         limit = (dt.date.today() - dt.timedelta(days=days)).isoformat()
         c = db.conn()
-        c.execute("DELETE FROM activite_heure WHERE jour < ?", (limit,))
-        c.execute("DELETE FROM temps_appli WHERE jour < ?", (limit,))
-        c.execute("DELETE FROM conso_heure WHERE jour < ?", (limit,))
-        c.execute("DELETE FROM conso_appli WHERE jour < ?", (limit,))
+        for t in TABLES_JOUR:
+            c.execute(f"DELETE FROM {t} WHERE jour < ?", (limit,))
         c.execute("DELETE FROM sessions WHERE fin < ?", (time.time() - days * 86400,))
 
     def start(self) -> None:
@@ -484,12 +489,13 @@ def day_detail(day: str) -> dict:
         "applis": apps[:20],
         "heures": hours,
         "conso": consommation.jour(day),
+        "temperatures": temperatures.jour(day),
     }
 
 
 def clear_all() -> None:
     c = db.conn()
-    for t in ("activite_heure", "temps_appli", "sessions", "conso_heure", "conso_appli"):
+    for t in (*TABLES_JOUR, "sessions"):
         c.execute(f"DELETE FROM {t}")
     try:
         c.execute("VACUUM")  # récupère la place sur le disque (sans gravité si la base est occupée)

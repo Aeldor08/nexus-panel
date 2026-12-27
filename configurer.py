@@ -99,7 +99,7 @@ def ask_id(prompt: str) -> str:
 def step_discord() -> dict:
     title("2/3  BOT DISCORD (FACULTATIF)")
     print("Le bot répond à /stats, /gpu, /disques… et envoie des alertes (température, disque plein).")
-    print("Il faut d'abord créer un bot sur https://discord.com/developers/applications (voir README, étape 6).")
+    print("Il faut d'abord créer un bot sur https://discord.com/developers/applications (voir docs\\INSTALLATION.md, « Bot Discord »).")
     if not yes("Veux-tu configurer le bot Discord maintenant ?"):
         print("  OK, pas de bot. Tu pourras le faire plus tard avec configurer.bat.")
         return {"enabled": False, "token": "", "user_id": "", "alert_channel_id": ""}

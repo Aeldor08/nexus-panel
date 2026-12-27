@@ -24,6 +24,7 @@ import urllib.request
 
 import psutil
 
+import alertes
 import logs
 import paths
 import winproc
@@ -34,13 +35,9 @@ LHM_URL = "http://127.0.0.1:8085/data.json"
 LHM_TIMEOUT = 0.8  # secondes
 LHM_POLL_INTERVAL = 2.0  # secondes entre deux lectures de LibreHardwareMonitor
 
-# Seuils des alertes (modifiables)
+# Seuils fixes du bandeau d'alerte (les autres se règlent dans ⚙ Réglages → Alertes : alertes.py)
 ALERTS = {
-    "cpu_temp": (80, 90),  # °C : avertissement, critique
-    "gpu_temp": (80, 87),  # °C
-    "disk_temp": (55, 65),  # °C
-    "ram_percent": (90, 96),  # %
-    "disk_percent": (90, 97),  # % d'espace utilisé
+    "disk_temp": (55, 65),  # °C : avertissement, critique
     "disk_free_gb": 10,  # critique sous ce nombre de Go libres
 }
 
@@ -943,9 +940,10 @@ def _pids_nexus() -> set[int]:
 # --------------------------------------------------------------------------- #
 def compute_alerts(cpu_temp, gpus, ram_percent, disks, disk_temps) -> list[dict]:
     alerts = []
+    seuils = alertes.niveaux()
 
     def check(key, label, value, unit, thresholds):
-        if value is None:
+        if value is None or thresholds is None:  # capteur absent, ou alerte désactivée
             return
         warn, crit = thresholds
         if value >= crit:
@@ -953,19 +951,19 @@ def compute_alerts(cpu_temp, gpus, ram_percent, disks, disk_temps) -> list[dict]
         elif value >= warn:
             alerts.append({"id": key, "level": "warn", "text": f"{label} : {value:.0f}{unit}"})
 
-    check("cpu_temp", "Température CPU", cpu_temp, " °C", ALERTS["cpu_temp"])
+    check("cpu_temp", "Température CPU", cpu_temp, " °C", seuils["cpu_temp"])
     for g in gpus or []:
-        check(f"gpu_temp_{g['index']}", "Température GPU", g["temperature"], " °C", ALERTS["gpu_temp"])
-    check("ram", "RAM utilisée", ram_percent, " %", ALERTS["ram_percent"])
+        check(f"gpu_temp_{g['index']}", "Température GPU", g["temperature"], " °C", seuils["gpu_temp"])
+    check("ram", "RAM utilisée", ram_percent, " %", seuils["ram_percent"])
     for d in disk_temps:
         check(f"disk_temp_{d['name']}", f"Température {d['name']}", d["temperature"], " °C", ALERTS["disk_temp"])
-    for d in disks:
+    for d in disks if seuils["disk_percent"] else []:
         free_gb = d["free"] / 1024**3
         key = f"disk_{d['mountpoint']}"
         text = f"Disque {d['mountpoint']} plein à {d['percent']:.0f} % ({free_gb:.1f} Go libres)"
-        if free_gb < ALERTS["disk_free_gb"] or d["percent"] >= ALERTS["disk_percent"][1]:
+        if free_gb < ALERTS["disk_free_gb"] or d["percent"] >= seuils["disk_percent"][1]:
             alerts.append({"id": key, "level": "crit", "text": text})
-        elif d["percent"] >= ALERTS["disk_percent"][0]:
+        elif d["percent"] >= seuils["disk_percent"][0]:
             alerts.append({"id": key, "level": "warn", "text": text})
     alerts.sort(key=lambda a: a["level"] != "crit")
     return alerts
@@ -1057,7 +1055,7 @@ class Sensors:
         src = self.gpu.last_source
         hint = None
         if gpus and src == "windows":
-            hint = "Température, fréquences et ventilateur : installe LibreHardwareMonitor (étape 5 du README)."
+            hint = "Température, fréquences et ventilateur : installe LibreHardwareMonitor (voir docs\\INSTALLATION.md)."
         return {
             "timestamp": time.time(),
             "cpu": {
@@ -1112,7 +1110,7 @@ class Sensors:
             vendors = ", ".join(sorted({g["vendor"] for g in gpus}))
             lines.append(
                 f"[Matériel] GPU {vendors} lu par les compteurs Windows : charge et VRAM. Pour la température, "
-                "la conso et le ventilateur, installe LibreHardwareMonitor (étape 5 du README)."
+                "la conso et le ventilateur, installe LibreHardwareMonitor (voir docs\\INSTALLATION.md)."
             )
         else:
             lines.append(
@@ -1125,13 +1123,13 @@ class Sensors:
         elif not exe.exists():
             lines.append(
                 "[Matériel] INFO : LibreHardwareMonitor n'est pas installé : températures CPU / disques et "
-                "ventilateurs « indisponibles ». Pour les avoir, voir l'étape 5 du README."
+                "ventilateurs « indisponibles ». Pour les avoir, voir docs\\INSTALLATION.md."
             )
         else:
             lines.append(
                 "[Matériel] INFO : LibreHardwareMonitor installé mais ne répond pas (pas encore démarré, "
                 "fenêtre administrateur refusée ou serveur web désactivé). Températures CPU « indisponibles » "
-                "en attendant ; voir la section Dépannage du README."
+                "en attendant ; voir docs\\DEPANNAGE.md."
             )
         return lines
 

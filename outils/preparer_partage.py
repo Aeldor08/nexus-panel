@@ -66,6 +66,7 @@ NEVER_DIRS = {
     "partage",
     ".git",
     "maj",
+    "sauvegardes",
     "sauvegardes-maj",
     "dist",
 }

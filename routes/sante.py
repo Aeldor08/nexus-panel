@@ -13,6 +13,7 @@ import app as nx
 import db as db_mod
 import paths
 import sante as sante_mod
+import sauvegardes as sauvegardes_mod
 import statistiques as statistiques_mod
 import stats
 import version as version_mod
@@ -88,6 +89,14 @@ def _sante_elements(now: float) -> list[dict]:
     maj_txt += {"ok": "à jour" if v.get("a_jour") else "une nouvelle version est disponible", "non_configure": "aucun dépôt configuré"}.get(res) or (
         v.get("erreur") or "pas encore vérifié"
     )
+    copies = sauvegardes_mod.liste()
+    if sauvegardes_mod.etat["erreur"]:
+        sauv_e = _etat(False, f"copie du jour impossible : {sauvegardes_mod.etat['erreur']}")
+    elif copies:
+        vieille = now - copies[0]["cree"] > 2 * 86400
+        sauv_e = _etat(True, f"dernière copie il y a {_duree(now - copies[0]['cree'])} · {len(copies)} gardée(s)", attention=vieille)
+    else:
+        sauv_e = _etat(None, "la première se fait une minute après le démarrage")
     db_f = db_mod.DB_FILE
     lhm_pas_encore = lhm.get("error") == "pas encore interrogé"
     return [
@@ -133,6 +142,7 @@ def _sante_elements(now: float) -> list[dict]:
             "nom": "Base de données",
             **_etat(db_f.exists() or None, f"schéma {db_mod.VERSION} · {db_f.stat().st_size / 2**20:.1f} Mo" if db_f.exists() else "pas encore créée"),
         },
+        {"id": "sauvegarde", "nom": "Sauvegarde des données", **sauv_e},
         {
             "id": "disque",
             "nom": "Espace disque (dossier de NEXUS)",

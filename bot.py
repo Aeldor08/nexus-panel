@@ -16,6 +16,7 @@ import os
 import threading
 import time
 
+import alertes
 import config
 
 # discord.py (~30 Mo de mémoire avec aiohttp) n'est chargé QUE si le bot démarre vraiment (jeton configuré) :
@@ -118,9 +119,10 @@ def help_fields(commands: list[tuple[str, str]], deck_labels: list[str], th: dic
             else "aucun — coche « Autoriser /deck depuis Discord » sur un bouton, dans le mode édition du Deck",
         )
     )
-    parts = [f"CPU ≥ {th.get('cpu_temp')} °C", f"GPU ≥ {th.get('gpu_temp')} °C", f"RAM ≥ {th.get('ram_percent')} %", f"disque ≥ {th.get('disk_percent')} %"]
+    noms = (("cpu_temp", "CPU", "°C"), ("gpu_temp", "GPU", "°C"), ("ram_percent", "RAM", "%"), ("disk_percent", "disque", "%"))
+    parts = [f"{nom} ≥ {th[k]:g} {unite}" for k, nom, unite in noms if th.get(k) is not None] or ["toutes désactivées"]
     out.append(
-        ("🚨 Alertes automatiques", " · ".join(parts) + f"\nRappel au plus toutes les {th.get('cooldown_minutes', 30)} min, message au retour à la normale.")
+        ("🚨 Alertes automatiques", " · ".join(parts) + f"\nRappel au plus toutes les {th.get('cooldown_minutes', 30):g} min, message au retour à la normale.")
     )
     return out
 
@@ -144,7 +146,10 @@ class AlertTracker:
 
         events = []
         for key, label, value, limit, unit, kind in checks:
-            if value is None or limit is None:
+            if limit is None:  # alerte désactivée (⚙ Réglages → Alertes)
+                self.state.pop(key, None)
+                continue
+            if value is None:
                 continue
             st = self.state.setdefault(key, {"active": False, "sent": 0.0})
             if value >= limit:
@@ -160,9 +165,9 @@ class AlertTracker:
 def alert_text(e: dict) -> tuple[str, str, int]:
     v = f"{e['value']:.0f} {e['unit']}"
     if e["type"] == "recovered":
-        return f"✅ {e['label']} : retour à la normale", f"Maintenant **{v}** (seuil {e['limit']} {e['unit']}).", COLOR_OK
+        return f"✅ {e['label']} : retour à la normale", f"Maintenant **{v}** (seuil {e['limit']:g} {e['unit']}).", COLOR_OK
     title = ("⚠️ " if e["type"] == "alert" else "⏰ Toujours en alerte · ") + e["label"]
-    return title, f"**{v}** — seuil {e['limit']} {e['unit']}.", COLOR_HOT
+    return title, f"**{v}** — seuil {e['limit']:g} {e['unit']}.", COLOR_HOT
 
 
 # --------------------------------------------------------------------------- #
@@ -385,7 +390,7 @@ class DiscordBot:
     async def _alert_loop(self, client, channel) -> None:
         owner = config.as_int(config.get("discord").get("user_id"))
         while not client.is_closed():
-            th = config.get("alerts")
+            th = alertes.seuils()
             try:
                 s = await asyncio.get_running_loop().run_in_executor(None, self.sensors.core)
                 for e in self.tracker.evaluate(s, th):

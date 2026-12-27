@@ -14,7 +14,7 @@
     { tab: "reseau", title: "Réseau", icon: "⌁", color: "--yellow", desc: "Connexion et appareils",
       parts: [["ping", "Ping & qualité"], ["trafic", "Débit en direct"], ["latence", "Latence"], ["appareils", "Appareils"], ["debit", "Test de débit"], ["coupures", "Coupures"]] },
     { tab: "statistiques", title: "Statistiques", icon: "▤", color: "--cyan", desc: "Temps de PC, de jeu et de musique",
-      parts: [["aujourdhui", "Aujourd'hui"], ["jeux", "Jeux"], ["activite", "Activité"]] },
+      parts: [["aujourdhui", "Aujourd'hui"], ["jeux", "Jeux"], ["activite", "Activité"], ["consommation", "Consommation"], ["temperatures", "Températures"]] },
     { tab: "agenda", title: "Agenda", icon: "◷", color: "--yellow", desc: "Événements, to-do, notes",
       parts: [["calendrier", "Calendrier"], ["avenir", "À venir"], ["todo", "To-do"], ["notes", "Notes"]] },
     { tab: "souvenirs", title: "Souvenirs", icon: "▧", color: "--magenta", desc: "Mur de photos jour par jour",
@@ -71,7 +71,7 @@
     const a = ev.target.closest("[data-philibert]");
     if (!a) return;
     ev.preventDefault();
-    if (window.PhilibertIle) window.PhilibertIle.ouvrir(a.dataset.philibert || undefined);
+    if (window.nxPhilibert) window.nxPhilibert.ouvrir(a.dataset.philibert || undefined);
   });
 
   // Réécrit une tuile seulement si son contenu a changé (moins de travail de mise en page chaque seconde)

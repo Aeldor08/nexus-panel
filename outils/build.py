@@ -9,7 +9,7 @@ NEXUS-Portable-X.Y.Z.zip → fichiers .sha256 et SHA256SUMS.txt. LibreHardwareMo
 (version et empreinte fixées dans build_native.py) et livré avec l'installeur (option cochée) et le portable.
 
 Options : --sans-tests, --sans-audit, --sans-installeur, --sans-portable, --sans-lhm,
-          --thumbprint / --pfx / --pfx-password (signature Authenticode, désactivée par défaut : voir README).
+          --thumbprint / --pfx / --pfx-password (signature Authenticode, désactivée par défaut : voir docs/TECHNIQUE.md).
 Code de sortie 0 = tout est construit et vérifié.
 """
 
