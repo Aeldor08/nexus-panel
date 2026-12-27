@@ -81,7 +81,7 @@
     </section>`;
 
   let last = null;
-  const fmtMbps = v => v == null ? "–" : (v >= 1000 ? (v / 1000).toFixed(2) + " Gb/s" : v.toFixed(v >= 100 ? 0 : 1) + " Mb/s");
+  const fmtMbps = v => fmtRate(v == null ? null : v * 125000);     // (test de débit : mesuré en Mb/s, affiché dans l'unité choisie)
   const ms = v => v == null ? "–" : (v < 1 ? "<1" : v.toFixed(v < 10 ? 1 : 0));
   const pingClass = v => v == null ? "t-hot" : v < 30 ? "t-ok" : v < 80 ? "t-warn" : "t-hot";
 
@@ -273,24 +273,19 @@
   });
   $("d-scan").addEventListener("click", async () => { await api("/api/net/scan", {}); setTimeout(poll.now, 300); });
   $("s-run").addEventListener("click", runSpeedTest);
+  addEventListener("nexus-debit", () => { renderSpeed(speed); pollTrafic.now(); });   // unité changée (js/reglages.js)
 
   // ---- Débits en direct : ce PC et la box (tous les appareils), relevés chaque seconde par le serveur (trafic.py)
-  // Une seule unité dans ces deux cartes, chiffres et échelle : l'octet (Ko/s, Mo/s). Le test de débit reste en Mb/s.
   const debit = v => {
     if (v == null) return "–";
-    const [n, u] = fmtBytes(v).split(" ");
-    return `${n}<small> ${u}/s</small>`;
-  };
-  // Échelle de la courbe : palier rond juste au-dessus du pic (1, 2, 5, 10, 20… Ko/s puis Mo/s), au moins 100 Ko/s
-  const echelle = valeurs => {
-    const pic = Math.max(100 * 1024, ...valeurs);
-    for (let u = 1024; ; u *= 1024) for (const k of [1, 2, 5, 10, 20, 50, 100, 200, 500]) if (k * u >= pic) return k * u;
+    const [n, u] = fmtRate(v).split(" ");
+    return `${n}<small> ${u}</small>`;
   };
   function renderSerie(cle, s) {
     $(`tr-${cle}-rx`).innerHTML = debit(s.rx);
     $(`tr-${cle}-tx`).innerHTML = debit(s.tx);
-    const max = echelle([...s.hist_rx, ...s.hist_tx]);
-    $(`tr-${cle}-scale`).textContent = "max " + fmtBytes(max).replace(".0", "") + "/s";
+    const max = echelleDebit([...s.hist_rx, ...s.hist_tx]);
+    $(`tr-${cle}-scale`).textContent = fmtEchelle(max);
     drawSpark(`tr-${cle}-s`, [{ data: s.hist_rx, color: C.rx }, { data: s.hist_tx, color: C.tx }], max);
   }
   function renderTrafic(t) {

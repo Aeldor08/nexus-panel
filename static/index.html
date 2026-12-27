@@ -404,7 +404,7 @@ try {
       <div class="rate up"><div class="label">▲ Envoi</div><div class="v" id="net-tx">–</div></div>
     </div>
     <canvas class="spark" id="s-net"></canvas>
-    <div class="spark-legend"><span>−60 s</span><span id="net-scale"></span><span>maintenant</span></div>
+    <div class="spark-legend"><span>−60 s</span><span class="tr-ech" id="net-scale"></span><span>maintenant</span></div>
     <div class="iface-main" id="net-main"></div>
     <div class="rows" id="net-others"></div>
   </div>
@@ -469,19 +469,31 @@ function fmtBytes(b) {
   while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
   return b.toFixed(b >= 100 || i === 0 ? 0 : 1) + " " + u[i];
 }
-// Débit réseau en bits/s (unité habituelle des connexions)
+// Unité des débits réseau, la même partout (⚙ Réglages → Débit réseau, sur cet appareil) : octets (Ko/s, Mo/s ;
+// par défaut) ou bits (Kb/s, Mb/s : 8 fois plus, l'unité des abonnements Internet)
+const nxDebit = {
+  CLE: "nexus-unite-debit",
+  bits() { try { return localStorage.getItem(this.CLE) === "bits"; } catch (e) { return false; } },
+  regler(bits) { try { localStorage.setItem(this.CLE, bits ? "bits" : "octets"); } catch (e) {} dispatchEvent(new Event("nexus-debit")); },
+};
+window.nxDebit = nxDebit;
+// Débit donné en octets/s, affiché dans l'unité choisie
 function fmtRate(Bps) {
+  if (Bps == null) return "–";
+  if (!nxDebit.bits()) return fmtBytes(Bps) + "/s";
   let b = Bps * 8;
   const u = ["b/s", "Kb/s", "Mb/s", "Gb/s"];
   let i = 0;
   while (b >= 1000 && i < u.length - 1) { b /= 1000; i++; }
   return b.toFixed(b >= 100 || i === 0 ? 0 : 1) + " " + u[i];
 }
-// Échelle d'une courbe de débit (octets/s) : palier « joli » au-dessus du pic (1, 2, 5, 10…), au moins 1 Mb/s
+// Échelle d'une courbe de débit (octets/s) : palier rond dans l'unité choisie, juste au-dessus du pic (1, 2, 5, 10,
+// 20…), au moins 100 Ko/s ou 1 Mb/s
 function echelleDebit(valeurs) {
-  const peak = Math.max(125000, ...valeurs);
-  for (let e = 125000; ; e *= 10) for (const k of [1, 2, 5, 10]) if (k * e >= peak) return k * e;
+  const bits = nxDebit.bits(), pas = bits ? 1000 : 1024, pic = Math.max(bits ? 125000 : 100 * 1024, ...valeurs);
+  for (let u = bits ? 125 : 1024; ; u *= pas) for (const k of [1, 2, 5, 10, 20, 50, 100, 200, 500]) if (k * u >= pic) return k * u;
 }
+const fmtEchelle = v => "max " + fmtRate(v).replace(".0 ", " ");
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
@@ -655,9 +667,8 @@ function renderPc(s) {
   push(hist.rx, n.rx_rate); push(hist.tx, n.tx_rate);
   $("net-rx").textContent = fmtRate(n.rx_rate);
   $("net-tx").textContent = fmtRate(n.tx_rate);
-  // Échelle automatique : arrondie au palier « joli » supérieur (min 1 Mb/s)
   const scale = echelleDebit([...hist.rx, ...hist.tx]);
-  $("net-scale").textContent = "max " + fmtRate(scale);
+  $("net-scale").textContent = fmtEchelle(scale);
   drawSpark("s-net", [{ data: hist.rx, color: C.rx }, { data: hist.tx, color: C.tx }], scale);
   const main = n.interfaces.find(i => i.name === n.primary);
   $("net-sub").textContent = main ? main.name : "aucune interface";

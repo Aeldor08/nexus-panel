@@ -11,12 +11,13 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 ### Ajouté
 - **Statistiques : consommation du PC**, estimée sur 24 h, 7 jours et 30 jours : total, part du processeur et de la
   carte graphique, et ce que chaque jeu ou appli a consommé. Le reste du PC est compté à 50 W (réglable), sans l'écran.
+- **Choix de l'unité des débits réseau**, Mo/s (par défaut) ou Mb/s : ⚙ Réglages → Débit réseau.
 - **Coût en euros**, en option (désactivé par défaut) : ⚙ Réglages → Statistiques, avec le prix de ton kWh.
 
 ### Modifié
 - **⚙ Réglages plus lisibles** : une catégorie par bouton, à déplier d'un clic. Une seule reste ouverte à la fois.
-- **Réseau : une seule unité** pour les débits du PC et de la box. L'échelle de la courbe est en Ko/s ou Mo/s, comme
-  les chiffres (avant : en Mb/s).
+- **Débits réseau : la même unité partout** (PC, box, test de débit, échelle des courbes). Avant, des Ko/s et des Mb/s
+  étaient mélangés.
 
 ## [1.19.0] - 2026-12-11 - Débit réseau en direct, du PC et de la box
 

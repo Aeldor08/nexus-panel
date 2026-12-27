@@ -96,6 +96,12 @@
       <label class="rg-row rg-chk"><input type="checkbox" data-act="philibert-visible" ${window.nxPhilibert.visible() ? "checked" : ""}>
         <span>Le voir se promener sous la barre du haut</span></label>
       <button class="btn" data-act="philibert">🦎 Ouvrir son île</button>` : "";
+    const debit = `
+      <label class="rg-row rg-sel"><span>Unité des débits</span>
+        <select class="in" data-act="debit" aria-label="Unité des débits réseau">
+          <option value="octets">Mo/s (mégaoctets)</option><option value="bits"${window.nxDebit.bits() ? " selected" : ""}>Mb/s (mégabits)</option></select></label>
+      <small class="muted rg-note">Utilisée partout : débits du PC et de la box, test de débit, onglet PC. 1 Mo/s = 8 Mb/s. Les
+        téléchargements s'affichent souvent en Mo/s, les abonnements Internet en Mb/s.</small>`;
     const rappels = `
       <label class="rg-row rg-chk"><input type="checkbox" data-act="sound" ${window.reminderSound && window.reminderSound.on ? "checked" : ""}>
         <span>Jouer un son à chaque rappel</span></label>
@@ -106,6 +112,7 @@
       ${bloc("Affichage <small>(sur cet appareil)</small>",
         cat("rg-tailles", "🔍", "Taille de l'interface", "Lanceur, Deck, mélangeur, agenda", tailles),
         cat("rg-garde", "🚪", "Page de garde", "Intro animée, passage au sommaire", garde),
+        cat("rg-debit", "📶", "Débit réseau", "Mo/s ou Mb/s", debit),
         effets && cat("rg-effets-ia", "🤖", "Effets JARVIS et ULTRON", "Glitchs, sons, intrusion", effets),
         economie.trim() && cat("rg-economie", "🌙", "Économie", "Pause des animations, 60 images/s", economie),
         philibert && cat("rg-philibert", "🦎", "Philibert, l'iguane", "Sa promenade, son île", philibert))}
@@ -439,6 +446,7 @@
   });
   menu.addEventListener("change", e => {
     if (e.target.dataset.act === "sound" && window.reminderSound) window.reminderSound.on = e.target.checked;
+    if (e.target.dataset.act === "debit") { window.nxDebit.regler(e.target.value === "bits"); toast(`Débits affichés en ${e.target.value === "bits" ? "Mb/s" : "Mo/s"}.`); }
     if (e.target.dataset.act === "repos" && window.nxRepos) window.nxRepos.regler(e.target.checked);
     if (e.target.dataset.act === "fps60" && window.nxFps60) window.nxFps60.regler(e.target.checked);
     if (e.target.dataset.act === "philibert-visible" && window.nxPhilibert) window.nxPhilibert.afficher(e.target.checked);

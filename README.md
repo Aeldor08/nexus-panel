@@ -546,6 +546,13 @@ Souvenirs, Journal), chaque bloc se déplace et se redimensionne, avec le même 
 
 ---
 
+## Unité des débits réseau
+
+**⚙ Réglages** → **Débit réseau** : **Mo/s** (par défaut) ou **Mb/s**, l'unité des abonnements Internet (1 Mo/s = 8 Mb/s).
+Le choix vaut pour tous les débits (PC, box, test de débit) et reste sur cet appareil.
+
+---
+
 ## Profils visuels
 
 Un **profil** change l'apparence du mode en cours (couleurs, polices, fond, formes, effets) sans rien
