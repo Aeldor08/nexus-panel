@@ -219,5 +219,5 @@ ok(T.jour("2026-03-11") == {"cpu_moy": 66, "cpu_max": 66, "gpu_moy": 55, "gpu_ma
 statistiques.clear_all()
 ok(T.report("30j", now)["cpu_max"] is None, "« Tout effacer » efface aussi les températures")
 
-print(f"\n{passed} OK, {failed} ÉCHEC")
+print(f"\n{passed} OK, {failed} en échec")
 sys.exit(1 if failed else 0)
