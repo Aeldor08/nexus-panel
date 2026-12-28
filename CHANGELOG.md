@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.22.1] - 2026-12-28 - Menus entiers dans une fenêtre étroite
+
 ### Corrigé
 - **Fenêtre étroite : les menus ⚙ Réglages, profils et Focus** ne sortent plus de l'écran à gauche.
 
