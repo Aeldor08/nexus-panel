@@ -8,6 +8,9 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Corrigé
+- **Fenêtre étroite : les menus ⚙ Réglages, profils et Focus** ne sortent plus de l'écran à gauche.
+
 ## [1.22.0] - 2026-12-28 - Durée des températures au choix
 
 ### Ajouté

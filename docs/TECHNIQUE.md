@@ -45,6 +45,7 @@
 | `philibert.py` | Philibert, l'iguane : temps qui passe, jauges, santé, vétérinaire, évolution, boutique, mini-jeux (règles : [PHILIBERT.md](PHILIBERT.md)) |
 | `static\js\philibert*.js`, `static\philibert.css` | Philibert en haut de la page, son dessin, son île et ses mini-jeux (l'île n'est chargée qu'à sa première ouverture) |
 | `static\js\recherche.js` | Recherche rapide (Ctrl+K) |
+| `static\js\menus.js` | Menus de la barre du haut : gardés entiers dans la fenêtre |
 | `profiles.py` | Profils visuels : lecture du dossier `profils\`, vérification et nettoyage du CSS, import et export .zip |
 | `valider_profil.py` | Vérifie un dossier ou un .zip de profil et explique les erreurs |
 | `profils\` | Les profils visuels ; `FORMAT.md` (le format), `_modele\` (modèle à copier) |

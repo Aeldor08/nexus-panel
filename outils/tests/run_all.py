@@ -1,6 +1,6 @@
 """Lance tous les tests SANS navigateur ni serveur en service (faux processus, faux haut-parleurs, faux GitHub,
 dossiers temporaires) : utilisé par la CI et par outils/release.py. Les tests qui pilotent Edge
-(test_ouverture, test_postit*, test_nouvel_an) demandent un serveur de test : on les lance à la main.
+(test_ouverture, test_postit*, test_nouvel_an, test_menus) demandent un serveur de test : on les lance à la main.
 Usage : python outils/tests/run_all.py [--couverture]   (code de sortie 0 = tout est passé)
 --couverture : mesure la couverture du code (paquet coverage, requirements-dev.txt) et affiche le rapport."""
 
