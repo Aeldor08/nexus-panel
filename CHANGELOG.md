@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.22.0] - 2026-12-28 - Durée des températures au choix
+
 ### Ajouté
 - **Statistiques : durée des températures au choix**, dans la carte : 1, 5, 12 ou 24 heures, 7 ou 30 jours. Le détail de 1 à
   12 heures se remplit à partir de l'installation de cette version.
