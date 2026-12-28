@@ -15,7 +15,8 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(BASE))
 TMP = tempfile.TemporaryDirectory(prefix="nexus-sauv-", ignore_cleanup_errors=True)
-os.environ["NEXUS_DATA_DIR"] = TMP.name
+RACINE = Path(TMP.name).resolve()  # nom long (TEMP en 8.3 sur la CI)
+os.environ["NEXUS_DATA_DIR"] = str(RACINE)
 import alertes
 import bot
 import config
@@ -26,7 +27,7 @@ import stats
 import store
 import temperatures as T
 
-assert str(db.DB_FILE).startswith(TMP.name) and str(V.DOSSIER).startswith(TMP.name), db.DB_FILE
+assert str(db.DB_FILE).startswith(str(RACINE)) and str(V.DOSSIER).startswith(str(RACINE)), db.DB_FILE
 passed = failed = 0
 
 
@@ -61,7 +62,7 @@ store.save("agenda", {"format": 2, "events": [{"id": "a", "title": "Dentiste"}],
 (V.PHOTOS / "mini").mkdir(parents=True)
 (V.PHOTOS / "p1.jpg").write_bytes(b"photo 1")
 (V.PHOTOS / "mini" / "p1.webp").write_bytes(b"mini 1")
-(Path(TMP.name) / "config.json").write_text("{}", encoding="utf-8")
+(RACINE / "config.json").write_text("{}", encoding="utf-8")
 
 ok(V.a_faire(), "rien aujourd'hui : une sauvegarde est à faire")
 n1 = V.verifier_jour()
@@ -155,7 +156,7 @@ ok(not list(V.DOSSIER.glob("*.encours")), "reste d'une copie interrompue effacé
 
 # --- base abîmée : jamais de copie du jour, les bonnes restent, et « avant » la garde telle quelle
 vrai = db.DB_FILE
-db.DB_FILE = Path(TMP.name) / "data" / "abimee.db"
+db.DB_FILE = RACINE / "data" / "abimee.db"
 db.DB_FILE.write_bytes(b"SQLite format 3\0" + b"\xff" * 9000)
 avant = {s["nom"] for s in V.liste()}
 refuse("base abîmée : copie refusée", V.creer, "auto")
@@ -180,7 +181,7 @@ def bandeau(cpu, ram=50, d=()):
 ok(bandeau(84) == [] and bandeau(86) == [("cpu_temp", "warn")] and bandeau(90) == [("cpu_temp", "crit")], "bandeau : mêmes seuils, critique 5 °C plus haut")
 alertes.regler({"cpu_temp": 70, "ram_percent": None, "cooldown_minutes": 60})
 ok(bandeau(71) == [("cpu_temp", "warn")] and bandeau(50, ram=99) == [], "seuil changé et alerte désactivée, pris en compte tout de suite")
-ok(json.loads((Path(TMP.name) / "config.json").read_text(encoding="utf-8"))["alerts"]["ram_percent"] is None, "enregistré dans config.json")
+ok(json.loads((RACINE / "config.json").read_text(encoding="utf-8"))["alerts"]["ram_percent"] is None, "enregistré dans config.json")
 instant = {"cpu": {"temperature": 71}, "gpu": {"devices": gpu}, "ram": {"percent": 99}, "disks": disque}
 suivi = bot.AlertTracker()
 ok(sorted(e["key"] for e in suivi.evaluate(instant, alertes.seuils(), 1000)) == ["cpu_temp", "disk_C:\\"], "Discord et Windows : mêmes réglages")

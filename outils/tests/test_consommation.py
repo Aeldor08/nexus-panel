@@ -11,12 +11,13 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(BASE))
 TMP = tempfile.TemporaryDirectory(prefix="nexus-conso-", ignore_cleanup_errors=True)
-os.environ["NEXUS_DATA_DIR"] = TMP.name
+RACINE = Path(TMP.name).resolve()  # nom long (TEMP en 8.3 sur la CI)
+os.environ["NEXUS_DATA_DIR"] = str(RACINE)
 import consommation as C
 import db
 import statistiques as S
 
-assert str(db.DB_FILE).startswith(TMP.name), db.DB_FILE
+assert str(db.DB_FILE).startswith(str(RACINE)), db.DB_FILE
 passed = failed = 0
 
 

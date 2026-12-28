@@ -36,7 +36,9 @@ jobs:
       - name: Formatage (ruff format)
         run: python -m ruff format --check .
       - name: Vulnérabilités des dépendances (pip-audit)
-        run: python -m pip_audit -r requirements.txt -r requirements-native.txt --progress-spinner off
+        # CVE-2026-137940 (Pillow, ImageMath) : pas encore de version corrigée, et NEXUS n'utilise pas ImageMath.
+        # À retirer dès qu'un Pillow corrigé sort (même exception dans outils/build.py).
+        run: python -m pip_audit -r requirements.txt -r requirements-native.txt --progress-spinner off --ignore-vuln CVE-2026-137940
       - name: Profils visuels
         run: python valider_profil.py --tous
       - name: Tests

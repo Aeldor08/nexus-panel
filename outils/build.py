@@ -108,7 +108,10 @@ def main() -> int:
         lancer([str(PY), str(BASE / "outils" / "tests" / "run_all.py")])
     if not a.sans_audit:
         etape("Audit des dépendances (pip-audit)")
-        lancer([str(PY), "-m", "pip_audit", "-r", "requirements.txt", "-r", "requirements-native.txt", "--progress-spinner", "off"])
+        # CVE-2026-137940 (Pillow, ImageMath) : pas encore de version corrigée, et NEXUS n'utilise pas ImageMath.
+        # À retirer dès qu'un Pillow corrigé sort (même exception dans .github/workflows/ci.yml).
+        audit = ["-r", "requirements.txt", "-r", "requirements-native.txt", "--progress-spinner", "off", "--ignore-vuln", "CVE-2026-137940"]
+        lancer([str(PY), "-m", "pip_audit", *audit])
         g = gitleaks()
         if g:
             etape("Détection de secrets (gitleaks, historique Git)")
