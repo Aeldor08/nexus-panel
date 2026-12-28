@@ -9,10 +9,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 ## [Non publié]
 
 ### Ajouté
-- **Bonne année avec Philibert** : le 31 décembre, un compte à rebours puis une fête en plein écran à minuit. NEXUS était
-  fermé ? La fête s'affiche à la première ouverture, jusqu'au 7 janvier.
-- **Banderole « Bonne année »** sous les onglets une fois la fête fermée. Un clic la rejoue, ✕ retire la banderole.
-- ⚙ Réglages → Philibert : deux boutons pour revoir la fête, du 15 décembre au 7 janvier.
+- **Statistiques : durée des températures au choix**, dans la carte : 1, 5, 12 ou 24 heures, 7 ou 30 jours. Le détail de 1 à
+  12 heures se remplit à partir de l'installation de cette version.
 
 ## [1.21.0] - 2026-12-27 - Sauvegarde automatique, alertes réglables et recherche rapide
 

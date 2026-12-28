@@ -119,7 +119,7 @@ V.RECHARGER.clear()
 
 # --- ancien schéma : les migrations sont rejouées
 con = sqlite3.connect(V.DOSSIER / n2 / "nexus.db")
-con.executescript("DROP TABLE temp_heure; DROP TABLE temp_appli; PRAGMA user_version = 5;")
+con.executescript("DROP TABLE temp_heure; DROP TABLE temp_appli; DROP TABLE temp_minute; PRAGMA user_version = 5;")
 con.close()
 V.restaurer(n2)
 ok(db.conn().execute("PRAGMA user_version").fetchone()[0] == db.VERSION, "sauvegarde d'un ancien schéma : mise à niveau")
@@ -216,7 +216,37 @@ ok(T.jour("2026-03-09")["gpu_max"] == 70, "bilan d'un jour")
 trk = statistiques.Tracker(degres=lambda: (66, 55))
 trk.tick(now=dt.datetime(2026, 3, 11, 9).timestamp(), sample={"actif": True, "applis": [], "conso": ("Mon Jeu", "jeu")})
 ok(T.jour("2026-03-11") == {"cpu_moy": 66, "cpu_max": 66, "gpu_moy": 55, "gpu_max": 55}, "relevé par le service de statistiques")
+r = T.report("1h", dt.datetime(2026, 3, 11, 9, 0, 40))
+ok(len(r["points"]) == 60 and r["points"][-1]["cpu_max"] == 66 and r["jeux"][0]["nom"] == "Mon Jeu", "1 heure : relevé à la minute par le service")
+
+# --- vues courtes : 1, 5 et 12 heures
+base = dt.datetime(2026, 3, 12, 0, 2)  # juste après minuit : la fenêtre passe par la veille
+
+
+def mesure(il_y_a_min: int, cpu, gpu, appli=("Mon Jeu", "jeu")) -> None:
+    q = base - dt.timedelta(minutes=il_y_a_min)
+    T.noter(c, q.date().isoformat(), q.hour, 10, cpu, gpu, appli, int(q.timestamp() // 60))
+
+
+mesure(0, 50, 45)
+mesure(0, 70, None, ("PC inactif", "autre"))
+mesure(59, 61, 51)
+mesure(60, 90, 80)
+mesure(290, 91, 81)
+mesure(700, 99, 89, ("Vieux Jeu", "jeu"))
+r = T.report("1h", base)
+ok(len(r["points"]) == 60 and r["points"][0]["cpu_max"] == 61 and r["cpu_max"] == 70, "1 heure : 60 points d'une minute, rien de plus ancien")
+ok((r["points"][-1]["cpu_moy"], r["points"][-1]["cpu_max"], r["points"][-1]["gpu_max"]) == (60, 70, 45), "même minute, deux applis : un seul point")
+ok(r["points"][30]["cpu_max"] is None and r["repos"]["cpu_max"] == 70, "minute sans mesure : un trou")
+r = T.report("5h", base)
+ok(len(r["points"]) == 60 and r["points"][1]["t"] - r["points"][0]["t"] == 300 and r["cpu_max"] == 91, "5 heures : un point toutes les 5 minutes")
+r = T.report("12h", base)
+ok(len(r["points"]) == 72 and r["cpu_max"] == 99 and [j["nom"] for j in r["jeux"]] == ["Vieux Jeu", "Mon Jeu"], "12 heures : un point toutes les 10 minutes")
+T.purger(c, int(base.timestamp() // 60) + 24 * 60 - 100)
+ok(T.report("12h", base)["cpu_max"] == 90, "détail à la minute : effacé après 24 heures")
+ok(T.report("24h", base)["cpu_max"] == 99, "le résumé par heure reste")
 statistiques.clear_all()
+ok(T.report("12h", base)["cpu_max"] is None, "« Tout effacer » efface aussi le détail à la minute")
 ok(T.report("30j", now)["cpu_max"] is None, "« Tout effacer » efface aussi les températures")
 
 print(f"\n{passed} OK, {failed} en échec")

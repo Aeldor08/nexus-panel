@@ -233,8 +233,9 @@ NEXUS ne tourne pas. La consommation du moment va à l'appli au premier plan ; c
 sont regroupées dans « Autres applis ». **Coût en euros** : à activer dans ⚙ Réglages → **Statistiques**, avec le prix
 du kWh de ta facture.
 
-**Températures :** sur 24 heures, 7 ou 30 jours, le maximum de chaque heure (ou de chaque jour) pour le processeur et la
-carte graphique, puis le maximum et la moyenne pour chaque jeu. Un trou dans la courbe veut dire « pas de mesure ». La
+**Températures :** choisis la durée dans la carte : 1, 5, 12 ou 24 heures, 7 ou 30 jours. La courbe montre le maximum de
+chaque minute (1 h), de 5 ou 10 minutes (5 h et 12 h), de chaque heure ou de chaque jour, pour le processeur et la carte
+graphique, puis le maximum et la moyenne pour chaque jeu. Un trou dans la courbe veut dire « pas de mesure ». La
 température du processeur demande LibreHardwareMonitor.
 
 **Consulter un ancien jour :** cadre **Détail du jour**, sous le graphique. Choisis le jour avec ◀ ▶, le

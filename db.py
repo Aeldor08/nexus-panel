@@ -122,6 +122,18 @@ MIGRATIONS: list[tuple[int, str]] = [
     )
     """,
     ),
+    (
+        7,
+        """
+    -- Températures à la minute, pour les vues de 1 à 12 heures : gardées 24 heures. minute : secondes Unix / 60
+    CREATE TABLE temp_minute (
+        minute INTEGER NOT NULL, nom TEXT NOT NULL, categorie TEXT NOT NULL,
+        cpu_somme REAL NOT NULL DEFAULT 0, cpu_s REAL NOT NULL DEFAULT 0, cpu_max REAL,
+        gpu_somme REAL NOT NULL DEFAULT 0, gpu_s REAL NOT NULL DEFAULT 0, gpu_max REAL,
+        PRIMARY KEY (minute, nom, categorie)
+    )
+    """,
+    ),
 ]
 VERSION = MIGRATIONS[-1][0]
 

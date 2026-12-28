@@ -324,7 +324,7 @@ class Tracker:
                     )
                 appli = s.get("conso") or consommation.AUTRES
                 consommation.noter(c, day, hour, dur, cpu_w, gpu_w, appli)
-                temperatures.noter(c, day, hour, dur, cpu_t, gpu_t, appli)
+                temperatures.noter(c, day, hour, dur, cpu_t, gpu_t, appli, int(now // 60))
                 # sessions : présence continue (actif), coupée par une longue absence ou un arrêt du PC
                 if s["actif"]:
                     row = c.execute("SELECT id, fin FROM sessions ORDER BY id DESC LIMIT 1").fetchone()
@@ -345,6 +345,7 @@ class Tracker:
         for t in TABLES_JOUR:
             c.execute(f"DELETE FROM {t} WHERE jour < ?", (limit,))
         c.execute("DELETE FROM sessions WHERE fin < ?", (time.time() - days * 86400,))
+        temperatures.purger(c, int(time.time() // 60))
 
     def start(self) -> None:
         if self._thread and self._thread.is_alive():
@@ -495,7 +496,7 @@ def day_detail(day: str) -> dict:
 
 def clear_all() -> None:
     c = db.conn()
-    for t in (*TABLES_JOUR, "sessions"):
+    for t in (*TABLES_JOUR, "temp_minute", "sessions"):
         c.execute(f"DELETE FROM {t}")
     try:
         c.execute("VACUUM")  # récupère la place sur le disque (sans gravité si la base est occupée)

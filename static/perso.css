@@ -256,6 +256,9 @@ button.st-col:focus-visible { outline: 2px solid var(--yellow); outline-offset: 
 .cs-pile i.cs-gpu, .st-k.cs-gpu { background: var(--cyan); } polygon.cs-gpu { fill: var(--cyan); }
 .cs-pile i.cs-reste, .st-k.cs-reste { background: var(--muted); } polygon.cs-reste { fill: var(--muted); }
 /* ---------- Statistiques : températures ---------- */
+.tp-periodes { flex-wrap: wrap; margin-bottom: 12px; }
+@media (max-width: 480px) { .tp-periodes .btn { flex: 1; padding-left: 0; padding-right: 0; } }      /* une seule rangée */
+.tp-fin { gap: 0; }      /* 60 points ou plus : les colonnes se touchent */
 .tp-graphe { position: relative; padding-left: 38px; }
 .tp-axe { position: absolute; left: 0; top: 0; bottom: 18px; width: 32px; }
 .tp-axe span { position: absolute; right: 0; transform: translateY(50%); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
