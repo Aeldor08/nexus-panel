@@ -32,6 +32,10 @@ async def api_demarrage_regler(request: Request) -> JSONResponse:
         if "autostart" in body:
             demarrage_mod.regler_autostart(bool(body["autostart"]))
             activite.noter("systeme", "démarrage avec Windows " + ("activé" if body["autostart"] else "désactivé"), "ok", "", _ip(request))
+        if "autostart_fenetre" in body:
+            demarrage_mod.regler_fenetre(bool(body["autostart_fenetre"]))
+            quoi = "fenêtre ouverte" if body["autostart_fenetre"] else "icône seulement"
+            activite.noter("systeme", f"démarrage avec Windows : {quoi}", "ok", "", _ip(request))
         if "lhm_sans_fenetre" in body:
             # fenêtre d'autorisation de Windows UNE fois : on attend la réponse sans bloquer le serveur
             await run_in_threadpool(demarrage_mod.regler_lhm_sans_fenetre, bool(body["lhm_sans_fenetre"]))

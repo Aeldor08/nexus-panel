@@ -8,6 +8,10 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Ajouté
+- **Démarrage de Windows : ouvrir aussi la fenêtre de NEXUS**, au choix, dans ⚙ Réglages. Sinon NEXUS reste une icône près
+  de l'horloge. Les mises à jour gardent ton réglage.
+
 ### Corrigé
 - **Santé de NEXUS : LibreHardwareMonitor** n'est plus signalé en panne pendant qu'il se lance, et le message dit
   clairement ce qui ne va pas.

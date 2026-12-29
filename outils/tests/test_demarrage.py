@@ -43,6 +43,7 @@ try:
     exe = sys.executable
     sys.executable = r"C:\Programmes\NEXUS\NEXUS.exe"
     ok(D.commande_autostart() == r'"C:\Programmes\NEXUS\NEXUS.exe" --minimized', "version exe : NEXUS.exe --minimized")
+    ok(D.commande_autostart(fenetre=True) == r'"C:\Programmes\NEXUS\NEXUS.exe"', "version exe, avec la fenêtre : NEXUS.exe seul")
 finally:
     sys.executable = exe
     del sys.frozen
@@ -54,6 +55,18 @@ if os.name == "nt":
         ok(e0["windows"] and not e0["autostart"], "état : démarrage automatique désactivé au départ")
         D.regler_autostart(True)
         ok(D._lire_run() == D.commande_autostart() and D.etat()["autostart"], "case cochée : valeur Run écrite pour cette copie")
+        ok(not D.etat()["autostart_fenetre"], "au départ : icône seulement, comme avant")
+        D.regler_fenetre(True)
+        e2 = D.etat()
+        ok(
+            D._lire_run() == D.commande_autostart(fenetre=True) and e2["autostart"] and e2["autostart_fenetre"],
+            "avec la fenêtre : valeur Run changée, toujours actif",
+        )
+        ok(not e2["autostart_ailleurs"], "avec la fenêtre : pas prise pour une autre copie de NEXUS")
+        D.regler_autostart(True)
+        ok(D.etat()["autostart_fenetre"], "recocher le lancement garde le choix de la fenêtre")
+        D.regler_fenetre(False)
+        ok(D._lire_run() == D.commande_autostart(), "sans la fenêtre : retour à l'icône seule")
         import winreg
 
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, D.CLE_RUN, 0, winreg.KEY_SET_VALUE) as k:
@@ -64,6 +77,11 @@ if os.name == "nt":
         ok(D._lire_run() is None and not D.etat()["autostart_ailleurs"], "case décochée : valeur Run supprimée")
         D.regler_autostart(False)
         ok(True, "décocher deux fois : aucune erreur")
+        try:
+            D.regler_fenetre(True)
+            ok(False, "fenêtre sans lancement automatique : une erreur est attendue")
+        except D.DemarrageErreur:
+            ok(D._lire_run() is None, "fenêtre sans lancement automatique : refusé, rien n'est écrit")
     finally:
         try:
             D.regler_autostart(False)
@@ -85,6 +103,12 @@ if os.name == "nt":
         D.CLE_RUN = vraie_cle
 else:
     print("      (clé Run : Windows seulement)")
+
+# --- NEXUS de test : jamais la clé Run de Windows ---------------------------------------------------------------
+r = subprocess.run(
+    [sys.executable, "-c", "import demarrage; print(demarrage.CLE_RUN)"], cwd=BASE, env=dict(os.environ, NEXUS_COPIE_TEST="1"), capture_output=True, text=True
+)
+ok(r.stdout.strip() == r"Software\NEXUS-test\Run", "NEXUS de test : sa propre clé, le vrai lancement au démarrage n'est pas touché")
 
 # --- état de LibreHardwareMonitor --------------------------------------------------------------------------------
 e = D.etat()

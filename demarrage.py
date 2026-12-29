@@ -3,6 +3,8 @@
 1) Lancer NEXUS au démarrage : valeur « NEXUS » de HKCU\\...\\Run (la même que la case de l'installeur), sans droits
    administrateur. Version exe (installée ou portable) : « NEXUS.exe --minimized » (icône près de l'horloge) ;
    version source : « pythonw.exe nexus.pyw --demarrage » (icône, sans ouvrir le navigateur).
+   « Ouvrir aussi la fenêtre » : la même commande sans --minimized / --demarrage. Le choix est dans la valeur Run
+   elle-même ; installer.iss la laisse telle quelle pendant une mise à jour.
 
 2) LibreHardwareMonitor (températures du processeur) a besoin des droits administrateur : sans rien, Windows affiche
    sa fenêtre d'autorisation à chaque lancement de NEXUS. Sur demande, et après UNE autorisation :
@@ -23,7 +25,8 @@ import sys
 from pathlib import Path
 
 NOM_RUN = os.environ.get("NEXUS_TEST_RUN_NOM") or "NEXUS"  # tests : autre nom, jamais le vrai
-CLE_RUN = r"Software\Microsoft\Windows\CurrentVersion\Run"
+# NEXUS de test (outils/nexus_test.py) : une clé à lui, que Windows ne lit pas, pour ne jamais changer celle du vrai NEXUS
+CLE_RUN = r"Software\NEXUS-test\Run" if os.environ.get("NEXUS_COPIE_TEST") == "1" else r"Software\Microsoft\Windows\CurrentVersion\Run"
 TACHE = r"\NEXUS\LibreHardwareMonitor"
 SANS_FENETRE = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
@@ -39,15 +42,15 @@ def _windows() -> bool:
 # --------------------------------------------------------------------------- #
 #  Lancer NEXUS au démarrage de Windows
 # --------------------------------------------------------------------------- #
-def commande_autostart() -> str:
-    """Commande de CETTE copie de NEXUS pour la clé Run."""
+def commande_autostart(fenetre: bool = False) -> str:
+    """Commande de CETTE copie de NEXUS pour la clé Run (fenetre : ouvrir aussi la fenêtre, sinon l'icône seule)."""
     if getattr(sys, "frozen", False):
-        return f'"{Path(sys.executable).resolve()}" --minimized'
+        return f'"{Path(sys.executable).resolve()}"' + ("" if fenetre else " --minimized")
     import paths
 
     py = Path(sys.executable).resolve()
     pyw = py.with_name("pythonw.exe")  # sans console (runtime\ ou .venv\Scripts\)
-    return f'"{pyw if pyw.is_file() else py}" "{paths.INSTALL_DIR / "nexus.pyw"}" --demarrage'
+    return f'"{pyw if pyw.is_file() else py}" "{paths.INSTALL_DIR / "nexus.pyw"}"' + ("" if fenetre else " --demarrage")
 
 
 def _lire_run() -> str | None:
@@ -62,15 +65,35 @@ def _lire_run() -> str | None:
         return None
 
 
-def regler_autostart(actif: bool) -> None:
+def _mode_run(run: str | None) -> str:
+    """Ce que fait la valeur Run : « icone » ou « fenetre » (cette copie), « ailleurs » (une autre), « » (rien)."""
+    if not run:
+        return ""
+    valeur = run.strip().lower()
+    if valeur == commande_autostart().lower():
+        return "icone"
+    return "fenetre" if valeur == commande_autostart(fenetre=True).lower() else "ailleurs"
+
+
+def regler_fenetre(fenetre: bool) -> None:
+    """Au démarrage de Windows : ouvrir la fenêtre de NEXUS, ou rester une icône."""
+    if _mode_run(_lire_run()) not in ("icone", "fenetre"):
+        raise DemarrageErreur("active d'abord le lancement de NEXUS au démarrage de Windows")
+    regler_autostart(True, fenetre)
+
+
+def regler_autostart(actif: bool, fenetre: bool | None = None) -> None:
+    """fenetre None : garde le choix actuel (icône seule si NEXUS ne se lançait pas encore)."""
     if not _windows():
         raise DemarrageErreur("réservé à Windows")
     import winreg
 
+    if fenetre is None:
+        fenetre = _mode_run(_lire_run()) == "fenetre"
     try:
         if actif:  # la clé Run peut ne pas exister encore (compte neuf, machines de la CI) : on la crée
             with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, CLE_RUN, 0, winreg.KEY_SET_VALUE) as k:
-                winreg.SetValueEx(k, NOM_RUN, 0, winreg.REG_SZ, commande_autostart())
+                winreg.SetValueEx(k, NOM_RUN, 0, winreg.REG_SZ, commande_autostart(fenetre))
         else:
             try:
                 with winreg.OpenKey(winreg.HKEY_CURRENT_USER, CLE_RUN, 0, winreg.KEY_SET_VALUE) as k:
@@ -245,12 +268,12 @@ def regler_lhm_sans_fenetre(actif: bool) -> None:
 #  État pour ⚙ Réglages
 # --------------------------------------------------------------------------- #
 def etat() -> dict:
-    run = _lire_run()
-    ici = commande_autostart()
+    mode = _mode_run(_lire_run())
     return {
         "windows": _windows(),
-        "autostart": bool(run) and run.strip().lower() == ici.strip().lower(),
-        "autostart_ailleurs": bool(run) and run.strip().lower() != ici.strip().lower(),
+        "autostart": mode in ("icone", "fenetre"),
+        "autostart_fenetre": mode == "fenetre",
+        "autostart_ailleurs": mode == "ailleurs",
         "lhm_present": (dossier_lhm() / "LibreHardwareMonitor.exe").is_file(),
         "lhm_sans_fenetre": tache_existe(),
         "lhm_en_marche": lhm_en_marche(),

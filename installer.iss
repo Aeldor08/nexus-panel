@@ -122,7 +122,7 @@ Name: "{group}\Désinstaller NEXUS"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\NEXUS"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "NEXUS"; ValueData: """{app}\{#MyAppExeName}"" --minimized"; Flags: uninsdeletevalue; Tasks: autostart
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "NEXUS"; ValueData: """{app}\{#MyAppExeName}"" --minimized"; Flags: uninsdeletevalue; Tasks: autostart; Check: EcrireDemarrage
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Lancer NEXUS"; Flags: nowait postinstall skipifsilent
@@ -143,6 +143,20 @@ const
   WebView2Key = 'SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
   WebView2Key64 = 'SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
   WebView2KeyUser = 'Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
+
+var
+  DejaInstalle: Boolean;  // NEXUS.exe était là avant la copie des fichiers : mise à jour ou réinstallation
+
+// Démarrage de Windows : ⚙ Réglages permet de le couper ou d'ouvrir aussi la fenêtre. Une mise à jour (silencieuse) n'y
+// touche pas, une réinstallation non plus si cette copie de NEXUS se lance déjà.
+function EcrireDemarrage(): Boolean;
+var
+  Valeur: String;
+begin
+  Result := not (DejaInstalle and WizardSilent());
+  if Result and RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'NEXUS', Valeur) then
+    Result := Pos(Lowercase(ExpandConstant('"{app}\NEXUS.exe"')), Lowercase(Valeur)) <> 1;
+end;
 
 function WebView2Installed(): Boolean;
 var
@@ -176,6 +190,7 @@ var
 begin
   if CurStep <> ssInstall then
     exit;
+  DejaInstalle := FileExists(ExpandConstant('{app}\NEXUS.exe'));
   ForceDirectories(ExpandConstant('{app}'));
   Script := '$l=Join-Path ([Environment]::GetFolderPath(''Desktop'')) ''NEXUS.lnk''; ' +
             'if(Test-Path -LiteralPath $l){$w=(New-Object -ComObject WScript.Shell).CreateShortcut($l).WorkingDirectory; ' +

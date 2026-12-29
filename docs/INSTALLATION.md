@@ -37,7 +37,8 @@ Les trois versions ont les mêmes fonctions. Windows 10 ou 11 en 64 bits est né
 3. Choisis le dossier (celui proposé convient), puis les options : **raccourci sur le Bureau**,
    **LibreHardwareMonitor** (coché : températures du processeur, des disques et ventilateurs ; Windows demandera
    l'autorisation administrateur au lancement de NEXUS) et **lancement au démarrage de Windows** (décoché). Ces
-   deux réglages se changent aussi plus tard dans **⚙ Réglages → Démarrage de Windows**.
+   deux réglages se changent aussi plus tard dans **⚙ Réglages → Démarrage de Windows**, où tu peux aussi choisir
+   d'ouvrir la fenêtre de NEXUS au démarrage (sinon, seulement l'icône près de l'horloge).
    Puis **Installer**, et **Lancer NEXUS** à la fin.
 4. Au premier lancement, une fenêtre de configuration s'ouvre :
    - **Mot de passe du Deck** (obligatoire) : il protège les boutons qui lancent des applis ou mettent le PC en

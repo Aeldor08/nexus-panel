@@ -470,7 +470,10 @@
     if (!d.windows) { montrer(box, false); return; }
     box.innerHTML = `
       <label class="rg-row rg-chk"><input type="checkbox" data-dem="autostart" ${d.autostart ? "checked" : ""}>
-        <span>Lancer NEXUS au démarrage de Windows (icône près de l'horloge, sans ouvrir de fenêtre)</span></label>
+        <span>Lancer NEXUS au démarrage de Windows</span></label>
+      ${d.autostart ? `<label class="rg-row rg-chk"><input type="checkbox" data-dem="autostart_fenetre" ${d.autostart_fenetre ? "checked" : ""}>
+        <span>Ouvrir aussi la fenêtre de NEXUS</span></label>
+      <small class="muted rg-note">Sinon, NEXUS reste une icône près de l'horloge : clique dessus pour l'ouvrir.</small>` : ""}
       ${d.autostart_ailleurs ? `<small class="muted rg-note">Une autre copie de NEXUS se lance déjà au démarrage : cocher la case la remplace
         par celle-ci.</small>` : ""}
       ${d.lhm_present || d.lhm_sans_fenetre ? `<label class="rg-row rg-chk"><input type="checkbox" data-dem="lhm_sans_fenetre" ${d.lhm_sans_fenetre ? "checked" : ""}>
@@ -487,7 +490,8 @@
     if (k === "lhm_sans_fenetre") toast("Accepte la fenêtre d'autorisation de Windows (une seule fois)…");
     try {
       await api("/api/demarrage", { [k]: voulu });
-      toast(k === "autostart" ? (voulu ? "NEXUS se lancera au démarrage de Windows." : "NEXUS ne se lancera plus au démarrage.")
+      toast(k === "autostart_fenetre" ? (voulu ? "La fenêtre de NEXUS s'ouvrira au démarrage de Windows." : "NEXUS démarrera en icône, sans ouvrir de fenêtre.")
+        : k === "autostart" ? (voulu ? "NEXUS se lancera au démarrage de Windows." : "NEXUS ne se lancera plus au démarrage.")
         : (voulu ? "LibreHardwareMonitor démarrera sans fenêtre d'autorisation." : "LibreHardwareMonitor redemandera l'autorisation à chaque démarrage."));
     } catch (x) { toast("Démarrage de Windows : " + x.message, true); }
     renderDemarrage();
