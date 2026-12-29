@@ -8,6 +8,8 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+## [1.23.0] - 2026-12-29 - Fenêtre au démarrage de Windows
+
 ### Ajouté
 - **Démarrage de Windows : ouvrir aussi la fenêtre de NEXUS**, au choix, dans ⚙ Réglages. Sinon NEXUS reste une icône près
   de l'horloge. Les mises à jour gardent ton réglage.
