@@ -114,6 +114,39 @@ ok(any(x["niveau"] == "avertissement" and "seuil" in x["message"] for x in lst),
 ok(any("RuntimeError: ça casse" in x["message"] for x in lst), "trace Python captée en un seul évènement")
 ok(any(" 500 " in x["message"] for x in lst) and not any("ligne normale" in x["message"] for x in lst), "erreur 500 captée, lignes normales ignorées")
 
+# ---- LibreHardwareMonitor : message pendant le démarrage, puis en clair ------------------
+import socket
+import urllib.request
+
+_s = socket.socket()
+_s.bind(("127.0.0.1", 0))
+_ferme = _s.getsockname()[1]
+_s.close()
+for delai in (0.3, 4):  # trop court : « timed out » ; assez long : connexion refusée. Les deux = pas lancé
+    try:
+        urllib.request.urlopen(f"http://127.0.0.1:{_ferme}/", timeout=delai)
+        ok(False, "port fermé : une erreur est attendue")
+    except Exception as exc:
+        ok(stats._erreur_lhm(exc) == "n'est pas lancé", f"LibreHardwareMonitor absent, délai {delai} s : « n'est pas lancé »")
+_s = socket.create_server(("127.0.0.1", 0))  # accepte la connexion, ne répond jamais
+try:
+    urllib.request.urlopen(f"http://127.0.0.1:{_s.getsockname()[1]}/", timeout=0.5)
+    ok(False, "serveur muet : une erreur est attendue")
+except Exception as exc:
+    ok("trop de temps" in stats._erreur_lhm(exc), "LibreHardwareMonitor muet : « met trop de temps à répondre »")
+_s.close()
+_url, _delai, _pause = stats.LHM_URL, stats.LHM_DELAI_DEMARRAGE, stats.LHM_POLL_INTERVAL
+stats.LHM_URL, stats.LHM_DELAI_DEMARRAGE, stats.LHM_POLL_INTERVAL = f"http://127.0.0.1:{_ferme}/data.json", 5.0, 0.1
+sonde = stats.LhmPoller()
+_vus, _fin = [], time.time() + 15
+while time.time() < _fin and not (_vus and _vus[-1] is False):
+    r = sonde.get()
+    if r["error"] != "pas encore interrogé" and (not _vus or _vus[-1] != r["demarre"]):
+        _vus.append(r["demarre"])
+    time.sleep(0.05)
+ok(_vus == [True, False], f"NEXUS vient d'ouvrir : « démarrage », puis signalé absent passé le délai ({_vus})")
+stats.LHM_URL, stats.LHM_DELAI_DEMARRAGE, stats.LHM_POLL_INTERVAL = _url, _delai, _pause
+
 # ---- processus ---------------------------------------------------------------------------
 pm = stats.ProcessMonitor.__new__(stats.ProcessMonitor)  # sans le fil d'échantillonnage
 pm._lock = __import__("threading").Lock()

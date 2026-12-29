@@ -20,6 +20,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 
 import psutil
@@ -32,7 +33,8 @@ import winproc
 # 127.0.0.1 plutôt que "localhost" : sous Windows, "localhost" peut d'abord essayer
 # l'IPv6 (::1) et attendre le délai d'expiration avant de passer à l'IPv4.
 LHM_URL = "http://127.0.0.1:8085/data.json"
-LHM_TIMEOUT = 0.8  # secondes
+LHM_TIMEOUT = 2.0  # secondes (lecture dans un fil à part : une réponse lente pendant un jeu ne gêne rien)
+LHM_DELAI_DEMARRAGE = 90.0  # NEXUS vient d'ouvrir : LibreHardwareMonitor a ce temps pour se lancer avant d'être signalé
 LHM_POLL_INTERVAL = 2.0  # secondes entre deux lectures de LibreHardwareMonitor
 
 # Seuils fixes du bandeau d'alerte (les autres se règlent dans ⚙ Réglages → Alertes : alertes.py)
@@ -627,12 +629,26 @@ def parse_lhm(data: dict) -> dict:
     }
 
 
+def _erreur_lhm(exc: Exception) -> str:
+    """Pourquoi LibreHardwareMonitor ne donne rien, en clair. Connexion impossible (URLError, dont « timed out » :
+    Windows réessaie un port fermé pendant 2 s) = il n'est pas lancé ; TimeoutError seule = lancé, mais trop lent."""
+    if isinstance(exc, urllib.error.HTTPError):
+        return f"répond avec une erreur (code {exc.code})"
+    if isinstance(exc, urllib.error.URLError):
+        return "n'est pas lancé"
+    if isinstance(exc, TimeoutError):
+        return "met trop de temps à répondre"
+    return f"réponse illisible ({type(exc).__name__})"
+
+
 class LhmPoller:
     """Interroge LHM dans un thread pour ne jamais ralentir /api/stats."""
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._result = self._empty("pas encore interrogé")
+        self._debut = time.monotonic()
+        self._vu = False  # a déjà répondu au moins une fois
         threading.Thread(target=self._loop, daemon=True).start()
 
     @staticmethod
@@ -640,6 +656,7 @@ class LhmPoller:
         return {
             "available": False,
             "error": error,
+            "demarre": False,
             "cpu": None,
             "cpu_source": None,
             "disks": [],
@@ -656,9 +673,11 @@ class LhmPoller:
                 with urllib.request.urlopen(LHM_URL, timeout=LHM_TIMEOUT) as resp:
                     data = json.loads(resp.read().decode("utf-8", errors="replace"))
                 parsed = parse_lhm(data)
-                result = {"available": True, "error": None, **parsed}
+                result = {"available": True, "error": None, "demarre": False, **parsed}
+                self._vu = True
             except Exception as exc:
-                result = self._empty(f"{type(exc).__name__}: {exc}")
+                result = self._empty(_erreur_lhm(exc))
+                result["demarre"] = not self._vu and time.monotonic() - self._debut < LHM_DELAI_DEMARRAGE
             with self._lock:
                 self._result = result
             time.sleep(LHM_POLL_INTERVAL)

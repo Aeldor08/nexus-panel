@@ -98,7 +98,7 @@ def _sante_elements(now: float) -> list[dict]:
     else:
         sauv_e = _etat(None, "la première se fait une minute après le démarrage")
     db_f = db_mod.DB_FILE
-    lhm_pas_encore = lhm.get("error") == "pas encore interrogé"
+    lhm_pas_encore = lhm.get("error") == "pas encore interrogé" or bool(lhm.get("demarre"))
     return [
         {
             "id": "serveur",
@@ -119,11 +119,12 @@ def _sante_elements(now: float) -> list[dict]:
             "nom": "LibreHardwareMonitor",
             **_etat(
                 None if lhm_pas_encore else bool(lhm.get("available")),
-                "en attente"
+                "démarrage en cours, les températures arrivent dans un instant"
                 if lhm_pas_encore
                 else "répond (températures, ventilateurs)"
                 if lhm.get("available")
-                else f"ne répond pas ({lhm.get('error') or '?'}) : températures CPU et ventilateurs indisponibles",
+                else f"{lhm.get('error') or 'ne répond pas'} : températures CPU et ventilateurs indisponibles"
+                + (". Pour le lancer, quitte puis relance NEXUS" if lhm.get("error") == "n'est pas lancé" else ""),
             ),
         },
         {"id": "gpu", "nom": "Carte graphique", **_etat(bool(src) or None, f"lue par : {stats.SOURCE_LABELS.get(src, src) if src else 'aucune source'}")},

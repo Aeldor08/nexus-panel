@@ -8,6 +8,10 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Corrigé
+- **Santé de NEXUS : LibreHardwareMonitor** n'est plus signalé en panne pendant qu'il se lance, et le message dit
+  clairement ce qui ne va pas.
+
 ## [1.22.1] - 2026-12-28 - Menus entiers dans une fenêtre étroite
 
 ### Corrigé
