@@ -147,6 +147,12 @@ while time.time() < _fin and not (_vus and _vus[-1] is False):
 ok(_vus == [True, False], f"NEXUS vient d'ouvrir : « démarrage », puis signalé absent passé le délai ({_vus})")
 stats.LHM_URL, stats.LHM_DELAI_DEMARRAGE, stats.LHM_POLL_INTERVAL = _url, _delai, _pause
 
+# ---- carte graphique : « Bridé : limite de puissance » seulement quand elle travaille -------
+ok(stats._throttle_text(0x4, 1) is None and stats._throttle_text(0x4, 49) is None, "carte peu utilisée : pas de « limite de puissance »")
+ok(stats._throttle_text(0x4, 50) == "limite de puissance" == stats._throttle_text(0x4, 99), "carte chargée (50 % et plus) : « limite de puissance » affichée")
+ok(stats._throttle_text(0x4 | 0x40, 1) == "bridage thermique matériel", "carte peu utilisée : un bridage par la température reste signalé")
+ok(stats._throttle_text(0x4) == "limite de puissance" and stats._throttle_text(None, 1) is None, "charge inconnue : message gardé ; aucune raison : rien")
+
 # ---- processus ---------------------------------------------------------------------------
 pm = stats.ProcessMonitor.__new__(stats.ProcessMonitor)  # sans le fil d'échantillonnage
 pm._lock = __import__("threading").Lock()

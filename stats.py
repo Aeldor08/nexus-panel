@@ -412,7 +412,7 @@ class GpuReader:
                     "clock_core_mhz": clock_core,
                     "clock_mem_mhz": clock_mem,
                     "fan_percent": fan,
-                    "throttle": _throttle_text(reasons),
+                    "throttle": _throttle_text(reasons, util.gpu),
                     "index": i,
                     "name": name,
                     "vendor": "NVIDIA",
@@ -468,9 +468,13 @@ class GpuReader:
         return gpus
 
 
+LIMITE_PUISSANCE = 0x0004
+# Au repos, le pilote NVIDIA annonce par moments « limite de puissance » alors que la carte consomme 30 W : sous cette
+# charge, cette raison-là est ignorée. Les autres (température, alimentation) restent toujours signalées.
+CHARGE_MIN_LIMITE_PUISSANCE = 50  # %
 # Raisons de bridage des fréquences GPU (masques NVML)
 THROTTLE_BITS = [
-    (0x0004, "limite de puissance"),  # SW power cap
+    (LIMITE_PUISSANCE, "limite de puissance"),  # SW power cap
     (0x0008, "ralentissement matériel"),  # HW slowdown
     (0x0020, "bridage thermique logiciel"),  # SW thermal
     (0x0040, "bridage thermique matériel"),  # HW thermal
@@ -478,9 +482,11 @@ THROTTLE_BITS = [
 ]
 
 
-def _throttle_text(mask) -> str | None:
+def _throttle_text(mask, charge: float | None = None) -> str | None:
     if not mask:
         return None
+    if charge is not None and charge < CHARGE_MIN_LIMITE_PUISSANCE:
+        mask &= ~LIMITE_PUISSANCE
     found = [label for bit, label in THROTTLE_BITS if mask & bit]
     return ", ".join(found) or None
 

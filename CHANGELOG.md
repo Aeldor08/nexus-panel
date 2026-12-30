@@ -8,6 +8,10 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 
 ## [Non publié]
 
+### Corrigé
+- **Carte graphique : « Bridé : limite de puissance »** ne s'affiche plus quand la carte est utilisée à moins de 50 %. Un
+  bridage dû à la température reste toujours signalé.
+
 ## [1.23.0] - 2026-12-29 - Fenêtre au démarrage de Windows
 
 ### Ajouté
