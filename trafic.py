@@ -259,7 +259,10 @@ class TraficMonitor:
                 return
             self._prochaine_recherche = maintenant + RECHERCHE_S
             gw = self._gateway()
-            info = self._chercher(gw) if _valide_ipv4(gw) else None
+            try:
+                info = self._chercher(gw) if _valide_ipv4(gw) else None
+            except OSError:  # réseau absent : nouvelle recherche dans RECHERCHE_S
+                info = None
             with self._lock:
                 self.box_info, self.box_statut, self._echecs, self._box_prec = info, "ok" if info else "indisponible", 0, None
             if not info:

@@ -69,7 +69,9 @@
       try { if (window.reminderSound) window.reminderSound.play(); } catch (x) {}
     }
     vuChangement = e.actif ? (e.changement || 0) : null;
-    if (ancien && ancien.actif && !e.actif) toast(`Session de focus terminée : ${Math.round((ancien.travail_s || 0) / 60)} min de travail.`);
+    if (ancien && ancien.actif && !e.actif && e.arret)
+      toast(`⏱ Session de focus arrêtée (${e.arret.raison}) : ${Math.round(e.arret.travail_s / 60)} min de travail.`);
+    else if (ancien && ancien.actif && !e.actif) toast(`Session de focus terminée : ${Math.round((ancien.travail_s || 0) / 60)} min de travail.`);
     profil();
     bouton();
     // le menu ouvert n'est redessiné qu'au changement d'état (pas pendant qu'on tape une durée)

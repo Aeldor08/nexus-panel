@@ -317,6 +317,8 @@ de 30 jours à 5 ans ; les données plus anciennes sont effacées toutes seules.
   NEXUS lui-même sont protégés, et la fermeture n'est possible que depuis le PC.
 - **⏱ Focus** : minuteur Pomodoro (25 min de travail / 5 min de pause, pause longue toutes les 4 séances, tout est
   réglable). Le temps de travail compte dans **Travail** de tes statistiques, même si tu lis sans toucher au PC.
+  Une session oubliée s'arrête toute seule après 2 h sans clavier ni souris (plus si tes séances sont longues), ou si
+  le PC est resté éteint ou en veille plus de 30 min.
   Option « profil sobre » : le profil Ardoise s'applique pendant la session, puis ton profil revient.
 
 ## Stream deck

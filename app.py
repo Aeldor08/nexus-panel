@@ -174,7 +174,7 @@ def _degres():
 
 
 # Minuteur Pomodoro / mode focus (le temps de travail compte dans les statistiques)
-focus_svc = focus_mod.Focus(journal=activite.noter)
+focus_svc = focus_mod.Focus(journal=activite.noter, inactif=statistiques_mod.idle_seconds)
 
 
 # Philibert, l'iguane de NEXUS (docs/PHILIBERT.md) : Discord seulement si l'option est cochée dans ses réglages,
@@ -506,6 +506,7 @@ def start_services() -> None:
     except Exception as exc:
         print(f"[Agenda] AVERTISSEMENT : {exc}")
     reminder_svc.start()
+    focus_svc.demarrer_veilleur()  # minuteur Pomodoro : une session oubliée s'arrête toute seule
     google_mod.demarrer()  # relecture de Google Agenda (si relié) : 15 s après le démarrage, puis toutes les N minutes
     updater.demarrer()  # vérification des mises à jour : 20 s après le démarrage, puis toutes les N heures
     try:

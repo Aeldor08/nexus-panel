@@ -73,6 +73,59 @@ ok(not f.etat()["actif"] and any("terminée" in n[1] for n in notes), "arrêt : 
 r = f.regler({"travail_min": 999, "pause_min": 0, "profil_sobre": False})["reglages"]
 ok(r["travail_min"] == 180 and r["pause_min"] == 1 and r["profil_sobre"] is False, f"réglages bornés ({r})")
 
+# passer pendant une suspension : seul le temps fait compte (la séance entière était comptée)
+f.demarrer({"travail_min": 25, "pause_min": 5, "longue_min": 15, "cycles": 4})
+horloge[0] += 300
+f.suspendre()
+horloge[0] += 7200
+e = f.passer()
+ok(e["phase"] == "pause" and abs(e["travail_s"] - 300) < 2 and not e["suspendu"], f"passer pendant une suspension : 5 min comptées ({e['travail_s']} s)")
+
+# session oubliée : arrêtée toute seule, le temps sans personne n'est pas compté
+absent = [0.0]
+f = focus_mod.Focus(journal=lambda *a, **k: notes.append(a), inactif=lambda: absent[0])
+
+
+def passe(minutes, present):
+    for _ in range(minutes * 2):
+        horloge[0] += 30
+        absent[0] = 0.0 if present else absent[0] + 30
+        f.veiller()
+
+
+f.demarrer()
+passe(40, True)  # 25 min de travail, 5 de pause, 10 de travail
+passe(100, False)
+ok(f.etat()["actif"], "100 min sans toucher au PC (lecture) : la session continue")
+passe(1, True)
+avant = f.etat()["travail_s"]
+passe(119, False)
+ok(f.etat()["actif"], "moins de 2 h sans personne : la session continue")
+passe(5, False)
+e = f.etat()
+ok(not e["actif"] and abs(e["arret"]["travail_s"] - avant) < 180, f"2 h sans personne : arrêtée, compté jusqu'au départ ({avant} s puis {e['arret']})")
+ok("arrêtée toute seule" in notes[-1][1], "arrêt automatique noté dans le journal")
+f.demarrer({"travail_min": 180, "longue_min": 30})
+absent[0] = 0.0
+passe(200, False)
+ok(f.etat()["actif"], "séances de 3 h : pas coupée au bout de 2 h")
+f.demarrer({"travail_min": 25, "longue_min": 15})
+passe(10, True)
+f = focus_mod.Focus()  # NEXUS redémarre tout de suite…
+horloge[0] += 60
+ok(f.etat()["actif"], "redémarrage de NEXUS : la session continue")
+f.veiller()
+f = focus_mod.Focus()
+horloge[0] += 10 * 3600  # …ou le PC reste éteint toute la nuit
+e = f.etat()
+ok(not e["actif"] and abs(e["arret"]["travail_s"] - 660) < 2, f"PC éteint la nuit : session arrêtée, rien compté en plus ({e['arret']})")
+f.demarrer()
+f.suspendre()
+horloge[0] += 86400
+f.veiller()
+ok(f.etat()["suspendu"], "session suspendue : jamais arrêtée")
+f.arreter()
+
 # ---- statistiques : le focus compte en « travail », sans double compte --------------
 vrai_iter = S.psutil.process_iter
 S.psutil.process_iter = lambda attrs=None: []
@@ -186,6 +239,37 @@ try:
     ok(False, "plus rien à fermer")
 except ValueError:
     ok(True, "plus aucun processus de ce nom : message clair")
+
+# programme protégé par Windows (jeu avec anti-triche) : « refusé », pas une erreur
+import psutil as _ps
+
+
+class Protege:
+    pid, info = 999_999, {"name": "jeu-protege.exe"}
+
+    def terminate(self):
+        raise _ps.AccessDenied(self.pid)
+
+    kill = wait = is_running = terminate
+
+
+_iter = _ps.process_iter
+_ps.process_iter = lambda attrs=None: [Protege()]
+r = pm.fermer("jeu-protege.exe", delai=0.2)
+_ps.process_iter = _iter
+ok((r["trouves"], r["fermes"], r["forces"], r["refuses"]) == (1, 0, 0, 1), f"programme protégé : refusé par Windows, sans erreur ({r})")
+
+# ---- statistiques : un jeu peu lancé reste dans la liste des jeux ------------------------------
+import datetime as _dt
+
+import db
+
+_jour = _dt.date.today().isoformat()
+for i in range(16):
+    db.conn().execute("INSERT INTO temps_appli VALUES (?,?,?,?)", (_jour, f"Appli {i}", "autre", 9000 - i))
+db.conn().execute("INSERT INTO temps_appli VALUES (?,?,?,?)", (_jour, "Petit jeu", "jeu", 60))
+r = S.report("7j")
+ok([j["nom"] for j in r["jeux"]] == ["Petit jeu"] and len(r["applis"]) == 15, f"jeu hors des 15 applis les plus utilisées : listé ({r['jeux']})")
 
 # ---- lecture rapide des processus (un seul appel système) ----------------------------------
 import psutil

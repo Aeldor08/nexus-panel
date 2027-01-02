@@ -226,6 +226,42 @@ try:
     )
     maj_natif._ecrire(maj_natif.JOB_FILE, {**jp, "expected_version": version_mod.current()})
     ok(maj_natif.marquer_demarrage_ok(), "le démarrage de la nouvelle version portable est confirmé au helper")
+
+    # --- ménage des anciennes mises à jour ------------------------------------
+    maj_natif.JOB_FILE.unlink(missing_ok=True)
+    natif = maj_natif.NATIF_DIR
+    shutil.rmtree(natif, ignore_errors=True)
+    for nom in ("0.9.0", version_mod.current(), "99.0.0", "dossier-perso"):
+        (natif / nom).mkdir(parents=True)
+        (natif / nom / "f.bin").write_bytes(b"x")
+    for i in range(5):
+        j = natif / f"installateur-1.0.{i}.log"
+        j.write_text("x", encoding="utf-8")
+        os.utime(j, (1_000_000 + i, 1_000_000 + i))
+    garde = maj_natif.ROLLBACK_DIR / "v0.9.0"
+    garde.mkdir(parents=True, exist_ok=True)
+    maj_natif._ecrire(maj_natif.JOB_FILE, {"action": "install"})
+    ok(maj_natif.nettoyer() is None and (natif / "0.9.0").is_dir(), "ménage : rien n'est touché pendant une mise à jour")
+    maj_natif.JOB_FILE.unlink()
+    faits = maj_natif.nettoyer()
+    reste = sorted(p.name for p in natif.iterdir())
+    ok(
+        reste == ["99.0.0", "dossier-perso", "installateur-1.0.2.log", "installateur-1.0.3.log", "installateur-1.0.4.log"],
+        f"ménage : versions installées et vieux journaux effacés, version à venir et autres dossiers gardés ({reste})",
+    )
+    ok(len(faits) == 4 and garde.is_dir(), "ménage : la sauvegarde pour revenir en arrière n'est pas touchée")
+
+    # --- vérification ratée : nouvel essai bien avant 6 h ------------------------
+    import maj
+
+    u = maj.Updater()
+    u.etat = {"derniere": 1000.0, "resultat": "ok"}
+    ok(u.prochaine(6) == 1000 + 6 * 3600, "vérification réussie : la suivante dans 6 h")
+    u.etat["resultat"] = "erreur"
+    attentes = []
+    for u._echecs in (0, 1, 2, 3, 4, 50):
+        attentes.append((u.prochaine(6) - 1000) / 60)
+    ok(attentes == [15, 15, 30, 60, 120, 360], f"échecs à la suite : 15 min, 30 min, 1 h… jamais plus de 6 h ({attentes})")
 finally:
     shutil.rmtree(root, ignore_errors=True)
 

@@ -392,6 +392,13 @@ def report(period: str, today: dt.date | None = None) -> dict:
             "SELECT nom, categorie, SUM(secondes) s FROM temps_appli WHERE jour BETWEEN ? AND ? GROUP BY nom, categorie ORDER BY s DESC LIMIT 15", (start, end)
         )
     ]
+    # (lus à part : un jeu peu lancé n'est pas forcément dans les 15 applis les plus utilisées)
+    jeux = [
+        {"nom": r["nom"], "categorie": "jeu", "secondes": r["s"]}
+        for r in c.execute(
+            "SELECT nom, SUM(secondes) s FROM temps_appli WHERE categorie = 'jeu' AND jour BETWEEN ? AND ? GROUP BY nom ORDER BY s DESC LIMIT 10", (start, end)
+        )
+    ]
     per_day = {
         r["jour"]: {"actif_s": r["a"], "cpu_moy": r["cm"], "cpu_max": r["cx"], "gpu_moy": r["gm"], "gpu_max": r["gx"]}
         for r in c.execute(
@@ -428,7 +435,7 @@ def report(period: str, today: dt.date | None = None) -> dict:
         "inactif_s": tot["i"],
         "categories": [{"categorie": k, "nom": CAT_LABELS[k], "secondes": cats.get(k, 0)} for k in CATEGORIES],
         "applis": apps,
-        "jeux": [a for a in apps if a["categorie"] == "jeu"][:10],
+        "jeux": jeux,
         "jours": series,
         "heures": hours,
         "sessions": sess[-50:],

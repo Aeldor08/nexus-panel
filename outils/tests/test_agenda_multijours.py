@@ -119,6 +119,20 @@ for t in (
     envoyes += [x for x in svc.tick(t) if "Week-end ski" in x["texte"]]
 ok(len(envoyes) == 1 and envoyes[0]["delai"] == 30, f"Week-end ski : un seul rappel, 30 min avant le début ({len(envoyes)})")
 
+# rappel réglé longtemps à l'avance : une seule fois (il repartait tous les 3 jours)
+loin = VEN + dt.timedelta(days=60)
+agenda.create({"title": "Rendez-vous lointain", "date": loin.isoformat(), "time": "10:00", "reminders": [10 * 1440, 60]})
+svc = reminders.ReminderService()
+svc.state = {"seen": {}, "sent": {}, "fired": [], "discord": {}}
+rdv = dt.datetime.combine(loin, dt.time(10, 0))
+envoyes, t = [], rdv - dt.timedelta(days=14)
+while t < rdv + dt.timedelta(days=5):
+    envoyes += [x["delai"] for x in svc.tick(t) if "lointain" in x["texte"]]
+    t += dt.timedelta(hours=1)
+ok(envoyes == [10 * 1440, 60], f"rappels « 10 jours avant » et « 1 h avant » : chacun une seule fois ({envoyes})")
+ok(not [k for k in (*svc.state["seen"], *svc.state["sent"]) if loin.isoformat() in k], "3 jours après l'évènement : ses rappels sont oubliés")
+ok(reminders._debut_cle("sans date", 5) == 5, "clé illisible : pas d'erreur")
+
 # =========================================================================== Google Agenda
 print("--- Google Agenda")
 G.enregistrer_client(faux_google.CLIENT_ID, faux_google.CLIENT_SECRET)

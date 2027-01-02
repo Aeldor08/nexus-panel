@@ -934,7 +934,7 @@ class ProcessMonitor:
                 pass
             except psutil.AccessDenied:
                 pass  # (compté dans « refuses » : il reste en vie)
-        _, restants = psutil.wait_procs(cibles, timeout=delai)
+        restants = _encore_en_vie(cibles, delai)
         for p in restants:
             try:
                 p.kill()
@@ -942,8 +942,28 @@ class ProcessMonitor:
                 pass
             except psutil.AccessDenied:
                 pass  # (compté dans « refuses » : il reste en vie)
-        _, encore = psutil.wait_procs(restants, timeout=2) if restants else ([], [])
-        return {"nom": nom, "trouves": len(cibles), "fermes": len(cibles) - len(encore), "forces": len(restants), "refuses": len(encore)}
+        encore = _encore_en_vie(restants, 2)
+        return {"nom": nom, "trouves": len(cibles), "fermes": len(cibles) - len(encore), "forces": len(restants) - len(encore), "refuses": len(encore)}
+
+
+def _encore_en_vie(procs: list, delai: float) -> list:
+    """Attend la fin des processus (au plus delai s) ; renvoie ceux qui restent. (psutil.wait_procs lève une erreur
+    pour un programme que Windows protège, comme un jeu avec anti-triche.)"""
+    fin = time.monotonic() + delai
+    while True:
+        restants = []
+        for p in procs:
+            try:
+                if p.is_running():
+                    restants.append(p)
+            except psutil.NoSuchProcess:
+                pass
+            except psutil.Error:  # accès refusé : il est toujours là
+                restants.append(p)
+        procs = restants
+        if not procs or time.monotonic() >= fin:
+            return procs
+        time.sleep(0.05)
 
 
 def _pids_nexus() -> set[int]:
@@ -1150,6 +1170,8 @@ class Sensors:
                 "[Matériel] INFO : LibreHardwareMonitor n'est pas installé : températures CPU / disques et "
                 "ventilateurs « indisponibles ». Pour les avoir, voir docs\\INSTALLATION.md."
             )
+        elif lhm.get("demarre"):
+            lines.append("[Matériel] LibreHardwareMonitor se lance : températures CPU et ventilateurs dans un instant")
         else:
             lines.append(
                 "[Matériel] INFO : LibreHardwareMonitor installé mais ne répond pas (pas encore démarré, "

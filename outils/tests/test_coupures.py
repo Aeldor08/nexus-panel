@@ -93,5 +93,30 @@ ok(m.outages and m.outages[0]["end"] == fin_avant_veille, "veille pendant une co
 st = m.state()
 ok("saturations" in st and "ligne_saturee" in st and "outages" in st, "état : coupures et saturations exposées")
 
+# Box introuvable au lancement (réseau pas encore prêt) : recherchée à nouveau toutes les 10 s, pas 5 min plus tard
+import threading
+import time
+
+recherches, trouvee = [], threading.Event()
+_gw, _ping, _absente = lan.default_gateway, lan.ping, lan.BOX_ABSENTE_S
+ok(lan.BOX_ABSENTE_S <= 15 < lan.BOX_RELIRE_S and lan.SCAN_ERREUR <= 60, "réseau absent : nouveaux essais rapprochés (box et appareils)")
+
+
+def passerelle():
+    recherches.append(1)
+    if len(recherches) >= 3:
+        trouvee.set()
+        return "192.0.2.1"
+    return None
+
+
+lan.default_gateway, lan.ping, lan.BOX_ABSENTE_S = passerelle, lambda ip, t=0: 1.0, 0.1
+m = lan.PingMonitor(joignable=lambda: True)
+trouvee.wait(10)
+time.sleep(1.5)
+ok(m.gateway == "192.0.2.1" and m.targets[0][2] == "192.0.2.1", f"box trouvée dès que le réseau est prêt ({len(recherches)} recherches)")
+ok(len(recherches) == 3, "box trouvée : plus relue toutes les 10 s")
+lan.default_gateway, lan.ping, lan.BOX_ABSENTE_S = _gw, _ping, _absente
+
 print(f"{passed} tests réussis, {failed} échec(s)")
 sys.exit(1 if failed else 0)

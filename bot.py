@@ -201,7 +201,9 @@ class DiscordBot:
             return
         token = str(cfg.get("token") or "").strip()
         if not token or "COLLE_ICI" in token:
-            self._warn("no_token", "jeton du bot absent (configurer.bat ou « Configurer NEXUS ») : le bot ne démarre pas")
+            # facultatif : une simple information, pas un avertissement dans la fenêtre Santé
+            self._set("no_token", "jeton du bot absent (configurer.bat ou « Configurer NEXUS ») : le bot ne démarre pas")
+            print("[Discord] INFO : bot non configuré (facultatif), il ne démarre pas")
             return
         if not config.as_int(cfg.get("user_id")) or not config.as_int(cfg.get("alert_channel_id")):
             self._warn("bad_config", "discord.user_id ou discord.alert_channel_id manquant ou invalide dans config.json")

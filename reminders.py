@@ -32,7 +32,7 @@ import store
 
 STATE_FILE = store.DATA_DIR / "rappels.json"
 TICK_SECONDS = 15
-KEEP_SECONDS = 3 * 86400  # on oublie les rappels de plus de 3 jours
+KEEP_SECONDS = 3 * 86400  # on oublie les rappels 3 jours après leur évènement
 FIRED_KEEP = 40  # derniers rappels gardés pour le panel
 START_GRACE = 60  # un rappel « 0 min avant » part encore jusqu'à 1 min après le début
 
@@ -79,6 +79,14 @@ def message(o: dict, start: dt.datetime, now: dt.datetime) -> tuple[str, str]:
         return "📅 Rappel", f"{o['title']} — {when_day}, toute la journée"
     dur = f" (durée {o['duration']} min)" if o.get("duration") else ""
     return f"⏰ Rappel — {_in_words(remaining)}", f"{o['title']} — {when_day} à {o['time']}{dur}"
+
+
+def _debut_cle(cle: str, defaut: float) -> float:
+    """Heure de l'évènement lue dans une clé « id|2027-03-10T10:00 » (ou « …#délai ») ; defaut si illisible."""
+    try:
+        return dt.datetime.fromisoformat(cle.rsplit("|", 1)[1][:16]).timestamp()
+    except (IndexError, ValueError, OSError, OverflowError):
+        return float(defaut or 0)
 
 
 class ReminderService:
@@ -189,9 +197,11 @@ class ReminderService:
                 del self.state["discord"][key]
 
     def _prune(self, now_ts: float) -> None:
+        # D'après la date de l'ÉVÈNEMENT (écrite dans la clé), jamais celle de l'envoi : oublié avant l'évènement, un
+        # rappel « 1 semaine avant » repartait tous les 3 jours.
         old = now_ts - KEEP_SECONDS
-        self.state["seen"] = {k: v for k, v in self.state["seen"].items() if v >= old}
-        self.state["sent"] = {k: v for k, v in self.state["sent"].items() if v.get("t", 0) >= old}
+        self.state["seen"] = {k: v for k, v in self.state["seen"].items() if _debut_cle(k, v) >= old}
+        self.state["sent"] = {k: v for k, v in self.state["sent"].items() if _debut_cle(k, v.get("t", 0)) >= old}
         self.state["fired"] = self.state["fired"][-FIRED_KEEP:]
 
     # -- pour le panel -------------------------------------------------------------

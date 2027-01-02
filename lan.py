@@ -115,6 +115,8 @@ LENT_MS = 900  # au-delà : ligne saturée, notée à part
 COUPURE_S = 5  # coupure : au moins 5 s sans AUCUNE réponse de Cloudflare ni de Google…
 SATURE_S = 5  # ligne saturée : au moins 5 s de réponses toutes lentes
 VEILLE_S = 5  # …une mesure qui arrive plus de 5 s après la précédente : PC en veille (ou figé)
+BOX_RELIRE_S = 300  # la box est relue toutes les 5 min (changement de réseau)…
+BOX_ABSENTE_S = 10  # …et toutes les 10 s tant qu'elle n'est pas trouvée (NEXUS lancé avant le réseau)
 GRACE_REVEIL_S = 30  # après une sortie de veille, le temps que la carte réseau se reconnecte
 
 
@@ -151,7 +153,7 @@ class PingMonitor:
         last_gw = time.time()
         while True:
             t0 = time.time()
-            if time.time() - last_gw > 300:
+            if time.time() - last_gw > (BOX_RELIRE_S if self.gateway else BOX_ABSENTE_S):
                 self.gateway = default_gateway() or self.gateway
                 self.targets[0] = ("gateway", "Box / routeur", self.gateway)
                 last_gw = time.time()
@@ -265,6 +267,7 @@ def _quality(avg, jitter, loss, down) -> dict:
 #  Appareils connectés au réseau local
 # --------------------------------------------------------------------------- #
 SCAN_INTERVAL = 300
+SCAN_ERREUR = 30  # s : nouvel essai après un échec (réseau pas encore prêt au démarrage)
 MAC_RE = re.compile(r"(\d{1,3}(?:\.\d{1,3}){3})\s+([0-9a-f]{2}(?:[-:][0-9a-f]{2}){5})", re.I)
 
 
@@ -330,7 +333,7 @@ class LanScanner:
                 except Exception as exc:
                     self.error = f"{type(exc).__name__}: {exc}"
             self._manual = False
-            self._wake.wait(SCAN_INTERVAL)
+            self._wake.wait(SCAN_ERREUR if self.error else SCAN_INTERVAL)
             self._wake.clear()
 
     def _scan(self) -> None:

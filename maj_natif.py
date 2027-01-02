@@ -494,6 +494,37 @@ def lancer_helper(job: dict) -> dict:
 
 
 # --------------------------------------------------------------------------- #
+#  Ménage
+# --------------------------------------------------------------------------- #
+JOURNAUX_A_GARDER = 3
+
+
+def nettoyer() -> list[str] | None:
+    """Efface ce que les mises à jour passées ont laissé dans maj/natif : téléchargements de versions déjà installées
+    (ou plus vieilles) et journaux d'installeur, sauf les 3 derniers. La sauvegarde pour revenir en arrière
+    (maj/rollback) n'est jamais touchée. Renvoie les noms effacés, ou None si une mise à jour est en cours."""
+    if JOB_FILE.exists() and time.time() - JOB_FILE.stat().st_mtime < 3600:
+        return None
+    if not NATIF_DIR.is_dir():
+        return []
+    actuelle = tuple(int(x) for x in version_mod.current().split("."))
+    a_effacer = [
+        d for d in NATIF_DIR.iterdir() if d.is_dir() and re.fullmatch(r"\d+\.\d+\.\d+", d.name) and tuple(int(x) for x in d.name.split(".")) <= actuelle
+    ]
+    journaux = sorted(NATIF_DIR.glob("installateur-*.log"), key=lambda p: p.stat().st_mtime, reverse=True)
+    faits = []
+    for el in a_effacer + journaux[JOURNAUX_A_GARDER:]:
+        try:
+            shutil.rmtree(el) if el.is_dir() else el.unlink()
+            faits.append(el.name)
+        except OSError:  # encore ouvert : au prochain démarrage
+            pass
+    if faits:
+        print(f"[MAJ] ménage : {len(faits)} reste(s) d'anciennes mises à jour effacé(s)", flush=True)
+    return faits
+
+
+# --------------------------------------------------------------------------- #
 #  Marqueur de démarrage réussi (écrit par la nouvelle version)
 # --------------------------------------------------------------------------- #
 def job_en_cours() -> dict | None:

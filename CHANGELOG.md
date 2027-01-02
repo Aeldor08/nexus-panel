@@ -11,6 +11,18 @@ racine, est la source de vérité ; `outils/release.py` le fait avancer et compl
 ### Corrigé
 - **Carte graphique : « Bridé : limite de puissance »** ne s'affiche plus quand la carte est utilisée à moins de 50 %. Un
   bridage dû à la température reste toujours signalé.
+- **Rappels réglés plus de 3 jours à l'avance** : envoyés une seule fois, au lieu de revenir tous les 3 jours.
+- **Pomodoro** : passer une séance en pause ne compte plus la séance entière. Une session oubliée s'arrête toute seule
+  après 2 h sans clavier ni souris, ou si le PC a été éteint ou en veille.
+- **Statistiques : liste des jeux** : un jeu peu lancé n'en disparaît plus.
+- **Réseau** : la box est trouvée tout de suite quand NEXUS s'ouvre avant la connexion.
+- **Mises à jour** : après une vérification ratée, nouvel essai au bout de 15 minutes au lieu de 6 heures.
+- **Processus** : fermer un jeu protégé par un anti-triche affiche « refusé par Windows » au lieu d'une erreur.
+- **Santé de NEXUS** : le bot Discord non configuré n'est plus signalé comme un avertissement.
+
+### Modifié
+- **Profil Défaut : animations plus légères** pour le processeur et la carte graphique, sans changement visible.
+- **Espace disque** : les restes des anciennes mises à jour sont effacés tout seuls.
 
 ## [1.23.0] - 2026-12-29 - Fenêtre au démarrage de Windows
 

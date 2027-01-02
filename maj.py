@@ -343,6 +343,9 @@ def _telecharger_asset(depot: str, asset_id: int, tok: str, dest: Path, limite: 
 # --------------------------------------------------------------------------- #
 #  Le service (une instance dans app.py)
 # --------------------------------------------------------------------------- #
+REESSAI_S = 15 * 60  # premier nouvel essai après une vérification ratée
+
+
 class Updater:
     def __init__(self, notifier=None) -> None:
         self.notifier = notifier  # bot Discord : simple message, jamais d'installation
@@ -350,6 +353,7 @@ class Updater:
         self.etat = _lire(ETAT_FILE, {})
         self.travail = {"etape": None, "progres": 0, "erreur": None, "vers": None}
         self._stop = threading.Event()
+        self._echecs = 0  # vérifications ratées à la suite (pas d'Internet, GitHub injoignable)
 
     # -- état pour la page -----------------------------------------------------
     def retours(self) -> list[dict]:
@@ -418,6 +422,7 @@ class Updater:
                     nouvelle = plus_recente(rel["version"], version_mod.current())
                     if nouvelle and maj_natif.est_portable():
                         rel.update(release_portable(r["depot"], tok, rel["version"]))
+                    self._echecs = 0
                     self.etat.update(resultat="ok", erreur=None, a_jour=not nouvelle, disponible=rel if nouvelle else None)
                     if nouvelle and r["discord"] and self.notifier and self.etat.get("discord_notifie") != rel["version"]:
                         self.etat["discord_notifie"] = rel["version"]
@@ -429,6 +434,7 @@ class Updater:
                         except Exception:
                             pass
                 except MajError as e:
+                    self._echecs += 1
                     self.etat.update(resultat="erreur", erreur=str(e))
             self.etat["derniere"] = time.time()  # une fois la réponse reçue (jamais « vérifié » à moitié)
             _ecrire(ETAT_FILE, self.etat)
@@ -448,12 +454,26 @@ class Updater:
     def arreter(self) -> None:
         self._stop.set()
 
+    def prochaine(self, intervalle_heures: float) -> float:
+        """Heure de la prochaine vérification. Après un échec : 15 min, puis 30, 60… sans dépasser l'intervalle normal
+        (NEXUS lancé avant le réseau attendait sinon 6 h)."""
+        attente = intervalle_heures * 3600
+        if self.etat.get("resultat") == "erreur":
+            attente = min(attente, REESSAI_S * 2 ** min(max(self._echecs - 1, 0), 10))
+        return float(self.etat.get("derniere") or 0) + attente
+
     def _boucle(self, delai: float) -> None:
         if self._stop.wait(delai):
             return
+        menage = False
         while not self._stop.is_set():
+            if not menage and paths.FROZEN and self.travail["etape"] is None:
+                try:
+                    menage = maj_natif.nettoyer() is not None  # None : mise à jour en train de se terminer
+                except (OSError, ValueError):
+                    menage = True
             r = reglages()
-            prochaine = float(self.etat.get("derniere") or 0) + r["intervalle_heures"] * 3600
+            prochaine = self.prochaine(r["intervalle_heures"])
             if r["actif"] and r["depot"] and time.time() >= prochaine - 60:
                 try:
                     self.verifier()
